@@ -23,7 +23,7 @@ content/
   philosophers.json    철학자 12명
   schools.json         사상 계열 7개
   cards/*.json         카드 1장 = 파일 1개
-  test.json            문항 10개, 선택지별 점수
+  test.json            문항 25개, 선택지별 점수
 src/
   app/                 라우트(아래 3장)
   components/
