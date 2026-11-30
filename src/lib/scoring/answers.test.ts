@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
-import { decodeAnswers, encodeAnswers, isComplete } from "./answers";
+import { answersParam, decodeAnswers, encodeAnswers, isComplete, resultHash } from "./answers";
 
 const { test } = loadContent();
 
@@ -10,6 +10,14 @@ describe("결과 링크 답 인코딩", () => {
     const encoded = encodeAnswers(test, answers);
     expect(encoded).toBe("t1a.t2c.t3d");
     expect(decodeAnswers(test, encoded)).toEqual(answers);
+  });
+
+  it("해시로 주고받는다(서버·GA로 안 나감)", () => {
+    const answers = { t1: "t1a", t2: "t2c", t3: "t3d" };
+    const hash = resultHash(test, answers);
+    expect(hash).toBe("#a=t1a.t2c.t3d");
+    expect(decodeAnswers(test, answersParam(hash))).toEqual(answers);
+    expect(answersParam("")).toBeNull();
   });
 
   it("잘못된 값은 null", () => {

@@ -9,7 +9,7 @@ type Props = { params: Promise<{ school: string }> };
 
 export const dynamicParams = false;
 
-/** 1위 계열마다 정적 페이지 1개. 링크 미리보기(OG)는 계열 단위로 같고, 자세한 결과는 `?a=`로 다시 계산한다. */
+/** 1위 계열마다 정적 페이지 1개. 링크 미리보기(OG)는 계열 단위로 같고, 자세한 결과는 `#a=`(해시)로 다시 계산한다. */
 export function generateStaticParams() {
   return getContent().schools.map((s) => ({ school: s.id }));
 }

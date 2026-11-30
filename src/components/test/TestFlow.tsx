@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Card, School, Test } from "@/lib/content/schema";
-import { encodeAnswers } from "@/lib/scoring/answers";
+import { track } from "@/lib/analytics/events";
+import { resultHash } from "@/lib/scoring/answers";
 import { scoreTest, type Answers } from "@/lib/scoring/score";
 import { QuestionStep } from "./QuestionStep";
 
@@ -29,7 +30,8 @@ export function TestFlow({ test, schools, cardRefs }: Props) {
       return;
     }
     const { top } = scoreTest(test, schools, cardRefs, answers);
-    router.push(`/result/${top}/?a=${encodeAnswers(test, answers)}`);
+    track("test_complete", { top });
+    router.push(`/result/${top}/${resultHash(test, answers)}`);
   }
 
   return (
@@ -44,7 +46,10 @@ export function TestFlow({ test, schools, cardRefs }: Props) {
         index={step}
         total={test.questions.length}
         value={chosen}
-        onChange={(optionId) => setAnswers({ ...answers, [question.id]: optionId })}
+        onChange={(optionId) => {
+          if (Object.keys(answers).length === 0) track("test_start", {});
+          setAnswers({ ...answers, [question.id]: optionId });
+        }}
       />
       <div className="mt-8 flex gap-3">
         {step > 0 && (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardSurface } from "@/components/card/CardSurface";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
+import { TrackQuestionView } from "@/components/TrackView";
 import { SortNote } from "@/components/explain/SortNote";
 import { findQuestion, getContent, philosopherById, publishedCards } from "@/lib/content/data";
 
@@ -31,6 +32,7 @@ export default async function QuestionPage({ params }: Props) {
 
   return (
     <ExplainProvider>
+      <TrackQuestionView question={question.id} />
       <p className="text-sm text-muted">
         <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
           {topic.name}

@@ -10,3 +10,6 @@ node_modules/
 next-env.d.ts
 npm-debug.log*
 .vercel
+
+# cloudflare wrangler 로컬 상태
+.wrangler/
