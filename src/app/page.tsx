@@ -14,12 +14,12 @@ export default function Home() {
           원문 위치가 붙어 있습니다.
         </p>
         <p className="mt-5">
-          <span
-            className="inline-block rounded-full border border-line px-4 py-2 text-sm text-muted"
-            aria-disabled="true"
+          <Link
+            href="/test/"
+            className="inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface"
           >
-            사유 성향 테스트 · 준비 중
-          </span>
+            사유 성향 테스트 · {content.test.questions.length}문항
+          </Link>
         </p>
       </section>
 

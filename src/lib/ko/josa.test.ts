@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { josa, josaOnly } from "./josa";
+
+describe("josa", () => {
+  it("받침 없으면 는/가/를/와", () => {
+    expect(josa("에픽테토스", "은")).toBe("에픽테토스는");
+    expect(josa("붓다", "이")).toBe("붓다가");
+    expect(josa("장자", "을")).toBe("장자를");
+    expect(josa("니체", "과")).toBe("니체와");
+  });
+
+  it("받침 있으면 은/이/을/과", () => {
+    expect(josa("프롬", "은")).toBe("프롬은");
+    expect(josa("쇼펜하우어", "이")).toBe("쇼펜하우어가");
+    expect(josa("마르크스", "을")).toBe("마르크스를");
+    expect(josa("아리스토텔레스", "과")).toBe("아리스토텔레스와");
+    expect(josa("카뮈", "은")).toBe("카뮈는");
+    expect(josa("밀", "은")).toBe("밀은");
+  });
+
+  it("끝의 따옴표·문장부호는 건너뛰고 본다", () => {
+    expect(josaOnly("가만히 지켜본다’", "을")).toBe("를");
+    expect(josaOnly("함께한 시간", "을")).toBe("을");
+  });
+});
