@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { TestQuestion } from "@/lib/content/schema";
+
+type Props = {
+  question: TestQuestion;
+  index: number;
+  total: number;
+  value: string | undefined;
+  onChange: (optionId: string) => void;
+};
+
+/** 문항 하나. 라디오 그룹이라 화살표 키로 고르고 Tab으로 다음 버튼에 간다. */
+export function QuestionStep({ question, index, total, value, onChange }: Props) {
+  const legendRef = useRef<HTMLLegendElement>(null);
+  // 문항이 바뀌면 스크린리더가 새 질문부터 읽도록 포커스를 옮긴다(첫 문항은 제외).
+  useEffect(() => {
+    if (index > 0) legendRef.current?.focus();
+  }, [index]);
+
+  return (
+    <fieldset>
+      <p className="text-sm text-muted tabular-nums" aria-hidden>
+        {index + 1} / {total}
+      </p>
+      <div className="mt-2 h-1 rounded-full bg-line" aria-hidden>
+        <div className="h-1 rounded-full bg-accent transition-[width]" style={{ width: `${((index + 1) / total) * 100}%` }} />
+      </div>
+      <legend
+        ref={legendRef}
+        tabIndex={-1}
+        className="float-left mt-6 w-full text-xl font-semibold leading-snug [text-wrap:balance] focus:outline-none"
+      >
+        <span className="sr-only">
+          {total}문항 중 {index + 1}번째.{" "}
+        </span>
+        {question.prompt}
+      </legend>
+      <div className="clear-both space-y-3 pt-6">
+        {question.options.map((o) => (
+          <label
+            key={o.id}
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-4 leading-relaxed has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+          >
+            <input
+              type="radio"
+              name={question.id}
+              value={o.id}
+              checked={value === o.id}
+              onChange={() => onChange(o.id)}
+              className="mt-1.5 accent-[var(--accent)]"
+            />
+            <span>{o.text}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
