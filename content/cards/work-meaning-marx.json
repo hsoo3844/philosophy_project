@@ -1,0 +1,29 @@
+{
+  "id": "work-meaning-marx",
+  "question": "work-meaning",
+  "axis": "self-realization",
+  "philosopher": "marx",
+  "axisReason": "일은 원래 사람이 자기 능력을 세상에 펼치는 활동이라고 보기 때문에, 일을 삶의 중심에 둔다.",
+  "hook": "일하는 동안 나는 나인가",
+  "quoteType": "interpretation",
+  "tags": [
+    "소외",
+    "노동",
+    "자기실현"
+  ],
+  "background": "독일 트리어에서 태어나 신문 편집자로 일하다 검열과 추방을 겪었다. 런던에서 가난하게 살며 대영박물관 도서관에서 『자본』을 썼다. 이 구절은 26세 때 파리에서 쓴 원고로, 그가 죽고 한참 뒤인 1932년에야 출판됐다.",
+  "explanation": "마르크스는 사람이 일을 통해 자기 생각을 바깥에 만들어 내고, 그 결과물에서 자기를 알아본다고 봤다. 그런데 무엇을 어떻게 만들지 정할 수 없고, 결과물도 내 것이 아니면 일은 나를 실현하는 대신 나를 잃게 한다. 퇴근 후에야 비로소 '나'로 돌아온 것 같은 느낌이 바로 그가 말한 '소외'다. 그래서 그는 일을 삶에서 밀어내지 않고, 일이 다시 나를 실현할 수 있는 조건을 묻는다.",
+  "limits": "마르크스가 바꾸려 한 것은 개인의 마음가짐이 아니라 노동 조건과 소유 구조다. '좋아하는 일을 찾으라'는 조언으로 줄이면 핵심이 빠진다.",
+  "source": {
+    "book": "1844년 경제학·철학 수고",
+    "location": "제1수고, 「소외된 노동」"
+  },
+  "excerpt": {
+    "ko": "노동자는 일 밖에서야 자기 곁에 있다고 느끼고, 일 안에서는 자기 밖에 있다고 느낀다.",
+    "original": "Der Arbeiter fühlt sich daher erst außer der Arbeit bei sich und in der Arbeit außer sich.",
+    "lang": "de"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}

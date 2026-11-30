@@ -1,0 +1,29 @@
+{
+  "id": "work-success-mill",
+  "question": "work-success",
+  "axis": "own-standard",
+  "philosopher": "mill",
+  "axisReason": "자기 삶을 꾸리는 방식은 남에게 해를 끼치지 않는 한 스스로 정해야 한다고 보기 때문에, 기준을 나에게 둔다.",
+  "hook": "내 방식이라서 가장 좋다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "개별성",
+    "자유",
+    "선택"
+  ],
+  "background": "세 살에 그리스어를 배우는 혹독한 조기교육을 받았다. 스무 살에 깊은 우울에 빠졌고, 워즈워스의 시를 읽으며 회복했다. 이 경험 뒤로 그는 계산보다 감정과 개성을 중요하게 보게 됐다.",
+  "explanation": "밀은 관습대로만 사는 사람은 원숭이 같은 흉내 내기 능력만 쓴다고 했다. 무엇을 고를지 스스로 따져 보고 결정할 때 사람의 판단력과 개성이 자란다. 그래서 상식과 경험을 갖춘 사람이라면, 자기 삶을 꾸리는 자기 방식이 가장 좋다. 그 방식이 객관적으로 최선이어서가 아니라 자기 방식이기 때문이다. 남이 말하는 성공을 따라갈지 말지도 결국 내가 따져 보고 고를 일이다.",
+  "limits": "밀은 아무 선택이나 똑같이 가치 있다고 하지 않았다. 그는 더 높은 질의 즐거움이 있다고 봤고, 개인의 개성이 결국 사회 전체에도 이롭다는 논증 속에서 이 말을 했다.",
+  "source": {
+    "book": "자유론",
+    "location": "3장"
+  },
+  "excerpt": {
+    "ko": "자기 삶을 꾸리는 자기 방식이 가장 좋다. 그 자체로 최선이라서가 아니라 자기 방식이라서다.",
+    "original": "his own mode of laying out his existence is the best, not because it is the best in itself, but because it is his own mode.",
+    "lang": "en"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}

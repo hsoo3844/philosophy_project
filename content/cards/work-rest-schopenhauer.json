@@ -1,0 +1,29 @@
+{
+  "id": "work-rest-schopenhauer",
+  "question": "work-rest",
+  "axis": "boredom",
+  "philosopher": "schopenhauer",
+  "axisReason": "욕망이 채워지면 곧 권태가 온다고 보기 때문에, 쉼만으로는 괴로움에서 벗어날 수 없다고 본다.",
+  "hook": "삶은 고통과 권태 사이의 시계추",
+  "quoteType": "paraphrase",
+  "tags": [
+    "권태",
+    "욕망",
+    "염세"
+  ],
+  "background": "부유한 상인의 아들로 태어나 유산으로 평생 생활했다. 베를린대학에서 일부러 헤겔과 같은 시간에 강의를 열었다가 수강생이 거의 오지 않았다. 말년에 쓴 에세이집이 인기를 얻으며 뒤늦게 유명해졌다.",
+  "explanation": "쇼펜하우어는 삶의 바탕을 끝없이 원하는 '의지'로 봤다. 원하는 것을 갖지 못하면 고통스럽고, 가지면 곧 시들해져 권태가 온다. 그래서 삶은 시계추처럼 이 둘 사이를 오간다. 그토록 기다린 휴일에 오히려 허전한 이유가 여기 있다. 쉼은 고통을 잠시 멈추지만 곧 권태라는 다른 괴로움을 부른다. 그는 욕망 자체를 줄이고, 음악이나 예술처럼 무언가를 원하지 않고 몰입하는 순간에서 잠깐의 숨을 찾았다.",
+  "limits": "쇼펜하우어는 권태를 피하려고 일하라고 권하지 않았다. 그의 결론은 의지 자체를 내려놓는 금욕으로 가서, 일상의 조언으로 쓰기에는 훨씬 어둡다.",
+  "source": {
+    "book": "의지와 표상으로서의 세계",
+    "location": "1권 57절"
+  },
+  "excerpt": {
+    "ko": "삶은 시계추처럼 고통과 권태 사이를 오간다.",
+    "original": "Sein Leben schwingt also, gleich einem Pendel, hin und her, zwischen dem Schmerz und der Langenweile",
+    "lang": "de"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}
