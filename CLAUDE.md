@@ -14,6 +14,7 @@
 ## 개발
 - 계획: `docs/dev-plan.md` (M0~M8)
 - Node 22: `fnm exec --using=22 npm …` (전역 Homebrew node는 깨져 있음, `.nvmrc` = 22)
+- Git: GitHub `hsoo3844/philosophy_project`(비공개). Claude가 기능 브랜치 커밋 → push → PR(GitHub Actions `check`가 검사·빌드) → 사용자가 GitHub에서 Merge. 백그라운드 세션은 main에 직접 병합·push하지 않는다.
 - 머지 전 `npm run check` (타입 검사·린트·단위 테스트·콘텐츠 검사), 배포물은 `npm run build` → `out/`
 - 테스트 선택지 점수는 합 2점(+2 하나 또는 +1·+1). `check:content`가 강제한다.
 
