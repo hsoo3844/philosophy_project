@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { SITE_URL } from "@/lib/site";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,13 +14,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ko">
+    // data-theme은 아래 스크립트가 그리기 전에 붙이므로 서버 HTML과 달라도 경고하지 않는다.
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">
         <header className="border-b border-line">
-          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
             <Link href="/" className="font-semibold">
               같은 질문, 다른 철학자
             </Link>
+            <ThemeToggle />
           </div>
         </header>
         <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
