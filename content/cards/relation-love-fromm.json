@@ -1,0 +1,29 @@
+{
+  "id": "relation-love-fromm",
+  "question": "relation-love",
+  "axis": "love-as-art",
+  "philosopher": "fromm",
+  "copyright": "protected",
+  "axisReason": "사랑을 배우고 연습해야 하는 능력으로 보기 때문에, 사랑을 기술로 본다.",
+  "hook": "사랑은 빠지는 게 아니라 배우는 것",
+  "quoteType": "interpretation",
+  "tags": [
+    "사랑",
+    "기술",
+    "연습"
+  ],
+  "background": "독일 프랑크푸르트의 유대인 가정에서 태어나, 나치를 피해 미국으로 건너갔다. 정신분석가이자 사회심리학자로 일하며 쓴 『사랑의 기술』(1956)은 수십 개 언어로 번역됐다.",
+  "explanation": "프롬은 사람들이 사랑을 '빠지는 것'으로만 생각한다고 지적했다. 그래서 사랑할 능력을 키우기보다, 사랑받을 매력을 갖추거나 좋은 상대를 찾는 데만 힘을 쓴다. 그는 사랑도 음악이나 그림처럼 기술이라고 봤다. 기술이라면 지식과 노력이 필요하고, 꾸준한 연습이 필요하다. 그가 말한 사랑의 요소는 돌봄, 책임, 존중, 앎이다. 설렘은 시작일 뿐이고, 사랑은 그 뒤에 내가 하는 일이다.",
+  "limits": "프롬은 연애 기술을 말한 것이 아니다. 그가 말한 사랑은 한 사람만이 아니라 세상 전체와 맺는 태도이고, 경쟁과 소비를 앞세우는 사회가 사랑을 어렵게 만든다는 비판이 함께 있다.",
+  "source": {
+    "book": "사랑의 기술(The Art of Loving, 1956)",
+    "location": "1장 첫머리"
+  },
+  "excerpt": {
+    "ko": "사랑은 기술인가? 그렇다면 지식과 노력이 필요하다.",
+    "original": "Is love an art? Then it requires knowledge and effort.",
+    "lang": "en"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
