@@ -5,9 +5,11 @@ import { useState, useSyncExternalStore } from "react";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { QuoteTypeLabel, quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
 import { WhyButton } from "@/components/explain/WhyButton";
+import { track } from "@/lib/analytics/events";
 import { cardIdFromHash } from "@/lib/explain/state";
 import type { Axis, Card, Philosopher } from "@/lib/content/schema";
 import { CardDetail } from "./CardDetail";
+import { EmpathyButtons, empathyEnabled } from "./EmpathyButtons";
 
 const QUOTE_TYPE_WHY: Record<Card["quoteType"], string> = {
   direct: "위 문장은 원문을 그대로 옮긴 것입니다. 원문과 위치는 '자세히'에 있습니다.",
@@ -67,7 +69,10 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
         type="button"
         aria-expanded={open}
         aria-controls={detailId}
-        onClick={() => setToggled(!open)}
+        onClick={() => {
+          if (!open) track("card_open", { card: card.id });
+          setToggled(!open);
+        }}
         className="mt-4 w-full rounded-lg border border-line py-2 text-sm text-muted hover:border-accent hover:text-accent"
       >
         {open ? "접기" : "자세히"}
@@ -76,6 +81,7 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
 
       <div id={detailId} hidden={!open} className="mt-5 border-t border-line pt-5">
         <CardDetail card={card} axis={axis} />
+        {open && empathyEnabled && card.status === "approved" && <EmpathyButtons card={card.id} />}
       </div>
     </article>
   );

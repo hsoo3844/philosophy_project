@@ -1,0 +1,12 @@
+# Cloudflare Pages 설정. 정적 파일은 out/, 서버 함수는 functions/.
+# 처음 한 번: npx wrangler d1 create philosophy-empathy → 나온 database_id를 아래에 넣는다.
+# 테이블 만들기: npx wrangler d1 migrations apply philosophy-empathy --remote
+name = "philosophy-project"
+pages_build_output_dir = "out"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "philosophy-empathy"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

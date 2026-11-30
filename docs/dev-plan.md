@@ -6,11 +6,11 @@
 
 | 영역 | 결정 | 이유 |
 | --- | --- | --- |
-| 프레임워크 | Next.js(App Router) + TypeScript, `output: 'export'`(정적 내보내기) | 서버 없이 HTML로 내보내면 Cloudflare Pages·Vercel 어디든 올릴 수 있다. 호스팅은 아직 미정(12/28 결정) |
+| 프레임워크 | Next.js(App Router) + TypeScript, `output: 'export'`(정적 내보내기) | 서버 없이 HTML로 내보낸다. 호스팅은 Cloudflare Pages(2026-11-30 확정) |
 | 스타일 | Tailwind CSS | 디자인 토큰을 설정 파일 한 곳에서 관리 |
 | 패키지 관리 | npm | 별도 설치 불필요 |
 | 콘텐츠 | `content/` 폴더의 JSON + zod 스키마 검증 | 검수 상태를 파일에 두고, 빌드 때 스키마·글자 수를 검사 |
-| 공감 수 | Supabase(Postgres) 테이블 1개 + RPC 1개, 브라우저에서 직접 호출 | 정적 사이트에서 쓸 수 있는 가장 작은 서버 |
+| 공감 수 | Cloudflare Pages Function(`/api/empathy`) + D1 테이블 1개 | 호스팅과 같은 계정 하나로 끝나고, 무료 DB처럼 쉬다가 멈추는 일이 없다. 검수 통과 카드에만 공감을 받는다(빌드 때 내보내는 `/empathy-cards.json`과 대조) |
 | 분석 | GA4(gtag), 이벤트는 타입이 정해진 래퍼 함수로만 보냄 | 이벤트 이름 오타 방지 |
 | 테스트 | Vitest | 점수 계산·콘텐츠 검사 같은 순수 함수 위주 |
 | 공유 이미지 | 브라우저에서 9:16 PNG 생성. 링크 미리보기(OG)는 결과 계열 7종을 빌드 때 미리 생성 | 정적 내보내기에서는 결과마다 서버가 이미지를 만들 수 없다 |
@@ -34,11 +34,14 @@ src/
     content/           스키마(zod), 로더, 검사
     scoring/           결과 계산(순수 함수)
     analytics/         GA4 이벤트 래퍼
-    empathy/           Supabase 호출 + 브라우저당 1회 제한
+    empathy/           공감 API 로직(D1) — 브라우저당 1회 제한은 localStorage
 scripts/
   check-content.ts     스키마·글자 수·approved 검사
-supabase/
-  schema.sql           empathy 테이블, increment_empathy 함수
+functions/api/
+  empathy.ts           Cloudflare Pages Function(공감 API)
+migrations/
+  0001_empathy.sql     D1 empathy 테이블
+wrangler.toml          Pages·D1 설정
 ```
 
 ## 3. 라우트
@@ -49,7 +52,7 @@ supabase/
 | `/topics/[topic]` | 대주제 | 쟁점 3개로 바로 이동 |
 | `/q/[question]` | 쟁점 화면 | 쟁점 탭, 관점 축 문장(항상 보임), 관점별 카드. 카드 상세는 같은 화면에서 펼침, 딥링크는 `#카드id` |
 | `/test` | 성향 테스트 | 브라우저에서만 동작 |
-| `/result/[school]` | 결과 | 1위 계열별 정적 페이지 7개(OG 이미지용). 답변은 쿼리 `?a=` 에 담아 기여 답변을 다시 계산 |
+| `/result/[school]` | 결과 | 1위 계열별 정적 페이지 7개(OG 이미지용). 답변은 해시 `#a=`에 담아 기여 답변을 다시 계산(해시는 서버·GA로 전송되지 않음) |
 | `/philosophers/[id]` | 철학자 | 이 철학자가 나오는 쟁점 모음 |
 | `/about` | 소개 | AI 초안·사람 검수 고지, 번역·출처 원칙, 개인정보처리방침 링크 |
 
@@ -108,7 +111,7 @@ PR 하나 = 아래 항목 하나. 완료 기준을 만족하면 머지한다.
 | M3 | 탐색 화면: 홈, 대주제, 쟁점 화면(관점 축 문장, 카드 표면, 인용 수준 라벨) | 예시 데이터로 모바일에서 탐색 가능 | ✅ 11/30 (SortNote 포함) |
 | M4 | 카드 상세 + 설명 구성요소(WhyButton, ExplainPanel, LimitsNote) | 설명이 한 번에 하나만 열림, 키보드로 조작 가능 | ✅ 11/30 |
 | M5 | 테스트·결과 화면(기여 답변, 닮은/반대 철학자 설명) | 결과 링크를 열면 같은 결과와 설명이 재현됨 | ✅ 11/30 |
-| M6 | 공감(Supabase) + GA4 이벤트 7개 + UTM | 이벤트가 GA4 실시간 보고서에 보임 | **다음** (계정 필요) |
+| M6 | 공감(D1) + GA4 이벤트 7개 + UTM | 이벤트가 GA4 실시간 보고서에 보임 | 코드 ✅ 11/30, 계정 연결 대기 |
 | M7 | 공유 이미지(9:16)·OG 이미지 7종, 철학자·소개 페이지 | 인스타 스토리에 올릴 수 있는 PNG 저장 | 철학자·소개 페이지 ✅ 11/30, 공유 이미지는 시각 방향 결정 뒤 |
 | M8 | 품질: 모바일·다크 모드·접근성 점검, 정책 페이지, 호스팅·도메인 연결 | 공개 체크리스트 통과 | 10주차 |
 

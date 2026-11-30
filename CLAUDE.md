@@ -8,11 +8,12 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-11-30)
-- 완료: M0 세팅, M1 콘텐츠 파이프라인, M2 결과 계산, M3 탐색 화면(홈·대주제·쟁점·카드 표면), CI + 자동 병합, M4 카드 상세 + 설명 구성요소("왜?" 한 번에 하나, Esc·키보드, `#카드id` 딥링크), M5 테스트·결과 화면(`/test`, `/result/[계열]/?a=t1a.t2c…`로 결과 재현, 막대·닮은/반대 철학자마다 "왜?"), M7 일부(철학자 페이지 12개, 소개 페이지. 공유 이미지는 시각 방향 결정 뒤)
-- **다음: M6 공감(Supabase) + GA4 이벤트 + UTM** — Supabase·GA4 계정이 있어야 끝낼 수 있다(사용자에게 요청). 계정 없이 할 수 있는 부분(테이블 SQL, 이벤트 래퍼, 공감 버튼 UI)부터 한다.
+- 완료: M0 세팅, M1 콘텐츠 파이프라인, M2 결과 계산, M3 탐색 화면(홈·대주제·쟁점·카드 표면), CI + 자동 병합, M4 카드 상세 + 설명 구성요소("왜?" 한 번에 하나, Esc·키보드, `#카드id` 딥링크), M5 테스트·결과 화면(`/test`, `/result/[계열]/#a=t1a.t2c…`로 결과 재현, 막대·닮은/반대 철학자마다 "왜?"), M7 일부(철학자 페이지 12개, 소개 페이지. 공유 이미지는 시각 방향 결정 뒤)
+- M6 코드 완료(공감 API = Cloudflare Pages Function + D1, GA4 이벤트 7개, 공유 링크 UTM). **남은 것: Cloudflare 계정·Pages 프로젝트·D1 생성, GA4 측정 ID** → 받으면 `wrangler.toml`의 database_id, 배포 환경 변수(`NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_EMPATHY=1`) 넣고 GA4 실시간 보고서로 확인.
 - 콘텐츠: 카드 1/28장(초안), 검수 통과 0장, 테스트 문항 3/10개. 카드 초안 작성·검수는 계획 문서 '할 일' 탭 일정대로.
-- 미정(사용자 결정 대기, 계획 문서 '할 일' 탭): 호스팅(Cloudflare Pages 쪽으로 검토, 12/28까지), 서비스 이름·도메인(12/20), 시각 방향, 공감 버튼 문구.
-- 아직 안 만든 외부 계정: Supabase, GA4, 호스팅. 필요해지는 마일스톤(M6, M8)에서 사용자에게 요청한다.
+- 확정(2026-11-30): 호스팅 Cloudflare Pages, 공감 수 저장 Cloudflare D1.
+- 미정(사용자 결정 대기, 계획 문서 '할 일' 탭): 서비스 이름·도메인(12/20), 시각 방향, 공감 버튼 문구(임시로 "나랑 비슷해 / 나랑 달라", `EmpathyButtons.tsx`의 `EMPATHY_LABELS`만 고치면 바뀜).
+- 아직 안 만든 외부 계정: Cloudflare, GA4. 필요해지는 마일스톤(M6, M8)에서 사용자에게 요청한다.
 
 ## 문서
 - 원 기획안: `docs/blueprint.md`
@@ -28,7 +29,7 @@
 
 ## 개발
 - 언어 TypeScript 하나. Next.js 16(App Router) 정적 내보내기(`output: 'export'`) + Tailwind 4, zod 4, Vitest 5.
-- 콘텐츠는 DB 없이 `content/` JSON(Git). 실시간 DB는 Supabase(공감 수만, M6). 분석 GA4(M6).
+- 콘텐츠는 DB 없이 `content/` JSON(Git). 실시간 DB는 Cloudflare D1(공감 수만, `functions/api/empathy.ts`, `migrations/`). 분석 GA4(M6).
 - Node 22: 전역 Homebrew node는 깨져 있다(icu4c 불일치). 항상 `fnm exec --using=22 npm …` 로 실행(`.nvmrc` = 22).
 - 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기)
 - Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드) 통과 시 `automerge` 작업이 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
@@ -38,7 +39,7 @@
 - 카드는 `status: "approved"`일 때만 배포 빌드에 나온다(`publishedCards`). approved에는 `reviewedAt` 필수.
 - 카드 id = `<쟁점id>-<철학자id>`. 글자 수: 후킹 25 · 배경 200 · 해설 400 · 발췌(한국어) 60.
 - 테스트 선택지 점수 합은 2점(+2 하나 또는 +1·+1). 계열별 최대 점수 8~10점(문항 10개 완성 시 검사).
-- `scoreTest`는 순수 함수다. 결과 화면과 공유 링크(`?a=`)가 같은 기여 답변(contributions)으로 "왜?"를 보여준다.
+- `scoreTest`는 순수 함수다. 결과 화면과 공유 링크(`#a=`, 해시라 GA로 안 나감)가 같은 기여 답변(contributions)으로 "왜?"를 보여준다.
 - 색은 `globals.css`의 토큰(bg, surface, ink, muted, line, accent, draft)만 쓴다. 라이트·다크 둘 다.
 
 ## 원칙

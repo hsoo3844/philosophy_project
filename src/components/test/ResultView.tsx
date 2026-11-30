@@ -1,15 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { LimitsNote } from "@/components/explain/LimitsNote";
+import { track, withShareUtm } from "@/lib/analytics/events";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { decodeAnswers, encodeAnswers } from "@/lib/scoring/answers";
+import { answersParam, decodeAnswers, resultHash } from "@/lib/scoring/answers";
 import { scoreTest } from "@/lib/scoring/score";
 import { MatchBlock, type ResultCardRef } from "./MatchBlock";
 import { ResultBars } from "./ResultBars";
+
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
 
 type Props = {
   schoolId: string;
@@ -22,20 +28,20 @@ type Props = {
 };
 
 /**
- * 결과 링크(`?a=`)의 답으로 결과를 다시 계산해 보여준다. 같은 링크면 누가 열어도 같은 결과와 설명이 나온다.
+ * 결과 링크(`#a=`)의 답으로 결과를 다시 계산해 보여준다. 같은 링크면 누가 열어도 같은 결과와 설명이 나온다.
  * 답이 없거나 잘못된 링크면 fallback(계열 소개)을 보여준다.
  */
 export function ResultView({ schoolId, test, schools, philosophers, cards, fallback }: Props) {
   const router = useRouter();
-  const params = useSearchParams();
-  const answers = useMemo(() => decodeAnswers(test, params.get("a")), [test, params]);
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  const answers = useMemo(() => decodeAnswers(test, answersParam(hash)), [test, hash]);
   const result = useMemo(() => (answers ? scoreTest(test, schools, cards, answers) : null), [answers, test, schools, cards]);
   const [copied, setCopied] = useState(false);
 
   // 주소의 계열과 계산한 1위가 다르면(주소를 손으로 고친 경우) 맞는 결과 주소로 옮긴다.
   useEffect(() => {
     if (answers && result && result.top !== schoolId) {
-      router.replace(`/result/${result.top}/?a=${encodeAnswers(test, answers)}`);
+      router.replace(`/result/${result.top}/${resultHash(test, answers)}`);
     }
   }, [answers, result, schoolId, router, test]);
 
@@ -73,7 +79,8 @@ export function ResultView({ schoolId, test, schools, philosophers, cards, fallb
           <button
             type="button"
             onClick={async () => {
-              await navigator.clipboard.writeText(window.location.href);
+              await navigator.clipboard.writeText(withShareUtm(window.location.href));
+              track("share", { method: "link_copy", school: result.top });
               setCopied(true);
             }}
             className="rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface"
