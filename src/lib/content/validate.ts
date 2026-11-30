@@ -115,18 +115,34 @@ export function validateContent(c: Content): ValidationResult {
     }
   }
 
-  // 계열별 최대 점수 균형(문항 10개가 다 모였을 때만): 8~10점
-  const max = maxPointsBySchool(c);
-  if (c.test.questions.length >= 10) {
+  // 계열별 최대 점수 균형: 어느 계열도 평균의 ±15%를 벗어나지 않게 한다.
+  // 한 계열만 고를 기회가 많으면, 사람의 성향이 아니라 문항 설계가 결과를 정하게 된다.
+  const balance = testBalance(c);
+  if (c.test.questions.length >= TEST_QUESTION_TARGET) {
     for (const s of c.schools) {
-      const m = max[s.id] ?? 0;
-      if (m < 8 || m > 10) errors.push(`테스트 균형: ${s.name} 최대 ${m}점 (8~10점이어야 함)`);
+      const m = balance.max[s.id] ?? 0;
+      if (m < balance.low || m > balance.high) {
+        errors.push(
+          `테스트 균형: ${s.name} 최대 ${m}점 (평균 ${balance.mean.toFixed(1)}점의 ±15%인 ${balance.low}~${balance.high}점이어야 함)`,
+        );
+      }
     }
   } else {
-    warnings.push(`테스트 문항 ${c.test.questions.length}/10개`);
+    warnings.push(`테스트 문항 ${c.test.questions.length}/${TEST_QUESTION_TARGET}개`);
   }
 
   return { errors, warnings };
+}
+
+/** 성향 테스트 문항 수 목표(사용자 결정 2026-11-30: 10 → 25, 변별력). */
+export const TEST_QUESTION_TARGET = 25;
+
+/** 계열별 최대 점수와 허용 범위(평균의 ±15%, 정수로 내림·올림). */
+export function testBalance(c: Content) {
+  const max = maxPointsBySchool(c);
+  const values = c.schools.map((s) => max[s.id] ?? 0);
+  const mean = values.reduce((a, b) => a + b, 0) / Math.max(values.length, 1);
+  return { max, mean, low: Math.floor(mean * 0.85), high: Math.ceil(mean * 1.15) };
 }
 
 /** 계열마다, 문항별로 그 계열 점수가 가장 높은 선택지를 고를 때의 합. */

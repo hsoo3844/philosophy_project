@@ -36,3 +36,20 @@ describe("카드 검사", () => {
     expect(charCount("내 것이 아닌 일")).toBe(9);
   });
 });
+
+describe("테스트 균형 검사", () => {
+  it("한 계열만 고를 기회가 많으면 오류", () => {
+    // 모든 문항의 첫 선택지를 스토아 +2로 바꾼다 → 스토아 최대 점수가 평균보다 크게 높아진다.
+    const skewed = {
+      ...content,
+      test: {
+        questions: content.test.questions.map((q) => ({
+          ...q,
+          options: q.options.map((o, i) => (i === 0 ? { ...o, scores: { stoic: 2 as const } } : o)),
+        })),
+      },
+    };
+    const { errors } = validateContent(skewed);
+    expect(errors.some((e) => e.startsWith("테스트 균형: 스토아"))).toBe(true);
+  });
+});
