@@ -1,0 +1,29 @@
+{
+  "id": "relation-alone-schopenhauer",
+  "question": "relation-alone",
+  "axis": "complete-alone",
+  "philosopher": "schopenhauer",
+  "copyright": "expired",
+  "axisReason": "사람은 혼자 있을 때만 온전히 자기 자신일 수 있다고 보기 때문에, 혼자서도 온전하다고 본다.",
+  "hook": "혼자일 때만 자유롭다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "고독",
+    "자유",
+    "염세"
+  ],
+  "background": "어머니 요한나는 바이마르에서 살롱을 연 인기 작가였다. 둘은 크게 다툰 뒤 24년 동안 서로 만나지 않았다. 말년에는 프랑크푸르트에서 푸들과 함께 매일 같은 시간에 산책하며 홀로 살았다.",
+  "explanation": "쇼펜하우어는 사람들과 어울릴 때마다 우리가 조금씩 자기를 깎아 남에게 맞춘다고 봤다. 그래서 누구나 혼자 있을 때만 온전히 자기 자신일 수 있다. 고독을 사랑하지 않는 사람은 자유도 사랑하지 않는 셈이다. 그는 혼자 있는 시간을 견디지 못하고 사람을 찾는 것은 안이 비어 있기 때문이라고까지 말했다. 스스로 생각하고 즐길 거리를 가진 사람에게 혼자는 결핍이 아니라 넉넉함이다.",
+  "limits": "쇼펜하우어는 사람을 아예 끊으라기보다, 적당한 거리를 두라고 했다. 서로 너무 가까우면 가시에 찔리는 고슴도치 비유가 그 균형을 말한다.",
+  "source": {
+    "book": "소품과 부록 1권, 「삶의 지혜를 위한 아포리즘」",
+    "location": "5장 9번"
+  },
+  "excerpt": {
+    "ko": "누구나 혼자 있는 동안에만 온전히 자기 자신일 수 있다.",
+    "original": "Ganz er selbst sein darf Jeder nur so lange er allein ist",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

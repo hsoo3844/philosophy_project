@@ -1,0 +1,29 @@
+{
+  "id": "relation-love-schopenhauer",
+  "question": "relation-love",
+  "axis": "love-as-drive",
+  "philosopher": "schopenhauer",
+  "copyright": "expired",
+  "axisReason": "사랑을 개인이 아니라 종족을 이어 가려는 의지가 쓰는 힘으로 보기 때문에, 사랑을 나를 휘두르는 충동으로 본다.",
+  "hook": "사랑은 종족이 꾸민 일이다",
+  "quoteType": "interpretation",
+  "tags": [
+    "욕망",
+    "의지",
+    "연애"
+  ],
+  "background": "평생 결혼하지 않았다. 베를린에서 가수 카롤리네 메돈과 오래 사귀었지만 결혼으로 이어지지 않았고, 다른 연애들도 오래가지 않았다.",
+  "explanation": "쇼펜하우어는 사랑에 빠진 사람이 자기 행복을 위해 고른다고 믿지만, 실은 다음 세대를 만들려는 '종족의 의지'가 그를 움직인다고 봤다. 그래서 사랑은 이성을 압도하고, 사람을 기꺼이 손해 보게 만든다. 연애에 쏟는 진지함이 우스울 만큼 큰 이유도 여기 있다. 걸린 것이 내 기분이 아니라 다음 세대의 구성이기 때문이다. 사랑은 내가 다루는 능력이 아니라, 나를 쓰고 지나가는 힘이다.",
+  "limits": "쇼펜하우어의 설명은 진화생물학보다 앞서 비슷한 직관을 보였지만, 그의 '종족 의지'는 과학 이론이 아니라 형이상학이다. 여성에 대한 그의 편견도 이 장에 짙게 배어 있다.",
+  "source": {
+    "book": "의지와 표상으로서의 세계",
+    "location": "2권 44장 「성애의 형이상학」"
+  },
+  "excerpt": {
+    "ko": "사랑에서 결정되는 것은 다름 아닌 다음 세대의 구성이다.",
+    "original": "Was durch sie entschieden wird, ist nichts Geringeres, als die Zusammensetzung der nächsten Generation",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

@@ -91,7 +91,7 @@
             "community": 1,
             "epicurean": 1
           },
-          "echo": null
+          "echo": "relation-alone-aristotle"
         },
         {
           "id": "t3b",
@@ -99,7 +99,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null
+          "echo": "relation-alone-buddha"
         },
         {
           "id": "t3c",
@@ -108,7 +108,7 @@
             "pessimist": 1,
             "taoist": 1
           },
-          "echo": null
+          "echo": "relation-alone-schopenhauer"
         },
         {
           "id": "t3d",
