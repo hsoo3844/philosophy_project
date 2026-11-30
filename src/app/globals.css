@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 /* 디자인 토큰. 색은 여기서만 정하고 컴포넌트는 토큰 이름(bg-surface, text-muted …)으로 쓴다.
-   기기 설정과 상관없이 항상 밝은 테마(사용자 결정 2026-11-30). 다크 모드를 다시 넣으려면 아래에 media 블록을 추가한다. */
+   테마(사용자 결정 2026-11-30): 기본은 기기 설정을 따르고, 머리글의 선택기로 밝게/어둡게를 고정할 수 있다.
+   선택은 <html data-theme="light|dark">로 들어온다(src/lib/theme.ts). 없으면 기기 설정.
+   어두운 테마는 '너무 어둡다'는 의견에 따라 배경을 아주 검게 하지 않는다. */
 :root {
   color-scheme: light;
   --bg: #f6f6f3;
@@ -13,6 +15,35 @@
   --accent-soft: #e8ebfa;
   --draft: #9a5b00;
   --draft-soft: #fbf0dc;
+}
+
+/* 아래 두 블록은 같은 값이다: 직접 '어둡게'를 골랐을 때 / '시스템'이고 기기가 다크 모드일 때. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1c1d21;
+  --surface: #25272c;
+  --ink: #ececee;
+  --muted: #a8aab2;
+  --line: #373940;
+  --accent: #a3adff;
+  --accent-soft: #2e3458;
+  --draft: #f0b35a;
+  --draft-soft: #3a2f1f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1c1d21;
+    --surface: #25272c;
+    --ink: #ececee;
+    --muted: #a8aab2;
+    --line: #373940;
+    --accent: #a3adff;
+    --accent-soft: #2e3458;
+    --draft: #f0b35a;
+    --draft-soft: #3a2f1f;
+  }
 }
 
 @theme inline {
