@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
-/* 디자인 토큰. 색은 여기서만 정하고 컴포넌트는 토큰 이름(bg-surface, text-muted …)으로 쓴다. */
+/* 디자인 토큰. 색은 여기서만 정하고 컴포넌트는 토큰 이름(bg-surface, text-muted …)으로 쓴다.
+   기기 설정과 상관없이 항상 밝은 테마(사용자 결정 2026-11-30). 다크 모드를 다시 넣으려면 아래에 media 블록을 추가한다. */
 :root {
+  color-scheme: light;
   --bg: #f6f6f3;
   --surface: #ffffff;
   --ink: #1d1e22;
@@ -11,20 +13,6 @@
   --accent-soft: #e8ebfa;
   --draft: #9a5b00;
   --draft-soft: #fbf0dc;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121316;
-    --surface: #1b1c20;
-    --ink: #ececee;
-    --muted: #a3a5ad;
-    --line: #2d2f35;
-    --accent: #9ea9ff;
-    --accent-soft: #252a4a;
-    --draft: #f0b35a;
-    --draft-soft: #33281a;
-  }
 }
 
 @theme inline {
