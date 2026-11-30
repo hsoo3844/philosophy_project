@@ -21,7 +21,7 @@ M8 완료 기준. 모두 체크되면 공개한다. (담당) 표시가 없으면
 - [ ] 카드 28장 `approved` (`npm run check:content`의 "검수 통과 28/28")
 - [ ] 테스트 10문항, 계열별 최대 점수 균형 검산
 - [ ] 카뮈 저작권 확인 결과 반영(`copyright` 값)
-- [ ] 공감 버튼 문구 확정 (사용자) → `src/components/card/EmpathyButtons.tsx`의 `EMPATHY_LABELS`
+- [x] 공감 버튼 문구 확정: "나랑 비슷해 / 나랑 달라"(11/30)
 
 ## 정책
 - [ ] 개인정보처리방침(`/privacy`) 검토 (사용자). 시행일 `src/lib/site.ts`의 `PRIVACY_EFFECTIVE_DATE`
