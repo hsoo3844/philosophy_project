@@ -1,0 +1,14 @@
+[
+  { "id": "schopenhauer", "name": "쇼펜하우어", "years": "1788–1860", "school": "pessimist", "copyright": "expired", "intro": "삶은 욕망과 권태 사이를 오가는 고통이라고 본 독일 철학자" },
+  { "id": "aristotle", "name": "아리스토텔레스", "years": "BC 384–322", "school": "community", "copyright": "expired", "intro": "좋은 삶을 덕과 우정, 공동체 속의 활동으로 설명한 고대 그리스 철학자" },
+  { "id": "epicurus", "name": "에피쿠로스", "years": "BC 341–270", "school": "epicurean", "copyright": "expired", "intro": "고통 없는 몸과 불안 없는 마음을 행복으로 본 고대 그리스 철학자" },
+  { "id": "buddha", "name": "붓다", "years": "BC 5세기경", "school": "buddhist", "copyright": "expired", "intro": "괴로움의 원인을 집착에서 찾고 그 소멸의 길을 가르친 사상가" },
+  { "id": "nietzsche", "name": "니체", "years": "1844–1900", "school": "existential", "copyright": "expired", "intro": "주어진 가치를 의심하고 스스로 가치를 만드는 삶을 말한 독일 철학자" },
+  { "id": "zhuangzi", "name": "장자", "years": "BC 4세기경", "school": "taoist", "copyright": "expired", "intro": "쓸모와 기준에서 벗어나 자유롭게 노니는 삶을 말한 중국 도가 사상가" },
+  { "id": "epictetus", "name": "에픽테토스", "years": "약 50–135", "school": "stoic", "copyright": "expired", "intro": "노예 출신으로, 나에게 달린 것과 달리지 않은 것을 구분하라고 가르친 스토아 철학자" },
+  { "id": "marx", "name": "마르크스", "years": "1818–1883", "school": "community", "copyright": "expired", "intro": "노동이 인간을 실현하기도 소외시키기도 한다고 본 독일 사상가" },
+  { "id": "mill", "name": "밀", "years": "1806–1873", "school": "community", "copyright": "expired", "intro": "개인의 자유와 개별성이 사회 전체에도 이롭다고 본 영국 철학자" },
+  { "id": "kierkegaard", "name": "키르케고르", "years": "1813–1855", "school": "existential", "copyright": "expired", "intro": "불안을 자유 앞에서 느끼는 현기증으로 본 덴마크 철학자" },
+  { "id": "camus", "name": "카뮈", "years": "1913–1960", "school": "existential", "copyright": "check", "intro": "의미 없는 세계에 반항하며 사는 삶을 말한 프랑스 작가·사상가" },
+  { "id": "fromm", "name": "프롬", "years": "1900–1980", "school": "community", "copyright": "protected", "intro": "사랑을 배우고 연습해야 하는 기술로 본 독일 출신 사회심리학자" }
+]

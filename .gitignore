@@ -1,5 +1,12 @@
 .claude/worktrees/
 .DS_Store
 node_modules/
-.next/
 .env*
+
+# next.js
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.vercel

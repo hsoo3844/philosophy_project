@@ -1,0 +1,102 @@
+[
+  {
+    "id": "work",
+    "name": "일·진로",
+    "questions": [
+      {
+        "id": "work-meaning",
+        "title": "일은 나를 실현하는 것일까, 먹고살기 위한 수단일 뿐일까?",
+        "divide": "일을 삶의 중심에 두느냐, 바깥에 두느냐에서 갈린다.",
+        "axes": [
+          { "id": "self-realization", "name": "일은 자기실현", "philosophers": ["marx"] },
+          { "id": "life-outside-work", "name": "일 밖에서 삶을 찾아라", "philosophers": ["zhuangzi", "epicurus"] }
+        ]
+      },
+      {
+        "id": "work-success",
+        "title": "남들이 말하는 성공을 따라가야 할까?",
+        "divide": "좋은 삶의 기준을 내 안에서 찾느냐, 함께 사는 사람들 속에서 찾느냐에서 갈린다.",
+        "axes": [
+          { "id": "own-standard", "name": "나만의 기준", "philosophers": ["nietzsche", "mill"] },
+          { "id": "excellence-in-community", "name": "공동체 속의 탁월성", "philosophers": ["aristotle"] }
+        ]
+      },
+      {
+        "id": "work-rest",
+        "title": "아무것도 안 하고 쉬는 것도 가치가 있을까?",
+        "divide": "쉼 자체에 가치가 있느냐, 쉼도 또 다른 괴로움이 되느냐에서 갈린다.",
+        "axes": [
+          { "id": "rest-as-end", "name": "쉬는 것이 목적", "philosophers": ["aristotle", "zhuangzi"] },
+          { "id": "boredom", "name": "쉬기만 하면 권태라는 또 다른 고통", "philosophers": ["schopenhauer"] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "relation",
+    "name": "관계",
+    "questions": [
+      {
+        "id": "relation-alone",
+        "title": "타인 없이도 행복할 수 있을까?",
+        "divide": "행복에 다른 사람이 꼭 필요하냐, 혼자서도 충분하냐에서 갈린다.",
+        "axes": [
+          { "id": "relation-core", "name": "관계가 행복의 핵심", "philosophers": ["aristotle", "epicurus"] },
+          { "id": "complete-alone", "name": "혼자서도 온전하다", "philosophers": ["schopenhauer", "buddha"] }
+        ]
+      },
+      {
+        "id": "relation-love",
+        "title": "사랑은 빠지는 것일까, 배워야 하는 것일까?",
+        "divide": "사랑을 내가 다룰 수 있는 능력으로 보느냐, 나를 휘두르는 힘으로 보느냐에서 갈린다.",
+        "axes": [
+          { "id": "love-as-art", "name": "사랑은 기술", "philosophers": ["fromm"] },
+          { "id": "love-as-drive", "name": "사랑은 충동·집착", "philosophers": ["schopenhauer", "buddha"] }
+        ]
+      },
+      {
+        "id": "relation-gaze",
+        "title": "남의 시선에서 자유로울 수 있을까?",
+        "divide": "남의 평가를 신경 쓰지 않아도 되는 것으로 보느냐, 나를 돌아보게 하는 것으로 보느냐에서 갈린다.",
+        "axes": [
+          { "id": "reputation-not-mine", "name": "평판은 내 것이 아니다", "philosophers": ["epictetus", "schopenhauer"] },
+          { "id": "gaze-as-growth", "name": "남의 시선은 성장의 신호", "philosophers": ["aristotle"] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anxiety",
+    "name": "불안·마음",
+    "questions": [
+      {
+        "id": "anxiety-anxiety",
+        "title": "불안은 없애야 할 것일까?",
+        "divide": "불안을 없애야 할 문제로 보느냐, 귀 기울일 신호로 보느냐에서 갈린다.",
+        "axes": [
+          { "id": "calm", "name": "불안 없는 평정", "philosophers": ["epicurus", "buddha"] },
+          { "id": "anxiety-as-freedom", "name": "불안은 자유의 신호", "philosophers": ["kierkegaard"] }
+        ]
+      },
+      {
+        "id": "anxiety-control",
+        "title": "내 뜻대로 안 되는 일 앞에서 어떻게 해야 할까?",
+        "divide": "받아들이는 방식이 나누기냐, 사랑하기냐, 맡기기냐에서 갈린다.",
+        "axes": [
+          { "id": "divide-and-accept", "name": "나눠서 받아들여라", "philosophers": ["epictetus"] },
+          { "id": "amor-fati", "name": "운명을 사랑하라", "philosophers": ["nietzsche"] },
+          { "id": "go-with-flow", "name": "흐름에 맡겨라", "philosophers": ["zhuangzi"] }
+        ]
+      },
+      {
+        "id": "anxiety-meaning",
+        "title": "삶에 정해진 의미가 없다면?",
+        "divide": "의미 없음을 받아들이느냐, 그 위에 의미를 직접 세우느냐에서 갈린다.",
+        "axes": [
+          { "id": "accept-meaninglessness", "name": "의미 없음을 인정", "philosophers": ["schopenhauer"] },
+          { "id": "make-meaning", "name": "의미를 직접 만든다", "philosophers": ["camus", "nietzsche"] }
+        ]
+      }
+    ]
+  }
+]

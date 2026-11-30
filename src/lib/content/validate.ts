@@ -1,0 +1,142 @@
+import { LIMITS, type Content } from "./schema";
+
+export type ValidationResult = { errors: string[]; warnings: string[] };
+
+/** 글자 수(한글 한 글자 = 1, 이모지·결합 문자도 1). */
+export const charCount = (s: string) => [...s].length;
+
+function duplicates(ids: string[]) {
+  return ids.filter((x, i) => ids.indexOf(x) !== i);
+}
+
+/**
+ * 스키마로는 못 잡는 것을 검사한다: 서로 가리키는 id가 실제로 있는지, 글자 수, 테스트 점수 균형.
+ * errors가 하나라도 있으면 빌드·검사를 실패시킨다. warnings는 진행 상황 안내다.
+ */
+export function validateContent(c: Content): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  const schoolIds = new Set(c.schools.map((s) => s.id));
+  const philosopherById = new Map(c.philosophers.map((p) => [p.id, p]));
+  const questions = c.topics.flatMap((t) => t.questions);
+  const questionById = new Map(questions.map((q) => [q.id, q]));
+  const cardIds = new Set(c.cards.map((card) => card.id));
+
+  for (const [label, ids] of [
+    ["계열", c.schools.map((s) => s.id)],
+    ["철학자", c.philosophers.map((p) => p.id)],
+    ["대주제", c.topics.map((t) => t.id)],
+    ["쟁점", questions.map((q) => q.id)],
+    ["카드", c.cards.map((card) => card.id)],
+    ["테스트 문항", c.test.questions.map((q) => q.id)],
+    ["테스트 선택지", c.test.questions.flatMap((q) => q.options.map((o) => o.id))],
+  ] as const) {
+    for (const d of duplicates([...ids])) errors.push(`${label} id 중복: ${d}`);
+  }
+
+  // 계열 ↔ 철학자
+  for (const s of c.schools) {
+    for (const pid of s.philosophers) {
+      const p = philosopherById.get(pid);
+      if (!p) errors.push(`계열 ${s.id}: 없는 철학자 ${pid}`);
+      else if (p.school !== s.id) errors.push(`계열 ${s.id}: ${pid}의 school은 ${p.school}`);
+    }
+  }
+  for (const p of c.philosophers) {
+    if (!schoolIds.has(p.school)) errors.push(`철학자 ${p.id}: 없는 계열 ${p.school}`);
+    else if (!c.schools.find((s) => s.id === p.school)!.philosophers.includes(p.id)) {
+      errors.push(`철학자 ${p.id}: 계열 ${p.school}의 philosophers 목록에 없음`);
+    }
+  }
+
+  // 관점 축의 철학자
+  for (const q of questions) {
+    for (const axis of q.axes) {
+      for (const pid of axis.philosophers) {
+        if (!philosopherById.has(pid)) errors.push(`쟁점 ${q.id}/${axis.id}: 없는 철학자 ${pid}`);
+      }
+    }
+  }
+
+  // 카드
+  for (const card of c.cards) {
+    const where = `카드 ${card.id}`;
+    const q = questionById.get(card.question);
+    if (!q) {
+      errors.push(`${where}: 없는 쟁점 ${card.question}`);
+    } else {
+      const axis = q.axes.find((a) => a.id === card.axis);
+      if (!axis) errors.push(`${where}: 쟁점 ${q.id}에 없는 관점 축 ${card.axis}`);
+      else if (!axis.philosophers.includes(card.philosopher)) {
+        errors.push(`${where}: 관점 축 ${axis.id}에 없는 철학자 ${card.philosopher}`);
+      }
+    }
+    const p = philosopherById.get(card.philosopher);
+    if (!p) errors.push(`${where}: 없는 철학자 ${card.philosopher}`);
+    else if (p.copyright !== card.copyright) {
+      warnings.push(`${where}: 저작권 구분(${card.copyright})이 철학자(${p.copyright})와 다름`);
+    }
+    if (card.id !== `${card.question}-${card.philosopher}`) {
+      errors.push(`${where}: id는 '${card.question}-${card.philosopher}' 형식이어야 함`);
+    }
+    for (const [field, value, max] of [
+      ["hook", card.hook, LIMITS.hook],
+      ["background", card.background, LIMITS.background],
+      ["explanation", card.explanation, LIMITS.explanation],
+      ["excerpt.ko", card.excerpt.ko, LIMITS.excerptKo],
+    ] as const) {
+      const n = charCount(value);
+      if (n > max) errors.push(`${where}: ${field} ${n}자 (최대 ${max}자)`);
+    }
+  }
+
+  // 진행 상황: 관점 축마다 철학자 1명 = 카드 1장
+  const expected = questions.flatMap((q) =>
+    q.axes.flatMap((a) => a.philosophers.map((pid) => `${q.id}-${pid}`)),
+  );
+  const missing = expected.filter((cid) => !cardIds.has(cid));
+  if (missing.length) warnings.push(`카드 ${expected.length - missing.length}/${expected.length}장 작성됨`);
+  const approved = c.cards.filter((card) => card.status === "approved").length;
+  warnings.push(`검수 통과 ${approved}/${expected.length}장`);
+
+  // 테스트
+  for (const tq of c.test.questions) {
+    if (!questionById.has(tq.relatedQuestion)) {
+      errors.push(`테스트 ${tq.id}: 없는 쟁점 ${tq.relatedQuestion}`);
+    }
+    for (const o of tq.options) {
+      const total = Object.values(o.scores).reduce((a, b) => a + b, 0);
+      if (total !== 2) errors.push(`테스트 ${o.id}: 점수 합 ${total} (2여야 함)`);
+      for (const sid of Object.keys(o.scores)) {
+        if (!schoolIds.has(sid)) errors.push(`테스트 ${o.id}: 없는 계열 ${sid}`);
+      }
+      if (o.echo && !cardIds.has(o.echo)) errors.push(`테스트 ${o.id}: 없는 카드 ${o.echo}`);
+    }
+  }
+
+  // 계열별 최대 점수 균형(문항 10개가 다 모였을 때만): 8~10점
+  const max = maxPointsBySchool(c);
+  if (c.test.questions.length >= 10) {
+    for (const s of c.schools) {
+      const m = max[s.id] ?? 0;
+      if (m < 8 || m > 10) errors.push(`테스트 균형: ${s.name} 최대 ${m}점 (8~10점이어야 함)`);
+    }
+  } else {
+    warnings.push(`테스트 문항 ${c.test.questions.length}/10개`);
+  }
+
+  return { errors, warnings };
+}
+
+/** 계열마다, 문항별로 그 계열 점수가 가장 높은 선택지를 고를 때의 합. */
+export function maxPointsBySchool(c: Content): Record<string, number> {
+  const result: Record<string, number> = {};
+  for (const s of c.schools) {
+    result[s.id] = c.test.questions.reduce(
+      (sum, q) => sum + Math.max(0, ...q.options.map((o) => o.scores[s.id] ?? 0)),
+      0,
+    );
+  }
+  return result;
+}

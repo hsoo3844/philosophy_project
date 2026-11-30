@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { loadContent, visibleCards } from "./load";
+import { cardSchema } from "./schema";
+import { charCount, validateContent } from "./validate";
+
+const content = loadContent();
+const sample = content.cards[0];
+
+describe("content/", () => {
+  it("현재 콘텐츠는 오류가 없다", () => {
+    expect(validateContent(content).errors).toEqual([]);
+  });
+
+  it("approved가 아닌 카드는 사이트에 나오지 않는다", () => {
+    expect(visibleCards(content).every((c) => c.status === "approved")).toBe(true);
+    expect(visibleCards({ ...content, cards: [{ ...sample, status: "draft" }] })).toEqual([]);
+  });
+});
+
+describe("카드 검사", () => {
+  it("approved인데 검수일이 없으면 스키마에서 거부", () => {
+    expect(cardSchema.safeParse({ ...sample, status: "approved", reviewedAt: null }).success).toBe(false);
+    expect(cardSchema.safeParse({ ...sample, status: "approved", reviewedAt: "2026-12-10" }).success).toBe(true);
+  });
+
+  it("글자 수 초과, 없는 관점 축, 잘못된 id를 잡는다", () => {
+    const bad = { ...sample, id: "wrong-id", axis: "amor-fati", hook: "가".repeat(26) };
+    const { errors } = validateContent({ ...content, cards: [bad] });
+    expect(errors.some((e) => e.includes("hook 26자"))).toBe(true);
+    expect(errors.some((e) => e.includes("관점 축 amor-fati에 없는 철학자 epictetus"))).toBe(true);
+    expect(errors.some((e) => e.includes("id는"))).toBe(true);
+  });
+
+  it("한글 글자 수를 1자씩 센다", () => {
+    // 띄어쓰기 포함: 내·␣·것·이·␣·아·닌·␣·일
+    expect(charCount("내 것이 아닌 일")).toBe(9);
+  });
+});

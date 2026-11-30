@@ -1,0 +1,37 @@
+{
+  "questions": [
+    {
+      "id": "t1",
+      "prompt": "일을 하지 않아도 평생 생활이 보장된다면, 나는…",
+      "relatedQuestion": "work-meaning",
+      "options": [
+        { "id": "t1a", "text": "그래도 의미 있는 일을 찾아 할 것이다", "scores": { "community": 1, "existential": 1 }, "echo": null },
+        { "id": "t1b", "text": "좋아하는 사람들과 소박하게 지낼 것이다", "scores": { "epicurean": 2 }, "echo": null },
+        { "id": "t1c", "text": "그때그때 끌리는 대로 흘러가듯 살 것이다", "scores": { "taoist": 2 }, "echo": null },
+        { "id": "t1d", "text": "결국 지루해져서 또 다른 고민이 생길 것 같다", "scores": { "pessimist": 2 }, "echo": null }
+      ]
+    },
+    {
+      "id": "t2",
+      "prompt": "중요한 결과를 기다리는 동안, 나에게 가장 가까운 생각은?",
+      "relatedQuestion": "anxiety-control",
+      "options": [
+        { "id": "t2a", "text": "결과는 내 몫이 아니다. 할 만큼 했다", "scores": { "stoic": 2 }, "echo": "anxiety-control-epictetus" },
+        { "id": "t2b", "text": "이 떨림은 내가 진지하다는 증거다", "scores": { "existential": 2 }, "echo": null },
+        { "id": "t2c", "text": "불안한 마음 자체를 가만히 지켜본다", "scores": { "buddhist": 2 }, "echo": null },
+        { "id": "t2d", "text": "기대를 줄여 두면 실망도 작다", "scores": { "pessimist": 2 }, "echo": null }
+      ]
+    },
+    {
+      "id": "t3",
+      "prompt": "가장 가까운 사람과 멀어지게 됐을 때, 나는…",
+      "relatedQuestion": "relation-alone",
+      "options": [
+        { "id": "t3a", "text": "함께한 시간이 삶의 가장 좋은 부분이었다고 생각한다", "scores": { "community": 1, "epicurean": 1 }, "echo": null },
+        { "id": "t3b", "text": "붙잡으려는 마음이 괴로움을 만든다고 본다", "scores": { "buddhist": 2 }, "echo": null },
+        { "id": "t3c", "text": "혼자인 시간이 오히려 나를 자유롭게 한다", "scores": { "pessimist": 1, "taoist": 1 }, "echo": null },
+        { "id": "t3d", "text": "그 슬픔도 내 삶의 일부로 받아들인다", "scores": { "existential": 1, "stoic": 1 }, "echo": null }
+      ]
+    }
+  ]
+}
