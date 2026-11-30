@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "같은 질문, 다른 철학자", template: "%s · 같은 질문, 다른 철학자" },
   description: "일상의 질문에 대한 철학자들의 관점을 나란히 비교합니다",
 };
@@ -24,7 +26,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
             카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.{" "}
             <Link href="/about/" className="underline underline-offset-4 hover:text-ink">
-              소개·번역 원칙·개인정보
+              소개·번역 원칙
+            </Link>{" "}
+            ·{" "}
+            <Link href="/privacy/" className="underline underline-offset-4 hover:text-ink">
+              개인정보처리방침
             </Link>
           </p>
         </footer>

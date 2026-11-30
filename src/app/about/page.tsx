@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "소개",
@@ -62,8 +63,11 @@ export default function AboutPage() {
         </p>
         <p>
           어떤 화면이 많이 읽히는지 보려고 Google Analytics를 씁니다. 쿠키로 방문 횟수와 본 화면, 테스트를 끝냈는지 같은
-          이용 기록을 모으며, 이름·연락처나 테스트 답의 내용은 보내지 않습니다. 자세한 개인정보처리방침은 공개 전에 따로
-          올립니다.
+          이용 기록을 모으며, 이름·연락처나 테스트 답의 내용은 보내지 않습니다. 자세한 내용은{" "}
+          <Link href="/privacy/" className="underline underline-offset-4">
+            개인정보처리방침
+          </Link>
+          에 있습니다.
         </p>
       </Section>
     </div>
