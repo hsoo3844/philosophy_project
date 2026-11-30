@@ -1,23 +1,52 @@
-import { loadContent } from "@/lib/content/load";
+import Link from "next/link";
+import { getContent, publishedCards } from "@/lib/content/data";
 
-// M0~M2 확인용 임시 홈: 콘텐츠가 빌드 때 읽히는지만 보여준다. 실제 화면은 M3에서 만든다.
 export default function Home() {
-  const { topics } = loadContent();
+  const content = getContent();
+  const cards = publishedCards(content);
+
   return (
-    <main className="mx-auto max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">같은 질문, 다른 철학자</h1>
-      <ul className="mt-8 space-y-6">
-        {topics.map((topic) => (
-          <li key={topic.id}>
-            <h2 className="font-semibold">{topic.name}</h2>
-            <ul className="mt-2 space-y-1 text-sm">
-              {topic.questions.map((q) => (
-                <li key={q.id}>{q.title}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <div className="space-y-12">
+      <section>
+        <h1 className="text-3xl font-semibold leading-tight [text-wrap:balance]">같은 질문, 다른 철학자</h1>
+        <p className="mt-3 max-w-prose leading-relaxed text-muted">
+          일, 관계, 불안에 대한 질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다. 모든 카드에는 근거가 된 책과
+          원문 위치가 붙어 있습니다.
+        </p>
+        <p className="mt-5">
+          <span
+            className="inline-block rounded-full border border-line px-4 py-2 text-sm text-muted"
+            aria-disabled="true"
+          >
+            사유 성향 테스트 · 준비 중
+          </span>
+        </p>
+      </section>
+
+      {content.topics.map((topic) => (
+        <section key={topic.id} aria-labelledby={`topic-${topic.id}`}>
+          <h2 id={`topic-${topic.id}`} className="text-sm font-semibold tracking-wide text-muted">
+            <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
+              {topic.name}
+            </Link>
+          </h2>
+          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+            {topic.questions.map((q) => {
+              const n = cards.filter((c) => c.question === q.id).length;
+              return (
+                <li key={q.id}>
+                  <Link href={`/q/${q.id}/`} className="flex items-baseline justify-between gap-4 px-5 py-4 hover:bg-accent-soft">
+                    <span className="leading-snug">{q.title}</span>
+                    <span className="shrink-0 text-xs text-muted tabular-nums">
+                      {n > 0 ? `카드 ${n}장` : "준비 중"}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

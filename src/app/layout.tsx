@@ -1,33 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "같은 질문, 다른 철학자",
+  title: { default: "같은 질문, 다른 철학자", template: "%s · 같은 질문, 다른 철학자" },
   description: "일상의 질문에 대한 철학자들의 관점을 나란히 비교합니다",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+      <body className="min-h-dvh antialiased">
+        <header className="border-b border-line">
+          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+            <Link href="/" className="font-semibold">
+              같은 질문, 다른 철학자
+            </Link>
+          </div>
+        </header>
+        <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
+        <footer className="border-t border-line">
+          <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
+            카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.
+          </p>
+        </footer>
       </body>
     </html>
   );

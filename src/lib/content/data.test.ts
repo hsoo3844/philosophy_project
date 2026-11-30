@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { findQuestion, publishedCards, showDrafts } from "./data";
+import { loadContent } from "./load";
+
+const content = loadContent();
+const draft = { ...content.cards[0], status: "draft" as const };
+const approved = { ...content.cards[0], id: "x", status: "approved" as const, reviewedAt: "2026-12-10" };
+
+describe("publishedCards", () => {
+  it("배포 빌드는 approved만", () => {
+    expect(publishedCards({ ...content, cards: [draft, approved] }, false).map((c) => c.id)).toEqual(["x"]);
+  });
+  it("개발·미리보기에서는 초안도 보인다", () => {
+    expect(publishedCards({ ...content, cards: [draft, approved] }, true)).toHaveLength(2);
+  });
+});
+
+describe("showDrafts", () => {
+  it("개발 서버 또는 SHOW_DRAFTS=1일 때만", () => {
+    expect(showDrafts({ NODE_ENV: "production" } as NodeJS.ProcessEnv)).toBe(false);
+    expect(showDrafts({ NODE_ENV: "development" } as NodeJS.ProcessEnv)).toBe(true);
+    expect(showDrafts({ NODE_ENV: "production", SHOW_DRAFTS: "1" } as NodeJS.ProcessEnv)).toBe(true);
+  });
+});
+
+describe("findQuestion", () => {
+  it("쟁점이 속한 대주제를 함께 찾는다", () => {
+    expect(findQuestion(content, "anxiety-control")?.topic.id).toBe("anxiety");
+    expect(findQuestion(content, "nope")).toBeUndefined();
+  });
+});
