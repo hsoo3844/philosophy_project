@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { QuoteTypeLabel, quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
@@ -49,7 +50,10 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
         </ExplainPanel>
       </div>
       <p className="mt-3 text-sm">
-        {philosopher.name} <span className="text-muted">· {philosopher.years}</span>
+        <Link href={`/philosophers/${philosopher.id}/`} className="underline decoration-line underline-offset-4 hover:text-accent">
+          {philosopher.name}
+        </Link>{" "}
+        <span className="text-muted">· {philosopher.years}</span>
       </p>
       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="키워드">
         {card.tags.map((tag) => (

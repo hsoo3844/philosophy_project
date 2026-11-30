@@ -21,7 +21,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
         <footer className="border-t border-line">
           <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
-            카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.
+            카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.{" "}
+            <Link href="/about/" className="underline underline-offset-4 hover:text-ink">
+              소개·번역 원칙·개인정보
+            </Link>
           </p>
         </footer>
       </body>

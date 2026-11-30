@@ -22,7 +22,10 @@ function Person({ p, label }: { p: Philosopher; label: string }) {
     <>
       <p className="text-xs font-semibold text-muted">{label}</p>
       <p className="mt-1 text-xl font-semibold">
-        {p.name} <span className="text-sm font-normal text-muted">· {p.years}</span>
+        <Link href={`/philosophers/${p.id}/`} className="underline decoration-line underline-offset-4 hover:text-accent">
+          {p.name}
+        </Link>{" "}
+        <span className="text-sm font-normal text-muted">· {p.years}</span>
       </p>
       <p className="mt-1 text-sm leading-relaxed">{p.intro}</p>
     </>
