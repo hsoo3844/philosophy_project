@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardSurface } from "@/components/card/CardSurface";
+import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { SortNote } from "@/components/explain/SortNote";
 import { findQuestion, getContent, philosopherById, publishedCards } from "@/lib/content/data";
 
@@ -29,7 +30,7 @@ export default async function QuestionPage({ params }: Props) {
   const cards = publishedCards(content).filter((c) => c.question === question.id);
 
   return (
-    <div>
+    <ExplainProvider>
       <p className="text-sm text-muted">
         <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
           {topic.name}
@@ -81,7 +82,7 @@ export default async function QuestionPage({ params }: Props) {
                 {axisCards.map(({ philosopher, card }) => (
                   <li key={philosopher.id}>
                     {card ? (
-                      <CardSurface card={card} philosopher={philosopher} />
+                      <CardSurface card={card} philosopher={philosopher} axis={axis} />
                     ) : (
                       <div className="rounded-xl border border-dashed border-line p-5 text-sm text-muted">
                         {philosopher.name} 카드 준비 중
@@ -94,6 +95,6 @@ export default async function QuestionPage({ params }: Props) {
           );
         })}
       </div>
-    </div>
+    </ExplainProvider>
   );
 }

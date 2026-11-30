@@ -1,0 +1,78 @@
+import { ExplainPanel } from "@/components/explain/ExplainPanel";
+import { LimitsNote } from "@/components/explain/LimitsNote";
+import { WhyButton } from "@/components/explain/WhyButton";
+import type { Axis, Card } from "@/lib/content/schema";
+
+const LANG_NAMES: Record<string, string> = {
+  grc: "고대 그리스어",
+  la: "라틴어",
+  lzh: "고전 중국어",
+  zh: "중국어",
+  pi: "팔리어",
+  sa: "산스크리트어",
+  de: "독일어",
+  fr: "프랑스어",
+  da: "덴마크어",
+  en: "영어",
+};
+
+export function langName(lang: string) {
+  return LANG_NAMES[lang] ?? lang;
+}
+
+const COPYRIGHT_NOTES: Record<Card["copyright"], string> = {
+  expired: "저작권이 끝난 원전입니다. 번역본을 옮기지 않고 원어에서 직접 옮겼습니다.",
+  protected: "저작권이 있는 저작물이라 한 문장 이내로만 인용했습니다.",
+  check: "저작권 보호 기간을 확인하고 있습니다.",
+};
+
+/** 카드 상세: 왜 이 관점인지, 배경, 풀이, 원문 발췌와 위치, 이 요약이 놓친 것. */
+export function CardDetail({ card, axis }: { card: Card; axis: Axis }) {
+  const axisPanel = `${card.id}-axis`;
+  const excerptPanel = `${card.id}-excerpt`;
+  return (
+    <div className="space-y-5">
+      <div>
+        <WhyButton panelId={axisPanel} kind="axis" card={card.id}>
+          왜 &lsquo;{axis.name}&rsquo; 쪽에 놓였나?
+        </WhyButton>
+        <ExplainPanel id={axisPanel}>{card.axisReason}</ExplainPanel>
+      </div>
+
+      <section>
+        <h4 className="text-xs font-semibold text-muted">어떤 사람이었나</h4>
+        <p className="mt-1 text-sm leading-relaxed">{card.background}</p>
+      </section>
+
+      <section>
+        <h4 className="text-xs font-semibold text-muted">무슨 말인가</h4>
+        <p className="mt-1 leading-relaxed">{card.explanation}</p>
+      </section>
+
+      <section>
+        <h4 className="text-xs font-semibold text-muted">원문</h4>
+        <figure className="mt-2">
+          <blockquote className="border-l-2 border-line pl-3 leading-relaxed">{card.excerpt.ko}</blockquote>
+          <figcaption className="mt-2 text-xs text-muted">
+            {card.source.book}, {card.source.location}
+          </figcaption>
+        </figure>
+        <div className="mt-2">
+          <WhyButton panelId={excerptPanel} kind="excerpt" card={card.id}>
+            원어로 보기 · 누가 옮겼나?
+          </WhyButton>
+          <ExplainPanel id={excerptPanel}>
+            <p lang={card.excerpt.lang} className="text-base">
+              {card.excerpt.original}
+            </p>
+            <p className="mt-2 text-xs text-muted">
+              {langName(card.excerpt.lang)} 원문. {COPYRIGHT_NOTES[card.copyright]}
+            </p>
+          </ExplainPanel>
+        </div>
+      </section>
+
+      <LimitsNote>{card.limits}</LimitsNote>
+    </div>
+  );
+}
