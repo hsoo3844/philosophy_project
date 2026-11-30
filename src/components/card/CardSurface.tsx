@@ -1,8 +1,36 @@
-import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
-import type { Card, Philosopher } from "@/lib/content/schema";
+"use client";
 
-/** 카드 표면: 후킹 문장, 철학자, 태그, 인용 수준 라벨만. 상세 내용은 M4에서 펼친다. */
-export function CardSurface({ card, philosopher }: { card: Card; philosopher: Philosopher }) {
+import { useState, useSyncExternalStore } from "react";
+import { ExplainPanel } from "@/components/explain/ExplainPanel";
+import { QuoteTypeLabel, quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
+import { WhyButton } from "@/components/explain/WhyButton";
+import { cardIdFromHash } from "@/lib/explain/state";
+import type { Axis, Card, Philosopher } from "@/lib/content/schema";
+import { CardDetail } from "./CardDetail";
+
+const QUOTE_TYPE_WHY: Record<Card["quoteType"], string> = {
+  direct: "위 문장은 원문을 그대로 옮긴 것입니다. 원문과 위치는 '자세히'에 있습니다.",
+  paraphrase: "위 문장은 원문을 짧게 풀어 쓴 것입니다. 실제 원문은 '자세히'에서 비교해 볼 수 있습니다.",
+  interpretation: "위 문장은 철학자가 직접 한 말이 아니라, 생각을 요약한 문장입니다. 근거가 된 원문은 '자세히'에 있습니다.",
+};
+
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+/**
+ * 카드 표면(후킹 문장·철학자·태그·인용 수준)과, 같은 자리에서 펼치는 상세.
+ * `#카드id` 링크로 들어오면 그 카드가 펼쳐진 채로 보인다.
+ * 카드 상세는 여러 장을 동시에 펼칠 수 있다(나란히 비교). "왜?" 설명만 하나씩 열린다.
+ */
+export function CardSurface({ card, philosopher, axis }: { card: Card; philosopher: Philosopher; axis: Axis }) {
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? cardIdFromHash(hash) === card.id;
+  const detailId = `${card.id}-detail`;
+  const quotePanel = `${card.id}-quote`;
+
   return (
     <article id={card.id} className="scroll-mt-6 rounded-xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -12,6 +40,14 @@ export function CardSurface({ card, philosopher }: { card: Card; philosopher: Ph
         )}
       </div>
       <h3 className="mt-3 text-lg font-semibold leading-snug [text-wrap:balance]">{card.hook}</h3>
+      <div className="mt-1">
+        <WhyButton panelId={quotePanel} kind="quote_type" card={card.id}>
+          이 문장은 누구의 말인가?
+        </WhyButton>
+        <ExplainPanel id={quotePanel}>
+          <strong className="font-semibold">{quoteTypeMeaning(card.quoteType)}.</strong> {QUOTE_TYPE_WHY[card.quoteType]}
+        </ExplainPanel>
+      </div>
       <p className="mt-3 text-sm">
         {philosopher.name} <span className="text-muted">· {philosopher.years}</span>
       </p>
@@ -22,6 +58,21 @@ export function CardSurface({ card, philosopher }: { card: Card; philosopher: Ph
           </li>
         ))}
       </ul>
+
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={detailId}
+        onClick={() => setToggled(!open)}
+        className="mt-4 w-full rounded-lg border border-line py-2 text-sm text-muted hover:border-accent hover:text-accent"
+      >
+        {open ? "접기" : "자세히"}
+        <span className="sr-only">: {philosopher.name} 카드</span>
+      </button>
+
+      <div id={detailId} hidden={!open} className="mt-5 border-t border-line pt-5">
+        <CardDetail card={card} axis={axis} />
+      </div>
     </article>
   );
 }
