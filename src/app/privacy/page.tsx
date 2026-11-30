@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "개인정보처리방침",
+  description: "이 사이트가 처리하는 정보와 그 이유, 거부하는 방법",
+};
+
+function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-8">
+      <h2 className="font-semibold">
+        {n}. {title}
+      </h2>
+      <div className="mt-2 space-y-2 text-sm leading-relaxed">{children}</div>
+    </section>
+  );
+}
+
+/**
+ * 개인정보처리방침. Claude 초안 → 운영자 확인(할 일 탭 '정책·고지').
+ * 수집 항목이 바뀌면(광고, 새 분석 도구 등) 이 페이지와 소개 페이지를 함께 고친다.
+ */
+export default function PrivacyPage() {
+  return (
+    <div className="max-w-prose">
+      <h1 className="text-3xl font-semibold">개인정보처리방침</h1>
+      <p className="mt-4 text-sm leading-relaxed text-muted">
+        이 사이트는 개인이 운영하는 비영리 프로젝트입니다. 회원가입이 없고, 이름·연락처·이메일처럼 누군지 알 수 있는
+        정보를 받지 않습니다. 아래는 사이트를 쓰는 동안 처리되는 정보와 그 이유입니다.
+      </p>
+
+      <Section n={1} title="처리하는 정보와 목적">
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong>이용 통계(Google Analytics 4)</strong>: 본 화면, 누른 버튼(카드 펼치기, &ldquo;왜?&rdquo; 설명 열기,
+            테스트 시작·완료, 공유, 공감), 들어온 경로, 기기·브라우저 종류, 대략적인 지역(시·도 수준). 어떤 화면이
+            도움이 되는지 보고 콘텐츠를 고치기 위해 씁니다. 테스트에서 고른 답은 주소의 &lsquo;#&rsquo; 뒤에만 담겨 통계로
+            보내지 않습니다.
+          </li>
+          <li>
+            <strong>공감 수</strong>: 카드별로 &lsquo;나랑 비슷해 / 나랑 달라&rsquo;를 누른 합계만 저장합니다. 누가
+            눌렀는지는 저장하지 않습니다. 같은 브라우저에서 두 번 세지 않도록 그 브라우저 안(localStorage)에만 표시를
+            남깁니다.
+          </li>
+          <li>
+            <strong>접속 기록</strong>: 사이트를 전송하는 Cloudflare가 보안과 장애 대응을 위해 IP 주소 등 접속 기록을
+            처리합니다. 운영자는 이 기록을 따로 모으거나 보관하지 않습니다.
+          </li>
+        </ul>
+      </Section>
+
+      <Section n={2} title="보유 기간">
+        <p>
+          Google Analytics의 이용자 단위 데이터 보존 기간은 2개월로 설정합니다. 그 뒤에는 화면별 조회 수처럼 개인을 알 수
+          없는 합계만 남습니다. 공감 수는 카드별 합계라 사이트를 운영하는 동안 보관합니다.
+        </p>
+      </Section>
+
+      <Section n={3} title="제3자 제공">
+        <p>처리한 정보를 다른 곳에 팔거나 제공하지 않습니다.</p>
+      </Section>
+
+      <Section n={4} title="처리 위탁과 국외 이전">
+        <p>사이트 운영에 아래 서비스를 씁니다. 두 회사 모두 미국에 있어, 정보가 국외로 전송됩니다.</p>
+        <div className="overflow-x-auto">
+          <table className="mt-2 w-full text-left text-xs">
+            <thead className="text-muted">
+              <tr>
+                <th className="py-1 pr-3 font-normal">받는 곳</th>
+                <th className="py-1 pr-3 font-normal">맡기는 일</th>
+                <th className="py-1 pr-3 font-normal">전송되는 정보</th>
+                <th className="py-1 font-normal">시기·방법</th>
+              </tr>
+            </thead>
+            <tbody className="align-top">
+              <tr className="border-t border-line">
+                <td className="py-2 pr-3">Google LLC(미국)</td>
+                <td className="py-2 pr-3">이용 통계 분석</td>
+                <td className="py-2 pr-3">1번의 이용 통계 항목, 쿠키 식별자</td>
+                <td className="py-2">사이트를 쓸 때 인터넷으로 전송</td>
+              </tr>
+              <tr className="border-t border-line">
+                <td className="py-2 pr-3">Cloudflare, Inc.(미국)</td>
+                <td className="py-2 pr-3">사이트 호스팅, 공감 수 저장</td>
+                <td className="py-2 pr-3">접속 기록, 공감 합계</td>
+                <td className="py-2">사이트를 쓸 때 인터넷으로 전송</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>이용 통계 전송을 원하지 않으면 아래 6번의 방법으로 거부할 수 있고, 거부해도 사이트를 그대로 쓸 수 있습니다.</p>
+      </Section>
+
+      <Section n={5} title="파기">
+        <p>보유 기간이 지나면 Google Analytics가 자동으로 지웁니다. 사이트 운영을 끝내면 공감 수 데이터베이스를 삭제합니다.</p>
+      </Section>
+
+      <Section n={6} title="쿠키와 거부 방법">
+        <p>
+          Google Analytics는 재방문을 구분하려고 쿠키(_ga 등)를 씁니다. 브라우저 설정에서 쿠키를 막거나, Google이
+          제공하는 &lsquo;Google Analytics 차단 브라우저 부가기능&rsquo;을 설치하면 통계에서 빠집니다.
+        </p>
+      </Section>
+
+      <Section n={7} title="이용자의 권리">
+        <p>
+          운영자는 누군지 알 수 있는 정보를 보관하지 않아, 특정인의 기록을 골라 열람·삭제하기 어렵습니다. 궁금한 점이나
+          요청은 아래 연락처로 보내 주시면 확인해 답하겠습니다.
+        </p>
+      </Section>
+
+      <Section n={8} title="개인정보 보호 책임자와 연락처">
+        <p>
+          책임자: 사이트 운영자(개인)
+          <br />
+          연락처: {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">{CONTACT_EMAIL}</a> : "공개 전에 적습니다"}
+        </p>
+      </Section>
+
+      <Section n={9} title="시행일과 변경">
+        <p>
+          이 방침은 {PRIVACY_EFFECTIVE_DATE}부터 적용합니다. 처리하는 정보가 바뀌면(예: 광고를 붙이는 경우) 바뀌기 전에 이
+          페이지에 먼저 알립니다.
+        </p>
+      </Section>
+    </div>
+  );
+}
