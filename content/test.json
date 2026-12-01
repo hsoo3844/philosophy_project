@@ -59,7 +59,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-kierkegaard"
         },
         {
           "id": "t2c",
@@ -67,7 +67,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-buddha"
         },
         {
           "id": "t2d",
@@ -179,7 +179,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-buddha"
         },
         {
           "id": "t5c",
@@ -718,7 +718,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-buddha"
         },
         {
           "id": "t19b",
@@ -726,7 +726,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-epicurus"
         },
         {
           "id": "t19c",
@@ -734,7 +734,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-kierkegaard"
         },
         {
           "id": "t19d",
@@ -742,7 +742,7 @@
           "scores": {
             "pessimist": 2
           },
-          "echo": null
+          "echo": "anxiety-meaning-schopenhauer"
         }
       ]
     },
@@ -757,7 +757,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": null
+          "echo": "anxiety-control-epictetus"
         },
         {
           "id": "t20b",
@@ -765,7 +765,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-meaning-nietzsche"
         },
         {
           "id": "t20c",
@@ -773,7 +773,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null
+          "echo": "anxiety-control-zhuangzi"
         },
         {
           "id": "t20d",
@@ -796,7 +796,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": null
+          "echo": "anxiety-control-epictetus"
         },
         {
           "id": "t21b",
@@ -804,7 +804,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-control-nietzsche"
         },
         {
           "id": "t21c",
@@ -812,7 +812,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null
+          "echo": "anxiety-control-zhuangzi"
         },
         {
           "id": "t21d",
@@ -835,7 +835,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-meaning-nietzsche"
         },
         {
           "id": "t22b",
@@ -843,7 +843,7 @@
           "scores": {
             "pessimist": 2
           },
-          "echo": null
+          "echo": "anxiety-meaning-schopenhauer"
         },
         {
           "id": "t22c",
@@ -874,7 +874,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-meaning-camus"
         },
         {
           "id": "t23b",
@@ -929,7 +929,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "anxiety-meaning-nietzsche"
         },
         {
           "id": "t24d",
@@ -952,7 +952,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": null
+          "echo": "anxiety-control-epictetus"
         },
         {
           "id": "t25b",
@@ -960,7 +960,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-epicurus"
         },
         {
           "id": "t25c",
@@ -968,7 +968,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null
+          "echo": "anxiety-control-zhuangzi"
         },
         {
           "id": "t25d",

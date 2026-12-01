@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-meaning-nietzsche",
+  "question": "anxiety-meaning",
+  "axis": "make-meaning",
+  "philosopher": "nietzsche",
+  "copyright": "expired",
+  "axisReason": "정해진 의미가 사라진 자리에 스스로 '왜'를 세우라고 하기 때문에, 의미를 만드는 쪽에 선다.",
+  "hook": "왜 사는지 알면 견딘다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "의미",
+    "니힐리즘",
+    "가치"
+  ],
+  "background": "목사의 아들로 태어나 어릴 때 '꼬마 목사'라고 불릴 만큼 신앙심이 깊었다. 그런 그가 훗날 '신은 죽었다'는 말로 가장 유명한 철학자가 됐다.",
+  "explanation": "니체가 말한 '신은 죽었다'는 신앙 고백이 아니라 시대 진단이다. 사람들이 삶의 의미를 기대던 큰 근거가 무너졌다는 것이다. 그러면 남는 것은 '아무 의미도 없다'는 허무, 니힐리즘이다. 니체는 여기서 멈추지 않는다. 의미가 밖에서 주어지지 않는다면, 스스로 '왜'를 세우면 된다. 그는 삶의 '왜'를 가진 사람은 거의 어떤 '어떻게'도 견딘다고 했다. 막막함을 견디는 힘은 정답이 아니라 내가 세운 이유에서 나온다.",
+  "limits": "니체의 '왜'는 남이 준 목표나 성공 공식이 아니라 스스로 세우고 책임지는 가치다. 고통을 견디라는 말을 고통을 미화하라는 말로 읽으면 안 된다.",
+  "source": {
+    "book": "우상의 황혼",
+    "location": "「잠언과 화살」 12번"
+  },
+  "excerpt": {
+    "ko": "삶의 '왜'를 가진 사람은 거의 모든 '어떻게'를 견딘다.",
+    "original": "Hat man sein warum? des Lebens, so verträgt man sich fast mit jedem wie?",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
