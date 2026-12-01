@@ -4,7 +4,8 @@ import { cardSchema } from "./schema";
 import { charCount, validateContent } from "./validate";
 
 const content = loadContent();
-const sample = content.cards[0];
+// 카드가 늘어도 같은 카드로 시험하도록 id로 고른다(아래 '없는 관점 축' 검사가 에픽테토스 카드를 전제한다).
+const sample = content.cards.find((c) => c.id === "anxiety-control-epictetus")!;
 
 describe("content/", () => {
   it("현재 콘텐츠는 오류가 없다", () => {

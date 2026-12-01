@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-anxiety-kierkegaard",
+  "question": "anxiety-anxiety",
+  "axis": "anxiety-as-freedom",
+  "philosopher": "kierkegaard",
+  "copyright": "expired",
+  "axisReason": "불안을 내가 선택할 수 있다는 가능성 앞에서 느끼는 감정으로 보기 때문에, 불안을 자유의 신호로 본다.",
+  "hook": "불안은 자유의 현기증",
+  "quoteType": "direct",
+  "tags": [
+    "불안",
+    "자유",
+    "선택"
+  ],
+  "background": "코펜하겐의 부유한 상인 집안에서 태어났다. 사랑하던 레기네 올센과 약혼했다가 스스로 파혼했고, 평생 그 결정을 곱씹었다. 대부분의 책을 여러 가명으로 냈다.",
+  "explanation": "높은 절벽 끝에서 아래를 내려다보면 현기증이 난다. 떨어질까 무서워서이기도 하지만, 뛰어내릴 수도 있다는 가능성이 나에게 있기 때문이기도 하다. 키르케고르는 불안이 바로 이런 감정이라고 했다. 무엇이든 될 수 있고 무엇이든 고를 수 있다는 자유 앞에서 생기는 현기증. 그러니 불안은 없애야 할 고장이 아니라, 내가 내 삶을 선택해야 하는 존재라는 신호다. 그는 불안을 바르게 배운 사람은 가장 중요한 것을 배운 것이라고 했다.",
+  "limits": "키르케고르의 불안은 죄와 신앙이라는 기독교적 물음과 묶여 있다. 진료가 필요한 불안장애와 같은 것으로 보면 안 된다.",
+  "source": {
+    "book": "불안의 개념",
+    "location": "1장 5절"
+  },
+  "excerpt": {
+    "ko": "불안은 자유의 현기증이다.",
+    "original": "Angest er Frihedens Svimlen",
+    "lang": "da"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
