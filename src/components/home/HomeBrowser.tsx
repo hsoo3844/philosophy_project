@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { QuestionModal } from "@/components/question/QuestionModal";
+import { useSessionState } from "@/lib/home-view";
 
 export type BrowserTopic = {
   id: string;
@@ -44,10 +45,11 @@ export function HomeBrowser({
   people: BrowserPerson[];
   schools: { id: string; name: string }[];
 }) {
-  const [topic, setTopic] = useState(ALL);
+  // 보기 방식·카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
+  const [topic, setTopic] = useSessionState("home-topic", ALL, [ALL, ...topics.map((t) => t.id)]);
   const [active, setActive] = useState(0);
   // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록
-  const [view, setView] = useState<"cards" | "list" | "people">("cards");
+  const [view, setView] = useSessionState("home-view", "cards", ["cards", "list", "people"] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const shown = topic === ALL ? items : items.filter((i) => i.topic === topic);
