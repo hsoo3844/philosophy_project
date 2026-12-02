@@ -44,14 +44,29 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
     <div className="space-y-10">
       <section aria-labelledby="top-person">
         <p className="text-sm text-muted">{me}과 가장 닮은 철학자</p>
-        <h1 id="top-person" className="mt-1 text-3xl font-semibold">
+        <h2 id="top-person" className="mt-1 text-3xl font-semibold">
           <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
             {top.name}
           </Link>{" "}
           <span className="text-lg font-normal tabular-nums text-accent">닮음 {ranking[0].similarity}%</span>
-        </h1>
-        <p className="mt-1 text-sm text-muted">{top.years}</p>
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          {top.years} · {schoolName.get(top.school)} 계열
+        </p>
         <p className="mt-3 leading-relaxed">{top.intro}</p>
+        <div className="mt-4">
+          <p className="text-xs font-semibold text-muted">{josa(top.name, "이")} 남긴 생각</p>
+          <ul className="mt-1.5 space-y-1">
+            {top.ideas.map((idea) => (
+              <li key={idea} className="flex gap-2 leading-relaxed">
+                <span aria-hidden className="text-accent">
+                  “
+                </span>
+                {idea}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="mt-6 rounded-xl border border-line bg-surface p-5">
           <p className="text-sm leading-relaxed">
