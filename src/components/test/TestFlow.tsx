@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ExplainProvider } from "@/components/explain/ExplainContext";
 import type { Card, School, Test } from "@/lib/content/schema";
 import { track } from "@/lib/analytics/events";
-import { decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
+import { cleanNickname, decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
 import { scoreTest, type Answers } from "@/lib/scoring/score";
 import { QuestionStep } from "./QuestionStep";
+import { TestIntro } from "./TestIntro";
 
 type Props = {
   test: Test;
@@ -14,48 +16,58 @@ type Props = {
   cardRefs: Pick<Card, "id" | "philosopher">[];
 };
 
-/** 진행 중인 답을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
-const PROGRESS_KEY = "test-progress:v1";
+/** 진행 중인 답·닉네임을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
+const PROGRESS_KEY = "test-progress:v2";
 
-function readProgress(test: Test): { answers: Answers; step: number } | null {
+type Progress = { answers: Answers; step: number; nickname: string };
+
+function readProgress(test: Test): Progress | null {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) ?? "null") as { a?: string; step?: number } | null;
-    const answers = decodeAnswers(test, saved?.a);
-    if (!answers) return null;
+    const saved = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) ?? "null") as
+      | { a?: string; step?: number; n?: string }
+      | null;
+    const nickname = cleanNickname(saved?.n);
+    if (!nickname) return null;
+    const answers = decodeAnswers(test, saved?.a) ?? {};
     const step = Math.min(Math.max(0, Number(saved?.step) || 0), test.questions.length - 1);
-    return { answers, step };
+    return { answers, step, nickname };
   } catch {
     return null;
   }
 }
 
-/** 성향 테스트. 마지막 문항을 마치면 답을 담은 결과 링크로 이동한다. 답은 서버로 보내지 않는다. */
+/**
+ * 성향 테스트: 시작 화면(닉네임·동의) → 문항 → 결과 링크.
+ * 답과 닉네임은 서버로 보내지 않고 결과 링크의 '#' 뒤에만 담는다.
+ */
 export function TestFlow({ test, schools, cardRefs }: Props) {
   const router = useRouter();
+  const [nickname, setNickname] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const question = test.questions[step];
   const last = step === test.questions.length - 1;
   const chosen = answers[question.id];
 
-  // 저장된 진행 상황 복원. sessionStorage는 브라우저에만 있어 마운트 뒤에 읽는다.
+  // 저장된 진행 상황 복원(시작 화면을 이미 지났다면 건너뛴다). sessionStorage는 마운트 뒤에 읽는다.
   useEffect(() => {
     const saved = readProgress(test);
     if (!saved) return;
     queueMicrotask(() => {
+      setNickname(saved.nickname);
       setAnswers(saved.answers);
       setStep(saved.step);
     });
   }, [test]);
 
   useEffect(() => {
+    if (!nickname) return;
     try {
-      if (Object.keys(answers).length === 0) return;
-      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ a: encodeAnswers(test, answers), step }));
+      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ a: encodeAnswers(test, answers), step, n: nickname }));
     } catch {
       // 저장이 막힌 브라우저(사생활 보호 모드 등)에서는 이어하기만 안 된다.
     }
-  }, [answers, step, test]);
+  }, [answers, step, nickname, test]);
 
   function next() {
     if (!chosen) return;
@@ -68,7 +80,21 @@ export function TestFlow({ test, schools, cardRefs }: Props) {
     try {
       sessionStorage.removeItem(PROGRESS_KEY);
     } catch {}
-    router.push(`/result/${top}/${resultHash(test, answers)}`);
+    router.push(`/result/${top}/${resultHash(test, answers, nickname)}`);
+  }
+
+  if (!nickname) {
+    return (
+      <ExplainProvider>
+        <TestIntro
+          total={test.questions.length}
+          onStart={(n) => {
+            track("test_start", {});
+            setNickname(n);
+          }}
+        />
+      </ExplainProvider>
+    );
   }
 
   return (
@@ -83,10 +109,7 @@ export function TestFlow({ test, schools, cardRefs }: Props) {
         index={step}
         total={test.questions.length}
         value={chosen}
-        onChange={(optionId) => {
-          if (Object.keys(answers).length === 0) track("test_start", {});
-          setAnswers({ ...answers, [question.id]: optionId });
-        }}
+        onChange={(optionId) => setAnswers({ ...answers, [question.id]: optionId })}
       />
       <div className="mt-8 flex gap-3">
         {step > 0 && (
@@ -106,9 +129,7 @@ export function TestFlow({ test, schools, cardRefs }: Props) {
           {last ? "결과 보기" : "다음"}
         </button>
       </div>
-      <p className="mt-6 text-xs leading-relaxed text-muted">
-        정답은 없습니다. 가장 가까운 것 하나를 고르세요. 답은 이 기기 밖으로 보내지 않고, 결과 링크 주소에만 담깁니다.
-      </p>
+      <p className="mt-6 text-xs leading-relaxed text-muted">정답은 없어요. 가장 가까운 것 하나를 고르세요.</p>
     </form>
   );
 }

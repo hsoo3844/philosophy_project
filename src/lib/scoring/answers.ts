@@ -30,12 +30,33 @@ export function isComplete(test: Test, answers: Answers) {
   return test.questions.every((q) => answers[q.id]);
 }
 
-/** 결과 링크 주소의 해시 부분. resultHash(test, answers) → "#a=t1a.t2c.t3d" */
-export function resultHash(test: Test, answers: Answers) {
-  return `#a=${encodeAnswers(test, answers)}`;
+/** 닉네임 최대 글자 수. */
+export const NICKNAME_MAX = 12;
+
+/** 닉네임 정리: 앞뒤 공백·제어 문자를 지우고 12자까지. 비면 null. */
+export function cleanNickname(value: string | null | undefined): string | null {
+  const v =(value ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  return v ? Array.from(v).slice(0, NICKNAME_MAX).join("") : null;
+}
+
+/**
+ * 결과 링크 주소의 해시 부분. resultHash(test, answers, "민지") → "#a=t1a.t2c.t3d&n=%EB%AF%BC%EC%A7%80"
+ * 해시는 서버·통계로 전송되지 않는다. 닉네임은 링크를 받은 사람에게도 보인다.
+ */
+export function resultHash(test: Test, answers: Answers, nickname?: string | null) {
+  const params = new URLSearchParams({ a: encodeAnswers(test, answers) });
+  const n = cleanNickname(nickname);
+  if (n) params.set("n", n);
+  // 선택지 id의 점(.)은 그대로 두어 주소를 읽기 쉽게 한다.
+  return `#${params.toString()}`;
 }
 
 /** location.hash에서 `a` 값을 꺼낸다. */
 export function answersParam(hash: string) {
   return new URLSearchParams(hash.replace(/^#/, "")).get("a");
+}
+
+/** location.hash에서 닉네임을 꺼낸다. */
+export function nicknameParam(hash: string) {
+  return cleanNickname(new URLSearchParams(hash.replace(/^#/, "")).get("n"));
 }
