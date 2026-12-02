@@ -4,10 +4,10 @@ import type { Answers, ScoreResult } from "./score";
 /**
  * 테스트 결과를 '사람'으로(사용자 결정 2026-12-02).
  *
- * 비교 방법: 평균적인 답과 비교해 '내가 두드러진 계열'과, 그 철학자가 자기 평균보다 '두드러진 계열'이
- * 얼마나 같은 모양인지(상관계수)를 모든 철학자와 견준다.
+ * 비교 방법: 내 점수와 철학자 성향에서 각각 평균을 CENTERING(60%)만큼 덜어 낸 뒤, 두 모양이 얼마나 같은지
+ * (코사인 유사도)를 모든 철학자와 견준다. 원래 답 모양과 '평균보다 두드러진 부분'을 함께 보는 셈이다.
  * 평균을 빼지 않고 비교하면 25문항 답은 누구나 7개 계열에 고루 퍼지기 때문에, 성향이 고르게 퍼진
- * 철학자만 결과를 독차지한다(무작위 2만 명 시뮬레이션: 44/61명만 나오고 1명이 11%). 평균을 빼면 54/61명 이상, 최대 4%.
+ * 철학자만 결과를 독차지한다(무작위 2만 명 시뮬레이션: 44/61명만 나오고 1명이 11%). 평균을 완전히 빼면 61/61명·최대 4%지만 원래 답 모양이 덜 반영돼, 60%만 뺀다(61/61명·최대 5.3%).
  * 순수 함수라 같은 답이면 같은 사람이 나온다(결과 링크 재현).
  */
 export type PersonMatch = {
@@ -40,29 +40,37 @@ export function expectedPercents(test: Test, schools: School[], result: ScoreRes
   return Object.fromEntries(schools.map((s) => [s.id, Math.round((e[s.id] / sum) * 100)]));
 }
 
-function centered(v: number[]) {
-  const m = v.reduce((a, b) => a + b, 0) / v.length;
-  return v.map((x) => x - m);
+/**
+ * 평균을 빼는 강도(0~1). 0 = 빼지 않음(답 모양 그대로, 성향이 고른 사람에게 쏠림),
+ * 1 = 완전히 뺌(두드러진 부분만, 원래 답 모양이 덜 반영됨).
+ * 사용자 의견(2026-12-02 "너무 평균을 없애면 결과를 왜곡하니 강도를 조금 낮추자")에 따라
+ * 61명 모두가 결과로 나올 수 있는 가장 낮은 값 0.6(무작위 2만 명: 61/61명, 최대 5.3%. 0.5면 60/61명).
+ */
+export const CENTERING = 0.6;
+
+function cosine(a: number[], b: number[]) {
+  const n = Math.hypot(...a) * Math.hypot(...b);
+  return n ? a.reduce((s, x, i) => s + x * b[i], 0) / n : 0;
 }
 
-function correlation(a: number[], b: number[]) {
-  const da = centered(a);
-  const db = centered(b);
-  const n = Math.hypot(...da) * Math.hypot(...db);
-  return n ? da.reduce((s, x, i) => s + x * db[i], 0) / n : 0;
-}
-
-/** 내가 평균보다 얼마나 두드러졌는지(계열별 점수 − 기대 점수). */
-function myDeviation(result: ScoreResult, test: Test, schools: School[]) {
+/** 내 점수에서 평균적인 답의 CENTERING만큼을 뺀 것. */
+function myShape(result: ScoreResult, test: Test, schools: School[]) {
   const e = expectedTotals(test, schools, result);
-  return schools.map((s) => (result.totals[s.id] ?? 0) - e[s.id]);
+  return schools.map((s) => (result.totals[s.id] ?? 0) - CENTERING * e[s.id]);
+}
+
+/** 철학자 성향에서 자기 평균(10/7)의 CENTERING만큼을 뺀 것. */
+function theirShape(person: Philosopher, schools: School[]) {
+  const v = schools.map((s) => person.profile[s.id] ?? 0);
+  const m = v.reduce((a, b) => a + b, 0) / v.length;
+  return v.map((x) => x - CENTERING * m);
 }
 
 /** 닮은 순서. 동점이면 명단 순서(앞사람)로 정해 결과가 늘 같게 한다. */
 export function rankPeople(result: ScoreResult, test: Test, schools: School[], philosophers: Philosopher[]): PersonMatch[] {
-  const mine = myDeviation(result, test, schools);
+  const mine = myShape(result, test, schools);
   return philosophers
-    .map((p, i) => ({ id: p.id, i, r: correlation(mine, schools.map((s) => p.profile[s.id] ?? 0)) }))
+    .map((p, i) => ({ id: p.id, i, r: cosine(mine, theirShape(p, schools)) }))
     .sort((a, b) => b.r - a.r || a.i - b.i)
     .map(({ id, r }) => ({ id, similarity: Math.round(((r + 1) / 2) * 100) }));
 }
@@ -81,8 +89,12 @@ export function farthestPerson(ranking: PersonMatch[], philosophers: Philosopher
  * 나: 기대 점수보다 높은 계열, 철학자: 자기 성향 평균(10/7)보다 높은 계열.
  */
 export function sharedHigh(result: ScoreResult, person: Philosopher, test: Test, schools: School[]): string[] {
-  const mine = myDeviation(result, test, schools);
-  const theirs = centered(schools.map((s) => person.profile[s.id] ?? 0));
+  // '두드러진' 설명은 평균을 다 뺀 기준으로 한다(막대의 평균선과 맞게).
+  const e = expectedTotals(test, schools, result);
+  const mine = schools.map((s) => (result.totals[s.id] ?? 0) - e[s.id]);
+  const v = schools.map((s) => person.profile[s.id] ?? 0);
+  const m = v.reduce((a, b) => a + b, 0) / v.length;
+  const theirs = v.map((x) => x - m);
   return schools
     .map((s, i) => ({ id: s.id, both: mine[i] > 0 && theirs[i] > 0 ? mine[i] * theirs[i] : 0 }))
     .filter((x) => x.both > 0)

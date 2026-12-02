@@ -71,9 +71,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             </WhyButton>
             <ExplainPanel id="why-person">
               <p>
-                누구나 답하면 7개 계열에 점수가 고루 퍼지니, 평균적인 답(막대의 세로선)과 비교해 내가 어느 쪽으로
-                두드러지는지를 봤어요. 철학자 {philosophers.length}명도 각자 자기 성향에서 두드러진 쪽이 있어서, 그 모양이 나와 가장
-                비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 50%는 &lsquo;상관없음&rsquo;, 100%는 &lsquo;두드러진 모양이 똑같음&rsquo;이에요.
+                누구나 답하면 7개 계열에 점수가 고루 퍼져요. 그래서 내 답의 모양을 그대로 쓰되, 평균적인 답(막대의 세로선)을
+                일부 덜어 내 내가 어느 쪽으로 두드러지는지가 더 잘 보이게 했어요. 철학자 {philosophers.length}명의 성향도 같은
+                방식으로 견줘, 모양이 가장 비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 100%는 &lsquo;모양이 똑같음&rsquo;이에요.
               </p>
               {echoes.length > 0 && (
                 <ul className="mt-2 space-y-1">
