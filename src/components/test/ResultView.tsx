@@ -107,7 +107,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
             persona: mainSchool.persona,
             styleLine: `${mainSchool.name} 쪽이 가장 두드러져요${extraSchool ? ` · ${extraSchool.name} 한 스푼` : ""}`,
             meta: `닮음 ${ranking[0].similarity}% · ${person.years}`,
-            idea: person.ideas[0],
+            idea: person.ideas[0].text,
             because: style.because[0]?.optionText ?? null,
           }}
         />

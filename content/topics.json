@@ -20,7 +20,8 @@
             "name": "일 밖에서 삶을 찾아라",
             "philosophers": [
               "zhuangzi",
-              "epicurus"
+              "epicurus",
+              "thoreau"
             ]
           }
         ]
@@ -36,14 +37,16 @@
             "philosophers": [
               "nietzsche",
               "mill",
-              "socrates"
+              "socrates",
+              "diogenes"
             ]
           },
           {
             "id": "excellence-in-community",
             "name": "공동체 속의 탁월성",
             "philosophers": [
-              "aristotle"
+              "aristotle",
+              "jeong-yakyong"
             ]
           }
         ]
@@ -105,7 +108,7 @@
       {
         "id": "relation-love",
         "title": "사랑은 빠지는 것일까, 배워야 하는 것일까?",
-        "divide": "사랑을 내가 다룰 수 있는 능력으로 보느냐, 나를 휘두르는 힘으로 보느냐에서 갈린다.",
+        "divide": "사랑을 내가 다룰 수 있는 능력으로 보느냐, 나를 휘두르는 힘으로 보느냐, 나를 더 좋은 쪽으로 이끄는 그리움으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "love-as-art",
@@ -121,6 +124,13 @@
               "schopenhauer",
               "buddha"
             ]
+          },
+          {
+            "id": "love-as-longing",
+            "name": "사랑은 더 좋은 것을 향한 그리움",
+            "philosophers": [
+              "plato"
+            ]
           }
         ]
       },
@@ -135,7 +145,8 @@
             "philosophers": [
               "epictetus",
               "schopenhauer",
-              "rousseau"
+              "rousseau",
+              "kant"
             ]
           },
           {
@@ -165,7 +176,8 @@
             "philosophers": [
               "epicurus",
               "buddha",
-              "lucretius"
+              "lucretius",
+              "wonhyo"
             ]
           },
           {
@@ -224,7 +236,8 @@
             "id": "make-meaning",
             "name": "의미를 직접 만든다",
             "philosophers": [
-              "nietzsche"
+              "nietzsche",
+              "sartre"
             ]
           }
         ]
