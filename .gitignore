@@ -17,3 +17,6 @@ npm-debug.log*
 
 # 어드민 배포 임시 폴더
 .admin-deploy/
+
+# SNS 캐러셀 이미지(npm run carousel)
+/out-marketing/
