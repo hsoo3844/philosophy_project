@@ -8,5 +8,5 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "philosophy-empathy"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "834d32f2-0d31-48a5-8421-c9e628be4879"
 migrations_dir = "migrations"

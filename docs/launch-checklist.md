@@ -3,10 +3,11 @@
 M8 완료 기준. 모두 체크되면 공개한다. (담당) 표시가 없으면 Claude가 한다.
 
 ## 계정·배포 (사용자 → Claude)
-- [ ] Cloudflare 계정 만들고 이 저장소 세션에서 `npx wrangler login` (사용자)
-- [ ] D1 생성 `npx wrangler d1 create philosophy-empathy` → `wrangler.toml`의 `database_id` 교체
-- [ ] 테이블 만들기 `npx wrangler d1 migrations apply philosophy-empathy --remote`
-- [ ] Cloudflare Pages 프로젝트를 GitHub 저장소에 연결(빌드 명령 `npm run build`, 출력 `out`, Node 22), D1 바인딩 `DB`
+- [x] Cloudflare 계정·`wrangler login` (12/2)
+- [x] D1 `philosophy-empathy` 생성(APAC), `wrangler.toml`에 id (12/2)
+- [x] 원격 D1에 empathy 테이블 (12/2)
+- [x] Pages 프로젝트 `philosophy-project` 생성·첫 배포(직접 업로드, `npm run deploy`) → https://philosophy-project.pages.dev (12/2)
+- [ ] (선택) Pages를 GitHub 저장소에 연결해 main 병합 시 자동 배포
 - [ ] 배포 환경 변수: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_EMPATHY=1`, `NEXT_PUBLIC_CONTACT_EMAIL`
 - [ ] GA4 속성 만들기, 측정 ID 전달 (사용자)
 - [ ] GA4 데이터 보존 기간 2개월로 설정(개인정보처리방침 2번과 맞춤) (사용자)

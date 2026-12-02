@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:content": "tsx scripts/check-content.ts",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run check:content"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:content",
+    "deploy": "NEXT_PUBLIC_EMPATHY=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main"
   },
   "dependencies": {
     "next": "^16.4.6",
