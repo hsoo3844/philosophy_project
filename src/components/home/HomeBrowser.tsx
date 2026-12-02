@@ -97,7 +97,7 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
           type="button"
           onClick={() => sheet.current?.showModal()}
           aria-haspopup="dialog"
-          className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface py-2 pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
         >
           <span className="text-muted">카테고리</span>
           <span>{current.name}</span>
@@ -109,13 +109,13 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
       </div>
 
       {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
-      <div className="relative -mx-4 mt-4 sm:mx-0">
+      <div className="relative -mx-4 mt-3 sm:mx-0 sm:mt-4">
         <button
           type="button"
           onClick={() => go(active - 1)}
           disabled={active === 0}
           aria-label="이전 카드"
-          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%]"
+          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%] [@media(pointer:coarse)]:hidden"
         >
           <span aria-hidden>‹</span>
         </button>
@@ -124,7 +124,7 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
           onClick={() => go(active + 1)}
           disabled={active >= shown.length - 1}
           aria-label="다음 카드"
-          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%]"
+          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%] [@media(pointer:coarse)]:hidden"
         >
           <span aria-hidden>›</span>
         </button>
@@ -160,7 +160,7 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
               go(Number(li.dataset.index));
             }
           }}
-          className={`animate-rise flex snap-x gap-3 overflow-x-auto px-[9%] pb-2 pt-1 [scrollbar-width:none] sm:px-[20%] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+          className={`animate-rise flex snap-x gap-3 overflow-x-auto px-[7%] pb-2 pt-1 [scrollbar-width:none] sm:px-[20%] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
         >
           {shown.map((item, i) => (
             <li
@@ -168,12 +168,12 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
               data-index={i}
               data-active={i === active}
               aria-current={i === active ? "true" : undefined}
-              className="w-[82%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
+              className="w-[86%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
             >
               <QuestionModal
                 questionId={item.id}
                 href={item.href}
-                triggerClassName="flex h-full min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
                 trigger={item.card}
               >
                 {item.detail}

@@ -26,7 +26,7 @@ export function WhyButton({ panelId, children, kind, card }: Props) {
         if (!open) track("explain_open", { kind, card });
         toggle(panelId);
       }}
-      className="inline-flex items-center gap-1 rounded text-xs text-accent underline decoration-dotted underline-offset-4 hover:decoration-solid"
+      className="-my-2.5 inline-flex items-center gap-1 rounded py-2.5 text-xs text-accent underline decoration-dotted underline-offset-4 hover:decoration-solid"
     >
       {children}
       <span aria-hidden className="text-[0.7em]">

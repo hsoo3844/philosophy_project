@@ -21,11 +21,11 @@ export default function Home() {
 
   return (
     <ExplainProvider>
-      <div className="space-y-12">
+      <div className="space-y-8 sm:space-y-12">
         <section>
           <p className="text-sm font-semibold text-accent">{SITE_NAME}</p>
-          <h1 className="mt-1 text-3xl font-semibold leading-tight [text-wrap:balance]">{SITE_TAGLINE}</h1>
-          <p className="mt-3 max-w-prose leading-relaxed text-muted">
+          <h1 className="mt-1 text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">{SITE_TAGLINE}</h1>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
             질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다. 카테고리를 고르고 카드를 옆으로 넘겨 보세요. 누르면 철학자별 카드와 원문 근거가 열려요.
           </p>
         </section>
@@ -128,7 +128,7 @@ export default function Home() {
           <p className="mt-4">
             <Link
               href="/test/"
-              className="inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface"
+              className="block rounded-xl bg-accent px-5 py-3.5 text-center font-semibold text-surface sm:inline-block sm:rounded-lg sm:py-3 sm:text-sm"
             >
               테스트 시작 · {nq}문항
             </Link>

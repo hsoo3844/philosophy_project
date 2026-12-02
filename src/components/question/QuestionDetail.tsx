@@ -16,6 +16,8 @@ type Props = {
  * 쟁점 페이지(/q/[id]/)와 홈 팝업이 같이 쓴다. 한 화면에 여러 개가 있어도 id가 겹치지 않게 질문 id를 붙인다.
  */
 export function QuestionDetail({ question, cards, people, as: Heading = "h1" }: Props) {
+  // 제목 순서를 건너뛰지 않게: 질문이 h1이면 관점은 h2, h2면 h3
+  const AxisHeading = Heading === "h1" ? "h2" : "h3";
   return (
     <>
       <Heading id={`q-${question.id}-title`} className="text-2xl font-semibold leading-snug [text-wrap:balance]">
@@ -35,9 +37,9 @@ export function QuestionDetail({ question, cards, people, as: Heading = "h1" }: 
       <div className={`mt-4 grid gap-8 ${question.axes.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {question.axes.map((axis) => (
           <section key={axis.id} aria-labelledby={`axis-${question.id}-${axis.id}`} className="min-w-0">
-            <h3 id={`axis-${question.id}-${axis.id}`} className="border-b border-line pb-2 font-semibold">
+            <AxisHeading id={`axis-${question.id}-${axis.id}`} className="border-b border-line pb-2 font-semibold">
               {axis.name}
-            </h3>
+            </AxisHeading>
             <ul className="mt-4 space-y-4">
               {axis.philosophers.map((pid) => {
                 const philosopher = people.get(pid)!;

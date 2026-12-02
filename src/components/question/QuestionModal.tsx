@@ -74,14 +74,14 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, chi
         }}
         className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-bg p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:max-w-3xl sm:rounded-2xl sm:border sm:border-line"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-2 backdrop-blur sm:px-6">
-          <a href={href} className="text-xs text-muted underline underline-offset-4 hover:text-ink">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-1 backdrop-blur sm:px-6">
+          <a href={href} className="flex min-h-11 items-center text-xs text-muted underline underline-offset-4 hover:text-ink">
             페이지로 열기
           </a>
           <button
             type="button"
             onClick={requestClose}
-            className="rounded-lg px-3 py-1.5 text-sm font-semibold text-muted hover:bg-surface hover:text-ink"
+            className="min-h-11 rounded-lg px-4 text-sm font-semibold text-muted hover:bg-surface hover:text-ink"
           >
             닫기 <span aria-hidden>✕</span>
           </button>

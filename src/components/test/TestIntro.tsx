@@ -58,7 +58,7 @@ export function TestIntro({ total, onStart }: Props) {
           type="checkbox"
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-1 accent-[var(--accent)]"
+          className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
         />
         <span>
           <Link href="/privacy/" target="_blank" className="underline underline-offset-4">

@@ -67,7 +67,7 @@ export default function AboutPage() {
           <ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted">
             {Object.entries(portraits as Record<string, { file: string; artist: string; license: string; source: string }>).map(
               ([id, v]) => (
-                <li key={id}>
+                <li key={id} className="py-1.5">
                   {names.get(id)}: {v.artist || "작자 미상"}, <a href={v.source} className="underline underline-offset-2">{v.file}</a> ({v.license})
                 </li>
               ),

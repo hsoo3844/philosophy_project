@@ -54,7 +54,7 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
       </div>
       <p className="mt-3 flex items-center gap-2 text-sm">
         <Avatar id={philosopher.id} name={philosopher.name} size={28} />
-        <Link href={`/philosophers/${philosopher.id}/`} className="underline decoration-line underline-offset-4 hover:text-accent">
+        <Link href={`/philosophers/${philosopher.id}/`} className="-my-3 inline-block py-3 underline decoration-line underline-offset-4 hover:text-accent">
           {philosopher.name}
         </Link>{" "}
         <span className="text-muted">· {philosopher.years}</span>
