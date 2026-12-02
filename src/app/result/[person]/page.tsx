@@ -7,6 +7,10 @@ import { ProfileBars } from "@/components/ProfileBars";
 import { ResultView } from "@/components/test/ResultView";
 import { josa } from "@/lib/ko/josa";
 import { getContent, publishedCards } from "@/lib/content/data";
+// 명단에서 빠진 철학자(2026-12-02, 61 → 32명). 이미 공유된 결과 링크가 404가 되지 않게 예전 주소로 남긴다.
+import removed from "../../../../content/_excluded/philosophers.json";
+
+const removedIds = (removed as { id: string }[]).map((x) => x.id);
 
 type Props = { params: Promise<{ person: string }> };
 
@@ -20,7 +24,8 @@ export function generateStaticParams() {
   const c = getContent();
   // 예전(학파 결과 시절) 주소 /result/stoic/ 등도 만든다: 옛 링크의 답으로 다시 계산해 닮은 사람 주소로 옮기고,
   // 배포 때마다 덮어써져 엣지에 남은 옛 화면이 보이지 않게 한다.
-  return [...c.philosophers.map((p) => ({ person: p.id })), ...c.schools.map((s) => ({ person: s.id }))];
+  // 명단에서 빠진 철학자 주소도 같은 방식으로 남긴다.
+  return [...c.philosophers.map((p) => ({ person: p.id })), ...[...c.schools.map((s) => s.id), ...removedIds].map((person) => ({ person }))];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -32,15 +37,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const description = `${p.intro}. 나는 어떤 철학자와 닮았을까?`;
     return { title, description, openGraph: { title, description, images: [`/og/${p.id}.jpg`] } };
   }
-  return c.schools.some((s) => s.id === person) ? { title: "성향 테스트 결과", robots: { index: false } } : {};
+  return c.schools.some((s) => s.id === person) || removedIds.includes(person)
+    ? { title: "성향 테스트 결과", robots: { index: false } }
+    : {};
 }
 
 export default async function ResultPage({ params }: Props) {
   const { person } = await params;
   const content = getContent();
   const p = content.philosophers.find((x) => x.id === person);
-  const legacySchool = p ? null : content.schools.find((s) => s.id === person);
-  if (!p && !legacySchool) notFound();
+  const legacyId = p ? null : (content.schools.find((s) => s.id === person)?.id ?? removedIds.find((x) => x === person));
+  if (!p && !legacyId) notFound();
   const published = new Set(publishedCards(content).map((c) => c.id));
   const cards = content.cards.map((c) => ({
     id: c.id,
@@ -103,10 +110,10 @@ export default async function ResultPage({ params }: Props) {
   ) : (
     <section>
       <p className="text-sm text-muted">성향 테스트 결과</p>
-      <h1 className="mt-1 text-2xl font-semibold leading-snug">결과가 이제 &lsquo;닮은 철학자&rsquo;로 바뀌었어요</h1>
+      <h1 className="mt-1 text-2xl font-semibold leading-snug">철학자 명단이 바뀌었어요</h1>
       <p className="mt-3 leading-relaxed text-muted">
-        예전 결과 링크예요. 링크에 답이 담겨 있으면 잠시 뒤 닮은 철학자 결과로 옮겨 가요. 옮겨 가지 않으면 테스트를 다시
-        해 주세요.
+        예전 결과 링크예요. 링크에 답이 담겨 있으면 지금 명단에서 닮은 철학자를 다시 찾아 옮겨 가요. 옮겨 가지 않으면
+        테스트를 다시 해 주세요.
       </p>
       <Link href="/test/" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface">
         테스트 하기
@@ -117,7 +124,7 @@ export default async function ResultPage({ params }: Props) {
   return (
     <Suspense fallback={intro}>
       <ResultView
-        personId={p?.id ?? legacySchool!.id}
+        personId={p?.id ?? legacyId!}
         test={content.test}
         schools={content.schools}
         philosophers={content.philosophers}

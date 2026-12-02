@@ -1,27 +1,9 @@
 {
-  "alain": {
-    "file": "Émile_Chartier_portrait.jpg",
-    "artist": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:%C3%89mile_Chartier_portrait.jpg"
-  },
-  "aquinas": {
-    "file": "Saint Thomas Aquinas Reading.png",
-    "artist": "https://en.wikipedia.org/wiki/Fra_Bartolomeo",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File%3ASaint_Thomas_Aquinas_Reading.png"
-  },
   "arendt": {
     "file": "Hannah_Arendt_auf_dem_1._Kulturkritikerkongress,_Barbara_Niggl_Radloff,_FM-2019-1-5-9-16_(cropped).jpg",
     "artist": "Barbara Niggl Radloff",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hannah_Arendt_auf_dem_1._Kulturkritikerkongress%2C_Barbara_Niggl_Radloff%2C_FM-2019-1-5-9-16_%28cropped%29.jpg"
-  },
-  "aristippus": {
-    "file": "Aristippus.jpg",
-    "artist": "Gottlieb Friedrich Riegel (1724–1784)",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Aristippus.jpg"
   },
   "aristotle": {
     "file": "Aristotle_Altemps_Inv8575.jpg",
@@ -29,23 +11,11 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg"
   },
-  "augustine": {
-    "file": "Saint Augustine by Philippe de Champaigne (3x4 cropped).jpg",
-    "license": "Public domain",
-    "artist": "Philippe de Champaigne",
-    "source": "https://commons.wikimedia.org/wiki/File:Saint_Augustine_by_Philippe_de_Champaigne_(3x4_cropped).jpg"
-  },
   "beauvoir": {
     "file": "Simone_De_Beauvoir_(cropped).jpg",
     "artist": "Moshe Milner",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Simone_De_Beauvoir_%28cropped%29.jpg"
-  },
-  "boethius": {
-    "file": "Boethius.jpeg",
-    "artist": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Boethius.jpeg"
   },
   "buddha": {
     "file": "Buddha_in_Sarnath_Museum_(Dhammajak_Mutra).jpg",
@@ -59,12 +29,6 @@
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:2015_Byung-Chul_Han_%283x4_cropped%29.jpg"
   },
-  "cioran": {
-    "file": "Cioran_in_Romania.jpg",
-    "artist": "Photographer of Keyston agency/Getty Images before Rivarol Premium. Photo taken in the last years of Cioran's life-in-Ro",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Cioran_in_Romania.jpg"
-  },
   "confucius": {
     "file": "Confucius,_fresco_from_a_Western_Han_tomb_of_Dongping_County,_Shandong_province,_China_(cropped).jpg",
     "artist": "Anonymous Chinese painter of the Western Han period",
@@ -76,18 +40,6 @@
     "artist": "Jérôme David",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File%3APortret_van_Diogenes_van_Sinope_Diogenes_%28titel_op_object%29_Bustes_van_filosofen_en_koningen_%28serietitel%29%2C_RP-P-1909-1143.jpg"
-  },
-  "dogen": {
-    "file": "Soto-Zen-Master-Dogen-Zenji-Portrait.png",
-    "artist": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File%3ASoto-Zen-Master-Dogen-Zenji-Portrait.png"
-  },
-  "emerson": {
-    "file": "Ralph_Waldo_Emerson_by_Josiah_Johnson_Hawes_1857.jpg",
-    "artist": "Josiah Johnson Hawes",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Ralph_Waldo_Emerson_by_Josiah_Johnson_Hawes_1857.jpg"
   },
   "epictetus": {
     "file": "Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece_(cropped).jpg",
@@ -112,24 +64,6 @@
     "artist": "Müller-May",
     "license": "CC BY-SA 3.0 de",
     "source": "https://commons.wikimedia.org/wiki/File:Erich_Fromm_1974.jpg"
-  },
-  "hegel": {
-    "file": "Jakob_Schlesinger_-_Hegel_1831.jpg",
-    "artist": "Jakob Schlesinger",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Jakob_Schlesinger_-_Hegel_1831.jpg"
-  },
-  "heidegger": {
-    "file": "Freiburg,_Zähringen-_Jahnhalle,_Prof._Martin_Heidegger_während_eines_Vortrags_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._023740f_(cropped).jpeg",
-    "artist": "Willy Pragher",
-    "license": "CC BY 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Freiburg%2C_Z%C3%A4hringen-_Jahnhalle%2C_Prof._Martin_Heidegger_w%C3%A4hrend_eines_Vortrags_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._023740f_%28cropped%29.jpeg"
-  },
-  "huineng": {
-    "file": "Huineng.jpg",
-    "artist": "",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Huineng.jpg"
   },
   "hume": {
     "file": "David Hume Ramsay.jpg",
@@ -161,12 +95,6 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File%3AK.A._Schmidt_-_Lao_ts%C3%A9_-_AB18240_-_Cultural_Heritage_Agency_of_the_Netherlands_Art_Collection.jpg"
   },
-  "leopardi": {
-    "file": "Giacomo_Leopardi_Ferrazzi_2.jpg",
-    "artist": "Stanislao Ferrazzi",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Giacomo_Leopardi_Ferrazzi_2.jpg"
-  },
   "lucretius": {
     "file": "Lucretius portrait.jpg",
     "artist": "Unknown authorUnknown author",
@@ -185,12 +113,6 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png"
   },
-  "mencius": {
-    "file": "Half_Portraits_of_the_Great_Sage_and_Virtuous_Men_of_Old_-_Meng_Ke_(孟軻).jpg",
-    "artist": "anonymous",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Half_Portraits_of_the_Great_Sage_and_Virtuous_Men_of_Old_-_Meng_Ke_%28%E5%AD%9F%E8%BB%BB%29.jpg"
-  },
   "mill": {
     "file": "John_Stuart_Mill_by_London_Stereoscopic_Company,_c1870.jpg",
     "artist": "London Stereoscopic Company",
@@ -203,29 +125,11 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Michel_de_Montaigne%2C_circa_unknown.jpg"
   },
-  "mozi": {
-    "file": "Философ_Мо-Цзы.jpg",
-    "artist": "Vjacheslav Rublevskiy",
-    "license": "CC0",
-    "source": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B8%D0%BB%D0%BE%D1%81%D0%BE%D1%84_%D0%9C%D0%BE-%D0%A6%D0%B7%D1%8B.jpg"
-  },
-  "nagarjuna": {
-    "file": "Nagarjuna_with_84_mahasiddha_cropped.jpg",
-    "artist": "Unknown | Recovered from Himalayan Art Resources",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Nagarjuna_with_84_mahasiddha_cropped.jpg"
-  },
   "nietzsche": {
     "file": "Nietzsche187a.jpg",
     "artist": "Friedrich Hermann Hartmann",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Nietzsche187a.jpg"
-  },
-  "pascal": {
-    "file": "Blaise_Pascal_Versailles,_circa_1690.JPG",
-    "artist": "unknown; a copy of the painting of François II Quesnel, which was made for Gérard Edelinck en 1691[réf. nécessaire].",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles%2C_circa_1690.JPG"
   },
   "plato": {
     "file": "Plato_Silanion_Musei_Capitolini_MC1377.png",
@@ -238,12 +142,6 @@
     "artist": "Maurice Quentin de La Tour\n\n(Life time: 1788)",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Maurice_Quentin_de_La_Tour_-_Portrait_of_Jean-Jacques_Rousseau_-_adjusted.jpg"
-  },
-  "russell": {
-    "file": "Bertrand_Russell_in_1936.jpg",
-    "artist": "Bassano Ltd",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Bertrand_Russell_in_1936.jpg"
   },
   "sartre": {
     "file": "Jean_Paul_Sartre_1965.jpg",
@@ -263,18 +161,6 @@
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg"
   },
-  "shantideva": {
-    "file": "Shantideva.jpg",
-    "artist": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Shantideva.jpg"
-  },
-  "simone-weil": {
-    "file": "Simone_Weil_1943.jpg",
-    "artist": "Unknown",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Simone_Weil_1943.jpg"
-  },
   "socrates": {
     "file": "Socrates_Louvre.jpg",
     "artist": "Copy of Lysippos (?)",
@@ -287,53 +173,17 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Spinoza.jpg"
   },
-  "tao-yuanming": {
-    "file": "Ch'en_Hung-shou_002.jpg",
-    "artist": "Chen Hongshou",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Ch%27en_Hung-shou_002.jpg"
-  },
   "thoreau": {
     "file": "Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored.jpg",
     "artist": "Benjamin D. Maxham active 1848 - 1858",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored.jpg"
   },
-  "wang-yangming": {
-    "file": "王守仁.jpg",
-    "artist": "Shen Junhui (沈俊繪)",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%AE%88%E4%BB%81.jpg"
-  },
-  "william-james": {
-    "file": "William_James_b1842c.jpg",
-    "artist": "Notman Studios (photographer)",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:William_James_b1842c.jpg"
-  },
-  "wollstonecraft": {
-    "file": "Mary_Wollstonecraft_Portrait.jpg",
-    "artist": "John Opie",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Mary_Wollstonecraft_Portrait.jpg"
-  },
   "wonhyo": {
     "file": "Korea-Joseon_Dynasty-Gilt-bronze_seated_Avalokitesvara_at_Beopjusa_Temple-01.jpg",
     "artist": "kernbeisser (a flickr user)",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Korea-Joseon_Dynasty-Gilt-bronze_seated_Avalokitesvara_at_Beopjusa_Temple-01.jpg"
-  },
-  "xunzi": {
-    "file": "Portrait_of_Xun_Zi.jpg",
-    "artist": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Xun_Zi.jpg"
-  },
-  "zhu-xi": {
-    "file": "唯一可靠的朱熹画像.jpg",
-    "artist": "向史公哲曰",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:%E5%94%AF%E4%B8%80%E5%8F%AF%E9%9D%A0%E7%9A%84%E6%9C%B1%E7%86%B9%E7%94%BB%E5%83%8F.jpg"
   },
   "zhuangzi": {
     "file": "Zhuangzi.png",
