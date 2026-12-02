@@ -1,0 +1,29 @@
+{
+  "id": "relation-alone-hume",
+  "question": "relation-alone",
+  "axis": "relation-core",
+  "philosopher": "hume",
+  "axisReason": "사람은 타인과 감정을 나누며 사는 존재라고 보기 때문에, 관계를 행복의 핵심에 둔다.",
+  "hook": "완전한 고독은 가장 큰 벌이다",
+  "quoteType": "direct",
+  "tags": [
+    "공감",
+    "관계",
+    "감정"
+  ],
+  "background": "20대에 쓴 첫 책 『인간 본성론』이 거의 팔리지 않아 '인쇄기에서 사산됐다'고 스스로 말했다. 파리 사교계에서는 쾌활하고 친절한 사람으로 사랑받았다.",
+  "explanation": "흄은 사람을 움직이는 것은 이성보다 감정이고, 그 감정은 공감을 통해 다른 사람에게 옮겨 간다고 봤다. 남이 웃으면 따라 즐겁고, 남이 슬퍼하면 마음이 무거워진다. 그래서 그는 완전한 고독이 아마 우리가 받을 수 있는 가장 큰 벌일 것이라고 썼다. 모든 즐거움도 혼자 누리면 시들해진다. 그는 연구에 지치면 친구들과 저녁을 먹고 주사위 놀이를 하며 다시 기운을 차렸다고 고백했다.",
+  "limits": "흄은 혼자 생각하는 시간의 가치를 부정하지 않았다. 다만 철학적 회의에 빠졌을 때 그를 구한 것은 친구들과의 일상이었다고 말한다.",
+  "source": {
+    "book": "인간 본성론",
+    "location": "2권 2부 5절"
+  },
+  "excerpt": {
+    "ko": "완전한 고독은 아마 우리가 받을 수 있는 가장 큰 벌일 것이다.",
+    "original": "A perfect solitude is, perhaps, the greatest punishment we can suffer.",
+    "lang": "en"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}

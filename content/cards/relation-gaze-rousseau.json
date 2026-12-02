@@ -1,0 +1,29 @@
+{
+  "id": "relation-gaze-rousseau",
+  "question": "relation-gaze",
+  "axis": "reputation-not-mine",
+  "philosopher": "rousseau",
+  "axisReason": "남의 시선 속에서만 사는 것이 사회가 만든 불행이라고 보기 때문에, 평판을 내 것이 아니라고 본다.",
+  "hook": "남의 생각 속에서만 사는 사람",
+  "quoteType": "paraphrase",
+  "tags": [
+    "비교",
+    "시선",
+    "자연"
+  ],
+  "background": "제네바의 시계공 집안에서 태어나 정규 교육을 거의 받지 못했다. 아카데미 현상 논문에 당선되며 하루아침에 유명해졌지만, 평생 사교계와 불화하며 떠돌았다.",
+  "explanation": "루소는 자연 상태의 사람과 사회 속 사람을 비교한다. 자연의 사람은 자기 안에서 산다. 그런데 사회의 사람은 늘 자기 밖에 있어서, 남의 생각 속에서만 살 줄 안다. 남보다 나아 보이고 싶은 마음, 비교에서 오는 자존심이 우리를 끝없이 불안하게 만든다는 것이다. 팔로워 수와 좋아요에 기분이 오르내리는 지금의 모습을 루소라면 이렇게 진단할 것이다. 내 행복의 열쇠를 남의 머릿속에 맡겨 두었다고.",
+  "limits": "루소는 사회를 떠나 숲으로 돌아가자고 하지 않았다. 함께 정한 규칙 아래 서로 자유로운 공동체를 꿈꿨고, 그것이 『사회계약론』이다.",
+  "source": {
+    "book": "인간 불평등 기원론",
+    "location": "2부 끝부분"
+  },
+  "excerpt": {
+    "ko": "사회 속 사람은 늘 자기 밖에 있어, 남의 생각 속에서만 살 줄 안다.",
+    "original": "l'homme sociable toujours hors de lui ne sait vivre que dans l'opinion des autres",
+    "lang": "fr"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}
