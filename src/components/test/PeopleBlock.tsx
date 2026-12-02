@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Avatar } from "@/components/avatar/Avatar";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { ProfileBars } from "@/components/ProfileBars";
@@ -43,6 +44,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   return (
     <div className="space-y-10">
       <section aria-labelledby="top-person">
+        <div className="flex items-center gap-4">
+          <Avatar spec={top.avatar} name={top.name} size={88} />
+          <div>
         <p className="text-sm text-muted">{me}과 가장 닮은 철학자</p>
         <h2 id="top-person" className="mt-1 text-3xl font-semibold">
           <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
@@ -53,6 +57,8 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         <p className="mt-1 text-sm text-muted">
           {top.years} · {schoolName.get(top.school)} 계열
         </p>
+          </div>
+        </div>
         <p className="mt-3 leading-relaxed">{top.intro}</p>
         <div className="mt-4">
           <p className="text-xs font-semibold text-muted">{josa(top.name, "이")} 남긴 생각</p>
@@ -125,8 +131,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             const p = byId.get(m.id)!;
             return (
               <li key={m.id} className="rounded-xl border border-line bg-surface p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <Link href={`/philosophers/${p.id}/`} className="font-semibold hover:text-accent">
+                <div className="flex items-center justify-between gap-3">
+                  <Link href={`/philosophers/${p.id}/`} className="flex items-center gap-3 font-semibold hover:text-accent">
+                    <Avatar spec={p.avatar} name={p.name} size={44} />
                     {p.name}
                   </Link>
                   <span className="text-sm tabular-nums text-muted">닮음 {m.similarity}%</span>
@@ -148,8 +155,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
 
       <section aria-labelledby="far-person" className="rounded-xl border border-line bg-surface p-5">
         <p className="text-xs font-semibold text-muted">가장 먼 사람</p>
-        <h2 id="far-person" className="mt-1 flex items-baseline justify-between gap-3">
-          <Link href={`/philosophers/${far.id}/`} className="text-xl font-semibold hover:text-accent">
+        <h2 id="far-person" className="mt-1 flex items-center justify-between gap-3">
+          <Link href={`/philosophers/${far.id}/`} className="flex items-center gap-3 text-xl font-semibold hover:text-accent">
+            <Avatar spec={far.avatar} name={far.name} size={44} />
             {far.name}
           </Link>
           <span className="text-sm tabular-nums text-muted">닮음 {farMatch.similarity}%</span>

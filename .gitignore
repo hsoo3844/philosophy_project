@@ -13,3 +13,4 @@ npm-debug.log*
 
 # cloudflare wrangler 로컬 상태
 .wrangler/
+avatars-preview.html

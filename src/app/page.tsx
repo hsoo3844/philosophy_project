@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/avatar/Avatar";
 import { getContent, philosopherById, publishedCards } from "@/lib/content/data";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
@@ -37,7 +38,8 @@ export default function Home() {
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {topic.questions.map((q, i) => {
               const n = cards.filter((c) => c.question === q.id).length;
-              const who = q.axes.flatMap((a) => a.philosophers).map((pid) => people.get(pid)?.name);
+              const whoP = q.axes.flatMap((a) => a.philosophers).map((pid) => people.get(pid)!);
+              const who = whoP.map((p) => p.name);
               return (
                 <li key={q.id}>
                   <Link
@@ -50,6 +52,13 @@ export default function Home() {
                       <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted sm:text-sm">{q.divide}</p>
                     </div>
                     <div className="text-xs leading-relaxed text-muted">
+                      <div className="mb-1.5 flex -space-x-2" aria-hidden>
+                        {whoP.slice(0, 5).map((p) => (
+                          <span key={p.id} className="rounded-full ring-2 ring-surface">
+                            <Avatar spec={p.avatar} name={p.name} size={26} />
+                          </span>
+                        ))}
+                      </div>
                       <p className="line-clamp-2">{who.join(" · ")}</p>
                       <p className="mt-1 tabular-nums">
                         관점 {q.axes.length}갈래 · {n > 0 ? `카드 ${n}장` : "준비 중"}
