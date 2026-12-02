@@ -9,6 +9,5 @@
   { "id": "marx", "name": "마르크스", "years": "1818–1883", "school": "community", "copyright": "expired", "intro": "노동이 인간을 실현하기도 소외시키기도 한다고 본 독일 사상가" },
   { "id": "mill", "name": "밀", "years": "1806–1873", "school": "community", "copyright": "expired", "intro": "개인의 자유와 개별성이 사회 전체에도 이롭다고 본 영국 철학자" },
   { "id": "kierkegaard", "name": "키르케고르", "years": "1813–1855", "school": "existential", "copyright": "expired", "intro": "불안을 자유 앞에서 느끼는 현기증으로 본 덴마크 철학자" },
-  { "id": "camus", "name": "카뮈", "years": "1913–1960", "school": "existential", "copyright": "check", "intro": "의미 없는 세계에 반항하며 사는 삶을 말한 프랑스 작가·사상가" },
   { "id": "fromm", "name": "프롬", "years": "1900–1980", "school": "community", "copyright": "protected", "intro": "사랑을 배우고 연습해야 하는 기술로 본 독일 출신 사회심리학자" }
 ]

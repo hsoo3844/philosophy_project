@@ -20,7 +20,7 @@ export default function AboutPage() {
     <div className="max-w-prose">
       <h1 className="text-3xl font-semibold">소개</h1>
       <p className="mt-4 leading-relaxed">
-        일, 관계, 불안에 대한 질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 보는 개인 프로젝트입니다. 정답을 고르는
+        일, 관계, 불안에 대한 질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 보는 개인 프로젝트입니다. 이름 &lsquo;갈림길&rsquo;은 같은 질문에서 생각이 갈라지는 그 지점을 보여준다는 뜻입니다. 정답을 고르는
         곳이 아니라, 내 생각이 어느 쪽에 가까운지와 그 이유를 확인하는 곳입니다.
       </p>
 

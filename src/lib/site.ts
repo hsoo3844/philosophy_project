@@ -1,11 +1,18 @@
 /**
- * 사이트 전체 설정. 도메인·연락처가 정해지면 배포 환경 변수만 바꾼다.
- * - NEXT_PUBLIC_SITE_URL: 정식 주소(도메인 구매 전에는 Cloudflare pages.dev 주소)
- * - NEXT_PUBLIC_CONTACT_EMAIL: 연락용 전용 메일(할 일 탭, 12/20 개설 예정)
+ * 사이트 전체 설정. 이름·주소·연락처는 여기서만 정한다.
+ * - NEXT_PUBLIC_SITE_URL: 정식 주소(지금은 Cloudflare pages.dev 주소)
  */
+
+/** 서비스 이름(초안, 2026-12-02 사용자: "확정은 아니지만 초안으로는 갈림길"). 바뀌면 여기만 고친다. */
+export const SITE_NAME = "갈림길";
+
+/** 부제. 이름만으로는 무엇을 하는 곳인지 모르니 늘 함께 보여준다. */
+export const SITE_TAGLINE = "같은 질문, 다른 철학자";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://philosophy-project.pages.dev").replace(/\/$/, "");
 
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null;
+/** 개인정보처리방침의 연락처(사용자가 연락용으로 준 주소, 2026-12-02). */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hsoo3844@gmail.com";
 
 /** 개인정보처리방침 시행일. 공개일에 맞춘다. */
 export const PRIVACY_EFFECTIVE_DATE = "2027-02-15";

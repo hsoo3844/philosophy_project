@@ -94,7 +94,7 @@
         "divide": "의미 없음을 받아들이느냐, 그 위에 의미를 직접 세우느냐에서 갈린다.",
         "axes": [
           { "id": "accept-meaninglessness", "name": "의미 없음을 인정", "philosophers": ["schopenhauer"] },
-          { "id": "make-meaning", "name": "의미를 직접 만든다", "philosophers": ["camus", "nietzsche"] }
+          { "id": "make-meaning", "name": "의미를 직접 만든다", "philosophers": ["nietzsche"] }
         ]
       }
     ]
