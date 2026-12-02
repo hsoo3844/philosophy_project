@@ -14,3 +14,6 @@ npm-debug.log*
 # cloudflare wrangler 로컬 상태
 .wrangler/
 
+
+# 어드민 배포 임시 폴더
+.admin-deploy/
