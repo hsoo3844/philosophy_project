@@ -45,7 +45,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
     <div className="space-y-10">
       <section aria-labelledby="top-person">
         <div className="flex items-center gap-4">
-          <Avatar spec={top.avatar} name={top.name} size={88} />
+          <Avatar id={top.id} name={top.name} size={88} />
           <div>
         <p className="text-sm text-muted">{me}과 가장 닮은 철학자</p>
         <h2 id="top-person" className="mt-1 text-3xl font-semibold">
@@ -133,7 +133,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
               <li key={m.id} className="rounded-xl border border-line bg-surface p-4">
                 <div className="flex items-center justify-between gap-3">
                   <Link href={`/philosophers/${p.id}/`} className="flex items-center gap-3 font-semibold hover:text-accent">
-                    <Avatar spec={p.avatar} name={p.name} size={44} />
+                    <Avatar id={p.id} name={p.name} size={44} />
                     {p.name}
                   </Link>
                   <span className="text-sm tabular-nums text-muted">닮음 {m.similarity}%</span>
@@ -157,7 +157,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         <p className="text-xs font-semibold text-muted">가장 먼 사람</p>
         <h2 id="far-person" className="mt-1 flex items-center justify-between gap-3">
           <Link href={`/philosophers/${far.id}/`} className="flex items-center gap-3 text-xl font-semibold hover:text-accent">
-            <Avatar spec={far.avatar} name={far.name} size={44} />
+            <Avatar id={far.id} name={far.name} size={44} />
             {far.name}
           </Link>
           <span className="text-sm tabular-nums text-muted">닮음 {farMatch.similarity}%</span>

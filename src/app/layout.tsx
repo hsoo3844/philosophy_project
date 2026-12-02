@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} · ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
   description: "일상의 질문에 대한 철학자들의 관점을 나란히 비교합니다",
+  // 링크 미리보기: 기본은 사이트 카드, 결과·철학자 페이지는 그 사람 카드(public/og/, npm run og로 생성)
+  openGraph: { type: "website", locale: "ko_KR", siteName: SITE_NAME, images: ["/og/default.jpg"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -15,7 +15,7 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run check:content",
     "deploy": "NEXT_PUBLIC_EMPATHY=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main",
     "simulate": "tsx scripts/simulate-results.ts",
-    "avatars": "tsx scripts/preview-avatars.tsx"
+    "og": "tsx scripts/og.tsx"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -30,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
+    "playwright-core": "^1.65.2",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",

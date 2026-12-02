@@ -55,7 +55,7 @@ export default function Home() {
                       <div className="mb-1.5 flex -space-x-2" aria-hidden>
                         {whoP.slice(0, 5).map((p) => (
                           <span key={p.id} className="rounded-full ring-2 ring-surface">
-                            <Avatar spec={p.avatar} name={p.name} size={26} />
+                            <Avatar id={p.id} name={p.name} size={26} />
                           </span>
                         ))}
                       </div>
