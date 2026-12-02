@@ -39,24 +39,106 @@ export function cleanNickname(value: string | null | undefined): string | null {
   return v ? Array.from(v).slice(0, NICKNAME_MAX).join("") : null;
 }
 
-/**
- * 결과 링크 주소의 해시 부분. resultHash(test, answers, "민지") → "#a=t1a.t2c.t3d&n=%EB%AF%BC%EC%A7%80"
- * 해시는 서버·통계로 전송되지 않는다. 닉네임은 링크를 받은 사람에게도 보인다.
- */
+// ── 짧은 결과 링크(사용자 요청 2026-12-02: "링크 결과 복사하면 url이 너무 길다") ──
+// 형식: #r=<판>(1자)<테스트 확인용>(2자)<답 부호>[.<닉네임 부호>]
+//  · 답 부호: 문항마다 0(답 안 함)·1~4(고른 선택지 순서)를 5진수로 이어 62진수로 적는다. 25문항이면 약 10자.
+//  · 테스트 확인용 2자: 문항·선택지 id로 만든 해시. 나중에 문항이 바뀌면 옛 링크를 엉뚱한 답으로 읽지 않고 거부한다.
+//  · 닉네임 부호: UTF-8을 base64url로(한글 2자 = 8자). 퍼센트 인코딩(%EB%AF%BC…)보다 훨씬 짧다.
+// 해시는 서버·통계로 전송되지 않는다. 닉네임은 링크를 받은 사람에게도 보인다.
+
+const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const LINK_VERSION = "1";
+
+function toB62(n: bigint): string {
+  if (n === BigInt(0)) return "0";
+  let out = "";
+  const base = BigInt(62);
+  while (n > BigInt(0)) {
+    out = B62[Number(n % base)] + out;
+    n /= base;
+  }
+  return out;
+}
+
+function fromB62(text: string): bigint | null {
+  let n = BigInt(0);
+  for (const ch of text) {
+    const d = B62.indexOf(ch);
+    if (d < 0) return null;
+    n = n * BigInt(62) + BigInt(d);
+  }
+  return n;
+}
+
+/** 테스트 구성(문항·선택지 id와 순서) 확인용 2자. */
+export function testSignature(test: Test): string {
+  let h = 5381;
+  for (const q of test.questions) for (const id of [q.id, ...q.options.map((o) => o.id)]) {
+    for (const ch of id) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  }
+  const v = h % (62 * 62);
+  return B62[Math.floor(v / 62)] + B62[v % 62];
+}
+
+function b64url(text: string) {
+  const bytes = new TextEncoder().encode(text);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function unb64url(code: string): string | null {
+  try {
+    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+    return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  } catch {
+    return null;
+  }
+}
+
+/** 답(+닉네임)을 짧은 부호로. */
+export function encodeCompact(test: Test, answers: Answers, nickname?: string | null): string {
+  let n = BigInt(0);
+  const five = BigInt(5);
+  for (let i = test.questions.length - 1; i >= 0; i--) {
+    const q = test.questions[i];
+    const idx = q.options.findIndex((o) => o.id === answers[q.id]);
+    n = n * five + BigInt(idx + 1); // 답 안 함 = 0
+  }
+  const nick = cleanNickname(nickname);
+  return `${LINK_VERSION}${testSignature(test)}${toB62(n)}${nick ? `.${b64url(nick)}` : ""}`;
+}
+
+/** 짧은 부호를 답·닉네임으로. 판·테스트 확인용이 안 맞거나 깨졌으면 null. */
+export function decodeCompact(test: Test, code: string): { answers: Answers; nickname: string | null } | null {
+  const [body, nickCode] = code.split(".");
+  if (!body || body[0] !== LINK_VERSION || body.slice(1, 3) !== testSignature(test)) return null;
+  let n = fromB62(body.slice(3));
+  if (n === null || body.length < 4) return null;
+  const answers: Answers = {};
+  const five = BigInt(5);
+  for (const q of test.questions) {
+    const d = Number(n % five);
+    n /= five;
+    if (d > 0) {
+      const option = q.options[d - 1];
+      if (!option) return null;
+      answers[q.id] = option.id;
+    }
+  }
+  if (n !== BigInt(0) || Object.keys(answers).length === 0) return null;
+  const nickname = nickCode ? cleanNickname(unb64url(nickCode)) : null;
+  return { answers, nickname };
+}
+
+/** 결과 링크 주소의 해시 부분(짧은 형식). resultHash(test, answers, "민지") → "#r=1Ab3x9Kq…" */
 export function resultHash(test: Test, answers: Answers, nickname?: string | null) {
-  const params = new URLSearchParams({ a: encodeAnswers(test, answers) });
-  const n = cleanNickname(nickname);
-  if (n) params.set("n", n);
-  // 선택지 id의 점(.)은 그대로 두어 주소를 읽기 쉽게 한다.
-  return `#${params.toString()}`;
+  return `#r=${encodeCompact(test, answers, nickname)}`;
 }
 
-/** location.hash에서 `a` 값을 꺼낸다. */
-export function answersParam(hash: string) {
-  return new URLSearchParams(hash.replace(/^#/, "")).get("a");
-}
-
-/** location.hash에서 닉네임을 꺼낸다. */
-export function nicknameParam(hash: string) {
-  return cleanNickname(new URLSearchParams(hash.replace(/^#/, "")).get("n"));
+/** location.hash에서 답·닉네임을 꺼낸다. 짧은 형식(#r=)과 예전 형식(#a=…&n=…) 모두 읽는다. */
+export function parseResultHash(test: Test, hash: string): { answers: Answers; nickname: string | null } | null {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const r = params.get("r");
+  if (r) return decodeCompact(test, r);
+  const answers = decodeAnswers(test, params.get("a"));
+  return answers ? { answers, nickname: cleanNickname(params.get("n")) } : null;
 }
