@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getContent, publishedCards } from "@/lib/content/data";
+
+export const metadata: Metadata = {
+  title: "철학자",
+  description: "사상 계열별로 모은 철학자들",
+};
+
+/** 철학자 목록: 사상 계열별로. 카드가 있는 사람은 장 수를 함께 보여준다. */
+export default function PhilosophersPage() {
+  const content = getContent();
+  const cards = publishedCards(content);
+  const byId = new Map(content.philosophers.map((p) => [p.id, p]));
+
+  return (
+    <div>
+      <h1 className="text-3xl font-semibold">철학자</h1>
+      <p className="mt-3 leading-relaxed text-muted">
+        {content.philosophers.length}명을 가장 가까운 사상 계열로 묶었습니다. 성향 테스트 결과는 이 가운데 내 답과 가장
+        닮은 사람으로 나옵니다.
+      </p>
+      {content.schools.map((s) => (
+        <section key={s.id} aria-labelledby={`school-${s.id}`} className="mt-10">
+          <h2 id={`school-${s.id}`} className="font-semibold">
+            {s.name} <span className="text-sm font-normal text-muted">· {s.summary}</span>
+          </h2>
+          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+            {s.philosophers.map((pid) => {
+              const p = byId.get(pid)!;
+              const n = cards.filter((c) => c.philosopher === pid).length;
+              return (
+                <li key={pid}>
+                  <Link href={`/philosophers/${pid}/`} className="flex items-baseline justify-between gap-4 px-5 py-3 hover:bg-accent-soft">
+                    <span>
+                      {p.name} <span className="text-xs text-muted">· {p.years}</span>
+                    </span>
+                    {n > 0 && <span className="shrink-0 text-xs text-muted tabular-nums">카드 {n}장</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

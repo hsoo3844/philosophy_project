@@ -1,9 +1,9 @@
 [
-  { "id": "stoic", "code": "A", "name": "스토아", "summary": "내 것과 아닌 것을 나눠 받아들인다", "philosophers": ["epictetus"] },
-  { "id": "epicurean", "code": "B", "name": "에피쿠로스", "summary": "소박한 즐거움과 마음의 평정", "philosophers": ["epicurus"] },
-  { "id": "existential", "code": "C", "name": "실존", "summary": "의미는 내가 만든다", "philosophers": ["nietzsche", "kierkegaard"] },
-  { "id": "pessimist", "code": "D", "name": "염세", "summary": "삶의 고통을 직시하고 기대를 줄인다", "philosophers": ["schopenhauer"] },
-  { "id": "taoist", "code": "E", "name": "도가", "summary": "애쓰지 않고 흐름에 맡긴다", "philosophers": ["zhuangzi"] },
-  { "id": "buddhist", "code": "F", "name": "불교", "summary": "집착을 내려놓고 마음을 지켜본다", "philosophers": ["buddha"] },
-  { "id": "community", "code": "G", "name": "공동체", "summary": "좋은 삶은 타인·사회 속에 있다", "philosophers": ["aristotle", "mill", "marx", "fromm"] }
+  {"id": "stoic", "code": "A", "name": "스토아", "summary": "내 것과 아닌 것을 나눠 받아들인다", "philosophers": ["epictetus", "seneca", "marcus-aurelius", "boethius", "spinoza", "alain"]},
+  {"id": "epicurean", "code": "B", "name": "에피쿠로스", "summary": "소박한 즐거움과 마음의 평정", "philosophers": ["epicurus", "lucretius", "aristippus", "montaigne", "russell"]},
+  {"id": "existential", "code": "C", "name": "실존", "summary": "의미는 내가 만든다", "philosophers": ["nietzsche", "kierkegaard", "augustine", "pascal", "emerson", "william-james", "heidegger", "sartre", "frankl", "beauvoir", "wang-yangming"]},
+  {"id": "pessimist", "code": "D", "name": "염세", "summary": "삶의 고통을 직시하고 기대를 줄인다", "philosophers": ["schopenhauer", "leopardi", "cioran", "byung-chul-han"]},
+  {"id": "taoist", "code": "E", "name": "도가", "summary": "애쓰지 않고 흐름에 맡긴다", "philosophers": ["zhuangzi", "diogenes", "pyrrho", "thoreau", "laozi", "tao-yuanming"]},
+  {"id": "buddhist", "code": "F", "name": "불교", "summary": "집착을 내려놓고 마음을 지켜본다", "philosophers": ["buddha", "simone-weil", "murdoch", "nagarjuna", "shantideva", "huineng", "dogen", "wonhyo"]},
+  {"id": "community", "code": "G", "name": "공동체", "summary": "좋은 삶은 타인·사회 속에 있다", "philosophers": ["aristotle", "mill", "marx", "fromm", "socrates", "plato", "aquinas", "hume", "rousseau", "wollstonecraft", "kant", "hegel", "arendt", "confucius", "mencius", "xunzi", "mozi", "zhu-xi", "yi-hwang", "yi-i", "jeong-yakyong"]}
 ]

@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/test/",
     "/about/",
     "/privacy/",
+    "/philosophers/",
     ...c.topics.map((t) => `/topics/${t.id}/`),
     ...c.topics.flatMap((t) => t.questions.map((q) => `/q/${q.id}/`)),
     ...c.philosophers.map((p) => `/philosophers/${p.id}/`),
