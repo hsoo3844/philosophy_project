@@ -49,6 +49,11 @@ export default function Home() {
                 id: q.id,
                 topic: topic.id,
                 href: `/q/${q.id}/`,
+                title: q.title,
+                axes: q.axes.map((a) => ({
+                  name: a.name,
+                  who: a.philosophers.map((pid) => people.get(pid)!.name).join(" · "),
+                })),
                 card: (
                   <>
                     <span className="blur-side-soft flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
