@@ -3,13 +3,13 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
+import { HomeBrowser } from "@/components/home/HomeBrowser";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
-import { QuestionModal } from "@/components/question/QuestionModal";
 import { getContent, philosopherById, publishedCards } from "@/lib/content/data";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 /**
- * 홈(사용자 요청 2026-12-02): 질문 카드가 맨 위, 테스트는 아래.
+ * 홈(사용자 요청 2026-12-02): 카테고리는 팝업에서 고르고, 그 질문 카드를 한 장씩 옆으로 넘긴다. 테스트는 아래.
  * 카드 표면에는 질문과 갈래(누가 어느 편인지)만. 누르면 페이지를 옮기지 않고 상세가 팝업으로 열린다.
  */
 export default function Home() {
@@ -26,70 +26,78 @@ export default function Home() {
           <p className="text-sm font-semibold text-accent">{SITE_NAME}</p>
           <h1 className="mt-1 text-3xl font-semibold leading-tight [text-wrap:balance]">{SITE_TAGLINE}</h1>
           <p className="mt-3 max-w-prose leading-relaxed text-muted">
-            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다. 카드를 누르면 철학자별 카드와 원문 근거가 열려요.
+            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다. 카테고리를 고르고 카드를 옆으로 넘겨 보세요. 누르면 철학자별 카드와 원문 근거가 열려요.
           </p>
         </section>
 
-        {content.topics.map((topic) => (
-          <section key={topic.id} aria-labelledby={`topic-${topic.id}`}>
-            <h2 id={`topic-${topic.id}`} className="text-sm font-semibold tracking-wide text-muted">
-              <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
-                {topic.name}
-              </Link>
-            </h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-              {topic.questions.map((q, i) => {
-                const qCards = cards.filter((c) => c.question === q.id);
-                const total = q.axes.reduce((n, a) => n + a.philosophers.length, 0);
-                const open = q.axes.reduce(
-                  (n, a) => n + a.philosophers.filter((pid) => published.has(`${q.id}-${pid}`)).length,
-                  0,
-                );
-                return (
-                  <li key={q.id}>
-                    <QuestionModal
-                      questionId={q.id}
-                      href={`/q/${q.id}/`}
-                      triggerClassName="flex h-full min-h-64 flex-col rounded-2xl border border-line bg-surface p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
-                      trigger={
-                        <>
-                          <span className="text-xs font-semibold text-accent">질문 {i + 1}</span>
-                          <span className="mt-2 font-semibold leading-snug [text-wrap:pretty]">{q.title}</span>
+        <HomeBrowser
+          topics={content.topics.map((t) => ({
+            id: t.id,
+            name: t.name,
+            count: t.questions.length,
+            sample: t.questions[0].title,
+          }))}
+          items={content.topics.flatMap((topic) =>
+            topic.questions.map((q, i) => {
+              const total = q.axes.reduce((n, a) => n + a.philosophers.length, 0);
+              const open = q.axes.reduce(
+                (n, a) => n + a.philosophers.filter((pid) => published.has(`${q.id}-${pid}`)).length,
+                0,
+              );
+              return {
+                id: q.id,
+                topic: topic.id,
+                href: `/q/${q.id}/`,
+                card: (
+                  <>
+                    <span className="flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
+                      <span>{topic.name}</span>
+                      <span className="tabular-nums">질문 {i + 1}</span>
+                    </span>
+                    <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
+                      <span className="text-xl font-semibold leading-snug [text-wrap:pretty]">{q.title}</span>
 
-                          {/* 갈림길: 갈래마다 관점 이름과 그 편 철학자 */}
-                          <span role="list" aria-label="갈래" className="mt-4 block space-y-2 border-l-2 border-line pl-3">
-                            {q.axes.map((axis) => (
-                              <span role="listitem" key={axis.id} className="relative block">
-                                <span aria-hidden className="absolute -left-3 top-2 h-0.5 w-2 bg-line" />
-                                <span className="block text-xs font-semibold leading-snug">{axis.name}</span>
-                                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                                  <span className="flex -space-x-1.5" aria-hidden>
-                                    {axis.philosophers.map((pid) => (
-                                      <span key={pid} className="rounded-full ring-2 ring-surface">
-                                        <Avatar id={pid} name={people.get(pid)!.name} size={22} />
-                                      </span>
-                                    ))}
+                      {/* 갈림길: 갈래마다 관점 이름과 그 편 철학자 */}
+                      <span role="list" aria-label="갈래" className="mt-5 block space-y-3 border-l-2 border-accent/40 pl-3.5">
+                        {q.axes.map((axis) => (
+                          <span role="listitem" key={axis.id} className="relative block">
+                            <span aria-hidden className="absolute -left-3.5 top-2.5 h-0.5 w-2.5 bg-accent/40" />
+                            <span className="block text-sm font-semibold leading-snug">{axis.name}</span>
+                            <span className="mt-1.5 flex items-center gap-2 text-xs text-muted">
+                              <span className="flex -space-x-2" aria-hidden>
+                                {axis.philosophers.map((pid) => (
+                                  <span key={pid} className="rounded-full ring-2 ring-surface">
+                                    <Avatar id={pid} name={people.get(pid)!.name} size={30} />
                                   </span>
-                                  {axis.philosophers.map((pid) => people.get(pid)!.name).join(" · ")}
-                                </span>
+                                ))}
                               </span>
-                            ))}
+                              {axis.philosophers.map((pid) => people.get(pid)!.name).join(" · ")}
+                            </span>
                           </span>
+                        ))}
+                      </span>
 
-                          <span className="mt-auto block pt-3 text-xs tabular-nums text-muted">
-                            {open > 0 ? `공개된 철학자 카드 ${open}/${total}장` : "철학자 카드 준비 중"}
-                          </span>
-                        </>
-                      }
-                    >
-                      <QuestionDetail question={q} cards={qCards} people={people} as="h2" />
-                    </QuestionModal>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
+                      <span className="mt-auto flex items-center justify-between pt-5 text-xs text-muted">
+                        <span className="tabular-nums">
+                          {open > 0 ? `공개된 철학자 카드 ${open}/${total}장` : "철학자 카드 준비 중"}
+                        </span>
+                        <span className="font-semibold text-accent">눌러서 보기 →</span>
+                      </span>
+                    </span>
+                  </>
+                ),
+                detail: (
+                  <QuestionDetail
+                    question={q}
+                    cards={cards.filter((c) => c.question === q.id)}
+                    people={people}
+                    as="h2"
+                  />
+                ),
+              };
+            }),
+          )}
+        />
 
         <p className="text-xs text-muted">
           대주제와 질문은 편집한 순서대로 놓았습니다. 인기순이 아니고, 어느 관점이 더 옳다는 뜻도 아닙니다.
