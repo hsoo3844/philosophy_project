@@ -90,6 +90,18 @@ body {
 dialog[open].animate-sheet {
   animation: sheet 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* 홈 카드 넘기기: 가운데가 아닌 카드는 내용을 흐린다(사용자 요청 2026-12-02). 질문은 덜, 나머지는 더. */
+.blur-side,
+.blur-side-soft {
+  transition: filter 0.3s ease-out;
+}
+[data-active="false"] .blur-side {
+  filter: blur(5px);
+}
+[data-active="false"] .blur-side-soft {
+  filter: blur(1.5px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

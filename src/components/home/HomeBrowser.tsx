@@ -47,6 +47,41 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
     el.scrollTo({ left: li.offsetLeft - (el.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
   }, []);
 
+  // 마우스로 끌어 넘기기(손가락은 브라우저 기본 스크롤). 놓으면 가장 가까운 카드로 맞춘다.
+  const drag = useRef({ down: false, x: 0, left: 0, moved: false, start: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragHandlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLUListElement>) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || !track.current) return;
+      drag.current = { down: true, x: e.clientX, left: track.current.scrollLeft, moved: false, start: active };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLUListElement>) => {
+      const d = drag.current;
+      if (!d.down || !track.current) return;
+      const dx = e.clientX - d.x;
+      if (!d.moved && Math.abs(dx) > 5) {
+        d.moved = true;
+        setDragging(true);
+        track.current.setPointerCapture(e.pointerId);
+      }
+      if (d.moved) track.current.scrollLeft = d.left - dx;
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLUListElement>) => {
+      const d = drag.current;
+      if (!d.down) return;
+      d.down = false;
+      if (d.moved) {
+        track.current?.releasePointerCapture(e.pointerId);
+        setDragging(false);
+        // 조금만 끌어도 끈 방향으로 한 장
+        const dx = e.clientX - d.x;
+        const next = Math.abs(dx) > 40 ? d.start + (dx < 0 ? 1 : -1) : d.start;
+        requestAnimationFrame(() => go(Math.max(0, Math.min(shown.length - 1, next))));
+      }
+    },
+  };
+  const onPointerCancel = dragHandlers.onPointerUp;
+
   // 카테고리를 바꾸면 첫 카드로(목록은 key가 바뀌어 새로 그려지므로 스크롤도 처음부터)
   const pick = (id: string) => {
     setTopic(id);
@@ -57,7 +92,7 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
   return (
     <section aria-label="질문 카드">
       {/* 카테고리: 누르면 팝업에서 고른다 */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => sheet.current?.showModal()}
@@ -71,64 +106,82 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
             ▾
           </span>
         </button>
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            onClick={() => go(active - 1)}
-            disabled={active === 0}
-            aria-label="이전 카드"
-            className="grid size-9 place-items-center rounded-full border border-line bg-surface text-muted transition hover:border-accent hover:text-accent disabled:opacity-40"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={() => go(active + 1)}
-            disabled={active >= shown.length - 1}
-            aria-label="다음 카드"
-            className="grid size-9 place-items-center rounded-full border border-line bg-surface text-muted transition hover:border-accent hover:text-accent disabled:opacity-40"
-          >
-            →
-          </button>
-        </div>
       </div>
 
-      {/* 카드 넘기기 */}
-      <ul
-        key={topic}
-        ref={track}
-        onScroll={onScroll}
-        tabIndex={0}
-        aria-label={`${current.name} 질문 ${shown.length}개, 좌우로 넘기기`}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") {
-            e.preventDefault();
-            go(Math.min(active + 1, shown.length - 1));
-          } else if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            go(Math.max(active - 1, 0));
-          }
-        }}
-        className="animate-rise -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-[9%] pb-2 pt-1 [scrollbar-width:none] sm:mx-0 sm:px-[20%] [&::-webkit-scrollbar]:hidden"
-      >
-        {shown.map((item, i) => (
-          <li
-            key={item.id}
-            data-active={i === active}
-            aria-current={i === active ? "true" : undefined}
-            className="w-[82%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
-          >
-            <QuestionModal
-              questionId={item.id}
-              href={item.href}
-              triggerClassName="flex h-full min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg"
-              trigger={item.card}
+      {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
+      <div className="relative -mx-4 mt-4 sm:mx-0">
+        <button
+          type="button"
+          onClick={() => go(active - 1)}
+          disabled={active === 0}
+          aria-label="이전 카드"
+          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%]"
+        >
+          <span aria-hidden>‹</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => go(active + 1)}
+          disabled={active >= shown.length - 1}
+          aria-label="다음 카드"
+          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%]"
+        >
+          <span aria-hidden>›</span>
+        </button>
+        <ul
+          key={topic}
+          ref={track}
+          onScroll={onScroll}
+          tabIndex={0}
+          aria-label={`${current.name} 질문 ${shown.length}개, 좌우로 넘기기`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              go(Math.min(active + 1, shown.length - 1));
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              go(Math.max(active - 1, 0));
+            }
+          }}
+          {...dragHandlers}
+          onPointerCancel={onPointerCancel}
+          onClickCapture={(e) => {
+            // 끌고 난 뒤의 클릭은 무시, 옆 카드를 누르면 팝업 대신 그 카드로 넘긴다
+            if (drag.current.moved) {
+              e.preventDefault();
+              e.stopPropagation();
+              drag.current.moved = false;
+              return;
+            }
+            const li = (e.target as HTMLElement).closest("li[data-index]") as HTMLElement | null;
+            if (li && li.dataset.active === "false") {
+              e.preventDefault();
+              e.stopPropagation();
+              go(Number(li.dataset.index));
+            }
+          }}
+          className={`animate-rise flex snap-x gap-3 overflow-x-auto px-[9%] pb-2 pt-1 [scrollbar-width:none] sm:px-[20%] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+        >
+          {shown.map((item, i) => (
+            <li
+              key={item.id}
+              data-index={i}
+              data-active={i === active}
+              aria-current={i === active ? "true" : undefined}
+              className="w-[82%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
             >
-              {item.detail}
-            </QuestionModal>
-          </li>
-        ))}
-      </ul>
+              <QuestionModal
+                questionId={item.id}
+                href={item.href}
+                triggerClassName="flex h-full min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                trigger={item.card}
+              >
+                {item.detail}
+              </QuestionModal>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* 위치 점 */}
       <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
