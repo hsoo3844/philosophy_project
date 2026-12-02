@@ -10,8 +10,10 @@ import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { answersParam, decodeAnswers, nicknameParam, resultHash } from "@/lib/scoring/answers";
 import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
+import { thinkingStyle } from "@/lib/scoring/style";
 import { PeopleBlock, type ResultCardRef } from "./PeopleBlock";
 import { ResultBars } from "./ResultBars";
+import { StyleBlock } from "./StyleBlock";
 
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -63,6 +65,13 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
             이 링크는 {total}문항 중 {answered}문항의 답으로 계산했습니다. 테스트가 바뀌기 전에 만든 링크일 수 있습니다.
           </p>
         )}
+
+        <StyleBlock
+          style={thinkingStyle(result, test, schools)}
+          schools={schools}
+          me={nickname ? `${nickname}님` : "나"}
+          percents={result.percents}
+        />
 
         <PeopleBlock
           result={result}

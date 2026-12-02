@@ -55,6 +55,16 @@ export default async function PhilosopherPage({ params }: Props) {
       <h1 className="mt-3 text-3xl font-semibold">{p.name}</h1>
       <p className="mt-1 text-sm text-muted">{p.years}</p>
       <p className="mt-4 leading-relaxed">{p.intro}</p>
+      <ul className="mt-4 space-y-1.5">
+        {p.ideas.map((idea) => (
+          <li key={idea} className="flex gap-2 leading-relaxed">
+            <span aria-hidden className="text-accent">
+              “
+            </span>
+            {idea}
+          </li>
+        ))}
+      </ul>
       {school && (
         <p className="mt-3 text-sm">
           사상 계열: <span className="font-semibold">{school.name}</span>{" "}

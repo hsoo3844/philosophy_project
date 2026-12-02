@@ -18,6 +18,14 @@ export const schoolSchema = z.strictObject({
   name: z.string().min(1),
   summary: z.string().min(1),
   philosophers: z.array(id).min(1),
+  /** 결과 맨 위 '생각 스타일'(재미 요소): 이 계열이 두드러진 사람의 별명. */
+  persona: z.string().min(1),
+  /** 이런 사람이 생각하는 방식 3줄. */
+  thinking: z.array(z.string().min(1)).length(3),
+  strength: z.string().min(1),
+  watchOut: z.string().min(1),
+  /** 이 계열이 어떤 사상인지 2~3문장. */
+  about: z.string().min(1),
 });
 
 export const philosopherSchema = z.strictObject({
@@ -31,6 +39,8 @@ export const philosopherSchema = z.strictObject({
   profile: z.record(id, z.number().int().min(0).max(10)),
   /** 그 성향으로 본 이유 한 줄(결과 화면·철학자 페이지의 "왜?"). */
   profileNote: z.string().min(1),
+  /** 핵심 주장 2개(결과 화면·철학자 페이지). */
+  ideas: z.array(z.string().min(1)).length(2),
 });
 
 export const axisSchema = z.strictObject({
