@@ -10,9 +10,10 @@ ADMIN_SITE=1 npx next build
 
 STAGE=.admin-deploy
 rm -rf "$STAGE"
-mkdir -p "$STAGE/functions/admin" "$STAGE/src/lib/admin"
+mkdir -p "$STAGE/functions" "$STAGE/src/lib/admin"
 cp -R out "$STAGE/out"
-cp functions/admin/_middleware.ts "$STAGE/functions/admin/"
+# 어드민 프로젝트는 모든 경로에 인증(루트 미들웨어). /admin 경로 미들웨어만으로는 /%61dmin/ 같은 인코딩 경로가 새었다(감사 12/3).
+cp scripts/admin-site-middleware.ts "$STAGE/functions/_middleware.ts"
 cp src/lib/admin/auth.ts "$STAGE/src/lib/admin/"
 printf '/ /admin/ 302\n' > "$STAGE/out/_redirects"
 printf 'User-agent: *\nDisallow: /\n' > "$STAGE/out/robots.txt"
