@@ -50,34 +50,38 @@ export default function Home() {
                 href: `/q/${q.id}/`,
                 card: (
                   <>
-                    <span className="flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
+                    <span className="blur-side-soft flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
                       <span>{topic.name}</span>
                       <span className="tabular-nums">질문 {i + 1}</span>
                     </span>
                     <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
-                      <span className="text-xl font-semibold leading-snug [text-wrap:pretty]">{q.title}</span>
+                      <span className="blur-side-soft text-xl font-semibold leading-snug [text-wrap:pretty]">{q.title}</span>
 
-                      {/* 갈림길: 갈래마다 관점 이름과 그 편 철학자 */}
-                      <span role="list" aria-label="갈래" className="mt-5 block space-y-3 border-l-2 border-accent/40 pl-3.5">
+                      {/* 갈림길: 갈래를 왼쪽·오른쪽 칸으로(사용자 요청 2026-12-02), 칸마다 관점 이름과 그 편 철학자 */}
+                      <span
+                        role="list"
+                        aria-label="갈래"
+                        className="mt-5 grid divide-x divide-line rounded-2xl border border-line blur-side"
+                        style={{ gridTemplateColumns: `repeat(${q.axes.length}, minmax(0, 1fr))` }}
+                      >
                         {q.axes.map((axis) => (
-                          <span role="listitem" key={axis.id} className="relative block">
-                            <span aria-hidden className="absolute -left-3.5 top-2.5 h-0.5 w-2.5 bg-accent/40" />
-                            <span className="block text-sm font-semibold leading-snug">{axis.name}</span>
-                            <span className="mt-1.5 flex items-center gap-2 text-xs text-muted">
-                              <span className="flex -space-x-2" aria-hidden>
-                                {axis.philosophers.map((pid) => (
-                                  <span key={pid} className="rounded-full ring-2 ring-surface">
-                                    <Avatar id={pid} name={people.get(pid)!.name} size={30} />
-                                  </span>
-                                ))}
-                              </span>
+                          <span role="listitem" key={axis.id} className="flex flex-col items-center px-2 py-3 text-center">
+                            <span className="text-sm font-semibold leading-snug [text-wrap:balance]">{axis.name}</span>
+                            <span className="mt-2.5 flex -space-x-2" aria-hidden>
+                              {axis.philosophers.map((pid) => (
+                                <span key={pid} className="rounded-full ring-2 ring-surface">
+                                  <Avatar id={pid} name={people.get(pid)!.name} size={34} />
+                                </span>
+                              ))}
+                            </span>
+                            <span className="mt-1.5 text-xs leading-snug text-muted">
                               {axis.philosophers.map((pid) => people.get(pid)!.name).join(" · ")}
                             </span>
                           </span>
                         ))}
                       </span>
 
-                      <span className="mt-auto flex items-center justify-between pt-5 text-xs text-muted">
+                      <span className="blur-side mt-auto flex items-center justify-between pt-5 text-xs text-muted">
                         <span className="tabular-nums">
                           {open > 0 ? `공개된 철학자 카드 ${open}/${total}장` : "철학자 카드 준비 중"}
                         </span>
