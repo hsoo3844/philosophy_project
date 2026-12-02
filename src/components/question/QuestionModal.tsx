@@ -1,0 +1,93 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { TrackQuestionView } from "@/components/TrackView";
+
+type Props = {
+  questionId: string;
+  /** 팝업 대신 열 페이지(/q/[id]/). 새 탭·자바스크립트 없음·링크 복사는 이 주소로. */
+  href: string;
+  /** 홈의 질문 카드(누르는 곳). */
+  trigger: React.ReactNode;
+  triggerClassName: string;
+  /** 팝업 안 내용(QuestionDetail). 미리 그려 두고 열 때만 보인다. */
+  children: React.ReactNode;
+};
+
+/**
+ * 홈에서 질문 카드를 누르면 페이지를 옮기지 않고 상세를 팝업으로 연다(사용자 요청 2026-12-02).
+ * - 주소는 /q/[id]/로 바꿔 둔다: 그대로 복사해 공유하면 받은 사람은 쟁점 페이지가 열린다.
+ * - 뒤로 가기·Esc·바깥 누르기·닫기 버튼으로 닫힌다. 포커스 가두기는 <dialog>가 한다.
+ * - Ctrl/⌘/가운데 클릭은 그대로 새 탭으로.
+ */
+export function QuestionModal({ questionId, href, trigger, triggerClassName, children }: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const pushed = useRef(false);
+  const [open, setOpen] = useState(false);
+
+  const hide = useCallback(() => {
+    ref.current?.close();
+    document.documentElement.style.overflow = "";
+    pushed.current = false;
+    setOpen(false);
+  }, []);
+
+  // 닫기 요청: 주소를 바꿔 열었으면 뒤로 가기로 닫는다(popstate에서 hide). 그래야 기록이 쌓이지 않는다.
+  const requestClose = useCallback(() => {
+    if (pushed.current) window.history.back();
+    else hide();
+  }, [hide]);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (ref.current?.open) hide();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [hide]);
+
+  const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    window.history.pushState(window.history.state, "", href);
+    pushed.current = true;
+    document.documentElement.style.overflow = "hidden";
+    ref.current?.showModal();
+    ref.current?.scrollTo(0, 0);
+    setOpen(true);
+  };
+
+  return (
+    <>
+      <a href={href} onClick={onClick} className={triggerClassName}>
+        {trigger}
+      </a>
+      <dialog
+        ref={ref}
+        aria-labelledby={`q-${questionId}-title`}
+        onCancel={(e) => {
+          e.preventDefault(); // Esc: 기록과 함께 닫는다
+          requestClose();
+        }}
+        onClick={(e) => {
+          if (e.target === ref.current) requestClose(); // 바깥(배경) 누르기
+        }}
+        className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-bg p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:max-w-3xl sm:rounded-2xl sm:border sm:border-line"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-2 backdrop-blur sm:px-6">
+          <a href={href} className="text-xs text-muted underline underline-offset-4 hover:text-ink">
+            페이지로 열기
+          </a>
+          <button
+            type="button"
+            onClick={requestClose}
+            className="rounded-lg px-3 py-1.5 text-sm font-semibold text-muted hover:bg-surface hover:text-ink"
+          >
+            닫기 <span aria-hidden>✕</span>
+          </button>
+        </div>
+        <div className="px-4 pb-10 pt-5 sm:px-6">{open && <TrackQuestionView question={questionId} />}{children}</div>
+      </dialog>
+    </>
+  );
+}
