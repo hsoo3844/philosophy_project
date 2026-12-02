@@ -77,7 +77,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
       return;
     }
     const result = scoreTest(test, schools, answers);
-    const person = rankPeople(result, schools, philosophers)[0].id;
+    const person = rankPeople(result, test, schools, philosophers)[0].id;
     track("test_complete", { top: result.top });
     try {
       sessionStorage.removeItem(PROGRESS_KEY);

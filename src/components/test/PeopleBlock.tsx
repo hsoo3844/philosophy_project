@@ -6,7 +6,7 @@ import { WhyButton } from "@/components/explain/WhyButton";
 import { ProfileBars } from "@/components/ProfileBars";
 import { josa, josaOnly } from "@/lib/ko/josa";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { contrastFor, echoesFor, farthestPerson, sharedHigh, type PersonMatch } from "@/lib/scoring/people";
+import { contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 
 /** 결과 화면에 필요한 카드 정보. 검수 전 카드는 hook이 null이라 링크하지 않는다. */
@@ -32,13 +32,13 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const me = nickname ? `${nickname}님` : "나";
   const top = byId.get(ranking[0].id)!;
-  const shared = sharedHigh(result, top, schools).map((id) => schoolName.get(id)!);
+  const shared = sharedHigh(result, top, test, schools).map((id) => schoolName.get(id)!);
   const echoes = echoesFor(top.id, test, cards, answers);
   const next = ranking.slice(1, 3);
   const farMatch = farthestPerson(ranking, philosophers);
   const far = byId.get(farMatch.id)!;
   const contrast = contrastFor(far, test, answers);
-  const mine = { label: me, percents: result.percents };
+  const mine = { label: me, percents: result.percents, baseline: expectedPercents(test, schools, result) };
 
   return (
     <div className="space-y-10">
@@ -57,7 +57,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           <p className="text-sm leading-relaxed">
             {shared.length > 0 ? (
               <>
-                둘 다 <strong className="font-semibold">{shared.join("·")}</strong> 쪽이 높아요.{" "}
+                둘 다 평균보다 <strong className="font-semibold">{shared.join("·")}</strong> 쪽이 두드러져요.{" "}
               </>
             ) : null}
             <span className="text-muted">{top.profileNote}</span>
@@ -71,8 +71,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             </WhyButton>
             <ExplainPanel id="why-person">
               <p>
-                내 답으로 나온 계열 비율과, 철학자 {philosophers.length}명 각자의 성향(계열 7개에 10점)을 견줘 두 비율이 얼마나
-                같은 방향인지 계산했어요. {josa(top.name, "이")} 가장 비슷해요.
+                누구나 답하면 7개 계열에 점수가 고루 퍼지니, 평균적인 답(막대의 세로선)과 비교해 내가 어느 쪽으로
+                두드러지는지를 봤어요. 철학자 {philosophers.length}명도 각자 자기 성향에서 두드러진 쪽이 있어서, 그 모양이 나와 가장
+                비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 50%는 &lsquo;상관없음&rsquo;, 100%는 &lsquo;두드러진 모양이 똑같음&rsquo;이에요.
               </p>
               {echoes.length > 0 && (
                 <ul className="mt-2 space-y-1">
