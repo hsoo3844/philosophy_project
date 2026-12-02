@@ -107,7 +107,8 @@ export const testQuestionSchema = z.strictObject({
   id,
   prompt: z.string().min(1),
   relatedQuestion: id,
-  options: z.array(testOptionSchema).length(4),
+  /** 선택지 5개(사용자 결정 2026-12-02: 4 → 5, 더 정확한 결과). */
+  options: z.array(testOptionSchema).length(5),
 });
 
 export const testSchema = z.strictObject({

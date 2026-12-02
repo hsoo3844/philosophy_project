@@ -41,13 +41,15 @@ export function cleanNickname(value: string | null | undefined): string | null {
 
 // ── 짧은 결과 링크(사용자 요청 2026-12-02: "링크 결과 복사하면 url이 너무 길다") ──
 // 형식: #r=<판>(1자)<테스트 확인용>(2자)<답 부호>[.<닉네임 부호>]
-//  · 답 부호: 문항마다 0(답 안 함)·1~4(고른 선택지 순서)를 5진수로 이어 62진수로 적는다. 25문항이면 약 10자.
+//  · 답 부호: 문항마다 0(답 안 함)·1~5(고른 선택지 순서)를 6진수로 이어 62진수로 적는다. 25문항이면 약 11자.
+//    (1판은 선택지 4개라 5진수였다. 선택지 a~d는 그대로라 1판 링크도 계속 읽는다.)
 //  · 테스트 확인용 2자: 문항·선택지 id로 만든 해시. 나중에 문항이 바뀌면 옛 링크를 엉뚱한 답으로 읽지 않고 거부한다.
 //  · 닉네임 부호: UTF-8을 base64url로(한글 2자 = 8자). 퍼센트 인코딩(%EB%AF%BC…)보다 훨씬 짧다.
 // 해시는 서버·통계로 전송되지 않는다. 닉네임은 링크를 받은 사람에게도 보인다.
 
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const LINK_VERSION = "1";
+const LINK_VERSION = "2";
+const RADIX: Record<string, number> = { "1": 5, "2": 6 };
 
 function toB62(n: bigint): string {
   if (n === BigInt(0)) return "0";
@@ -97,11 +99,11 @@ function unb64url(code: string): string | null {
 /** 답(+닉네임)을 짧은 부호로. */
 export function encodeCompact(test: Test, answers: Answers, nickname?: string | null): string {
   let n = BigInt(0);
-  const five = BigInt(5);
+  const radix = BigInt(RADIX[LINK_VERSION]);
   for (let i = test.questions.length - 1; i >= 0; i--) {
     const q = test.questions[i];
     const idx = q.options.findIndex((o) => o.id === answers[q.id]);
-    n = n * five + BigInt(idx + 1); // 답 안 함 = 0
+    n = n * radix + BigInt(idx + 1); // 답 안 함 = 0
   }
   const nick = cleanNickname(nickname);
   return `${LINK_VERSION}${testSignature(test)}${toB62(n)}${nick ? `.${b64url(nick)}` : ""}`;
@@ -110,14 +112,17 @@ export function encodeCompact(test: Test, answers: Answers, nickname?: string | 
 /** 짧은 부호를 답·닉네임으로. 판·테스트 확인용이 안 맞거나 깨졌으면 null. */
 export function decodeCompact(test: Test, code: string): { answers: Answers; nickname: string | null } | null {
   const [body, nickCode] = code.split(".");
-  if (!body || body[0] !== LINK_VERSION || body.slice(1, 3) !== testSignature(test)) return null;
+  const version = body?.[0];
+  if (!body || !(version in RADIX)) return null;
+  // 2판은 테스트 확인용을 맞춰 본다. 1판은 그때의 확인용을 알 수 없지만, 선택지 a~d가 그대로라 읽을 수 있다.
+  if (version === LINK_VERSION && body.slice(1, 3) !== testSignature(test)) return null;
   let n = fromB62(body.slice(3));
   if (n === null || body.length < 4) return null;
   const answers: Answers = {};
-  const five = BigInt(5);
+  const radix = BigInt(RADIX[version]);
   for (const q of test.questions) {
-    const d = Number(n % five);
-    n /= five;
+    const d = Number(n % radix);
+    n /= radix;
     if (d > 0) {
       const option = q.options[d - 1];
       if (!option) return null;

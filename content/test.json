@@ -37,6 +37,14 @@
             "pessimist": 2
           },
           "echo": "work-rest-schopenhauer"
+        },
+        {
+          "id": "t1e",
+          "text": "아무것도 더 바라지 않고 조용히 마음 편히 살 것이다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -76,6 +84,14 @@
             "pessimist": 2
           },
           "echo": null
+        },
+        {
+          "id": "t2e",
+          "text": "일단 맛있는 걸 먹으면서 생각을 딴 데로 돌린다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": "anxiety-anxiety-epicurus"
         }
       ]
     },
@@ -118,6 +134,14 @@
             "stoic": 1
           },
           "echo": null
+        },
+        {
+          "id": "t3e",
+          "text": "결국 누구든 떠나는 거라고 체념한다",
+          "scores": {
+            "pessimist": 2
+          },
+          "echo": "relation-alone-schopenhauer"
         }
       ]
     },
@@ -155,6 +179,14 @@
           "text": "어떤 일이든 결국 크게 다르지 않을 것 같다",
           "scores": {
             "pessimist": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t4e",
+          "text": "내가 할 일의 범위가 분명해서 휘둘릴 일이 적은 일",
+          "scores": {
+            "stoic": 2
           },
           "echo": null
         }
@@ -196,6 +228,14 @@
             "taoist": 2
           },
           "echo": null
+        },
+        {
+          "id": "t5e",
+          "text": "오늘은 그냥 쉬고, 내일 맑은 정신으로 수습한다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -235,6 +275,14 @@
             "community": 2
           },
           "echo": "work-success-aristotle"
+        },
+        {
+          "id": "t6e",
+          "text": "회사란 원래 그런 곳이라고 기대를 접는다",
+          "scores": {
+            "pessimist": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -273,6 +321,14 @@
           "text": "남의 기대에서 마음을 떼고, 내가 할 수 있는 만큼만 한다",
           "scores": {
             "stoic": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t7e",
+          "text": "어느 쪽이든 내가 끝까지 책임질 수 있는 길을 고른다",
+          "scores": {
+            "existential": 2
           },
           "echo": null
         }
@@ -314,6 +370,14 @@
             "taoist": 2
           },
           "echo": null
+        },
+        {
+          "id": "t8e",
+          "text": "남이 뭐라든 내가 고른 길을 끝까지 가 보는 것",
+          "scores": {
+            "existential": 2
+          },
+          "echo": "work-success-nietzsche"
         }
       ]
     },
@@ -351,6 +415,14 @@
           "text": "친구를 불러 맛있는 걸 먹는다",
           "scores": {
             "epicurean": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t9e",
+          "text": "멍하니 산책하며 머릿속을 비운다",
+          "scores": {
+            "buddhist": 2
           },
           "echo": null
         }
@@ -392,6 +464,14 @@
             "existential": 2
           },
           "echo": null
+        },
+        {
+          "id": "t10e",
+          "text": "아무 계획 없이 며칠 훌쩍 떠난다",
+          "scores": {
+            "taoist": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -431,6 +511,14 @@
             "buddhist": 2
           },
           "echo": null
+        },
+        {
+          "id": "t11e",
+          "text": "혼자 먹으면 괜히 외롭다. 누구라도 부르고 싶다",
+          "scores": {
+            "community": 2
+          },
+          "echo": "relation-alone-aristotle"
         }
       ]
     },
@@ -468,6 +556,14 @@
           "text": "서운하지만 티 내지 않고 혼자 정리한다",
           "scores": {
             "stoic": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t12e",
+          "text": "다들 바쁘겠지 싶어서 나도 그냥 혼자 지낸다",
+          "scores": {
+            "pessimist": 2
           },
           "echo": null
         }
@@ -509,6 +605,14 @@
             "stoic": 2
           },
           "echo": null
+        },
+        {
+          "id": "t13e",
+          "text": "잘 맞는 사람과 편하게 지내면 되지, 너무 깊이 고민하지 않는다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -546,6 +650,14 @@
           "text": "친구들을 붙잡고 실컷 하소연한다",
           "scores": {
             "epicurean": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t14e",
+          "text": "역시 기대하면 상처만 받는다고 생각한다",
+          "scores": {
+            "pessimist": 2
           },
           "echo": null
         }
@@ -587,6 +699,14 @@
             "stoic": 2
           },
           "echo": null
+        },
+        {
+          "id": "t15e",
+          "text": "억지로 설렘을 만들기보다 자연스럽게 흘러가게 둔다",
+          "scores": {
+            "taoist": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -626,6 +746,14 @@
             "community": 2
           },
           "echo": "relation-gaze-aristotle"
+        },
+        {
+          "id": "t16e",
+          "text": "반응과 상관없이 계속 내 이야기를 올리겠다",
+          "scores": {
+            "existential": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -663,6 +791,14 @@
           "text": "속상해서 퇴근하고 친구한테 털어놓는다",
           "scores": {
             "epicurean": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t17e",
+          "text": "속은 상하지만 티 내지 않고 다음 발언을 준비한다",
+          "scores": {
+            "stoic": 2
           },
           "echo": null
         }
@@ -704,6 +840,14 @@
             "community": 2
           },
           "echo": null
+        },
+        {
+          "id": "t18e",
+          "text": "하고 싶은 마음도, 남의 시선도 한발 물러서서 바라본다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -743,6 +887,14 @@
             "pessimist": 2
           },
           "echo": "anxiety-meaning-schopenhauer"
+        },
+        {
+          "id": "t19e",
+          "text": "누군가에게 전화해서 아무 얘기나 한다",
+          "scores": {
+            "community": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -780,6 +932,14 @@
           "text": "내게 필요한 건 생각보다 많지 않다",
           "scores": {
             "epicurean": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t20e",
+          "text": "다들 막막하게 사는 거라고 생각하면 좀 낫다",
+          "scores": {
+            "pessimist": 2
           },
           "echo": null
         }
@@ -821,6 +981,14 @@
             "community": 2
           },
           "echo": null
+        },
+        {
+          "id": "t21e",
+          "text": "맛있는 거 먹고 일찍 잔다. 내일은 내일이고",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -860,6 +1028,14 @@
             "community": 2
           },
           "echo": null
+        },
+        {
+          "id": "t22e",
+          "text": "정해진 의미보다 오늘 내가 할 일을 다하는 게 중요하다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "anxiety-control-epictetus"
         }
       ]
     },
@@ -899,6 +1075,14 @@
             "taoist": 2
           },
           "echo": null
+        },
+        {
+          "id": "t23e",
+          "text": "설거지 같은 반복도 그 순간에만 집중해 본다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": "anxiety-anxiety-buddha"
         }
       ]
     },
@@ -938,6 +1122,14 @@
             "epicurean": 2
           },
           "echo": null
+        },
+        {
+          "id": "t24e",
+          "text": "억지로 의미를 찾으라고 하기보다 그냥 곁에서 같이 쉬어 준다",
+          "scores": {
+            "taoist": 2
+          },
+          "echo": null
         }
       ]
     },
@@ -975,6 +1167,14 @@
           "text": "모든 것은 변한다는 걸 다시 떠올린다",
           "scores": {
             "buddhist": 2
+          },
+          "echo": null
+        },
+        {
+          "id": "t25e",
+          "text": "언젠가 죽으니까, 지금 내가 원하는 대로 살아야겠다고 생각한다",
+          "scores": {
+            "existential": 2
           },
           "echo": null
         }

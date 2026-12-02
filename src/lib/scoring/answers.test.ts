@@ -31,6 +31,20 @@ describe("짧은 결과 링크", () => {
     expect(parseResultHash(test, old)).toEqual({ answers: all, nickname: "민지" });
   });
 
+  it("선택지 4개 시절(1판, 5진수) 짧은 링크도 계속 읽는다", () => {
+    // 1판: 문항마다 0~4를 5진수로. a~d 선택지는 그대로라 같은 답이 나와야 한다.
+    const old = Object.fromEntries(test.questions.map((q, i) => [q.id, q.options[i % 4].id]));
+    let n = BigInt(0);
+    for (let i = test.questions.length - 1; i >= 0; i--) n = n * BigInt(5) + BigInt((i % 4) + 1);
+    const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    let code = "";
+    while (n > BigInt(0)) {
+      code = B62[Number(n % BigInt(62))] + code;
+      n /= BigInt(62);
+    }
+    expect(parseResultHash(test, `#r=1zz${code}`)).toEqual({ answers: old, nickname: null });
+  });
+
   it("테스트 문항이 바뀌면 옛 짧은 링크를 엉뚱한 답으로 읽지 않고 거부한다", () => {
     const code = encodeCompact(test, all);
     const changed = { questions: [...test.questions].reverse() };
