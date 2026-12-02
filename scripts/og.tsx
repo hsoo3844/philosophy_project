@@ -32,7 +32,7 @@ const cards = [
     `<div><div style="font-size:40px;color:#3446B8;font-weight:700">${SITE_NAME}</div>
      <div style="font-size:76px;font-weight:700;color:#2B2A33;margin-top:12px;line-height:1.15">${SITE_TAGLINE}</div>
      <div style="font-size:32px;color:#6B6A72;margin-top:20px">일·관계·불안에 대한 질문 하나, 철학자들은 어디서 갈릴까</div>
-     <div style="display:flex;gap:14px;margin-top:40px">${["socrates", "kant", "nietzsche", "sartre", "beauvoir", "mencius"]
+     <div style="display:flex;gap:14px;margin-top:40px">${["socrates", "kant", "nietzsche", "sartre", "beauvoir", "confucius"]
        .map((pid) => {
          const p = c.philosophers.find((x) => x.id === pid)!;
          return `<div style="border-radius:50%;overflow:hidden;width:110px;height:110px">${face(p.id, 110)}</div>`;
@@ -47,7 +47,7 @@ const cards = [
          <div style="font-size:30px;color:#6B6A72">나와 닮은 철학자는?</div>
          <div style="font-size:92px;font-weight:700;color:#2B2A33;line-height:1.1;margin-top:8px">${esc(p.name)}</div>
          <div style="font-size:30px;color:#3446B8;margin-top:12px">${esc(p.years)} · ${school.get(p.school)} 계열</div>
-         <div style="font-size:36px;color:#2B2A33;margin-top:28px;line-height:1.4">“${esc(p.ideas[0])}”</div>
+         <div style="font-size:36px;color:#2B2A33;margin-top:28px;line-height:1.4">“${esc(p.ideas[0].text)}”</div>
        </div>${brand}`,
     ),
   ),

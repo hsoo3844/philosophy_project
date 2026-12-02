@@ -41,7 +41,8 @@ export const philosopherSchema = z.strictObject({
   /** 그 성향으로 본 이유 한 줄(결과 화면·철학자 페이지의 "왜?"). */
   profileNote: z.string().min(1),
   /** 핵심 주장 2개(결과 화면·철학자 페이지). */
-  ideas: z.array(z.string().min(1)).length(2),
+  /** 남긴 생각 3개, 생각마다 출처(책·장). 2026-12-02: 2 → 3개 + 출처. */
+  ideas: z.array(z.strictObject({ text: z.string().min(1), source: z.string().min(1) })).length(3),
 });
 
 export const axisSchema = z.strictObject({

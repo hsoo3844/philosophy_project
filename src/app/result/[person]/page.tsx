@@ -1,3 +1,4 @@
+import { IdeaList } from "@/components/IdeaList";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,16 +75,7 @@ export default async function ResultPage({ params }: Props) {
       <p className="leading-relaxed">{p.intro}</p>
       <section>
         <h2 className="text-xs font-semibold text-muted">{josa(p.name, "이")} 남긴 생각</h2>
-        <ul className="mt-1.5 space-y-1">
-          {p.ideas.map((idea) => (
-            <li key={idea} className="flex gap-2 leading-relaxed">
-              <span aria-hidden className="text-accent">
-                “
-              </span>
-              {idea}
-            </li>
-          ))}
-        </ul>
+        <IdeaList ideas={p.ideas} className="mt-1.5 space-y-1" />
       </section>
       <section className="rounded-xl border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold">생각의 성향</h2>

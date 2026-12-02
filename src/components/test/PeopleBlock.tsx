@@ -1,5 +1,6 @@
 "use client";
 
+import { IdeaList } from "@/components/IdeaList";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
@@ -74,16 +75,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         <p className="mt-3 leading-relaxed">{top.intro}</p>
         <div className="mt-4">
           <p className="text-xs font-semibold text-muted">{josa(top.name, "이")} 남긴 생각</p>
-          <ul className="mt-1.5 space-y-1">
-            {top.ideas.map((idea) => (
-              <li key={idea} className="flex gap-2 leading-relaxed">
-                <span aria-hidden className="text-accent">
-                  “
-                </span>
-                {idea}
-              </li>
-            ))}
-          </ul>
+          <IdeaList ideas={top.ideas} className="mt-1.5 space-y-1" />
         </div>
 
         {/* 이 사람의 생각 더 보기: 결과마다 늘 보인다. 카드가 있으면 카드로, 없으면 철학자 페이지로. */}
