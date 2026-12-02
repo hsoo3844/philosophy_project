@@ -1,17 +1,26 @@
 import type { AvatarSpec } from "@/lib/content/schema";
 
 /**
- * 철학자 2D 카툰 캐릭터(사용자 요청 2026-12-02: 애니·카툰 느낌의 2D 캐릭터).
+ * 철학자 연필 소묘 캐릭터(사용자 요청 2026-12-02: 처음엔 카툰 → '너무 카툰 같다, 연필 소묘로').
+ * 색 대신 흑연 회색과 빗금(PencilDefs의 무늬)을 쓰고, 모든 선을 살짝 흔들리게 해 손그림처럼 보이게 한다.
  * 부품(얼굴·눈·머리·수염·모자·옷)을 SVG로 조립한다. 61명이 같은 그림체를 갖고, 파일이 작고, 테마와 상관없이 선명하다.
  * 나중에 손그림 일러스트로 바꿀 때는 이 컴포넌트만 이미지로 갈아 끼우면 된다.
  */
 
-const SKIN: Record<AvatarSpec["skin"], string> = { light: "#FFE0C7", medium: "#F2C29B", tan: "#D9A27A", deep: "#A86F4C" };
-const SKIN_SHADE: Record<AvatarSpec["skin"], string> = { light: "#F5C7A6", medium: "#E0A57C", tan: "#C0865F", deep: "#8C5638" };
+const SKIN: Record<AvatarSpec["skin"], string> = { light: "#FBF8F1", medium: "#F6F1E6", tan: "#EEE7D9", deep: "#E2D9C8" };
+const SKIN_SHADE: Record<AvatarSpec["skin"], string> = { light: "url(#pencil-light)", medium: "url(#pencil-light)", tan: "url(#pencil-light)", deep: "url(#pencil-mid)" };
 const HAIR: Record<AvatarSpec["hairColor"], string> = {
-  black: "#2B2A33", brown: "#6B4426", blond: "#D9A84E", gray: "#9A9AA4", white: "#ECECEF", red: "#A8472A",
+  black: "url(#pencil-dark)", brown: "url(#pencil-dark)", blond: "url(#pencil-light)", gray: "url(#pencil-mid)", white: "url(#pencil-light)", red: "url(#pencil-mid)",
 };
-const LINE = "#2B2A33";
+const LINE = "#3A3A3A";
+
+/** 옷 색을 밝기에 따라 빗금 세기로 바꾼다. */
+function tone(hex: string) {
+  if (!hex.startsWith("#")) return hex;
+  const n = parseInt(hex.slice(1), 16);
+  const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return l < 0.35 ? "url(#pencil-dark)" : l < 0.7 ? "url(#pencil-mid)" : "#F7F4EC";
+}
 
 const OUTFIT_BASE: Record<AvatarSpec["outfit"], string> = {
   toga: "#F4F1E8", robe: "#3E5C8A", dopo: "#F2F2EE", monk: "#D9822B", suit: "#3A3F4B", coat: "#6E4B3A", dress: "#7A5C9E", sweater: "#4F7A6B",
@@ -84,7 +93,7 @@ function Hair({ s, c }: { s: AvatarSpec["hair"]; c: string }) {
           <ellipse cx="60" cy="22" rx="11" ry="8" />
           <path d="M30 52c-2-18 13-28 30-28s32 10 30 28c-8-5-18-7-30-7s-22 2-30 7z" />
           {[38, 46, 54, 62, 70, 78].map((x) => (
-            <circle key={x} cx={x} cy="34" r="2.2" fill="#00000022" />
+            <circle key={x} cx={x} cy="34" r="2.2" fill="#3A3A3A" />
           ))}
         </g>
       );
@@ -121,7 +130,7 @@ function Headwear({ s }: { s: AvatarSpec["headwear"] }) {
       return null;
     case "laurel":
       return (
-        <g fill="#5E9E5A">
+        <g fill="url(#pencil-mid)">
           {[-1, 1].map((side) =>
             [0, 1, 2, 3].map((i) => (
               <ellipse
@@ -139,23 +148,23 @@ function Headwear({ s }: { s: AvatarSpec["headwear"] }) {
     case "gat": // 조선 선비의 갓
       return (
         <g>
-          <ellipse cx="60" cy="30" rx="40" ry="6" fill="#1E1E24" opacity="0.85" />
-          <path d="M46 30c0-12 4-18 14-18s14 6 14 18z" fill="#1E1E24" />
+          <ellipse cx="60" cy="30" rx="40" ry="6" fill="url(#pencil-dark)" opacity="0.85" />
+          <path d="M46 30c0-12 4-18 14-18s14 6 14 18z" fill="url(#pencil-dark)" />
         </g>
       );
     case "guan": // 중국 학자의 관
       return (
-        <g fill="#1E1E24">
+        <g fill="url(#pencil-dark)">
           <rect x="48" y="14" width="24" height="14" rx="3" />
           <rect x="36" y="20" width="48" height="4" rx="2" />
         </g>
       );
     case "turban": // 머리 감싼 천
-      return <path fill="#C2504A" d="M28 48c0-18 14-28 32-28s32 10 32 28c-8-6-18-8-32-8s-24 2-32 8z" />;
+      return <path fill="url(#pencil-mid)" d="M28 48c0-18 14-28 32-28s32 10 32 28c-8-6-18-8-32-8s-24 2-32 8z" />;
     case "beret":
       return <ellipse cx="60" cy="26" rx="26" ry="9" fill="#2B2A33" />;
     case "hood": // 수도사 두건
-      return <path fill="#6B5B4E" d="M24 66c-4-34 12-50 36-50s40 16 36 50c-4-16-14-26-36-26s-32 10-36 26z" />;
+      return <path fill="url(#pencil-mid)" d="M24 66c-4-34 12-50 36-50s40 16 36 50c-4-16-14-26-36-26s-32 10-36 26z" />;
   }
 }
 
@@ -175,14 +184,14 @@ function Outfit({ s, color }: { s: AvatarSpec["outfit"]; color: string }) {
         <g>
           <path d={body} fill={color} />
           <path d="M48 91l12 16 12-16" stroke={s === "dopo" ? "#2B2A33" : "#F2E6C8"} strokeWidth="3" fill="none" />
-          {s === "dopo" && <path d="M60 107l-6 13M60 107l8 13" stroke="#3B5FA0" strokeWidth="2" />}
+          {s === "dopo" && <path d="M60 107l-6 13M60 107l8 13" stroke="#3A3A3A" strokeWidth="2" />}
         </g>
       );
     case "monk":
       return (
         <g>
           <path d={body} fill={color} />
-          <path d="M34 98c14 6 30 14 50 22" stroke="#B9661C" strokeWidth="6" fill="none" />
+          <path d="M34 98c14 6 30 14 50 22" stroke="#3A3A3A" strokeWidth="6" fill="none" />
         </g>
       );
     case "suit":
@@ -190,7 +199,7 @@ function Outfit({ s, color }: { s: AvatarSpec["outfit"]; color: string }) {
         <g>
           <path d={body} fill={color} />
           <path d="M52 92l8 12 8-12z" fill="#FFFFFF" />
-          <path d="M60 100l-3 4 3 12 3-12z" fill="#A23B3B" />
+          <path d="M60 100l-3 4 3 12 3-12z" fill="url(#pencil-dark)" />
         </g>
       );
     case "coat":
@@ -198,7 +207,7 @@ function Outfit({ s, color }: { s: AvatarSpec["outfit"]; color: string }) {
         <g>
           <path d={body} fill={color} />
           <path d="M52 92c2 8 6 12 8 14 2-2 6-6 8-14z" fill="#FFFFFF" />
-          <circle cx="60" cy="112" r="1.6" fill="#E8C66A" />
+          <circle cx="60" cy="112" r="1.6" fill="#3A3A3A" />
         </g>
       );
     case "dress":
@@ -239,7 +248,7 @@ export function Avatar({
   const shade = SKIN_SHADE[spec.skin];
   const hair = HAIR[spec.hairColor];
   const beard = HAIR[spec.beardColor ?? spec.hairColor];
-  const outfit = spec.outfitColor ?? OUTFIT_BASE[spec.outfit];
+  const outfit = tone(spec.outfitColor ?? OUTFIT_BASE[spec.outfit]);
   const headBehind = spec.hair === "long" || spec.hair === "bob";
   return (
     // 동그란 테두리는 CSS(border-radius)로 자른다. SVG clipPath를 쓰면 한 페이지에 여러 개일 때 id가 겹친다.
@@ -250,8 +259,8 @@ export function Avatar({
       {...(labelled ? { role: "img", "aria-label": `${name} 캐릭터` } : { "aria-hidden": true })}
       className="shrink-0 overflow-hidden rounded-full"
     >
-      <rect width="120" height="120" fill={bg ?? "var(--accent-soft)"} />
-      <g>
+      <rect width="120" height="120" fill={bg ?? "#F3EFE6"} />
+      <g stroke={LINE} strokeWidth="1.3" strokeLinejoin="round" filter="url(#pencil-line)">
         {headBehind && <Hair s={spec.hair} c={hair} />}
         <Outfit s={spec.outfit} color={outfit} />
         <rect x="53" y="80" width="14" height="12" rx="4" fill={shade} />
@@ -268,15 +277,13 @@ export function Avatar({
         )}
         {/* 눈썹 */}
         <path d="M41 46c4-3 9-3 12-1M67 45c3-2 8-2 12 1" stroke={spec.hair === "bald" || spec.hair === "shaved" ? beard : hair} strokeWidth="2.6" strokeLinecap="round" fill="none" />
-        {/* 애니풍 큰 눈 + 반짝임 */}
-        <g>
-          <ellipse cx="47" cy="57" rx="5.2" ry="6.6" fill={LINE} />
-          <ellipse cx="73" cy="57" rx="5.2" ry="6.6" fill={LINE} />
-          <circle cx="45.4" cy="54.4" r="2" fill="#FFFFFF" />
-          <circle cx="71.4" cy="54.4" r="2" fill="#FFFFFF" />
-          <circle cx="48.6" cy="59.6" r="0.9" fill="#FFFFFF" />
-          <circle cx="74.6" cy="59.6" r="0.9" fill="#FFFFFF" />
+        {/* 소묘 눈매: 눈꺼풀 선 + 작은 눈동자 */}
+        <g fill="none" strokeWidth="1.6">
+          <path d="M41 57c3-3 9-3 12 0M67 57c3-3 9-3 12 0" />
         </g>
+        <circle cx="47" cy="58" r="1.9" fill={LINE} stroke="none" />
+        <circle cx="73" cy="58" r="1.9" fill={LINE} stroke="none" />
+        <path d="M60 60c-1 4-2 7 1 8" fill="none" strokeWidth="1.1" />
         {spec.glasses && (
           <g stroke={LINE} strokeWidth="1.8" fill="none">
             <circle cx="47" cy="57" r="9" />
@@ -284,9 +291,6 @@ export function Avatar({
             <path d="M56 57h8M38 56l-6-2M82 56l6-2" />
           </g>
         )}
-        {/* 볼터치 */}
-        <ellipse cx="40" cy="67" rx="5" ry="2.8" fill="#FF8FA3" opacity="0.45" />
-        <ellipse cx="80" cy="67" rx="5" ry="2.8" fill="#FF8FA3" opacity="0.45" />
         <Beard s={spec.beard} c={beard} />
         {/* 입: 수염이 덮지 않을 때만 */}
         {spec.beard !== "full" && spec.beard !== "long" && (
