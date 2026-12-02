@@ -115,6 +115,22 @@ export function validateContent(c: Content): ValidationResult {
     }
   }
 
+  // 철학자 페이지 심화
+  for (const t of c.thinkers) {
+    const where = `철학자 심화 ${t.id}`;
+    if (!c.philosophers.some((p) => p.id === t.id)) errors.push(`${where}: 명단에 없는 철학자`);
+    t.claims.forEach((cl, i) => {
+      for (const [field, value, max] of [
+        [`claims[${i}].why`, cl.why, LIMITS.claimWhy],
+        [`claims[${i}].limits`, cl.limits, LIMITS.claimLimits],
+        [`claims[${i}].quote.ko`, cl.quote?.ko ?? "", LIMITS.excerptKo],
+      ] as const) {
+        const n = charCount(value);
+        if (n > max) errors.push(`${where}: ${field} ${n}자 (최대 ${max}자)`);
+      }
+    });
+  }
+
   // 진행 상황: 관점 축마다 철학자 1명 = 카드 1장
   const expected = questions.flatMap((q) =>
     q.axes.flatMap((a) => a.philosophers.map((pid) => `${q.id}-${pid}`)),

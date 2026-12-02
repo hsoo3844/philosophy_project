@@ -1,0 +1,73 @@
+{
+  "id": "kant",
+  "claims": [
+    {
+      "why": "칸트는 결과가 아니라 동기로 옳고 그름을 따졌다. 어떤 행동이 옳은지 알려면 모두가 그렇게 해도 되는지 물어보면 된다. 지키지 않을 약속을 모두가 한다면 약속이라는 것 자체가 무너진다. 그러니 거짓 약속은 옳지 않다.",
+      "quote": {
+        "ko": "네 원칙이 보편 법칙이 되기를 바랄 수 있는 원칙에 따라서만 행동하라.",
+        "original": "Handle nur nach derjenigen Maxime, durch die du zugleich wollen kannst, daß sie ein allgemeines Gesetz werde.",
+        "lang": "de",
+        "location": "『윤리형이상학 정초』 2절"
+      },
+      "limits": "규칙끼리 부딪칠 때, 예컨대 거짓말로 생명을 구해야 할 때 어떻게 하느냐는 오래된 비판이 있다. 칸트는 그때도 거짓말을 허락하지 않아 논란이 됐다."
+    },
+    {
+      "why": "칸트는 사람에게 값을 매길 수 없는 존엄이 있다고 봤다. 우리는 서로 도움을 주고받으며 남을 수단으로 쓰기도 한다. 문제는 '수단으로만' 쓰는 것이다. 상대도 스스로 목적을 세우는 사람이라는 사실을 잊지 말라는 것이다.",
+      "quote": {
+        "ko": "너와 모든 사람의 인간성을 늘 목적으로 대하고, 결코 수단으로만 대하지 마라.",
+        "original": "Handle so, daß du die Menschheit, sowohl in deiner Person, als in der Person eines jeden andern, jederzeit zugleich als Zweck, niemals bloß als Mittel brauchst.",
+        "lang": "de",
+        "location": "『윤리형이상학 정초』 2절"
+      },
+      "limits": "'목적으로 대한다'가 구체적으로 무엇인지는 해석이 갈린다. 동물이나 아직 이성을 쓰지 못하는 존재를 어떻게 대할지는 이 공식만으로 답하기 어렵다."
+    },
+    {
+      "why": "칸트는 계몽을 스스로 초래한 미성년 상태에서 벗어나는 것이라고 했다. 남의 지도 없이 생각하지 못하는 것은 머리가 모자라서가 아니라 게으름과 비겁함 때문이다. 그래서 필요한 것은 지식보다 용기다.",
+      "quote": {
+        "ko": "감히 알려고 하라! 너 자신의 지성을 쓸 용기를 가져라!",
+        "original": "Sapere aude! Habe Muth, dich deines eigenen Verstandes zu bedienen!",
+        "lang": "de",
+        "location": "「계몽이란 무엇인가에 대한 답변」 첫 단락"
+      },
+      "limits": "그는 개인의 용기만큼 생각을 공개적으로 말할 자유, 곧 사회의 조건을 중요하게 여겼다."
+    }
+  ],
+  "concepts": [
+    {
+      "term": "정언명령",
+      "meaning": "조건 없이 따라야 하는 도덕 명령. '~하고 싶으면 ~하라'가 아니라 그냥 '~하라'."
+    },
+    {
+      "term": "자율",
+      "meaning": "남이 준 규칙이 아니라 스스로 세운 이성의 법칙을 따르는 것."
+    },
+    {
+      "term": "계몽",
+      "meaning": "남의 지도 없이 스스로 생각하는 상태로 나아가는 것."
+    }
+  ],
+  "life": [
+    {
+      "when": "1724년",
+      "what": "쾨니히스베르크(지금의 러시아 칼리닌그라드)에서 마구 장인의 아들로 태어남"
+    },
+    {
+      "when": "1770년",
+      "what": "마흔여섯에 고향 대학의 교수가 됨"
+    },
+    {
+      "when": "1781년",
+      "what": "쉰일곱에 『순수이성비판』을 냄"
+    },
+    {
+      "when": "1785년",
+      "what": "『윤리형이상학 정초』를 냄"
+    },
+    {
+      "when": "1804년",
+      "what": "고향을 거의 떠나지 않은 채 세상을 떠남"
+    }
+  ],
+  "status": "draft",
+  "reviewedAt": null
+}
