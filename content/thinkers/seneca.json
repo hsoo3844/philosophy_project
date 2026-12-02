@@ -1,0 +1,69 @@
+{
+  "id": "seneca",
+  "claims": [
+    {
+      "why": "사람들은 삶이 짧다고 불평하지만, 세네카는 시간을 남의 일과 쓸데없는 바쁨에 흘려보내기 때문이라고 봤다. 잘 쓰면 삶은 충분히 길다.",
+      "quote": {
+        "ko": "우리에게 시간이 적은 것이 아니라, 많이 잃어버린 것이다.",
+        "original": "Non exiguum temporis habemus, sed multum perdidimus.",
+        "lang": "la",
+        "location": "『인생의 짧음에 대하여』 1장"
+      },
+      "limits": "그는 부유한 정치가였다. 생계 때문에 시간을 마음대로 쓸 수 없는 사람에게 같은 말은 다르게 들린다."
+    },
+    {
+      "why": "화난 사람은 눈이 이글거리고 목소리가 떨리며, 하고 나서 후회할 일을 한다. 세네카는 분노가 판단을 무너뜨리는 광기라서, 다스리기보다 처음부터 들이지 말아야 한다고 봤다. 가장 좋은 약은 기다림이다.",
+      "quote": {
+        "ko": "어떤 현자들은 분노를 짧은 광기라고 불렀다.",
+        "original": "quidam itaque e sapientibus viris iram dixerunt brevem insaniam",
+        "lang": "la",
+        "location": "『분노에 대하여』 1권 1장"
+      },
+      "limits": "부당한 일에 맞서지 말라는 뜻이 아니다. 분노 없이 맑은 판단으로 맞서라는 것이다."
+    },
+    {
+      "why": "세네카는 첫 편지를 시간 이야기로 연다. 시간은 빼앗기고, 도둑맞고, 그냥 흘러간다. 돈은 아끼면서 시간은 아까운 줄 모른다. 내일에 기대지 말고 오늘을 손에 쥐라고 그는 권한다.",
+      "quote": {
+        "ko": "너 자신을 되찾아라. 빼앗기거나 새어 나간 시간을 모아 지켜라.",
+        "original": "vindica te tibi, et tempus quod adhuc aut auferebatur aut subripiebatur aut excidebat collige et serva.",
+        "lang": "la",
+        "location": "『루킬리우스에게 보낸 편지』 1"
+      },
+      "limits": "'시간 관리'를 더 많이 일하라는 말로 읽으면 그의 뜻과 반대다."
+    }
+  ],
+  "concepts": [
+    {
+      "term": "여가(오티움)",
+      "meaning": "남의 일에서 물러나 나를 돌보는 시간."
+    },
+    {
+      "term": "날마다 돌아보기",
+      "meaning": "잠들기 전 하루를 되짚으며 자신을 살피는 습관."
+    }
+  ],
+  "life": [
+    {
+      "when": "기원전 4년 무렵",
+      "what": "히스파니아 코르도바에서 태어남"
+    },
+    {
+      "when": "41년",
+      "what": "클라우디우스 황제 때 코르시카섬으로 8년 동안 유배"
+    },
+    {
+      "when": "49년",
+      "what": "어린 네로의 스승이 됨"
+    },
+    {
+      "when": "62년",
+      "what": "정계에서 물러나 『루킬리우스에게 보낸 편지』를 씀"
+    },
+    {
+      "when": "65년",
+      "what": "네로의 명령으로 스스로 목숨을 끊음"
+    }
+  ],
+  "status": "draft",
+  "reviewedAt": null
+}
