@@ -61,8 +61,8 @@ export default function RootLayout({
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">{children}</main>
         <footer className="border-t border-line">
           <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
-            카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는
-            원어에서 직접 옮겼습니다.{" "}
+            카드는 AI가 원어에서 옮기고 초안을 쓰며, 운영자가 읽고 승인합니다. 원문과 책·위치를 함께 적어 누구나
+            확인할 수 있게 했습니다.{" "}
             <Link
               href="/philosophers/"
               className="underline underline-offset-4 hover:text-ink"
