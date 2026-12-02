@@ -35,6 +35,11 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   const top = byId.get(ranking[0].id)!;
   const shared = sharedHigh(result, top, test, schools).map((id) => schoolName.get(id)!);
   const echoes = echoesFor(top.id, test, cards, answers);
+  const echoIds = new Set(echoes.map((e) => e.cardId));
+  // 검수 통과(hook 있음) 카드만. 내 답과 이어진 카드를 앞에.
+  const personCards = cards
+    .filter((c) => c.philosopher === top.id && c.hook)
+    .sort((a, b) => Number(echoIds.has(b.id)) - Number(echoIds.has(a.id)));
   const next = ranking.slice(1, 3);
   const farMatch = farthestPerson(ranking, philosophers);
   const far = byId.get(farMatch.id)!;
@@ -74,6 +79,30 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           </ul>
         </div>
 
+        {/* 이 사람의 생각 더 보기: 결과마다 늘 보인다. 카드가 있으면 카드로, 없으면 철학자 페이지로. */}
+        <div className="mt-5">
+          <p className="text-xs font-semibold text-muted">{top.name}의 생각 더 보기</p>
+          {personCards.length > 0 ? (
+            <ul className="mt-1.5 space-y-1.5">
+              {personCards.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/q/${c.question}/#${c.id}`} className="text-sm text-accent underline underline-offset-4">
+                    &lsquo;{c.hook}&rsquo; 카드
+                  </Link>
+                  {echoIds.has(c.id) && <span className="ml-2 text-xs text-muted">내 답과 이어진 카드</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              {top.name}의 카드는 아직 준비 중이에요.{" "}
+              <Link href={`/philosophers/${top.id}/`} className="text-accent underline underline-offset-4">
+                철학자 페이지
+              </Link>
+              에서 성향과 남긴 생각을 볼 수 있어요.
+            </p>
+          )}
+        </div>
         <div className="mt-6 rounded-xl border border-line bg-surface p-5">
           <p className="text-sm leading-relaxed">
             {shared.length > 0 ? (
