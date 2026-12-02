@@ -7,7 +7,7 @@ import { WhyButton } from "@/components/explain/WhyButton";
 import { ProfileBars } from "@/components/ProfileBars";
 import { josa, josaOnly } from "@/lib/ko/josa";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch } from "@/lib/scoring/people";
+import { tiedWithTop, contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 
 /** 결과 화면에 필요한 카드 정보. 검수 전 카드는 hook이 null이라 링크하지 않는다. */
@@ -41,6 +41,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
     .filter((c) => c.philosopher === top.id && c.hook)
     .sort((a, b) => Number(echoIds.has(b.id)) - Number(echoIds.has(a.id)));
   const next = ranking.slice(1, 3);
+  const tied = tiedWithTop(ranking).map((m) => byId.get(m.id)!.name);
   const farMatch = farthestPerson(ranking, philosophers);
   const far = byId.get(farMatch.id)!;
   const contrast = contrastFor(far, test, answers);
@@ -59,6 +60,12 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           </Link>{" "}
           <span className="text-lg font-normal tabular-nums text-accent">닮음 {ranking[0].similarity}%</span>
         </h2>
+        {tied.length > 0 && (
+          <p className="mt-1 text-xs text-muted">
+            {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 닮음{" "}
+            {ranking[0].similarity}%로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
+          </p>
+        )}
         <p className="mt-1 text-sm text-muted">
           {top.years} · {schoolName.get(top.school)} 계열
         </p>
