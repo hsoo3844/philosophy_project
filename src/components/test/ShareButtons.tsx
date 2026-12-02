@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Avatar } from "@/components/avatar/Avatar";
 import { track } from "@/lib/analytics/events";
 import { josa } from "@/lib/ko/josa";
+import type { AvatarSpec } from "@/lib/content/schema";
+import { buildShareSvg, svgToPng } from "@/lib/share/image";
 
 type Props = {
   /** 이 결과를 다시 열 수 있는 링크(짧은 형식). */
@@ -11,6 +14,8 @@ type Props = {
   personName: string;
   nickname: string | null;
   school: string;
+  /** 공유 이미지(9:16)에 넣을 내용. */
+  image: { avatar: AvatarSpec; persona: string; styleLine: string; meta: string; idea: string; because: string | null };
 };
 
 type Kind = "result" | "test";
@@ -20,8 +25,47 @@ type Kind = "result" | "test";
  * 붙여 넣었을 때 무슨 링크인지 알 수 있게 한 줄 소개를 앞에 붙인다.
  * 휴대폰(손가락 입력)에서는 공유 창을 띄우고, 그 밖에는 클립보드에 복사한다.
  */
-export function ShareButtons({ resultUrl, personName, nickname, school }: Props) {
-  const [done, setDone] = useState<Kind | null>(null);
+export function ShareButtons({ resultUrl, personName, nickname, school, image }: Props) {
+  const [done, setDone] = useState<Kind | "image" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const avatarRef = useRef<HTMLDivElement>(null);
+
+  /** 9:16 결과 이미지. 휴대폰은 공유 창(인스타 스토리 등), 그 밖에는 PNG 내려받기. */
+  async function saveImage() {
+    setBusy(true);
+    try {
+      const defs = document.getElementById("pencil-dark")?.closest("svg")?.outerHTML ?? "";
+      const svg = buildShareSvg({
+        me: nickname ? `${nickname}님` : "나",
+        personName,
+        siteHost: window.location.host,
+        avatarSvg: avatarRef.current?.innerHTML ?? "",
+        defsSvg: defs,
+        ...image,
+      });
+      const blob = await svgToPng(svg);
+      const file = new File([blob], `galimgil-${personName}.png`, { type: "image/png" });
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      if (touch && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          track("share", { method: "image", target: "result", school });
+          return;
+        } catch {
+          // 공유 창을 닫으면 내려받기로 넘어간다.
+        }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      track("share", { method: "image", target: "result", school });
+      setDone("image");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function message(kind: Kind) {
     if (kind === "result") {
@@ -66,8 +110,19 @@ export function ShareButtons({ resultUrl, personName, nickname, school }: Props)
           {done === "test" ? "복사했어요" : "테스트 공유"}
         </button>
       </div>
+      <button
+        type="button"
+        onClick={saveImage}
+        disabled={busy}
+        className="mt-3 w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold hover:border-accent disabled:opacity-50"
+      >
+        {busy ? "이미지를 만드는 중…" : done === "image" ? "이미지를 저장했어요" : "결과 이미지 저장(스토리용)"}
+      </button>
+      <div ref={avatarRef} hidden>
+        <Avatar spec={image.avatar} name={personName} size={120} />
+      </div>
       <p className="mt-2 text-xs leading-relaxed text-muted">
-        결과 공유는 내 결과를, 테스트 공유는 친구가 직접 해 볼 수 있는 링크를 보내요.
+        결과 공유는 내 결과를, 테스트 공유는 친구가 직접 해 볼 수 있는 링크를 보내요. 이미지는 인스타 스토리 크기(9:16)예요.
       </p>
       <p className="mt-4">
         <Link href="/test/" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
