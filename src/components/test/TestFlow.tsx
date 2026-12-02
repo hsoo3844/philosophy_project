@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
-import type { Card, School, Test } from "@/lib/content/schema";
+import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { track } from "@/lib/analytics/events";
 import { cleanNickname, decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
+import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest, type Answers } from "@/lib/scoring/score";
 import { QuestionStep } from "./QuestionStep";
 import { TestIntro } from "./TestIntro";
@@ -13,7 +14,7 @@ import { TestIntro } from "./TestIntro";
 type Props = {
   test: Test;
   schools: School[];
-  cardRefs: Pick<Card, "id" | "philosopher">[];
+  philosophers: Philosopher[];
 };
 
 /** 진행 중인 답·닉네임을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
@@ -40,7 +41,7 @@ function readProgress(test: Test): Progress | null {
  * 성향 테스트: 시작 화면(닉네임·동의) → 문항 → 결과 링크.
  * 답과 닉네임은 서버로 보내지 않고 결과 링크의 '#' 뒤에만 담는다.
  */
-export function TestFlow({ test, schools, cardRefs }: Props) {
+export function TestFlow({ test, schools, philosophers }: Props) {
   const router = useRouter();
   const [nickname, setNickname] = useState<string | null>(null);
   const [step, setStep] = useState(0);
@@ -75,12 +76,13 @@ export function TestFlow({ test, schools, cardRefs }: Props) {
       setStep(step + 1);
       return;
     }
-    const { top } = scoreTest(test, schools, cardRefs, answers);
-    track("test_complete", { top });
+    const result = scoreTest(test, schools, answers);
+    const person = rankPeople(result, schools, philosophers)[0].id;
+    track("test_complete", { top: result.top });
     try {
       sessionStorage.removeItem(PROGRESS_KEY);
     } catch {}
-    router.push(`/result/${top}/${resultHash(test, answers, nickname)}`);
+    router.push(`/result/${person}/${resultHash(test, answers, nickname)}`);
   }
 
   if (!nickname) {

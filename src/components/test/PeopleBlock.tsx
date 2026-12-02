@@ -1,0 +1,166 @@
+"use client";
+
+import Link from "next/link";
+import { ExplainPanel } from "@/components/explain/ExplainPanel";
+import { WhyButton } from "@/components/explain/WhyButton";
+import { ProfileBars } from "@/components/ProfileBars";
+import { josa, josaOnly } from "@/lib/ko/josa";
+import type { Philosopher, School, Test } from "@/lib/content/schema";
+import { contrastFor, echoesFor, farthestPerson, sharedHigh, type PersonMatch } from "@/lib/scoring/people";
+import type { Answers, ScoreResult } from "@/lib/scoring/score";
+
+/** 결과 화면에 필요한 카드 정보. 검수 전 카드는 hook이 null이라 링크하지 않는다. */
+export type ResultCardRef = { id: string; philosopher: string; question: string; hook: string | null };
+
+type Props = {
+  result: ScoreResult;
+  ranking: PersonMatch[];
+  nickname: string | null;
+  schools: School[];
+  philosophers: Philosopher[];
+  cards: ResultCardRef[];
+  test: Test;
+  answers: Answers;
+};
+
+/**
+ * 결과의 중심: 가장 닮은 철학자. 근거(나 vs 그 사람 비율)는 접지 않고 바로 보여주고,
+ * 계산 방법과 이어진 카드만 접어 둔다. 그다음 닮은 2명과 가장 먼 1명은 짧게.
+ */
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers }: Props) {
+  const byId = new Map(philosophers.map((p) => [p.id, p]));
+  const schoolName = new Map(schools.map((s) => [s.id, s.name]));
+  const me = nickname ? `${nickname}님` : "나";
+  const top = byId.get(ranking[0].id)!;
+  const shared = sharedHigh(result, top, schools).map((id) => schoolName.get(id)!);
+  const echoes = echoesFor(top.id, test, cards, answers);
+  const next = ranking.slice(1, 3);
+  const farMatch = farthestPerson(ranking, philosophers);
+  const far = byId.get(farMatch.id)!;
+  const contrast = contrastFor(far, test, answers);
+  const mine = { label: me, percents: result.percents };
+
+  return (
+    <div className="space-y-10">
+      <section aria-labelledby="top-person">
+        <p className="text-sm text-muted">{me}과 가장 닮은 철학자</p>
+        <h1 id="top-person" className="mt-1 text-3xl font-semibold">
+          <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
+            {top.name}
+          </Link>{" "}
+          <span className="text-lg font-normal tabular-nums text-accent">닮음 {ranking[0].similarity}%</span>
+        </h1>
+        <p className="mt-1 text-sm text-muted">{top.years}</p>
+        <p className="mt-3 leading-relaxed">{top.intro}</p>
+
+        <div className="mt-6 rounded-xl border border-line bg-surface p-5">
+          <p className="text-sm leading-relaxed">
+            {shared.length > 0 ? (
+              <>
+                둘 다 <strong className="font-semibold">{shared.join("·")}</strong> 쪽이 높아요.{" "}
+              </>
+            ) : null}
+            <span className="text-muted">{top.profileNote}</span>
+          </p>
+          <div className="mt-4">
+            <ProfileBars schools={schools} profile={top.profile} label={top.name} compare={mine} />
+          </div>
+          <div className="mt-4">
+            <WhyButton panelId="why-person" kind="match">
+              어떻게 골랐나요?
+            </WhyButton>
+            <ExplainPanel id="why-person">
+              <p>
+                내 답으로 나온 계열 비율과, 철학자 {philosophers.length}명 각자의 성향(계열 7개에 10점)을 견줘 두 비율이 얼마나
+                같은 방향인지 계산했어요. {josa(top.name, "이")} 가장 비슷해요.
+              </p>
+              {echoes.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {echoes.map((e) => {
+                    const card = cards.find((c) => c.id === e.cardId);
+                    return (
+                      <li key={e.questionId}>
+                        내가 고른 &lsquo;{e.optionText}&rsquo;{josaOnly(e.optionText, "은")} {top.name}의 생각과 이어져요.
+                        {card?.hook && (
+                          <>
+                            {" "}
+                            <Link href={`/q/${card.question}/#${card.id}`} className="text-accent underline underline-offset-4">
+                              &lsquo;{card.hook}&rsquo; 카드 보기
+                            </Link>
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <p className="mt-2 text-xs text-muted">성향 점수는 사람의 사상을 거칠게 줄인 해석이에요.</p>
+            </ExplainPanel>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="next-people">
+        <h2 id="next-people" className="font-semibold">
+          그다음으로 닮은 사람
+        </h2>
+        <ul className="mt-3 space-y-3">
+          {next.map((m) => {
+            const p = byId.get(m.id)!;
+            return (
+              <li key={m.id} className="rounded-xl border border-line bg-surface p-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Link href={`/philosophers/${p.id}/`} className="font-semibold hover:text-accent">
+                    {p.name}
+                  </Link>
+                  <span className="text-sm tabular-nums text-muted">닮음 {m.similarity}%</span>
+                </div>
+                <p className="mt-1 text-sm text-muted">{p.intro}</p>
+                <div className="mt-2">
+                  <WhyButton panelId={`why-${p.id}`} kind="match">
+                    {me}과 비교해 보기
+                  </WhyButton>
+                  <ExplainPanel id={`why-${p.id}`}>
+                    <ProfileBars schools={schools} profile={p.profile} label={p.name} compare={mine} />
+                  </ExplainPanel>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="far-person" className="rounded-xl border border-line bg-surface p-5">
+        <p className="text-xs font-semibold text-muted">가장 먼 사람</p>
+        <h2 id="far-person" className="mt-1 flex items-baseline justify-between gap-3">
+          <Link href={`/philosophers/${far.id}/`} className="text-xl font-semibold hover:text-accent">
+            {far.name}
+          </Link>
+          <span className="text-sm tabular-nums text-muted">닮음 {farMatch.similarity}%</span>
+        </h2>
+        {contrast && (
+          <p className="mt-2 text-sm leading-relaxed">
+            &lsquo;{contrast.prompt}&rsquo;에서 {me === "나" ? "나는" : `${me}은`} &lsquo;{contrast.chosenText}&rsquo;
+            {josaOnly(contrast.chosenText, "을")} 골랐지만, {far.name}에 가까운 답은 &lsquo;{contrast.altText}&rsquo;였어요.
+          </p>
+        )}
+        <div className="mt-3">
+          <WhyButton panelId="why-far" kind="opposite">
+            왜 {far.name}?
+          </WhyButton>
+          <ExplainPanel id="why-far">
+            <p>
+              {philosophers.length}명 가운데 내 비율과 방향이 가장 다른 사람이에요.
+              {farMatch.tied > 1 && ` 닮음 ${farMatch.similarity}%인 사람이 ${farMatch.tied}명이라, 그중 명단 순서가 앞선 ${josa(far.name, "을")} 골랐어요.`}{" "}
+              대비 문장은 내가 고르지 않은 답 가운데 {far.name}의 성향에 가장 잘 맞는 답이에요. 나와 가장 먼 생각을 한 번쯤
+              들어보라는 뜻이지, 틀렸다는 뜻이 아니에요.
+            </p>
+            <div className="mt-3">
+              <ProfileBars schools={schools} profile={far.profile} label={far.name} compare={mine} />
+            </div>
+          </ExplainPanel>
+        </div>
+      </section>
+    </div>
+  );
+}

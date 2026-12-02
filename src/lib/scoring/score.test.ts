@@ -4,7 +4,7 @@ import { scoreTest, toPercents } from "./score";
 
 const content = loadContent();
 const run = (answers: Record<string, string>) =>
-  scoreTest(content.test, content.schools, content.cards, answers);
+  scoreTest(content.test, content.schools, answers);
 
 describe("scoreTest", () => {
   // t1a(공동체1·실존1) + t2a(스토아2) + t3d(실존1·스토아1) → 스토아 3, 실존 2, 공동체 1
@@ -27,22 +27,7 @@ describe("scoreTest", () => {
     expect(result.low).toBe("buddhist");
   });
 
-  it("닮은 철학자는 고른 선택지의 echo 카드로 설명한다", () => {
-    expect(result.match.philosopherId).toBe("epictetus");
-    expect(result.match.echoes).toEqual([
-      { questionId: "t2", optionText: "결과는 내 몫이 아니다. 할 만큼 했다", cardId: "anxiety-control-epictetus" },
-    ]);
-  });
 
-  it("반대 철학자는 고르지 않은 선택지로 대비한다", () => {
-    expect(result.opposite.philosopherId).toBe("buddha");
-    expect(result.opposite.contrast).toEqual({
-      questionId: "t2",
-      prompt: "중요한 결과를 기다리는 동안, 나에게 가장 가까운 생각은?",
-      chosenText: "결과는 내 몫이 아니다. 할 만큼 했다",
-      altText: "불안한 마음 자체를 가만히 지켜본다",
-    });
-  });
 
   it("같은 답이면 같은 결과(결과 링크 재현)", () => {
     expect(run({ t3: "t3d", t1: "t1a", t2: "t2a" })).toEqual(result);
