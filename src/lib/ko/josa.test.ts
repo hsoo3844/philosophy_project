@@ -18,6 +18,11 @@ describe("josa", () => {
     expect(josa("밀", "은")).toBe("밀은");
   });
 
+  it("이래요: 받침 있으면 '이래', 없으면 '래'", () => {
+    expect(josa("플라톤", "이래")).toBe("플라톤이래");
+    expect(josa("루소", "이래")).toBe("루소래");
+  });
+
   it("끝의 따옴표·문장부호는 건너뛰고 본다", () => {
     expect(josaOnly("가만히 지켜본다’", "을")).toBe("를");
     expect(josaOnly("함께한 시간", "을")).toBe("을");

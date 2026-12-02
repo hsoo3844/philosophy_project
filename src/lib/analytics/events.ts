@@ -28,7 +28,7 @@ export type AnalyticsEvent = {
   /** 테스트를 끝내고 결과로 갔다. */
   test_complete: { top: string };
   /** 결과를 공유했다. */
-  share: { method: "link_copy"; school: string };
+  share: { method: "link_copy" | "web_share"; target: "result" | "test"; school: string };
   /** 공감 버튼을 눌렀다. */
   empathy: { card: string; kind: "near" | "far" };
 };
