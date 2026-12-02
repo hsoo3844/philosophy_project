@@ -14,6 +14,7 @@ export type ExplainKind =
   | "opposite"
   | "empathy"
   | "consent"
+  | "method"
   | "style";
 
 export type AnalyticsEvent = {
