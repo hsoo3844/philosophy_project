@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { LimitsNote } from "@/components/explain/LimitsNote";
-import { track } from "@/lib/analytics/events";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
 import { PeopleBlock, type ResultCardRef } from "./PeopleBlock";
+import { ShareButtons } from "./ShareButtons";
 import { ResultBars } from "./ResultBars";
 import { StyleBlock } from "./StyleBlock";
 
@@ -43,7 +42,6 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
   const nickname = parsed?.nickname ?? null;
   const result = useMemo(() => (answers ? scoreTest(test, schools, answers) : null), [answers, test, schools]);
   const ranking = useMemo(() => (result ? rankPeople(result, test, schools, philosophers) : null), [result, test, schools, philosophers]);
-  const [copied, setCopied] = useState(false);
   const topId = ranking?.[0].id;
 
   // 주소의 철학자와 계산한 1위가 다르면(주소를 손으로 고친 경우 등) 맞는 결과 주소로 옮긴다.
@@ -92,26 +90,12 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           사람의 생각을 단정하지 않고, 닮은 철학자도 &lsquo;이 사람의 책을 읽어 보면 반가울 것&rsquo; 정도의 뜻이에요.
         </LimitsNote>
 
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={async () => {
-              // 짧은 형식으로 다시 만들어 복사한다(예전 형식으로 들어온 링크도 짧아진다).
-              await navigator.clipboard.writeText(`${window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`);
-              track("share", { method: "link_copy", school: result.top });
-              setCopied(true);
-            }}
-            className="rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface"
-          >
-            {copied ? "링크를 복사했습니다" : "결과 링크 복사"}
-          </button>
-          <Link href="/test/" className="rounded-lg border border-line px-5 py-3 text-sm text-muted hover:text-ink">
-            다시 하기
-          </Link>
-        </div>
-        <p role="status" className="sr-only">
-          {copied ? "결과 링크를 복사했습니다" : ""}
-        </p>
+        <ShareButtons
+          resultUrl={`${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`}
+          personName={philosophers.find((p) => p.id === personId)!.name}
+          nickname={nickname}
+          school={result.top}
+        />
       </div>
     </ExplainProvider>
   );

@@ -6,7 +6,8 @@ function hasFinal(word: string) {
   return code >= 0 && code <= 11171 && code % 28 !== 0;
 }
 
-const PAIRS = { 은: ["은", "는"], 이: ["이", "가"], 을: ["을", "를"], 과: ["과", "와"] } as const;
+/** 이래: "플라톤이래요 / 루소래요"처럼 서술격 조사 '이다'를 전하는 말. */
+const PAIRS = { 은: ["은", "는"], 이: ["이", "가"], 을: ["을", "를"], 과: ["과", "와"], 이래: ["이래", "래"] } as const;
 
 /** josa("에픽테토스", "은") → "에픽테토스는" */
 export function josa(word: string, kind: keyof typeof PAIRS) {
