@@ -640,7 +640,7 @@
           "scores": {
             "community": 2
           },
-          "echo": null
+          "echo": "relation-gaze-confucius"
         },
         {
           "id": "t17b",
@@ -687,7 +687,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": null
+          "echo": "relation-gaze-epictetus"
         },
         {
           "id": "t18c",
@@ -773,7 +773,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": "anxiety-control-zhuangzi"
+          "echo": "anxiety-control-laozi"
         },
         {
           "id": "t20d",
@@ -960,7 +960,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": "anxiety-anxiety-epicurus"
+          "echo": "anxiety-anxiety-lucretius"
         },
         {
           "id": "t25c",

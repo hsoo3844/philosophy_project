@@ -1,0 +1,29 @@
+{
+  "id": "work-rest-seneca",
+  "question": "work-rest",
+  "axis": "rest-as-end",
+  "philosopher": "seneca",
+  "axisReason": "삶이 짧은 게 아니라 바쁨에 시간을 흘려보내는 것이라고 보기 때문에, 나를 위한 여가를 목적으로 둔다.",
+  "hook": "삶이 짧은 게 아니라 낭비할 뿐이다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "시간",
+    "여가",
+    "스토아"
+  ],
+  "background": "네로 황제의 스승이자 측근으로 막대한 재산과 권력을 가졌다. 말년에는 정치에서 물러나 글을 쓰다가, 네로의 명령으로 스스로 목숨을 끊어야 했다.",
+  "explanation": "세네카는 친구 파울리누스에게 쓴 글에서 말한다. 우리에게 주어진 시간은 짧지 않은데, 그 많은 시간을 잃어버릴 뿐이라고. 남의 일, 남의 기대, 끝없는 바쁨에 끌려다니느라 정작 자기 자신에게 쓴 시간은 거의 없다. 그는 돈은 아끼면서 시간은 아무에게나 내주는 것을 이상하게 여겼다. 그에게 여가는 게으름이 아니라, 생각하고 배우며 나 자신으로 사는 시간이다.",
+  "limits": "세네카는 정작 오래 권력 한가운데 있었고 큰 재산을 모았다. 그의 말과 삶 사이의 간극은 당대에도 비판받았다.",
+  "source": {
+    "book": "인생의 짧음에 대하여",
+    "location": "1장 3절"
+  },
+  "excerpt": {
+    "ko": "우리에게 주어진 시간이 적은 것이 아니라, 많이 잃어버린 것이다.",
+    "original": "Non exiguum temporis habemus, sed multum perdidimus.",
+    "lang": "la"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}

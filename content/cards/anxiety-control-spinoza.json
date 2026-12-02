@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-control-spinoza",
+  "question": "anxiety-control",
+  "axis": "divide-and-accept",
+  "philosopher": "spinoza",
+  "axisReason": "일이 왜 그렇게 될 수밖에 없었는지 이해하면 감정에 덜 휘둘린다고 보기 때문에, 바꿀 수 없는 것을 받아들인다.",
+  "hook": "이해하면 덜 흔들린다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "이해",
+    "감정",
+    "필연"
+  ],
+  "background": "암스테르담의 유대인 공동체에서 스물셋에 영원히 파문당했다. 대학 교수 자리 제안도 거절하고 렌즈를 갈아 생계를 꾸리며 조용히 『에티카』를 썼다.",
+  "explanation": "스피노자는 모든 일이 원인과 결과의 사슬 속에서 일어난다고 봤다. 그래서 어떤 일이 왜 그렇게 될 수밖에 없었는지 이해할수록, 그 일 때문에 생긴 감정에 덜 휘둘린다. 예를 들어 소중한 것을 잃은 슬픔도, 그것이 결국 잃을 수밖에 없는 것이었다고 이해하면 누그러진다는 것이다. 그에게 자유란 원하는 대로 다 되는 것이 아니라, 일이 돌아가는 이치를 알고 휘둘리지 않는 것이다.",
+  "limits": "스피노자의 '필연'은 체념하라는 말이 아니다. 이해는 감정을 없애는 것이 아니라 그것을 다스리는 힘을 키우는 것이고, 그는 기쁨을 늘리는 삶을 권했다.",
+  "source": {
+    "book": "에티카",
+    "location": "5부 정리 6"
+  },
+  "excerpt": {
+    "ko": "마음이 모든 것을 필연으로 이해하는 만큼, 감정을 다스리는 힘이 커진다.",
+    "original": "Quatenus Mens res omnes ut necessarias intelligit, eatenus majorem in affectus potentiam habet",
+    "lang": "la"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}
