@@ -17,6 +17,16 @@ function read(key: string) {
   }
 }
 
+/** 컴포넌트 밖(머리글 메뉴 등)에서 값을 넣는다. 홈이 열려 있으면 바로 바뀐다. */
+export function setSessionValue(key: string, v: string) {
+  try {
+    sessionStorage.setItem(key, v);
+  } catch {
+    // 저장이 막혀도 무시
+  }
+  listeners.forEach((l) => l());
+}
+
 export function useSessionState<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
   const value = useSyncExternalStore(
     (cb) => {

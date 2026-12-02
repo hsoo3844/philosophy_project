@@ -3,21 +3,33 @@ import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
 import { LogoMark } from "@/components/LogoMark";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
+import { SiteMenu } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { getContent, visibleTopics } from "@/lib/content/data";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} · ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
+  title: {
+    default: `${SITE_NAME} · ${SITE_TAGLINE}`,
+    template: `%s · ${SITE_NAME}`,
+  },
   description: "일상의 질문에 대한 철학자들의 관점을 나란히 비교합니다",
   // 링크 미리보기: 기본은 사이트 카드, 결과·철학자 페이지는 그 사람 카드(public/og/, npm run og로 생성)
-  openGraph: { type: "website", locale: "ko_KR", siteName: SITE_NAME, images: ["/og/default.jpg"] },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    siteName: SITE_NAME,
+    images: ["/og/default.jpg"],
+  },
   twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     // data-theme은 아래 스크립트가 그리기 전에 붙이므로 서버 HTML과 달라도 경고하지 않는다.
     <html lang="ko" suppressHydrationWarning>
@@ -31,24 +43,44 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Link href="/" className="flex min-h-11 items-center gap-2">
               <LogoMark className="h-5 w-5 text-accent" />
               <span className="font-semibold">{SITE_NAME}</span>
-              <span className="hidden text-xs text-muted sm:inline">{SITE_TAGLINE}</span>
+              <span className="hidden text-xs text-muted sm:inline">
+                {SITE_TAGLINE}
+              </span>
             </Link>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <SiteMenu
+                topics={visibleTopics(getContent()).map((t) => ({
+                  id: t.id,
+                  name: t.name,
+                }))}
+              />
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">{children}</main>
         <footer className="border-t border-line">
           <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
-            카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.{" "}
-            <Link href="/philosophers/" className="underline underline-offset-4 hover:text-ink">
+            카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는
+            원어에서 직접 옮겼습니다.{" "}
+            <Link
+              href="/philosophers/"
+              className="underline underline-offset-4 hover:text-ink"
+            >
               철학자
             </Link>{" "}
             ·{" "}
-            <Link href="/about/" className="underline underline-offset-4 hover:text-ink">
+            <Link
+              href="/about/"
+              className="underline underline-offset-4 hover:text-ink"
+            >
               소개·번역 원칙
             </Link>{" "}
             ·{" "}
-            <Link href="/privacy/" className="underline underline-offset-4 hover:text-ink">
+            <Link
+              href="/privacy/"
+              className="underline underline-offset-4 hover:text-ink"
+            >
               개인정보처리방침
             </Link>
           </p>

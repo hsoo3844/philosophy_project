@@ -46,10 +46,17 @@ export function HomeBrowser({
   schools: { id: string; name: string }[];
 }) {
   // 보기 방식·카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
-  const [topic, setTopic] = useSessionState("home-topic", ALL, [ALL, ...topics.map((t) => t.id)]);
+  const [topic, setTopic] = useSessionState("home-topic", ALL, [
+    ALL,
+    ...topics.map((t) => t.id),
+  ]);
   const [active, setActive] = useState(0);
   // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록
-  const [view, setView] = useSessionState("home-view", "cards", ["cards", "list", "people"] as const);
+  const [view, setView] = useSessionState("home-view", "cards", [
+    "cards",
+    "list",
+    "people",
+  ] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const shown = topic === ALL ? items : items.filter((i) => i.topic === topic);
@@ -148,7 +155,6 @@ export function HomeBrowser({
           {(
             [
               ["cards", "카드"],
-              ["list", "전체보기"],
               ["people", "철학자"],
             ] as const
           ).map(([v, label]) => (
@@ -156,7 +162,9 @@ export function HomeBrowser({
               key={v}
               type="button"
               onClick={() => setView(v)}
-              aria-pressed={view === v}
+              aria-pressed={
+                v === "people" ? view === "people" : view !== "people"
+              }
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-muted transition hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
             >
               {label}
@@ -164,24 +172,36 @@ export function HomeBrowser({
           ))}
         </div>
         {view !== "people" && (
-          <button
-            type="button"
-            onClick={() => sheet.current?.showModal()}
-            aria-haspopup="dialog"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
-          >
-            <span className="text-muted">카테고리</span>
-            <span>{current.name}</span>
-            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">
-              {current.count}
-            </span>
-            <span
-              aria-hidden
-              className="text-muted transition group-hover:translate-y-0.5"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => sheet.current?.showModal()}
+              aria-haspopup="dialog"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
             >
-              ▾
-            </span>
-          </button>
+              <span className="text-muted">카테고리</span>
+              <span>{current.name}</span>
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">
+                {current.count}
+              </span>
+              <span
+                aria-hidden
+                className="text-muted transition group-hover:translate-y-0.5"
+              >
+                ▾
+              </span>
+            </button>
+            {/* 전체보기: 카테고리 옆에서 켜고 끈다(사용자 요청 2026-12-02) */}
+            <button
+              type="button"
+              onClick={() => setView(view === "list" ? "cards" : "list")}
+              aria-pressed={view === "list"}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+            >
+              <span aria-hidden>☰</span>
+              전체보기
+            </button>
+          </div>
         )}
       </div>
 
