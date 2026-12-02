@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const p = getContent().philosophers.find((x) => x.id === id);
-  return p ? { title: p.name, description: p.intro } : {};
+  return p ? { title: p.name, description: p.intro, openGraph: { title: p.name, description: p.intro, images: [`/og/${p.id}.jpg`] } } : {};
 }
 
 const COPYRIGHT: Record<string, string> = {
@@ -54,7 +54,7 @@ export default async function PhilosopherPage({ params }: Props) {
         </Link>
       </p>
       <div className="mt-4">
-        <Avatar spec={p.avatar} name={p.name} size={112} />
+        <Avatar id={p.id} name={p.name} size={112} />
       </div>
       <h1 className="mt-3 text-3xl font-semibold">{p.name}</h1>
       <p className="mt-1 text-sm text-muted">{p.years}</p>

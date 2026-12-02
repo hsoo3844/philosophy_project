@@ -7,7 +7,7 @@ import { scoreTest } from "./score";
 
 const c = loadContent();
 const person = (id: string, profile: Record<string, number>): Philosopher => ({
-  id, name: id, years: "", school: Object.keys(profile)[0], copyright: "expired", intro: "", profile, profileNote: "", ideas: ["", ""], avatar: c.philosophers[0].avatar,
+  id, name: id, years: "", school: Object.keys(profile)[0], copyright: "expired", intro: "", profile, profileNote: "", ideas: ["", ""],
 });
 
 // 스토아만 고르는 사람: 문항마다 스토아 점수가 가장 큰 선택지

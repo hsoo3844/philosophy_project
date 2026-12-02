@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import portraits from "../../../content/portraits.json";
+import { getContent } from "@/lib/content/data";
 
 export const metadata: Metadata = {
   title: "소개",
@@ -16,6 +18,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function AboutPage() {
+  const names = new Map(getContent().philosophers.map((p) => [p.id, p.name]));
   return (
     <div className="max-w-prose">
       <h1 className="text-3xl font-semibold">소개</h1>
@@ -51,6 +54,26 @@ export default function AboutPage() {
           점을 줬는지 그대로 볼 수 있습니다. 몇 개의 질문으로 한 사람의 생각을 단정할 수는 없으니, 대화의
           출발점으로만 봐 주세요.
         </p>
+      </Section>
+
+      <Section title="철학자 초상">
+        <p>
+          초상은 저작권이 끝났거나 자유 라이선스로 공개된 그림·조각·사진(위키미디어 공용)을 연필 소묘처럼 바꾼 것입니다.
+          쓸 수 있는 초상이 없는 철학자는 실루엣으로 둡니다. 원본과 라이선스는 아래와 같고, CC BY-SA 원본을 바꾼 소묘는
+          같은 라이선스를 따릅니다.
+        </p>
+        <details className="text-sm">
+          <summary className="cursor-pointer text-accent">이미지 출처 {Object.keys(portraits).length}건 보기</summary>
+          <ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted">
+            {Object.entries(portraits as Record<string, { file: string; artist: string; license: string; source: string }>).map(
+              ([id, v]) => (
+                <li key={id}>
+                  {names.get(id)}: {v.artist || "작자 미상"}, <a href={v.source} className="underline underline-offset-2">{v.file}</a> ({v.license})
+                </li>
+              ),
+            )}
+          </ul>
+        </details>
       </Section>
 
       <Section title="개인정보">

@@ -27,7 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { person } = await params;
   const c = getContent();
   const p = c.philosophers.find((x) => x.id === person);
-  if (p) return { title: `나와 가장 닮은 철학자: ${p.name}`, description: `${p.intro}. 나는 어떤 철학자와 닮았을까?` };
+  if (p) {
+    const title = `나와 가장 닮은 철학자: ${p.name}`;
+    const description = `${p.intro}. 나는 어떤 철학자와 닮았을까?`;
+    return { title, description, openGraph: { title, description, images: [`/og/${p.id}.jpg`] } };
+  }
   return c.schools.some((s) => s.id === person) ? { title: "성향 테스트 결과", robots: { index: false } } : {};
 }
 
@@ -50,7 +54,7 @@ export default async function ResultPage({ params }: Props) {
   const intro = p ? (
     <div className="space-y-8">
       <section className="flex items-center gap-4">
-        <Avatar spec={p.avatar} name={p.name} size={96} />
+        <Avatar id={p.id} name={p.name} size={96} />
         <div>
           <p className="text-sm text-muted">성향 테스트 결과 · 가장 닮은 철학자</p>
           <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>

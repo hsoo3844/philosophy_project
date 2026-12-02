@@ -97,10 +97,10 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
         <ShareButtons
           resultUrl={`${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`}
           personName={philosophers.find((p) => p.id === personId)!.name}
+          personId={personId}
           nickname={nickname}
           school={result.top}
           image={{
-            avatar: person.avatar,
             persona: mainSchool.persona,
             styleLine: `${mainSchool.name} 쪽이 가장 두드러져요${extraSchool ? ` · ${extraSchool.name} 한 스푼` : ""}`,
             meta: `닮음 ${ranking[0].similarity}% · ${person.years}`,

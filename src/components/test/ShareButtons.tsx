@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Avatar } from "@/components/avatar/Avatar";
+import { hasPortrait, portraitPath, Silhouette } from "@/components/avatar/Avatar";
 import { track } from "@/lib/analytics/events";
 import { josa } from "@/lib/ko/josa";
-import type { AvatarSpec } from "@/lib/content/schema";
 import { buildShareSvg, svgToPng } from "@/lib/share/image";
 
 type Props = {
@@ -15,7 +14,8 @@ type Props = {
   nickname: string | null;
   school: string;
   /** 공유 이미지(9:16)에 넣을 내용. */
-  image: { avatar: AvatarSpec; persona: string; styleLine: string; meta: string; idea: string; because: string | null };
+  personId: string;
+  image: { persona: string; styleLine: string; meta: string; idea: string; because: string | null };
 };
 
 type Kind = "result" | "test";
@@ -25,7 +25,7 @@ type Kind = "result" | "test";
  * 붙여 넣었을 때 무슨 링크인지 알 수 있게 한 줄 소개를 앞에 붙인다.
  * 휴대폰(손가락 입력)에서는 공유 창을 띄우고, 그 밖에는 클립보드에 복사한다.
  */
-export function ShareButtons({ resultUrl, personName, nickname, school, image }: Props) {
+export function ShareButtons({ resultUrl, personName, personId, nickname, school, image }: Props) {
   const [done, setDone] = useState<Kind | "image" | null>(null);
   const [busy, setBusy] = useState(false);
   const avatarRef = useRef<HTMLDivElement>(null);
@@ -35,11 +35,21 @@ export function ShareButtons({ resultUrl, personName, nickname, school, image }:
     setBusy(true);
     try {
       const defs = document.getElementById("pencil-dark")?.closest("svg")?.outerHTML ?? "";
+      let avatarSvg = avatarRef.current?.innerHTML ?? "";
+      if (hasPortrait(personId)) {
+        const blob = await (await fetch(portraitPath(personId))).blob();
+        const data = await new Promise<string>((ok) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(String(fr.result));
+          fr.readAsDataURL(blob);
+        });
+        avatarSvg = `<svg viewBox="0 0 120 120"><image href="${data}" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;
+      }
       const svg = buildShareSvg({
         me: nickname ? `${nickname}님` : "나",
         personName,
         siteHost: window.location.host,
-        avatarSvg: avatarRef.current?.innerHTML ?? "",
+        avatarSvg,
         defsSvg: defs,
         ...image,
       });
@@ -119,7 +129,7 @@ export function ShareButtons({ resultUrl, personName, nickname, school, image }:
         {busy ? "이미지를 만드는 중…" : done === "image" ? "이미지를 저장했어요" : "결과 이미지 저장(스토리용)"}
       </button>
       <div ref={avatarRef} hidden>
-        <Avatar spec={image.avatar} name={personName} size={120} />
+        <Silhouette size={120} />
       </div>
       <p className="mt-2 text-xs leading-relaxed text-muted">
         결과 공유는 내 결과를, 테스트 공유는 친구가 직접 해 볼 수 있는 링크를 보내요. 이미지는 인스타 스토리 크기(9:16)예요.

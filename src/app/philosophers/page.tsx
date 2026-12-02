@@ -34,7 +34,7 @@ export default function PhilosophersPage() {
                 <li key={pid}>
                   <Link href={`/philosophers/${pid}/`} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-accent-soft">
                     <span className="flex items-center gap-3">
-                      <Avatar spec={p.avatar} name={p.name} size={36} />
+                      <Avatar id={p.id} name={p.name} size={36} />
                       {p.name} <span className="text-xs text-muted">· {p.years}</span>
                     </span>
                     {n > 0 && <span className="shrink-0 text-xs text-muted tabular-nums">카드 {n}장</span>}

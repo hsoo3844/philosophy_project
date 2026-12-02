@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { loadContent } from "../src/lib/content/load";
 import { validateContent } from "../src/lib/content/validate";
 
@@ -6,6 +7,10 @@ try {
   const content = loadContent();
   const { errors, warnings } = validateContent(content);
   for (const w of warnings) console.log(`· ${w}`);
+  // 링크 미리보기 이미지(public/og/)가 철학자마다 있어야 한다. 없으면 npm run og로 다시 만든다.
+  for (const p of content.philosophers) {
+    if (!existsSync(`public/og/${p.id}.jpg`)) errors.push(`철학자 ${p.id}: 링크 미리보기 이미지 없음(npm run og)`);
+  }
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`);
     console.error(`\n콘텐츠 오류 ${errors.length}개`);

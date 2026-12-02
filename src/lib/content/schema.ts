@@ -28,21 +28,6 @@ export const schoolSchema = z.strictObject({
   about: z.string().min(1),
 });
 
-const hairColor = z.enum(["black", "brown", "blond", "gray", "white", "red"]);
-
-/** 2D 카툰 캐릭터 부품(src/components/avatar/Avatar.tsx). */
-export const avatarSchema = z.strictObject({
-  skin: z.enum(["light", "medium", "tan", "deep"]),
-  hair: z.enum(["bald", "balding", "short", "wavy", "long", "bob", "bun", "curly", "wig", "shaved", "ushnisha"]),
-  hairColor,
-  beard: z.enum(["none", "mustache", "goatee", "short", "full", "long"]),
-  beardColor: hairColor.optional(),
-  headwear: z.enum(["none", "laurel", "gat", "guan", "turban", "beret", "hood"]),
-  outfit: z.enum(["toga", "robe", "dopo", "monk", "suit", "coat", "dress", "sweater"]),
-  outfitColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
-  glasses: z.boolean().optional(),
-});
-
 export const philosopherSchema = z.strictObject({
   id,
   name: z.string().min(1),
@@ -56,8 +41,6 @@ export const philosopherSchema = z.strictObject({
   profileNote: z.string().min(1),
   /** 핵심 주장 2개(결과 화면·철학자 페이지). */
   ideas: z.array(z.string().min(1)).length(2),
-  /** 2D 카툰 캐릭터(사용자 요청 2026-12-02). */
-  avatar: avatarSchema,
 });
 
 export const axisSchema = z.strictObject({
@@ -133,7 +116,6 @@ export const testSchema = z.strictObject({
 
 export type School = z.infer<typeof schoolSchema>;
 export type Philosopher = z.infer<typeof philosopherSchema>;
-export type AvatarSpec = z.infer<typeof avatarSchema>;
 export type Axis = z.infer<typeof axisSchema>;
 export type Question = z.infer<typeof questionSchema>;
 export type Topic = z.infer<typeof topicSchema>;
