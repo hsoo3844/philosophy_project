@@ -13,7 +13,7 @@
     "test": "vitest run",
     "check:content": "tsx scripts/check-content.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run check:content",
-    "deploy": "NEXT_PUBLIC_EMPATHY=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main",
+    "deploy": "NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main",
     "simulate": "tsx scripts/simulate-results.ts",
     "og": "tsx scripts/og.tsx",
     "carousel": "tsx scripts/carousel.tsx",

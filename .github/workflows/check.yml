@@ -82,10 +82,11 @@ jobs:
       - name: D1 마이그레이션
         if: env.HAS_TOKEN == 'true'
         run: npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote
-      - name: 빌드(공감 켬, 검수 통과 카드만)
+      - name: 빌드(공감·의견 보내기 켬, 검수 통과 카드만)
         if: env.HAS_TOKEN == 'true'
         env:
           NEXT_PUBLIC_EMPATHY: "1"
+          NEXT_PUBLIC_FEEDBACK: "1"
           NEXT_PUBLIC_SITE_URL: https://philosophy-project.pages.dev
         run: npm run build
       - name: Cloudflare Pages 배포

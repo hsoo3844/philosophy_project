@@ -2,7 +2,9 @@
 # 어드민 배포(사용자 요청 2026-12-02): 별도 Cloudflare Pages 프로젝트 philosophy-admin → https://philosophy-admin.pages.dev
 # - 아이디·비밀번호는 그 프로젝트의 비밀값(ADMIN_USER, ADMIN_PASSWORD)에만 있다. 바꾸려면:
 #   printf '%s' '<새 값>' | npx wrangler@4 pages secret put ADMIN_PASSWORD --project-name philosophy-admin
-# - 본 사이트의 wrangler.toml(D1 등)과 섞이지 않게, 필요한 것만 임시 폴더에 모아 거기서 배포한다.
+# - 본 사이트의 wrangler.toml과 섞이지 않게, 필요한 것만 임시 폴더에 모아 어드민용 wrangler.toml을 새로 써서 배포한다.
+# - 어드민 대시보드(의견·공감)는 본 사이트와 같은 D1(philosophy-empathy)을 바인딩 DB로 읽기만 한다.
+#   주의: wrangler.toml로 배포하면 이 프로젝트의 바인딩은 이 파일이 기준이 된다(대시보드에서 따로 바꾼 값은 덮인다). 비밀값은 그대로 남는다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,7 +16,29 @@ mkdir -p "$STAGE/functions" "$STAGE/src/lib/admin"
 cp -R out "$STAGE/out"
 # 어드민 프로젝트는 모든 경로에 인증(루트 미들웨어). /admin 경로 미들웨어만으로는 /%61dmin/ 같은 인코딩 경로가 새었다(감사 12/3).
 cp scripts/admin-site-middleware.ts "$STAGE/functions/_middleware.ts"
-cp src/lib/admin/auth.ts "$STAGE/src/lib/admin/"
+# 어드민 대시보드 읽기 전용 API(/admin/api/*). 인증은 위 루트 미들웨어가 한다.
+mkdir -p "$STAGE/functions/admin"
+cp -R functions/admin/api "$STAGE/functions/admin/api"
+# 그 로직(auth.ts, dashboard.ts). 테스트 파일은 빼고 복사한다.
+for f in src/lib/admin/*.ts; do
+  case "$f" in *.test.ts) ;; *) cp "$f" "$STAGE/src/lib/admin/" ;; esac
+done
+# 본 사이트 wrangler.toml에서 D1 값을 그대로 가져와 어드민용 설정을 쓴다(값을 두 곳에 적지 않게).
+DB_NAME=$(sed -n 's/^database_name *= *"\(.*\)"/\1/p' wrangler.toml)
+DB_ID=$(sed -n 's/^database_id *= *"\(.*\)"/\1/p' wrangler.toml)
+COMPAT=$(sed -n 's/^compatibility_date *= *"\(.*\)"/\1/p' wrangler.toml)
+[ -n "$DB_NAME" ] && [ -n "$DB_ID" ] && [ -n "$COMPAT" ] || { echo "wrangler.toml에서 D1 값을 읽지 못했습니다" >&2; exit 1; }
+cat > "$STAGE/wrangler.toml" <<TOML
+# scripts/deploy-admin.sh가 만든 어드민 전용 설정(커밋하지 않는 임시 파일).
+name = "philosophy-admin"
+pages_build_output_dir = "out"
+compatibility_date = "$COMPAT"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "$DB_NAME"
+database_id = "$DB_ID"
+TOML
 printf '/ /admin/ 302\n' > "$STAGE/out/_redirects"
 printf 'User-agent: *\nDisallow: /\n' > "$STAGE/out/robots.txt"
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$STAGE/out/_headers"

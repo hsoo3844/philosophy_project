@@ -44,6 +44,12 @@ export default function PrivacyPage() {
             남깁니다.
           </li>
           <li>
+            <strong>의견 보내기</strong>: &lsquo;의견 보내기&rsquo;에 적은 의견 글, 고른 화면(예: 테스트 결과 화면의 주소
+            경로), 받은 시각만 저장합니다. 사이트를 고치는 데 참고하기 위해 씁니다. 이름·이메일을 받지 않고, 보낸 사람의 IP
+            주소·쿠키·브라우저 정보도 저장하지 않습니다. 테스트 결과 주소의 &lsquo;#&rsquo; 뒤(고른 답과 닉네임)는 화면
+            경로에 담기지 않습니다. 의견 글에 스스로 개인정보를 적지 않도록 부탁드립니다.
+          </li>
+          <li>
             <strong>접속 기록</strong>: 사이트를 전송하는 Cloudflare가 보안과 장애 대응을 위해 IP 주소 등 접속 기록을
             처리합니다. 운영자는 이 기록을 따로 모으거나 보관하지 않습니다.
           </li>
@@ -53,7 +59,7 @@ export default function PrivacyPage() {
       <Section n={2} title="보유 기간">
         <p>
           Google Analytics의 이용자 단위 데이터 보존 기간은 2개월로 설정합니다. 그 뒤에는 화면별 조회 수처럼 개인을 알 수
-          없는 합계만 남습니다. 공감 수는 카드별 합계라 사이트를 운영하는 동안 보관합니다.
+          없는 합계만 남습니다. 공감 수는 카드별 합계라 사이트를 운영하는 동안 보관합니다. 의견은 받은 날부터 1년 동안 보관하고, 그 뒤에는 자동으로 지웁니다.
         </p>
       </Section>
 
@@ -82,8 +88,8 @@ export default function PrivacyPage() {
               </tr>
               <tr className="border-t border-line">
                 <td className="py-2 pr-3">Cloudflare, Inc.(미국)</td>
-                <td className="py-2 pr-3">사이트 호스팅, 공감 수 저장</td>
-                <td className="py-2 pr-3">접속 기록, 공감 합계</td>
+                <td className="py-2 pr-3">사이트 호스팅, 공감 수·의견 저장</td>
+                <td className="py-2 pr-3">접속 기록, 공감 합계, 의견(글·화면·받은 시각)</td>
                 <td className="py-2">사이트를 쓸 때 인터넷으로 전송</td>
               </tr>
             </tbody>
@@ -93,7 +99,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section n={5} title="파기">
-        <p>보유 기간이 지나면 Google Analytics가 자동으로 지웁니다. 사이트 운영을 끝내면 공감 수 데이터베이스를 삭제합니다.</p>
+        <p>보유 기간이 지나면 Google Analytics가 자동으로 지웁니다. 1년이 지난 의견은 새 의견을 받을 때 데이터베이스에서 지웁니다. 사이트 운영을 끝내면 공감 수·의견 데이터베이스를 삭제합니다.</p>
       </Section>
 
       <Section n={6} title="쿠키와 거부 방법">
@@ -105,7 +111,7 @@ export default function PrivacyPage() {
 
       <Section n={7} title="이용자의 권리">
         <p>
-          운영자는 누군지 알 수 있는 정보를 보관하지 않아, 특정인의 기록을 골라 열람·삭제하기 어렵습니다. 궁금한 점이나
+          운영자는 누군지 알 수 있는 정보를 보관하지 않아, 특정인의 기록을 골라 열람·삭제하기 어렵습니다. 보낸 의견을 지우고 싶다면 보낸 날짜와 내용을 알려 주시면 찾아서 지웁니다. 궁금한 점이나
           요청은 아래 연락처로 보내 주시면 확인해 답하겠습니다.
         </p>
       </Section>
