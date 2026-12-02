@@ -60,6 +60,11 @@ export function validateContent(c: Content): ValidationResult {
     }
   }
 
+  // 결과 주소 /result/[id]/는 철학자와 (예전) 계열을 함께 쓰므로 id가 겹치면 안 된다.
+  for (const p of c.philosophers) {
+    if (schoolIds.has(p.id)) errors.push(`철학자 ${p.id}: 계열 id와 같음(결과 주소가 겹침)`);
+  }
+
   // 성향이 똑같은 철학자가 있으면, 동점 규칙 때문에 뒷사람은 결과로 영영 안 나온다.
   const seen = new Map<string, string>();
   for (const p of c.philosophers) {
