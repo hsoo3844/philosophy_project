@@ -33,7 +33,7 @@ export function TestIntro({ total, onStart }: Props) {
       </p>
       <h2 className="mt-2 text-2xl font-semibold leading-snug">시작하기 전에</h2>
       <p className="mt-2 leading-relaxed text-muted">
-        일상 질문에 가장 가까운 답을 고르면, 내 생각이 어느 철학 계열에 가까운지와 그 이유를 보여드려요.
+        일상 질문에 가장 가까운 답을 고르면, 나와 가장 닮은 철학자가 누구인지와 그 이유를 보여드려요.
       </p>
 
       <label htmlFor="nickname" className="mt-8 block text-sm font-semibold">

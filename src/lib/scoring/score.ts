@@ -1,4 +1,4 @@
-import type { Card, School, Test } from "@/lib/content/schema";
+import type { School, Test } from "@/lib/content/schema";
 
 /** 문항 id → 고른 선택지 id */
 export type Answers = Record<string, string>;
@@ -20,39 +20,27 @@ export type ScoreResult = {
   ranking: string[];
   top: string;
   low: string;
-  match: {
-    philosopherId: string;
-    /** 닮은 이유: 내가 고른 선택지와 가까운 이 철학자의 카드. 비어 있으면 1위 계열 기여 답변으로 설명한다. */
-    echoes: { questionId: string; optionText: string; cardId: string }[];
-  };
-  opposite: {
-    philosopherId: string;
-    /** "당신은 A를 골랐고, 이 철학자라면 B를 골랐을 것" */
-    contrast: { questionId: string; prompt: string; chosenText: string; altText: string } | null;
-  };
 };
 
 /**
- * 테스트 결과를 계산한다. 순수 함수라 같은 답이면 항상 같은 결과가 나온다(결과 링크 재현).
+ * 테스트 답으로 계열별 점수·비율·기여 답변을 계산한다(결과의 근거). 어떤 철학자와 닮았는지는 people.ts.
+ * 순수 함수라 같은 답이면 항상 같은 결과가 나온다(결과 링크 재현).
  * 모르는 문항·선택지가 들어오면 던진다. 답하지 않은 문항은 건너뛴다.
  */
 export function scoreTest(
   test: Test,
   schools: School[],
-  cards: Pick<Card, "id" | "philosopher">[],
   answers: Answers,
 ): ScoreResult {
   const order = schools.map((s) => s.id);
   const totals: Record<string, number> = Object.fromEntries(order.map((id) => [id, 0]));
   const contributions: Record<string, Contribution[]> = Object.fromEntries(order.map((id) => [id, []]));
-  const chosen: { questionId: string; option: Test["questions"][number]["options"][number] }[] = [];
 
   for (const [questionId, optionId] of Object.entries(answers)) {
     const q = test.questions.find((x) => x.id === questionId);
     if (!q) throw new Error(`모르는 문항: ${questionId}`);
     const option = q.options.find((o) => o.id === optionId);
     if (!option) throw new Error(`문항 ${questionId}에 없는 선택지: ${optionId}`);
-    chosen.push({ questionId, option });
     for (const [schoolId, points] of Object.entries(option.scores)) {
       if (!(schoolId in totals)) throw new Error(`모르는 계열: ${schoolId}`);
       totals[schoolId] += points;
@@ -62,7 +50,6 @@ export function scoreTest(
   // 문항 순서대로 정렬해 설명이 매번 같은 순서로 나오게 한다.
   const qIndex = (id: string) => test.questions.findIndex((q) => q.id === id);
   for (const list of Object.values(contributions)) list.sort((a, b) => qIndex(a.questionId) - qIndex(b.questionId));
-  chosen.sort((a, b) => qIndex(a.questionId) - qIndex(b.questionId));
 
   const sum = Object.values(totals).reduce((a, b) => a + b, 0);
   if (sum === 0) throw new Error("답한 문항이 없다");
@@ -71,32 +58,6 @@ export function scoreTest(
   const top = ranking[0];
   const low = ranking[ranking.length - 1];
 
-  // match: 1위 계열 철학자 중, 내가 고른 선택지의 echo 카드가 가장 많이 가리키는 사람.
-  const topSchool = schools.find((s) => s.id === top)!;
-  const echoes = chosen.flatMap(({ questionId, option }) => {
-    if (!option.echo) return [];
-    const card = cards.find((c) => c.id === option.echo);
-    return card ? [{ questionId, optionText: option.text, cardId: card.id, philosopherId: card.philosopher }] : [];
-  });
-  const counts = topSchool.philosophers.map((pid) => echoes.filter((e) => e.philosopherId === pid).length);
-  const best = counts.indexOf(Math.max(...counts));
-  const matchId = topSchool.philosophers[best];
-
-  // opposite: 최저 계열 대표 철학자 + 내가 고르지 않은 선택지 중 그 계열 점수가 가장 큰 것.
-  const lowSchool = schools.find((s) => s.id === low)!;
-  let contrast: ScoreResult["opposite"]["contrast"] = null;
-  let bestPoints = 0;
-  for (const { questionId, option } of chosen) {
-    const q = test.questions.find((x) => x.id === questionId)!;
-    for (const alt of q.options) {
-      const p = alt.scores[low] ?? 0;
-      if (alt.id !== option.id && p > bestPoints) {
-        bestPoints = p;
-        contrast = { questionId, prompt: q.prompt, chosenText: option.text, altText: alt.text };
-      }
-    }
-  }
-
   return {
     totals,
     percents: toPercents(totals, order),
@@ -104,13 +65,6 @@ export function scoreTest(
     ranking,
     top,
     low,
-    match: {
-      philosopherId: matchId,
-      echoes: echoes
-        .filter((e) => e.philosopherId === matchId)
-        .map(({ questionId, optionText, cardId }) => ({ questionId, optionText, cardId })),
-    },
-    opposite: { philosopherId: lowSchool.philosophers[0], contrast },
   };
 }
 
