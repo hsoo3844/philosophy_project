@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getContent } from "@/lib/content/data";
+import { getContent, visibleTopics } from "@/lib/content/data";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy/",
     "/philosophers/",
     ...c.topics.map((t) => `/topics/${t.id}/`),
-    ...c.topics.flatMap((t) => t.questions.map((q) => `/q/${q.id}/`)),
+    ...visibleTopics(c).flatMap((t) => t.questions.map((q) => `/q/${q.id}/`)),
     ...c.philosophers.map((p) => `/philosophers/${p.id}/`),
   ];
   return paths.map((p) => ({ url: SITE_URL + p }));

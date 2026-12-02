@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContent } from "@/lib/content/data";
+import { getContent, visibleTopics } from "@/lib/content/data";
 
 type Props = { params: Promise<{ topic: string }> };
 
@@ -31,7 +31,7 @@ export default async function TopicPage({ params }: Props) {
       </p>
       <h1 className="mt-2 text-2xl font-semibold">{topic.name}</h1>
       <ul className="mt-8 space-y-4">
-        {topic.questions.map((q) => (
+        {(visibleTopics(getContent()).find((t) => t.id === topic.id)?.questions ?? []).map((q) => (
           <li key={q.id}>
             <Link href={`/q/${q.id}/`} className="block rounded-xl border border-line bg-surface p-5 hover:border-accent">
               <span className="font-semibold leading-snug">{q.title}</span>

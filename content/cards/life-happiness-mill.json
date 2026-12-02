@@ -1,0 +1,29 @@
+{
+  "id": "life-happiness-mill",
+  "question": "life-happiness",
+  "axis": "higher-pleasure",
+  "philosopher": "mill",
+  "copyright": "expired",
+  "axisReason": "즐거움을 행복의 기준으로 삼되 그 양보다 질을 따져야 한다고 보기 때문에, 즐거움의 질을 따지는 쪽에 선다.",
+  "hook": "만족한 돼지보다 불만족한 인간",
+  "quoteType": "direct",
+  "tags": [
+    "즐거움",
+    "질",
+    "행복"
+  ],
+  "background": "밀은 동인도회사에서 35년 동안 일하며 저녁과 주말에 글을 썼다. 훗날 국회의원이 되어 영국 의회에서 처음으로 여성 참정권을 주장했다.",
+  "explanation": "밀은 벤담의 공리주의를 이어받아, 즐거움을 늘리고 고통을 줄이는 것이 옳다고 봤다. 그러자 비판이 따라왔다. 그렇다면 배부른 돼지가 가장 행복하지 않은가. 밀은 즐거움에도 질이 있다고 답했다. 두 가지를 모두 겪어 본 사람은 몸의 즐거움보다 생각하고 느끼고 만드는 즐거움을 고른다. 그래서 만족한 돼지보다 불만족한 인간이 낫다. 행복은 즐거움의 양이 아니라, 어떤 즐거움을 누리느냐에 달려 있다.",
+  "limits": "무엇이 '높은' 즐거움인지 누가 정하느냐는 비판이 지금도 있다. 밀의 기준이 교육받은 사람의 취향을 앞세운다는 지적이다.",
+  "source": {
+    "book": "공리주의(1863)",
+    "location": "2장"
+  },
+  "excerpt": {
+    "ko": "만족한 돼지보다 불만족한 인간이 낫고, 만족한 바보보다 불만족한 소크라테스가 낫다.",
+    "original": "It is better to be a human being dissatisfied than a pig satisfied; better to be Socrates dissatisfied than a fool satisfied.",
+    "lang": "en"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

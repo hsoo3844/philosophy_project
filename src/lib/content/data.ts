@@ -17,6 +17,17 @@ export function publishedCards(content: Content, drafts = showDrafts()): Card[] 
   return content.cards.filter((card) => card.status === "approved" || drafts);
 }
 
+/**
+ * 목록(홈·카테고리·탭·사이트맵)에 보일 질문: 공개된 카드가 한 장이라도 있는 질문만.
+ * 카드가 모두 초안인 새 질문이 배포 사이트에 빈 채로 뜨지 않게 한다(초안 미리보기에서는 보인다). 질문이 없는 카테고리는 뺀다.
+ */
+export function visibleTopics(content: Content, drafts = showDrafts()) {
+  const withCards = new Set(publishedCards(content, drafts).map((c) => c.question));
+  return content.topics
+    .map((t) => ({ ...t, questions: t.questions.filter((q) => withCards.has(q.id)) }))
+    .filter((t) => t.questions.length > 0);
+}
+
 export function findQuestion(content: Content, questionId: string) {
   for (const topic of content.topics) {
     const question = topic.questions.find((q) => q.id === questionId);
