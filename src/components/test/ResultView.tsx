@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
+import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { parseResultHash, resultHash } from "@/lib/scoring/answers";
@@ -111,6 +113,16 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
             because: style.because[0]?.optionText ?? null,
           }}
         />
+
+        {feedbackEnabled && (
+          <p className="text-sm text-muted">
+            결과가 어색하거나 하고 싶은 말이 있나요?{" "}
+            {/* 경로만 넘긴다: 주소의 #a=…(답·닉네임)는 의견에 담기지 않는다 */}
+            <Link href={feedbackHref(`/result/${personId}/`)} className="underline underline-offset-4 hover:text-ink">
+              의견 보내기
+            </Link>
+          </p>
+        )}
       </div>
     </ExplainProvider>
   );

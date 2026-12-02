@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { getContent } from "@/lib/content/data";
 
 /**
@@ -31,6 +32,11 @@ export default function AdminPage() {
   const thinkersOk = c.thinkers.filter((t) => t.status === "approved").length;
   const options = c.test.questions.flatMap((q) => q.options);
   const echoed = options.filter((o) => o.echo).length;
+  const names = new Map(c.philosophers.map((p) => [p.id, p.name]));
+  const titles = new Map(questions.map((q) => [q.id, q.title]));
+  const cardNames = Object.fromEntries(
+    c.cards.map((x) => [x.id, `${titles.get(x.question) ?? x.question} · ${names.get(x.philosopher) ?? x.philosopher}`]),
+  );
 
   const stats: [string, string][] = [
     ["대주제 · 질문", `${c.topics.length}개 · ${questions.length}개`],
@@ -47,6 +53,7 @@ export default function AdminPage() {
       <nav aria-label="어드민 목차" className="mt-4 flex flex-wrap gap-2 text-sm print:hidden">
         {[
           ["status", "현황"],
+          ["live", "의견·공감"],
           ["kit", "지인 검증"],
           ["questions", "질문지"],
           ["record", "기록 양식"],
@@ -73,6 +80,13 @@ export default function AdminPage() {
           <a className="text-accent underline" href={DRAFTS}>{DRAFTS.replace("https://", "")}</a>
         </p>
         <p className="text-xs text-muted">이 숫자는 어드민을 배포한 시점의 콘텐츠 기준이다(npm run deploy:admin으로 갱신).</p>
+      </Section>
+
+      <Section id="live" title="의견·공감">
+        <p className="text-sm text-muted">
+          D1에서 지금 값을 읽어 온다(읽기만). 의견은 사이트의 &lsquo;의견 보내기&rsquo;로, 공감은 카드 상세의 버튼으로 들어온다.
+        </p>
+        <AdminDashboard cards={cardNames} />
       </Section>
 
       <Section id="kit" title="지인 검증 키트">

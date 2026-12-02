@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import { setSessionValue } from "@/lib/home-view";
 
 type Props = { topics: { id: string; name: string }[] };
@@ -124,6 +125,11 @@ export function SiteMenu({ topics }: Props) {
         <Link href="/privacy/" className={item}>
           개인정보처리방침
         </Link>
+        {feedbackEnabled && (
+          <Link href={feedbackHref(pathname)} className={item}>
+            의견 보내기
+          </Link>
+        )}
       </nav>
     </div>
   );
