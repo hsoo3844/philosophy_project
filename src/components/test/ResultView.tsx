@@ -8,7 +8,7 @@ import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackFor
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { parseResultHash, resultHash } from "@/lib/scoring/answers";
-import { rankPeople } from "@/lib/scoring/people";
+import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
 import { PeopleBlock, type ResultCardRef } from "./PeopleBlock";
@@ -108,7 +108,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           image={{
             persona: mainSchool.persona,
             styleLine: `${mainSchool.name} 쪽이 가장 두드러져요${extraSchool ? ` · ${extraSchool.name} 한 스푼` : ""}`,
-            meta: `닮음 ${ranking[0].similarity}% · ${person.years}`,
+            meta: `${closeness(ranking[0].similarity)} · ${person.years}`,
             idea: person.ideas[0].text,
             because: style.because[0]?.optionText ?? null,
           }}

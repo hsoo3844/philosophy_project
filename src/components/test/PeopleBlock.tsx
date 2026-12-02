@@ -8,7 +8,7 @@ import { WhyButton } from "@/components/explain/WhyButton";
 import { ProfileBars } from "@/components/ProfileBars";
 import { josa, josaOnly } from "@/lib/ko/josa";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { tiedWithTop, contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch } from "@/lib/scoring/people";
+import { tiedWithTop, contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch, closeness } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 
 /** 결과 화면에 필요한 카드 정보. 검수 전 카드는 hook이 null이라 링크하지 않는다. */
@@ -59,12 +59,14 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
             {top.name}
           </Link>{" "}
-          <span className="text-lg font-normal tabular-nums text-accent">닮음 {ranking[0].similarity}%</span>
+          <span className="text-lg font-normal tabular-nums text-accent">
+            {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
+          </span>
         </h2>
         {tied.length > 0 && (
           <p className="mt-1 text-xs text-muted">
             {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 닮음{" "}
-            {ranking[0].similarity}%로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
+            {ranking[0].similarity}점으로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
           </p>
         )}
         <p className="mt-1 text-sm text-muted">
@@ -122,7 +124,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
               <p>
                 누구나 답하면 7개 계열에 점수가 고루 퍼져요. 그래서 내 답의 모양을 그대로 쓰되, 평균적인 답(막대의 세로선)을
                 일부 덜어 내 내가 어느 쪽으로 두드러지는지가 더 잘 보이게 했어요. 철학자 {philosophers.length}명의 성향도 같은
-                방식으로 견줘, 모양이 가장 비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 100%는 &lsquo;모양이 똑같음&rsquo;이에요.
+                방식으로 견줘, 모양이 가장 비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 점수는 0~100점이에요. 100점은 &lsquo;모양이 똑같음&rsquo;, 50점은 &lsquo;닮지도 다르지도 않음&rsquo;, 0점은 &lsquo;정반대&rsquo;예요. 그래서 80점이면 &lsquo;아주 가까움&rsquo;이지 80%가 같다는 뜻은 아니에요.
               </p>
               {echoes.length > 0 && (
                 <ul className="mt-2 space-y-1">
@@ -164,7 +166,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
                     <Avatar id={p.id} name={p.name} size={44} />
                     {p.name}
                   </Link>
-                  <span className="text-sm tabular-nums text-muted">닮음 {m.similarity}%</span>
+                  <span className="text-sm tabular-nums text-muted">
+                    {closeness(m.similarity)} · {m.similarity}점
+                  </span>
                 </div>
                 <p className="mt-1 text-sm text-muted">{p.intro}</p>
                 <div className="mt-2">
@@ -188,7 +192,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             <Avatar id={far.id} name={far.name} size={44} />
             {far.name}
           </Link>
-          <span className="text-sm tabular-nums text-muted">닮음 {farMatch.similarity}%</span>
+          <span className="text-sm tabular-nums text-muted">
+            {closeness(farMatch.similarity)} · {farMatch.similarity}점
+          </span>
         </h2>
         {contrast && (
           <p className="mt-2 text-sm leading-relaxed">
@@ -203,7 +209,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           <ExplainPanel id="why-far">
             <p>
               {philosophers.length}명 가운데 내 비율과 방향이 가장 다른 사람이에요.
-              {farMatch.tied > 1 && ` 닮음 ${farMatch.similarity}%인 사람이 ${farMatch.tied}명이라, 그중 명단 순서가 앞선 ${josa(far.name, "을")} 골랐어요.`}{" "}
+              {farMatch.tied > 1 && ` 닮음 점수 ${farMatch.similarity}점인 사람이 ${farMatch.tied}명이라, 그중 명단 순서가 앞선 ${josa(far.name, "을")} 골랐어요.`}{" "}
               대비 문장은 내가 고르지 않은 답 가운데 {far.name}의 성향에 가장 잘 맞는 답이에요. 나와 가장 먼 생각을 한 번쯤
               들어보라는 뜻이지, 틀렸다는 뜻이 아니에요.
             </p>

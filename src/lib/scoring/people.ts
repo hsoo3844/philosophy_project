@@ -156,3 +156,15 @@ export function contrastFor(person: Philosopher, test: Test, answers: Answers) {
   }
   return best && { prompt: best.prompt, chosenText: best.chosenText, altText: best.altText };
 }
+
+/**
+ * 닮음 점수(0~100)를 말로(외부 감사 2026-12-03: '닮음 82%'가 일치율처럼 읽혀 부풀려 보임).
+ * 점수는 (코사인 + 1) / 2라 50점이 '닮지도 다르지도 않음'이다. 화면에는 등급을 먼저, 점수는 보조로 보인다.
+ */
+export function closeness(similarity: number): string {
+  if (similarity >= 80) return "아주 가까움";
+  if (similarity >= 65) return "가까움";
+  if (similarity >= 50) return "조금 가까움";
+  if (similarity >= 35) return "조금 먼 편";
+  return "먼 편";
+}

@@ -30,7 +30,10 @@ export function validateContent(c: Content): ValidationResult {
     ["쟁점", questions.map((q) => q.id)],
     ["카드", c.cards.map((card) => card.id)],
     ["테스트 문항", c.test.questions.map((q) => q.id)],
-    ["테스트 선택지", c.test.questions.flatMap((q) => q.options.map((o) => o.id))],
+    [
+      "테스트 선택지",
+      c.test.questions.flatMap((q) => q.options.map((o) => o.id)),
+    ],
   ] as const) {
     for (const d of duplicates([...ids])) errors.push(`${label} id 중복: ${d}`);
   }
@@ -40,37 +43,55 @@ export function validateContent(c: Content): ValidationResult {
     for (const pid of s.philosophers) {
       const p = philosopherById.get(pid);
       if (!p) errors.push(`계열 ${s.id}: 없는 철학자 ${pid}`);
-      else if (p.school !== s.id) errors.push(`계열 ${s.id}: ${pid}의 school은 ${p.school}`);
+      else if (p.school !== s.id)
+        errors.push(`계열 ${s.id}: ${pid}의 school은 ${p.school}`);
     }
   }
   for (const p of c.philosophers) {
-    if (!schoolIds.has(p.school)) errors.push(`철학자 ${p.id}: 없는 계열 ${p.school}`);
-    else if (!c.schools.find((s) => s.id === p.school)!.philosophers.includes(p.id)) {
-      errors.push(`철학자 ${p.id}: 계열 ${p.school}의 philosophers 목록에 없음`);
+    if (!schoolIds.has(p.school))
+      errors.push(`철학자 ${p.id}: 없는 계열 ${p.school}`);
+    else if (
+      !c.schools.find((s) => s.id === p.school)!.philosophers.includes(p.id)
+    ) {
+      errors.push(
+        `철학자 ${p.id}: 계열 ${p.school}의 philosophers 목록에 없음`,
+      );
     }
     // 성향 프로필: 계열 7개에 100점, school은 가장 높은 계열(라벨과 프로필이 어긋나지 않게)
     const sum = Object.values(p.profile).reduce((a, b) => a + b, 0);
-    if (sum !== 100) errors.push(`철학자 ${p.id}: 성향 점수 합 ${sum} (100이어야 함)`);
+    if (sum !== 100)
+      errors.push(`철학자 ${p.id}: 성향 점수 합 ${sum} (100이어야 함)`);
     for (const sid of Object.keys(p.profile)) {
-      if (!schoolIds.has(sid)) errors.push(`철학자 ${p.id}: 성향에 없는 계열 ${sid}`);
+      if (!schoolIds.has(sid))
+        errors.push(`철학자 ${p.id}: 성향에 없는 계열 ${sid}`);
     }
     const top = Math.max(...Object.values(p.profile));
     if ((p.profile[p.school] ?? 0) < top) {
-      errors.push(`철학자 ${p.id}: school(${p.school})이 성향에서 가장 높은 계열이 아님`);
+      errors.push(
+        `철학자 ${p.id}: school(${p.school})이 성향에서 가장 높은 계열이 아님`,
+      );
     }
   }
 
   // 결과 주소 /result/[id]/는 철학자와 (예전) 계열을 함께 쓰므로 id가 겹치면 안 된다.
   for (const p of c.philosophers) {
-    if (schoolIds.has(p.id)) errors.push(`철학자 ${p.id}: 계열 id와 같음(결과 주소가 겹침)`);
+    if (schoolIds.has(p.id))
+      errors.push(`철학자 ${p.id}: 계열 id와 같음(결과 주소가 겹침)`);
   }
 
   // 성향이 똑같은 철학자가 있으면, 동점 규칙 때문에 뒷사람은 결과로 영영 안 나온다.
   const seen = new Map<string, string>();
   for (const p of c.philosophers) {
-    const key = JSON.stringify(Object.entries(p.profile).filter(([, v]) => v > 0).sort());
+    const key = JSON.stringify(
+      Object.entries(p.profile)
+        .filter(([, v]) => v > 0)
+        .sort(),
+    );
     const other = seen.get(key);
-    if (other) errors.push(`철학자 ${p.id}: 성향이 ${other}와 똑같음(결과로 나올 수 없음)`);
+    if (other)
+      errors.push(
+        `철학자 ${p.id}: 성향이 ${other}와 똑같음(결과로 나올 수 없음)`,
+      );
     else seen.set(key, p.id);
   }
 
@@ -78,7 +99,8 @@ export function validateContent(c: Content): ValidationResult {
   for (const q of questions) {
     for (const axis of q.axes) {
       for (const pid of axis.philosophers) {
-        if (!philosopherById.has(pid)) errors.push(`쟁점 ${q.id}/${axis.id}: 없는 철학자 ${pid}`);
+        if (!philosopherById.has(pid))
+          errors.push(`쟁점 ${q.id}/${axis.id}: 없는 철학자 ${pid}`);
       }
     }
   }
@@ -91,18 +113,25 @@ export function validateContent(c: Content): ValidationResult {
       errors.push(`${where}: 없는 쟁점 ${card.question}`);
     } else {
       const axis = q.axes.find((a) => a.id === card.axis);
-      if (!axis) errors.push(`${where}: 쟁점 ${q.id}에 없는 관점 축 ${card.axis}`);
+      if (!axis)
+        errors.push(`${where}: 쟁점 ${q.id}에 없는 관점 축 ${card.axis}`);
       else if (!axis.philosophers.includes(card.philosopher)) {
-        errors.push(`${where}: 관점 축 ${axis.id}에 없는 철학자 ${card.philosopher}`);
+        errors.push(
+          `${where}: 관점 축 ${axis.id}에 없는 철학자 ${card.philosopher}`,
+        );
       }
     }
     const p = philosopherById.get(card.philosopher);
     if (!p) errors.push(`${where}: 없는 철학자 ${card.philosopher}`);
     else if (p.copyright !== card.copyright) {
-      warnings.push(`${where}: 저작권 구분(${card.copyright})이 철학자(${p.copyright})와 다름`);
+      warnings.push(
+        `${where}: 저작권 구분(${card.copyright})이 철학자(${p.copyright})와 다름`,
+      );
     }
     if (card.id !== `${card.question}-${card.philosopher}`) {
-      errors.push(`${where}: id는 '${card.question}-${card.philosopher}' 형식이어야 함`);
+      errors.push(
+        `${where}: id는 '${card.question}-${card.philosopher}' 형식이어야 함`,
+      );
     }
     for (const [field, value, max] of [
       ["hook", card.hook, LIMITS.hook],
@@ -118,7 +147,8 @@ export function validateContent(c: Content): ValidationResult {
   // 철학자 페이지 심화
   for (const t of c.thinkers) {
     const where = `철학자 심화 ${t.id}`;
-    if (!c.philosophers.some((p) => p.id === t.id)) errors.push(`${where}: 명단에 없는 철학자`);
+    if (!c.philosophers.some((p) => p.id === t.id))
+      errors.push(`${where}: 명단에 없는 철학자`);
     t.claims.forEach((cl, i) => {
       for (const [field, value, max] of [
         [`claims[${i}].why`, cl.why, LIMITS.claimWhy],
@@ -131,12 +161,28 @@ export function validateContent(c: Content): ValidationResult {
     });
   }
 
+  // 인용 수준 라벨(외부 감사 2026-12-03): '직접 인용'이면 후킹의 어절이 원문 발췌 번역에 같은 순서로 모두 있어야 한다
+  // (줄이기만 하고 말을 바꾸지 않은 경우, 어미 1~2자 차이는 허용). 아니면 '의역'이나 '해석'으로 표시한다.
+  for (const card of c.cards) {
+    if (
+      card.quoteType === "direct" &&
+      !isDirectQuote(card.hook, card.excerpt.ko)
+    ) {
+      errors.push(
+        `카드 ${card.id}: '직접 인용'인데 후킹이 원문 발췌 번역에 그대로 없음 → '의역'이나 '해석'으로`,
+      );
+    }
+  }
+
   // 진행 상황: 관점 축마다 철학자 1명 = 카드 1장
   const expected = questions.flatMap((q) =>
     q.axes.flatMap((a) => a.philosophers.map((pid) => `${q.id}-${pid}`)),
   );
   const missing = expected.filter((cid) => !cardIds.has(cid));
-  if (missing.length) warnings.push(`카드 ${expected.length - missing.length}/${expected.length}장 작성됨`);
+  if (missing.length)
+    warnings.push(
+      `카드 ${expected.length - missing.length}/${expected.length}장 작성됨`,
+    );
   const approved = c.cards.filter((card) => card.status === "approved").length;
   warnings.push(`검수 통과 ${approved}/${expected.length}장`);
 
@@ -147,11 +193,14 @@ export function validateContent(c: Content): ValidationResult {
     }
     for (const o of tq.options) {
       const total = Object.values(o.scores).reduce((a, b) => a + b, 0);
-      if (total !== 2) errors.push(`테스트 ${o.id}: 점수 합 ${total} (2여야 함)`);
+      if (total !== 2)
+        errors.push(`테스트 ${o.id}: 점수 합 ${total} (2여야 함)`);
       for (const sid of Object.keys(o.scores)) {
-        if (!schoolIds.has(sid)) errors.push(`테스트 ${o.id}: 없는 계열 ${sid}`);
+        if (!schoolIds.has(sid))
+          errors.push(`테스트 ${o.id}: 없는 계열 ${sid}`);
       }
-      if (o.echo && !cardIds.has(o.echo)) errors.push(`테스트 ${o.id}: 없는 카드 ${o.echo}`);
+      if (o.echo && !cardIds.has(o.echo))
+        errors.push(`테스트 ${o.id}: 없는 카드 ${o.echo}`);
     }
   }
 
@@ -168,7 +217,9 @@ export function validateContent(c: Content): ValidationResult {
       }
     }
   } else {
-    warnings.push(`테스트 문항 ${c.test.questions.length}/${TEST_QUESTION_TARGET}개`);
+    warnings.push(
+      `테스트 문항 ${c.test.questions.length}/${TEST_QUESTION_TARGET}개`,
+    );
   }
 
   return { errors, warnings };
@@ -182,7 +233,12 @@ export function testBalance(c: Content) {
   const max = maxPointsBySchool(c);
   const values = c.schools.map((s) => max[s.id] ?? 0);
   const mean = values.reduce((a, b) => a + b, 0) / Math.max(values.length, 1);
-  return { max, mean, low: Math.floor(mean * 0.85), high: Math.ceil(mean * 1.15) };
+  return {
+    max,
+    mean,
+    low: Math.floor(mean * 0.85),
+    high: Math.ceil(mean * 1.15),
+  };
 }
 
 /** 계열마다, 문항별로 그 계열 점수가 가장 높은 선택지를 고를 때의 합. */
@@ -190,9 +246,26 @@ export function maxPointsBySchool(c: Content): Record<string, number> {
   const result: Record<string, number> = {};
   for (const s of c.schools) {
     result[s.id] = c.test.questions.reduce(
-      (sum, q) => sum + Math.max(0, ...q.options.map((o) => o.scores[s.id] ?? 0)),
+      (sum, q) =>
+        sum + Math.max(0, ...q.options.map((o) => o.scores[s.id] ?? 0)),
       0,
     );
   }
   return result;
+}
+
+const QUOTE_PUNCT = /[.,!?'"“”‘’·…\-—()「」『』:;]/g;
+
+/** 후킹이 발췌 번역을 줄이기만 한 것인지: 어절마다(어미 1~2자 허용) 같은 순서로 발췌에 있는가. */
+export function isDirectQuote(hook: string, ko: string): boolean {
+  const words = hook.replace(QUOTE_PUNCT, " ").split(/\s+/).filter(Boolean);
+  const text = ko.replace(QUOTE_PUNCT, " ");
+  let pos = 0;
+  for (const w of words) {
+    const stem = w.length <= 2 ? w : w.slice(0, Math.max(2, w.length - 2));
+    const i = text.indexOf(stem, pos);
+    if (i < 0) return false;
+    pos = i + stem.length;
+  }
+  return true;
 }

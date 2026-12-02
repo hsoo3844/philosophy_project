@@ -51,9 +51,10 @@ export async function handleEmpathy(
   }
 
   if (request.method === "POST") {
-    // 다른 사이트의 페이지가 브라우저로 대신 누르는 것을 막는다.
+    // 다른 사이트의 페이지가 브라우저로 대신 누르는 것을 막는다. Origin이 없는 요청(스크립트로 반복 호출 등)도 거부
+    // (외부 감사 2026-12-03). 브라우저의 POST fetch는 늘 Origin을 보낸다.
     const origin = request.headers.get("origin");
-    if (origin && origin !== url.origin) return json({ error: "forbidden" }, 403);
+    if (!origin || origin !== url.origin) return json({ error: "forbidden" }, 403);
     if (Number(request.headers.get("content-length") ?? 0) > 200) return json({ error: "too large" }, 413);
 
     let body: unknown;
