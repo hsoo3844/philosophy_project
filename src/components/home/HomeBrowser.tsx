@@ -3,8 +3,22 @@
 import { useCallback, useRef, useState } from "react";
 import { QuestionModal } from "@/components/question/QuestionModal";
 
-export type BrowserTopic = { id: string; name: string; count: number; sample: string };
-export type BrowserItem = { id: string; topic: string; href: string; card: React.ReactNode; detail: React.ReactNode };
+export type BrowserTopic = {
+  id: string;
+  name: string;
+  count: number;
+  sample: string;
+};
+export type BrowserItem = {
+  id: string;
+  topic: string;
+  href: string;
+  /** 전체보기 목록에 쓰는 질문과 관점(이름 — 철학자). */
+  title: string;
+  axes: { name: string; who: string }[];
+  card: React.ReactNode;
+  detail: React.ReactNode;
+};
 
 const ALL = "all";
 
@@ -14,13 +28,24 @@ const ALL = "all";
  * - 넘기기: 손가락 밀기(scroll-snap), 좌우 버튼, 키보드 ←→. 가운데 카드만 크고 또렷하게.
  * - 카드를 누르면 상세 팝업(QuestionModal).
  */
-export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: BrowserItem[] }) {
+export function HomeBrowser({
+  topics,
+  items,
+}: {
+  topics: BrowserTopic[];
+  items: BrowserItem[];
+}) {
   const [topic, setTopic] = useState(ALL);
   const [active, setActive] = useState(0);
+  // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록
+  const [view, setView] = useState<"cards" | "list">("cards");
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const shown = topic === ALL ? items : items.filter((i) => i.topic === topic);
-  const current = topic === ALL ? { name: "전체", count: items.length } : topics.find((t) => t.id === topic)!;
+  const current =
+    topic === ALL
+      ? { name: "전체", count: items.length }
+      : topics.find((t) => t.id === topic)!;
 
   // 가운데에 가장 가까운 카드를 '지금 카드'로
   const onScroll = useCallback(() => {
@@ -44,7 +69,10 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
     const el = track.current;
     const li = el?.children[i] as HTMLElement | undefined;
     if (!el || !li) return;
-    el.scrollTo({ left: li.offsetLeft - (el.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
+    el.scrollTo({
+      left: li.offsetLeft - (el.clientWidth - li.offsetWidth) / 2,
+      behavior: "smooth",
+    });
   }, []);
 
   // 마우스로 끌어 넘기기(손가락은 브라우저 기본 스크롤). 놓으면 가장 가까운 카드로 맞춘다.
@@ -53,7 +81,13 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
   const dragHandlers = {
     onPointerDown: (e: React.PointerEvent<HTMLUListElement>) => {
       if (e.pointerType !== "mouse" || e.button !== 0 || !track.current) return;
-      drag.current = { down: true, x: e.clientX, left: track.current.scrollLeft, moved: false, start: active };
+      drag.current = {
+        down: true,
+        x: e.clientX,
+        left: track.current.scrollLeft,
+        moved: false,
+        start: active,
+      };
     },
     onPointerMove: (e: React.PointerEvent<HTMLUListElement>) => {
       const d = drag.current;
@@ -76,7 +110,9 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
         // 조금만 끌어도 끈 방향으로 한 장
         const dx = e.clientX - d.x;
         const next = Math.abs(dx) > 40 ? d.start + (dx < 0 ? 1 : -1) : d.start;
-        requestAnimationFrame(() => go(Math.max(0, Math.min(shown.length - 1, next))));
+        requestAnimationFrame(() =>
+          go(Math.max(0, Math.min(shown.length - 1, next))),
+        );
       }
     },
   };
@@ -101,100 +137,178 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
         >
           <span className="text-muted">카테고리</span>
           <span>{current.name}</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">{current.count}</span>
-          <span aria-hidden className="text-muted transition group-hover:translate-y-0.5">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">
+            {current.count}
+          </span>
+          <span
+            aria-hidden
+            className="text-muted transition group-hover:translate-y-0.5"
+          >
             ▾
           </span>
         </button>
+        <button
+          type="button"
+          onClick={() => setView(view === "cards" ? "list" : "cards")}
+          aria-pressed={view === "list"}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+        >
+          <span aria-hidden>{view === "cards" ? "☰" : "▭"}</span>
+          {view === "cards" ? "전체보기" : "카드로 보기"}
+        </button>
       </div>
 
-      {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
-      <div className="relative -mx-4 mt-3 sm:mx-0 sm:mt-4">
-        <button
-          type="button"
-          onClick={() => go(active - 1)}
-          disabled={active === 0}
-          aria-label="이전 카드"
-          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%] [@media(pointer:coarse)]:hidden"
-        >
-          <span aria-hidden>‹</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => go(active + 1)}
-          disabled={active >= shown.length - 1}
-          aria-label="다음 카드"
-          className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%] [@media(pointer:coarse)]:hidden"
-        >
-          <span aria-hidden>›</span>
-        </button>
-        <ul
-          key={topic}
-          ref={track}
-          onScroll={onScroll}
-          tabIndex={0}
-          aria-label={`${current.name} 질문 ${shown.length}개, 좌우로 넘기기`}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") {
-              e.preventDefault();
-              go(Math.min(active + 1, shown.length - 1));
-            } else if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              go(Math.max(active - 1, 0));
-            }
-          }}
-          {...dragHandlers}
-          onPointerCancel={onPointerCancel}
-          onClickCapture={(e) => {
-            // 끌고 난 뒤의 클릭은 무시, 옆 카드를 누르면 팝업 대신 그 카드로 넘긴다
-            if (drag.current.moved) {
-              e.preventDefault();
-              e.stopPropagation();
-              drag.current.moved = false;
-              return;
-            }
-            const li = (e.target as HTMLElement).closest("li[data-index]") as HTMLElement | null;
-            if (li && li.dataset.active === "false") {
-              e.preventDefault();
-              e.stopPropagation();
-              go(Number(li.dataset.index));
-            }
-          }}
-          className={`animate-rise flex snap-x gap-3 overflow-x-auto px-[7%] pb-2 pt-1 [scrollbar-width:none] sm:px-[20%] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
-        >
-          {shown.map((item, i) => (
-            <li
-              key={item.id}
-              data-index={i}
-              data-active={i === active}
-              aria-current={i === active ? "true" : undefined}
-              className="w-[86%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
+      {view === "list" ? (
+        <div className="animate-rise mt-5 space-y-7">
+          {(topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
+            (t) => {
+              const list = items.filter((i) => i.topic === t.id);
+              if (list.length === 0) return null;
+              return (
+                <section key={t.id} aria-labelledby={`list-${t.id}`}>
+                  <h2
+                    id={`list-${t.id}`}
+                    className="text-sm font-semibold tracking-wide text-muted"
+                  >
+                    {t.name} <span className="tabular-nums">{list.length}</span>
+                  </h2>
+                  <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+                    {list.map((item) => (
+                      <li key={item.id}>
+                        <QuestionModal
+                          questionId={item.id}
+                          href={item.href}
+                          triggerClassName="block px-4 py-3.5 transition hover:bg-accent-soft/50"
+                          trigger={
+                            <>
+                              <span className="block font-semibold leading-snug">
+                                {item.title}
+                              </span>
+                              <span className="mt-1.5 block space-y-0.5 text-xs leading-relaxed text-muted">
+                                {item.axes.map((a) => (
+                                  <span key={a.name} className="flex gap-1.5">
+                                    <span aria-hidden className="text-accent">
+                                      ┗
+                                    </span>
+                                    <span>
+                                      <span className="text-ink">{a.name}</span>{" "}
+                                      — {a.who}
+                                    </span>
+                                  </span>
+                                ))}
+                              </span>
+                            </>
+                          }
+                        >
+                          {item.detail}
+                        </QuestionModal>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            },
+          )}
+        </div>
+      ) : (
+        <>
+          {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
+          <div className="relative -mx-4 mt-3 sm:mx-0 sm:mt-4">
+            <button
+              type="button"
+              onClick={() => go(active - 1)}
+              disabled={active === 0}
+              aria-label="이전 카드"
+              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%] [@media(pointer:coarse)]:hidden"
             >
-              <QuestionModal
-                questionId={item.id}
-                href={item.href}
-                triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                trigger={item.card}
-              >
-                {item.detail}
-              </QuestionModal>
-            </li>
-          ))}
-        </ul>
-      </div>
+              <span aria-hidden>‹</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => go(active + 1)}
+              disabled={active >= shown.length - 1}
+              aria-label="다음 카드"
+              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%] [@media(pointer:coarse)]:hidden"
+            >
+              <span aria-hidden>›</span>
+            </button>
+            <ul
+              key={topic}
+              ref={track}
+              onScroll={onScroll}
+              tabIndex={0}
+              aria-label={`${current.name} 질문 ${shown.length}개, 좌우로 넘기기`}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  go(Math.min(active + 1, shown.length - 1));
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  go(Math.max(active - 1, 0));
+                }
+              }}
+              {...dragHandlers}
+              onPointerCancel={onPointerCancel}
+              onClickCapture={(e) => {
+                // 끌고 난 뒤의 클릭은 무시, 옆 카드를 누르면 팝업 대신 그 카드로 넘긴다
+                if (drag.current.moved) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  drag.current.moved = false;
+                  return;
+                }
+                const li = (e.target as HTMLElement).closest(
+                  "li[data-index]",
+                ) as HTMLElement | null;
+                if (li && li.dataset.active === "false") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  go(Number(li.dataset.index));
+                }
+              }}
+              className={`animate-rise flex snap-x gap-3 overflow-x-auto px-[7%] pb-2 pt-1 [scrollbar-width:none] sm:px-[20%] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+            >
+              {shown.map((item, i) => (
+                <li
+                  key={item.id}
+                  data-index={i}
+                  data-active={i === active}
+                  aria-current={i === active ? "true" : undefined}
+                  className="w-[86%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
+                >
+                  <QuestionModal
+                    questionId={item.id}
+                    href={item.href}
+                    triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                    trigger={item.card}
+                  >
+                    {item.detail}
+                  </QuestionModal>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-      {/* 위치 점 */}
-      <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden>
-        {shown.map((item, i) => (
-          <span
-            key={item.id}
-            className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-accent" : "w-1.5 bg-line"}`}
-          />
-        ))}
-      </div>
-      <p className="mt-1 text-center text-xs tabular-nums text-muted" aria-live="polite">
-        {active + 1} / {shown.length}
-      </p>
+          {/* 위치 점 */}
+          <div
+            className="mt-3 flex items-center justify-center gap-1.5"
+            aria-hidden
+          >
+            {shown.map((item, i) => (
+              <span
+                key={item.id}
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-accent" : "w-1.5 bg-line"}`}
+              />
+            ))}
+          </div>
+          <p
+            className="mt-1 text-center text-xs tabular-nums text-muted"
+            aria-live="polite"
+          >
+            {active + 1} / {shown.length}
+          </p>
+        </>
+      )}
 
       {/* 카테고리 팝업: 모바일은 아래에서 올라오는 시트 */}
       <dialog
@@ -206,12 +320,23 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
         className="animate-sheet m-0 mt-auto w-full max-w-none rounded-t-3xl border border-line bg-bg p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:max-w-md sm:rounded-3xl"
       >
         <div className="p-5">
-          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line sm:hidden" aria-hidden />
+          <div
+            className="mx-auto mb-4 h-1 w-10 rounded-full bg-line sm:hidden"
+            aria-hidden
+          />
           <h2 id="topic-sheet-title" className="font-semibold">
             어떤 고민이 궁금해요?
           </h2>
           <ul className="mt-4 space-y-2">
-            {[{ id: ALL, name: "전체", count: items.length, sample: "모든 질문을 한 번에 넘겨 보기" }, ...topics].map((t) => (
+            {[
+              {
+                id: ALL,
+                name: "전체",
+                count: items.length,
+                sample: "모든 질문을 한 번에 넘겨 보기",
+              },
+              ...topics,
+            ].map((t) => (
               <li key={t.id}>
                 <button
                   type="button"
@@ -221,9 +346,13 @@ export function HomeBrowser({ topics, items }: { topics: BrowserTopic[]; items: 
                 >
                   <span>
                     <span className="block font-semibold">{t.name}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-muted">{t.sample}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted">
+                      {t.sample}
+                    </span>
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">질문 {t.count}개</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">
+                    질문 {t.count}개
+                  </span>
                 </button>
               </li>
             ))}
