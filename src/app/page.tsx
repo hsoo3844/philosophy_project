@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getContent, publishedCards } from "@/lib/content/data";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export default function Home() {
   const content = getContent();
@@ -8,7 +9,8 @@ export default function Home() {
   return (
     <div className="space-y-12">
       <section>
-        <h1 className="text-3xl font-semibold leading-tight [text-wrap:balance]">같은 질문, 다른 철학자</h1>
+        <p className="text-sm font-semibold text-accent">{SITE_NAME}</p>
+        <h1 className="mt-1 text-3xl font-semibold leading-tight [text-wrap:balance]">{SITE_TAGLINE}</h1>
         <p className="mt-3 max-w-prose leading-relaxed text-muted">
           일, 관계, 불안에 대한 질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다. 모든 카드에는 근거가 된 책과
           원문 위치가 붙어 있습니다.

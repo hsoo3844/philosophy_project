@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "같은 질문, 다른 철학자", template: "%s · 같은 질문, 다른 철학자" },
+  title: { default: `${SITE_NAME} · ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
   description: "일상의 질문에 대한 철학자들의 관점을 나란히 비교합니다",
 };
 
@@ -22,8 +22,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh antialiased">
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
-            <Link href="/" className="font-semibold">
-              같은 질문, 다른 철학자
+            <Link href="/" className="flex items-baseline gap-2">
+              <span className="font-semibold">{SITE_NAME}</span>
+              <span className="hidden text-xs text-muted sm:inline">{SITE_TAGLINE}</span>
             </Link>
             <ThemeToggle />
           </div>
