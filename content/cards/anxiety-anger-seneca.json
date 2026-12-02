@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-anger-seneca",
+  "question": "anxiety-anger",
+  "axis": "stop-anger",
+  "philosopher": "seneca",
+  "copyright": "expired",
+  "axisReason": "분노는 판단을 무너뜨리는 광기라서 다스릴 것이 아니라 처음부터 들이지 말아야 한다고 보기 때문에, 분노를 멈추는 쪽에 선다.",
+  "hook": "분노는 짧은 광기다",
+  "quoteType": "direct",
+  "tags": [
+    "분노",
+    "기다림",
+    "이성"
+  ],
+  "background": "세네카는 칼리굴라 황제의 미움을 사 죽을 뻔했고, 클라우디우스 황제 때는 코르시카섬으로 8년 동안 유배를 갔다. 『분노에 대하여』는 권력자들의 분노를 가까이서 본 사람이 쓴 책이다.",
+  "explanation": "세네카는 분노를 짧은 광기라고 부른 옛 현자들의 말로 책을 시작한다. 화난 사람의 얼굴을 보라고 한다. 눈은 이글거리고 얼굴은 붉고 목소리는 떨린다. 분노는 자기를 잃게 하고, 하고 나서 후회할 일을 하게 한다. 아리스토텔레스는 알맞은 분노는 쓸모 있다고 했지만, 세네카는 반대했다. 한번 들어온 분노는 이성의 말을 듣지 않는다. 그래서 그는 화가 날 때 가장 좋은 약은 기다림이라고 했다.",
+  "limits": "세네카는 부당한 일에 맞서지 말라고 하지 않았다. 다만 분노 없이 맑은 판단으로 맞서라고 했다. 억울함을 무조건 삼키라는 말로 읽으면 안 된다.",
+  "source": {
+    "book": "분노에 대하여",
+    "location": "1권 1장 2절"
+  },
+  "excerpt": {
+    "ko": "그래서 어떤 현자들은 분노를 짧은 광기라고 불렀다.",
+    "original": "quidam itaque e sapientibus viris iram dixerunt brevem insaniam",
+    "lang": "la"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

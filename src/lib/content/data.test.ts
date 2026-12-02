@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findQuestion, publishedCards, showDrafts } from "./data";
+import { findQuestion, publishedCards, showDrafts, visibleTopics } from "./data";
 import { loadContent } from "./load";
 
 const content = loadContent();
@@ -20,6 +20,18 @@ describe("showDrafts", () => {
     expect(showDrafts({ NODE_ENV: "production" } as NodeJS.ProcessEnv)).toBe(false);
     expect(showDrafts({ NODE_ENV: "development" } as NodeJS.ProcessEnv)).toBe(true);
     expect(showDrafts({ NODE_ENV: "production", SHOW_DRAFTS: "1" } as NodeJS.ProcessEnv)).toBe(true);
+  });
+});
+
+describe("visibleTopics", () => {
+  it("공개 카드가 없는 질문은 배포 목록에서 빠지고, 초안 미리보기에서는 보인다", () => {
+    // 첫 질문의 카드를 모두 초안으로 바꾼 콘텐츠
+    const q = content.topics[0].questions[0];
+    const c = { ...content, cards: content.cards.map((k) => (k.question === q.id ? { ...k, status: "draft" as const } : k)) };
+    const ids = (drafts: boolean) => visibleTopics(c, drafts).flatMap((t) => t.questions.map((x) => x.id));
+    expect(ids(false)).not.toContain(q.id);
+    expect(ids(true)).toContain(q.id);
+    expect(visibleTopics(c, false).every((t) => t.questions.length > 0)).toBe(true);
   });
 });
 

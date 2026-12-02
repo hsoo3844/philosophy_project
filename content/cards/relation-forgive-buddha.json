@@ -1,0 +1,29 @@
+{
+  "id": "relation-forgive-buddha",
+  "question": "relation-forgive",
+  "axis": "let-go",
+  "philosopher": "buddha",
+  "copyright": "expired",
+  "axisReason": "미움을 미움으로 갚으면 끝없이 이어지므로 내려놓아야 끝난다고 보기 때문에, 미움을 내려놓는 쪽에 선다.",
+  "hook": "미움은 미움으로 그치지 않는다",
+  "quoteType": "direct",
+  "tags": [
+    "미움",
+    "용서",
+    "자비"
+  ],
+  "background": "붓다는 사카족의 왕자로 태어나 스물아홉에 궁을 떠났다. 6년의 수행 끝에 깨달음을 얻은 뒤, 여든에 세상을 떠날 때까지 45년 동안 길 위에서 가르쳤다.",
+  "explanation": "『법구경』의 앞부분은 미움에 관한 시로 시작한다. 그가 나를 욕했고, 나를 때렸고, 나를 이겼다. 이렇게 곱씹는 사람의 미움은 그치지 않는다. 붓다는 미움은 미움으로 결코 그치지 않고, 미움 없음으로만 그친다고 했다. 상대를 위해서가 아니라 나를 위해서다. 미움을 붙잡고 있는 동안 괴로운 사람은 나다. 용서는 상대가 한 일을 없던 일로 만드는 게 아니라, 그 일이 내 마음을 계속 지배하지 못하게 하는 것이다.",
+  "limits": "미움을 내려놓으라는 말이 잘못을 덮거나 상처 준 사람 곁에 머물라는 뜻은 아니다. 불교도 해로운 관계에서 벗어나는 것을 막지 않는다.",
+  "source": {
+    "book": "법구경(담마파다)",
+    "location": "1장 「쌍」 5게"
+  },
+  "excerpt": {
+    "ko": "이 세상에서 미움은 미움으로 결코 그치지 않는다. 미움 없음으로 그친다. 이것이 영원한 법이다.",
+    "original": "na hi verena verāni sammantīdha kudācanaṃ, averena ca sammanti, esa dhammo sanantano.",
+    "lang": "pi"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

@@ -1,0 +1,29 @@
+{
+  "id": "relation-family-mill",
+  "question": "relation-family",
+  "axis": "own-plan",
+  "philosopher": "mill",
+  "copyright": "expired",
+  "axisReason": "자기 삶의 계획을 스스로 고르는 것이 사람의 능력을 키운다고 보기 때문에, 내 길을 스스로 세우는 쪽에 선다.",
+  "hook": "내 삶의 계획을 남에게 맡기지 마라",
+  "quoteType": "direct",
+  "tags": [
+    "자유",
+    "개성",
+    "선택"
+  ],
+  "background": "밀은 아버지에게 세 살부터 그리스어를 배우는 혹독한 조기 교육을 받았다. 스무 살 무렵 깊은 우울에 빠졌다가, 시와 감정의 가치를 깨달으며 회복했다고 『자서전』에 썼다.",
+  "explanation": "밀은 『자유론』에서 관습을 그대로 따르는 삶을 경계했다. 세상이나 주변 사람이 대신 삶의 계획을 정해 주면, 그 사람에게 필요한 능력은 흉내 내는 능력뿐이다. 스스로 고를 때 비로소 관찰하고, 따지고, 판단하고, 결심하는 힘을 쓰게 된다. 밀은 이런 힘이 근육처럼 쓸수록 자란다고 봤다. 가족의 기대가 아무리 따뜻해도, 내 삶의 계획은 결국 내가 세우고 내가 책임져야 하는 것이다.",
+  "limits": "밀은 남에게 해를 끼치지 않는 한에서 자유를 말했고, 가족을 무시하라고 하지 않았다. 그는 남의 조언과 경험에서 배우는 것도 중요하게 여겼다.",
+  "source": {
+    "book": "자유론(1859)",
+    "location": "3장 「개별성에 대하여」"
+  },
+  "excerpt": {
+    "ko": "세상이나 주변이 삶의 계획을 대신 정하게 두는 사람에게는 원숭이 같은 흉내 능력밖에 필요 없다.",
+    "original": "He who lets the world, or his own portion of it, choose his plan of life for him, has no need of any other faculty than the ape-like one of imitation.",
+    "lang": "en"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

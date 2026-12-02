@@ -1,0 +1,29 @@
+{
+  "id": "work-money-schopenhauer",
+  "question": "work-money",
+  "axis": "want-less",
+  "philosopher": "schopenhauer",
+  "copyright": "expired",
+  "axisReason": "더 가질수록 더 바라게 되는 욕망의 구조를 짚기 때문에, 덜 바라는 쪽에 선다.",
+  "hook": "돈은 마실수록 목마른 바닷물",
+  "quoteType": "direct",
+  "tags": [
+    "부",
+    "욕망",
+    "행복"
+  ],
+  "background": "쇼펜하우어는 부유한 상인의 아들로 태어나, 아버지가 남긴 유산으로 평생 직업 없이 연구하며 살았다. 그런 그가 돈의 함정을 가장 날카롭게 짚은 철학자 가운데 하나가 됐다.",
+  "explanation": "『삶의 지혜를 위한 아포리즘』에서 쇼펜하우어는 행복을 정하는 것을 셋으로 나눈다. 그 사람이 무엇인가, 무엇을 가졌는가, 남에게 어떻게 보이는가. 그는 첫째가 가장 중요하다고 봤다. 가진 것은 바닷물과 같아서 마실수록 목이 마르다. 갖게 되면 곧 익숙해지고, 기준이 올라가 더 많이 바라게 된다. 그래서 그는 돈보다 건강과 마음의 힘, 혼자서도 즐길 수 있는 내면을 기르라고 했다.",
+  "limits": "쇼펜하우어는 물려받은 재산 덕분에 생계 걱정 없이 살았고, 재산을 지키는 데는 무척 신경을 썼다. 돈이 필요 없다는 말이 아니라, 돈이 행복을 늘려 주지는 않는다는 말이다.",
+  "source": {
+    "book": "소품과 부록 1권, 삶의 지혜를 위한 아포리즘",
+    "location": "3장 「사람이 가진 것에 대하여」"
+  },
+  "excerpt": {
+    "ko": "부는 바닷물과 같다. 마실수록 목이 마르다. 명성도 마찬가지다.",
+    "original": "Der Reichtum gleicht dem Seewasser: je mehr man davon trinkt, desto durstiger wird man. Das Selbe gilt vom Ruhm.",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

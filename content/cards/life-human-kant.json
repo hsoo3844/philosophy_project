@@ -1,0 +1,29 @@
+{
+  "id": "life-human-kant",
+  "question": "life-human",
+  "axis": "crooked-timber",
+  "philosopher": "kant",
+  "copyright": "expired",
+  "axisReason": "사람은 남과 어울리고 싶어 하면서도 제멋대로 하고 싶어 하는 굽은 본성을 지녔다고 보기 때문에, 본래 선하다는 쪽에 맞선다.",
+  "hook": "사람은 굽은 나무로 만들어졌다",
+  "quoteType": "direct",
+  "tags": [
+    "본성",
+    "굽은 나무",
+    "사회"
+  ],
+  "background": "칸트는 루소의 『에밀』을 읽느라 매일 하던 산책을 걸렀다는 이야기가 전한다. 서재에 루소의 초상화를 걸어 둘 만큼 루소를 존경했지만, 사람의 본성은 다르게 봤다.",
+  "explanation": "칸트는 사람의 본성에 '비사교적 사교성'이 있다고 했다. 사람은 남과 어울리고 싶어 하면서도, 모든 것을 제 뜻대로 하고 싶어 한다. 그래서 늘 부딪친다. 이런 사람이라는 굽은 나무로는 완전히 곧은 것을 만들 수 없다. 칸트는 이 굽음을 나쁘게만 보지 않았다. 서로 부딪치며 경쟁하는 가운데 재능이 깨어나고, 사람은 조금씩 나아진다. 완벽한 사람을 기대하기보다, 굽은 대로 함께 살 규칙을 만들어 가야 한다.",
+  "limits": "칸트는 사람에게 선을 향한 소질이 있다고 봤고, 굽음이 사람의 전부라고 하지 않았다. 『종교론』에서 다룬 '근본악' 논의까지 이 카드에 담지는 못했다.",
+  "source": {
+    "book": "세계시민적 관점에서 본 보편사의 이념(1784)",
+    "location": "여섯째 명제"
+  },
+  "excerpt": {
+    "ko": "사람이라는 굽은 나무로는 완전히 곧은 것을 만들어 낼 수 없다.",
+    "original": "aus so krummem Holze, als woraus der Mensch gemacht ist, kann nichts ganz Gerades gezimmert werden.",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

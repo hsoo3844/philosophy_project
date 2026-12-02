@@ -74,6 +74,49 @@
             ]
           }
         ]
+      },
+      {
+        "id": "work-late",
+        "title": "취업이 늦어지면 내 인생이 뒤처지는 걸까?",
+        "divide": "늦음을 받아들이고 기다리느냐, 지금 이 시간을 붙잡아 쓰느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "late-bloom",
+            "name": "늦게 이루는 큰 그릇도 있다",
+            "philosophers": [
+              "laozi"
+            ]
+          },
+          {
+            "id": "seize-time",
+            "name": "지금 이 시간을 붙잡아라",
+            "philosophers": [
+              "seneca"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "work-money",
+        "title": "돈은 많을수록 좋을까?",
+        "divide": "부를 바랄수록 커지는 목마름으로 보느냐, 좋은 삶에 필요한 수단으로 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "want-less",
+            "name": "덜 바랄수록 부자다",
+            "philosophers": [
+              "epicurus",
+              "schopenhauer"
+            ]
+          },
+          {
+            "id": "wealth-as-means",
+            "name": "부는 좋은 삶의 수단이다",
+            "philosophers": [
+              "aristotle"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -158,6 +201,71 @@
             ]
           }
         ]
+      },
+      {
+        "id": "relation-friends",
+        "title": "친구는 많을수록 좋을까?",
+        "divide": "깊은 우정 몇을 두느냐, 서로 다치지 않을 거리를 두느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "few-deep",
+            "name": "깊은 친구 몇이면 충분하다",
+            "philosophers": [
+              "aristotle",
+              "montaigne"
+            ]
+          },
+          {
+            "id": "keep-distance",
+            "name": "적당한 거리가 서로를 지킨다",
+            "philosophers": [
+              "schopenhauer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "relation-family",
+        "title": "가족의 기대와 내가 원하는 길이 다르다면?",
+        "divide": "가족과의 관계를 지키며 부드럽게 맞추느냐, 내 삶의 계획을 스스로 세우느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "respect-family",
+            "name": "공경하며 부드럽게 말하라",
+            "philosophers": [
+              "confucius"
+            ]
+          },
+          {
+            "id": "own-plan",
+            "name": "내 삶의 계획은 내가 세운다",
+            "philosophers": [
+              "mill"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "relation-forgive",
+        "title": "나에게 상처 준 사람을 용서해야 할까?",
+        "divide": "미움을 내려놓는 것이 답이냐, 잘못에는 곧게 대해야 하느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "let-go",
+            "name": "미움을 내려놓아라",
+            "philosophers": [
+              "buddha",
+              "epictetus"
+            ]
+          },
+          {
+            "id": "uprightness",
+            "name": "원한은 곧음으로 갚아라",
+            "philosophers": [
+              "confucius"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -221,6 +329,61 @@
         ]
       },
       {
+        "id": "anxiety-anger",
+        "title": "화가 날 때 참아야 할까?",
+        "divide": "분노를 잠깐의 광기로 보고 멈추느냐, 마땅한 일에 알맞게 화내야 하느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "stop-anger",
+            "name": "분노는 멈춰야 할 광기다",
+            "philosophers": [
+              "seneca"
+            ]
+          },
+          {
+            "id": "right-anger",
+            "name": "마땅한 일에는 알맞게 화내라",
+            "philosophers": [
+              "aristotle"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "life",
+    "name": "인생·죽음",
+    "questions": [
+      {
+        "id": "life-happiness",
+        "title": "행복은 즐거운 것일까, 잘 사는 것일까?",
+        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸친 좋은 활동으로 보느냐, 즐거움의 질을 따지느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "pleasure",
+            "name": "고통 없는 즐거움이다",
+            "philosophers": [
+              "epicurus"
+            ]
+          },
+          {
+            "id": "flourishing",
+            "name": "평생에 걸쳐 잘 사는 것이다",
+            "philosophers": [
+              "aristotle"
+            ]
+          },
+          {
+            "id": "higher-pleasure",
+            "name": "즐거움에도 질이 있다",
+            "philosophers": [
+              "mill"
+            ]
+          }
+        ]
+      },
+      {
         "id": "anxiety-meaning",
         "title": "삶에 정해진 의미가 없다면?",
         "divide": "의미 없음을 받아들이느냐, 그 위에 의미를 직접 세우느냐에서 갈린다.",
@@ -237,6 +400,76 @@
             "name": "의미를 직접 만든다",
             "philosophers": [
               "nietzsche",
+              "sartre"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "life-death",
+        "title": "죽음이 두려울 때 어떻게 해야 할까?",
+        "divide": "죽음을 두려워할 이유가 없다고 보느냐, 자주 떠올려 익히느냐, 자연의 흐름으로 받아들이느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "death-nothing",
+            "name": "죽음은 우리에게 아무것도 아니다",
+            "philosophers": [
+              "epicurus"
+            ]
+          },
+          {
+            "id": "rehearse-death",
+            "name": "죽음을 자주 떠올려라",
+            "philosophers": [
+              "montaigne"
+            ]
+          },
+          {
+            "id": "death-as-season",
+            "name": "죽음도 계절처럼 돈다",
+            "philosophers": [
+              "zhuangzi"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "life-human",
+        "title": "사람은 본래 선할까?",
+        "divide": "사람은 본래 선한데 사회가 망친다고 보느냐, 본래 굽은 존재라 다듬어 가야 한다고 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "born-good",
+            "name": "본래 선한데 세상이 망친다",
+            "philosophers": [
+              "rousseau"
+            ]
+          },
+          {
+            "id": "crooked-timber",
+            "name": "사람은 굽은 나무다",
+            "philosophers": [
+              "kant"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "life-freedom",
+        "title": "자유는 하고 싶은 대로 하는 걸까?",
+        "divide": "자유를 스스로 정한 법을 따르는 것으로 보느냐, 피할 수 없는 선택의 무게로 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "self-law",
+            "name": "스스로 정한 법을 따르는 것",
+            "philosophers": [
+              "rousseau"
+            ]
+          },
+          {
+            "id": "condemned-free",
+            "name": "자유에서 도망칠 수 없다",
+            "philosophers": [
               "sartre"
             ]
           }

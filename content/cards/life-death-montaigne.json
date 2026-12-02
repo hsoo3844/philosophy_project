@@ -1,0 +1,29 @@
+{
+  "id": "life-death-montaigne",
+  "question": "life-death",
+  "axis": "rehearse-death",
+  "philosopher": "montaigne",
+  "copyright": "expired",
+  "axisReason": "죽음을 피하지 말고 자주 떠올려 익숙해질 때 두려움이 줄고 삶이 자유로워진다고 보기 때문에, 죽음을 자주 떠올리는 쪽에 선다.",
+  "hook": "죽음과 미리 친해져라",
+  "quoteType": "direct",
+  "tags": [
+    "죽음",
+    "준비",
+    "자유"
+  ],
+  "background": "몽테뉴는 말에서 떨어져 죽을 뻔한 일을 겪었다. 정신을 잃었다가 깨어나는 과정을 겪은 뒤, 죽음이 생각만큼 무섭지 않을 수 있다고 『에세』에 적었다.",
+  "explanation": "몽테뉴는 키케로의 말을 빌려 철학을 한다는 것은 죽는 법을 배우는 것이라고 했다. 사람들은 죽음을 떠올리기만 해도 불길하다며 피한다. 그러다 갑자기 닥치면 무방비로 무너진다. 그래서 그는 반대로 하자고 한다. 죽음에서 낯섦을 벗겨 내고, 자주 떠올려 익숙해지자. 죽는 법을 배운 사람은 남에게 굽신거리며 사는 법을 잊는다. 죽음을 배우는 것은 결국 자유롭게 사는 법을 배우는 일이다.",
+  "limits": "몽테뉴는 나이가 들며 생각을 바꿔, 나중에는 죽음을 너무 붙들고 준비하기보다 자연에 맡기라고 썼다(3권 12장). 이 한 편이 그의 최종 생각은 아니다.",
+  "source": {
+    "book": "에세",
+    "location": "1권 20장 「철학을 한다는 것은 죽는 법을 배우는 것」"
+  },
+  "excerpt": {
+    "ko": "죽음에서 낯섦을 벗겨 내자. 자주 만나 익숙해지자. 죽음만큼 자주 떠올리는 것이 없게 하자.",
+    "original": "ôtons-lui l'étrangeté, pratiquons-le, accoutumons-le, n'ayons rien si souvent en la tête que la mort.",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

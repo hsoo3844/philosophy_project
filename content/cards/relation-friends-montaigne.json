@@ -1,0 +1,29 @@
+{
+  "id": "relation-friends-montaigne",
+  "question": "relation-friends",
+  "axis": "few-deep",
+  "philosopher": "montaigne",
+  "copyright": "expired",
+  "axisReason": "평생 한 번 만날까 말까 한 깊은 우정을 가장 귀하게 여겼기 때문에, 깊은 친구 몇을 두는 쪽에 선다.",
+  "hook": "그였기 때문에, 나였기 때문에",
+  "quoteType": "direct",
+  "tags": [
+    "우정",
+    "만남",
+    "깊이"
+  ],
+  "background": "몽테뉴는 서른여덟에 공직에서 물러나 성의 탑 서재에 틀어박혀 『에세』를 썼다. 서재 천장 들보에는 좋아하는 옛 문장들을 새겨 두었다.",
+  "explanation": "몽테뉴에게는 라 보에시라는 친구가 있었다. 둘은 처음 만난 날부터 서로에게 끌렸고, 몇 해 동안 깊은 우정을 나누다 라 보에시가 병으로 세상을 떠났다. 몽테뉴는 「우정에 대하여」에서 왜 그를 그토록 사랑했느냐고 묻는다면 이렇게밖에 답할 수 없다고 썼다. 그였기 때문에, 내가 나였기 때문에. 이런 우정은 이유를 댈 수 없고, 평생 한 번 만나기도 어렵다. 친구의 수가 아니라 이런 한 사람이 삶을 바꾼다.",
+  "limits": "이 구절은 몽테뉴가 책을 낸 뒤 여백에 손으로 덧붙인 것이다. 그는 이런 우정이 남녀 사이나 가족 사이에서는 어렵다고 봤는데, 오늘날에는 받아들이기 어려운 생각이다.",
+  "source": {
+    "book": "에세",
+    "location": "1권 28장 「우정에 대하여」"
+  },
+  "excerpt": {
+    "ko": "그 사람이 그였기 때문에, 내가 나였기 때문에.",
+    "original": "Parce que c'était lui, parce que c'était moi.",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

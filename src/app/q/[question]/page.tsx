@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { TrackQuestionView } from "@/components/TrackView";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
-import { findQuestion, getContent, philosopherById, publishedCards } from "@/lib/content/data";
+import { findQuestion, getContent, philosopherById, publishedCards, visibleTopics } from "@/lib/content/data";
 
 type Props = { params: Promise<{ question: string }> };
 
@@ -28,6 +28,8 @@ export default async function QuestionPage({ params }: Props) {
   const { topic, question } = found;
   const people = philosopherById(content);
   const cards = publishedCards(content).filter((c) => c.question === question.id);
+  // 탭에는 목록에 보이는 질문(공개 카드가 있는 질문)만, 지금 질문은 늘 남긴다
+  const visibleIds = new Set(visibleTopics(content).flatMap((t) => t.questions.map((q) => q.id)));
 
   return (
     <ExplainProvider>
@@ -42,7 +44,9 @@ export default async function QuestionPage({ params }: Props) {
       {/* 같은 대주제의 쟁점 탭 */}
       <nav aria-label={`${topic.name}의 질문`} className="-mx-4 mt-3 overflow-x-auto px-4">
         <ul className="flex gap-2">
-          {topic.questions.map((q, i) => (
+          {topic.questions
+            .filter((q) => q.id === question.id || visibleIds.has(q.id))
+            .map((q, i) => (
             <li key={q.id}>
               <Link
                 href={`/q/${q.id}/`}

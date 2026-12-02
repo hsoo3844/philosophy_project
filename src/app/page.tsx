@@ -5,7 +5,7 @@ import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { HomeBrowser } from "@/components/home/HomeBrowser";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
-import { getContent, philosopherById, publishedCards } from "@/lib/content/data";
+import { getContent, philosopherById, publishedCards, visibleTopics } from "@/lib/content/data";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 /**
@@ -18,6 +18,7 @@ export default function Home() {
   const people = philosopherById(content);
   const published = new Set(cards.map((c) => c.id));
   const nq = content.test.questions.length;
+  const topics = visibleTopics(content);
 
   return (
     <ExplainProvider>
@@ -31,13 +32,13 @@ export default function Home() {
         </section>
 
         <HomeBrowser
-          topics={content.topics.map((t) => ({
+          topics={topics.map((t) => ({
             id: t.id,
             name: t.name,
             count: t.questions.length,
             sample: t.questions[0].title,
           }))}
-          items={content.topics.flatMap((topic) =>
+          items={topics.flatMap((topic) =>
             topic.questions.map((q, i) => {
               const total = q.axes.reduce((n, a) => n + a.philosophers.length, 0);
               const open = q.axes.reduce(
