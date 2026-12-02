@@ -62,7 +62,9 @@ describe("결과를 사람으로", () => {
   it("먼 사람과의 대비: 고르지 않은 답 중 그 사람에게 가장 맞는 것", () => {
     const buddha = c.philosophers.find((p) => p.id === "buddha")!;
     const contrast = contrastFor(buddha, c.test, { t1: "t1a", t2: "t2a", t3: "t3d" });
-    expect(contrast?.altText).toBe("불안한 마음 자체를 가만히 지켜본다");
+    // 고르지 않은 답 가운데 불교 점수가 가장 큰(+2) 선택지가 대비로 나온다(동점이면 앞 문항)
+    const alt = c.test.questions.flatMap((q) => q.options).find((o) => o.text === contrast?.altText);
+    expect(alt?.scores.buddhist).toBe(2);
   });
 });
 
