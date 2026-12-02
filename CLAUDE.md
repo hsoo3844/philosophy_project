@@ -13,7 +13,8 @@
 - 콘텐츠: 카드 28/28장 검수 통과(2026-12-02), 테스트 25/25문항 검수 통과. 남은 것: 프롬·카뮈 인용 쪽수, 카뮈 국내 저작권 확인(`copyright: check`). 카드 초안 작성·검수는 계획 문서 '할 일' 탭 일정대로.
 - 확정(2026-11-30): 호스팅 Cloudflare Pages, 공감 수 저장 Cloudflare D1, 공감 버튼 문구 "나랑 비슷해 / 나랑 달라".
 - 미정(사용자 결정 대기, 계획 문서 '할 일' 탭): 서비스 이름·도메인(12/20), 시각 방향.
-- 아직 안 만든 외부 계정: Cloudflare, GA4. 필요해지는 마일스톤(M6, M8)에서 사용자에게 요청한다.
+- 배포(2026-12-02 첫 배포): https://philosophy-project.pages.dev — Cloudflare Pages 프로젝트 `philosophy-project`, D1 `philosophy-empathy`(APAC). 배포는 이 컴퓨터에서 `fnm exec --using=22 npm run deploy`(직접 업로드). GitHub 자동 배포 연결은 아직.
+- 아직 안 만든 외부 계정: GA4. GA4 측정 ID를 받으면 `NEXT_PUBLIC_GA_ID=G-… npm run deploy`. 필요해지는 마일스톤(M6, M8)에서 사용자에게 요청한다.
 
 ## 문서
 - 원 기획안: `docs/blueprint.md`
