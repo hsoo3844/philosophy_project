@@ -27,8 +27,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh antialiased">
         <PencilDefs />
         <header className="border-b border-line">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
-            <Link href="/" className="flex items-center gap-2">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-1.5 sm:py-3">
+            <Link href="/" className="flex min-h-11 items-center gap-2">
               <LogoMark className="h-5 w-5 text-accent" />
               <span className="font-semibold">{SITE_NAME}</span>
               <span className="hidden text-xs text-muted sm:inline">{SITE_TAGLINE}</span>
@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <ThemeToggle />
           </div>
         </header>
-        <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
+        <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">{children}</main>
         <footer className="border-t border-line">
           <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
             카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.{" "}

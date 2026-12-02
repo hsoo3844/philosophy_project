@@ -47,7 +47,7 @@ export default async function QuestionPage({ params }: Props) {
               <Link
                 href={`/q/${q.id}/`}
                 aria-current={q.id === question.id ? "page" : undefined}
-                className="block whitespace-nowrap rounded-full border border-line px-3 py-1 text-sm text-muted aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent"
+                className="block whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm text-muted aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent"
               >
                 질문 {i + 1}
               </Link>
