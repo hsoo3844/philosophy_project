@@ -7,7 +7,7 @@ import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import { track, withShareUtm } from "@/lib/analytics/events";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { answersParam, decodeAnswers, resultHash } from "@/lib/scoring/answers";
+import { answersParam, decodeAnswers, nicknameParam, resultHash } from "@/lib/scoring/answers";
 import { scoreTest } from "@/lib/scoring/score";
 import { MatchBlock, type ResultCardRef } from "./MatchBlock";
 import { ResultBars } from "./ResultBars";
@@ -35,15 +35,16 @@ export function ResultView({ schoolId, test, schools, philosophers, cards, fallb
   const router = useRouter();
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const answers = useMemo(() => decodeAnswers(test, answersParam(hash)), [test, hash]);
+  const nickname = nicknameParam(hash);
   const result = useMemo(() => (answers ? scoreTest(test, schools, cards, answers) : null), [answers, test, schools, cards]);
   const [copied, setCopied] = useState(false);
 
   // 주소의 계열과 계산한 1위가 다르면(주소를 손으로 고친 경우) 맞는 결과 주소로 옮긴다.
   useEffect(() => {
     if (answers && result && result.top !== schoolId) {
-      router.replace(`/result/${result.top}/${resultHash(test, answers)}`);
+      router.replace(`/result/${result.top}/${resultHash(test, answers, nickname)}`);
     }
-  }, [answers, result, schoolId, router, test]);
+  }, [answers, result, schoolId, router, test, nickname]);
 
   if (!answers || !result) return fallback;
   if (result.top !== schoolId) return null;
@@ -55,7 +56,7 @@ export function ResultView({ schoolId, test, schools, philosophers, cards, fallb
     <ExplainProvider>
       <div className="space-y-10">
         <section>
-          <p className="text-sm text-muted">내 생각과 가장 가까운 계열</p>
+          <p className="text-sm text-muted">{nickname ? `${nickname}님의 생각과 가장 가까운 계열` : "내 생각과 가장 가까운 계열"}</p>
           <h1 className="mt-1 text-3xl font-semibold">
             {top.name} <span className="tabular-nums text-accent">{result.percents[top.id]}%</span>
           </h1>

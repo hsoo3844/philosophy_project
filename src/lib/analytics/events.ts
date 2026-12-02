@@ -12,7 +12,8 @@ export type ExplainKind =
   | "result_order"
   | "match"
   | "opposite"
-  | "empathy";
+  | "empathy"
+  | "consent";
 
 export type AnalyticsEvent = {
   /** 쟁점 화면을 봤다. */

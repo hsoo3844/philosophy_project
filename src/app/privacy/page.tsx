@@ -35,8 +35,8 @@ export default function PrivacyPage() {
           <li>
             <strong>이용 통계(Google Analytics 4)</strong>: 본 화면, 누른 버튼(카드 펼치기, &ldquo;왜?&rdquo; 설명 열기,
             테스트 시작·완료, 공유, 공감), 들어온 경로, 기기·브라우저 종류, 대략적인 지역(시·도 수준). 어떤 화면이
-            도움이 되는지 보고 콘텐츠를 고치기 위해 씁니다. 테스트에서 고른 답은 주소의 &lsquo;#&rsquo; 뒤에만 담겨 통계로
-            보내지 않습니다.
+            도움이 되는지 보고 콘텐츠를 고치기 위해 씁니다. 테스트에서 고른 답과 닉네임은 주소의 &lsquo;#&rsquo; 뒤와 이
+            기기(sessionStorage)에만 담겨 서버나 통계로 보내지 않습니다.
           </li>
           <li>
             <strong>공감 수</strong>: 카드별로 &lsquo;나랑 비슷해 / 나랑 달라&rsquo;를 누른 합계만 저장합니다. 누가
