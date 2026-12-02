@@ -15,7 +15,8 @@
     "check": "npm run typecheck && npm run lint && npm run test && npm run check:content",
     "deploy": "NEXT_PUBLIC_EMPATHY=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main",
     "simulate": "tsx scripts/simulate-results.ts",
-    "og": "tsx scripts/og.tsx"
+    "og": "tsx scripts/og.tsx",
+    "deploy:admin": "bash scripts/deploy-admin.sh"
   },
   "dependencies": {
     "next": "^16.4.6",
