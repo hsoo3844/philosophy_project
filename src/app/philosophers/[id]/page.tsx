@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Avatar } from "@/components/avatar/Avatar";
 import { ProfileBars } from "@/components/ProfileBars";
 import { getContent, publishedCards } from "@/lib/content/data";
 
@@ -52,6 +53,9 @@ export default async function PhilosopherPage({ params }: Props) {
           철학자
         </Link>
       </p>
+      <div className="mt-4">
+        <Avatar spec={p.avatar} name={p.name} size={112} />
+      </div>
       <h1 className="mt-3 text-3xl font-semibold">{p.name}</h1>
       <p className="mt-1 text-sm text-muted">{p.years}</p>
       <p className="mt-4 leading-relaxed">{p.intro}</p>

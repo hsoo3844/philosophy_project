@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { Avatar } from "@/components/avatar/Avatar";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { QuoteTypeLabel, quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
 import { WhyButton } from "@/components/explain/WhyButton";
@@ -51,7 +52,8 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
           <strong className="font-semibold">{quoteTypeMeaning(card.quoteType)}.</strong> {QUOTE_TYPE_WHY[card.quoteType]}
         </ExplainPanel>
       </div>
-      <p className="mt-3 text-sm">
+      <p className="mt-3 flex items-center gap-2 text-sm">
+        <Avatar spec={philosopher.avatar} name={philosopher.name} size={28} />
         <Link href={`/philosophers/${philosopher.id}/`} className="underline decoration-line underline-offset-4 hover:text-accent">
           {philosopher.name}
         </Link>{" "}
