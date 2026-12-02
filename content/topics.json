@@ -20,8 +20,7 @@
             "name": "일 밖에서 삶을 찾아라",
             "philosophers": [
               "zhuangzi",
-              "epicurus",
-              "thoreau"
+              "epicurus"
             ]
           }
         ]
@@ -36,9 +35,7 @@
             "name": "나만의 기준",
             "philosophers": [
               "nietzsche",
-              "mill",
-              "socrates",
-              "diogenes"
+              "socrates"
             ]
           },
           {
@@ -134,8 +131,7 @@
             "name": "관계가 행복의 핵심",
             "philosophers": [
               "aristotle",
-              "epicurus",
-              "hume"
+              "epicurus"
             ]
           },
           {
@@ -151,13 +147,13 @@
       {
         "id": "relation-love",
         "title": "사랑은 빠지는 것일까, 배워야 하는 것일까?",
-        "divide": "사랑을 내가 다룰 수 있는 능력으로 보느냐, 나를 휘두르는 힘으로 보느냐, 나를 더 좋은 쪽으로 이끄는 그리움으로 보느냐에서 갈린다.",
+        "divide": "사랑을 내가 해 나가는 것으로 보느냐, 나를 휘두르는 힘으로 보느냐, 나를 더 좋은 쪽으로 이끄는 그리움으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "love-as-art",
-            "name": "사랑은 기술",
+            "name": "사랑은 받기보다 하는 것",
             "philosophers": [
-              "fromm"
+              "aristotle"
             ]
           },
           {
@@ -186,7 +182,6 @@
             "id": "reputation-not-mine",
             "name": "평판은 내 것이 아니다",
             "philosophers": [
-              "epictetus",
               "schopenhauer",
               "rousseau",
               "kant"
@@ -238,9 +233,9 @@
           },
           {
             "id": "own-plan",
-            "name": "내 삶의 계획은 내가 세운다",
+            "name": "내 길은 내가 선택한다",
             "philosophers": [
-              "mill"
+              "sartre"
             ]
           }
         ]
@@ -254,8 +249,7 @@
             "id": "let-go",
             "name": "미움을 내려놓아라",
             "philosophers": [
-              "buddha",
-              "epictetus"
+              "buddha"
             ]
           },
           {
@@ -284,7 +278,6 @@
             "philosophers": [
               "epicurus",
               "buddha",
-              "lucretius",
               "wonhyo"
             ]
           },
@@ -306,9 +299,7 @@
             "id": "divide-and-accept",
             "name": "나눠서 받아들여라",
             "philosophers": [
-              "epictetus",
-              "marcus-aurelius",
-              "spinoza"
+              "marcus-aurelius"
             ]
           },
           {
@@ -358,7 +349,7 @@
       {
         "id": "life-happiness",
         "title": "행복은 즐거운 것일까, 잘 사는 것일까?",
-        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸친 좋은 활동으로 보느냐, 즐거움의 질을 따지느냐에서 갈린다.",
+        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "pleasure",
@@ -372,13 +363,6 @@
             "name": "평생에 걸쳐 잘 사는 것이다",
             "philosophers": [
               "aristotle"
-            ]
-          },
-          {
-            "id": "higher-pleasure",
-            "name": "즐거움에도 질이 있다",
-            "philosophers": [
-              "mill"
             ]
           }
         ]

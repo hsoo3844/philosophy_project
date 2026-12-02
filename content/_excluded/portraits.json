@@ -148,5 +148,77 @@
     "artist": "向史公哲曰",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:%E5%94%AF%E4%B8%80%E5%8F%AF%E9%9D%A0%E7%9A%84%E6%9C%B1%E7%86%B9%E7%94%BB%E5%83%8F.jpg"
+  },
+  "arendt": {
+    "file": "Hannah_Arendt_auf_dem_1._Kulturkritikerkongress,_Barbara_Niggl_Radloff,_FM-2019-1-5-9-16_(cropped).jpg",
+    "artist": "Barbara Niggl Radloff",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hannah_Arendt_auf_dem_1._Kulturkritikerkongress%2C_Barbara_Niggl_Radloff%2C_FM-2019-1-5-9-16_%28cropped%29.jpg"
+  },
+  "beauvoir": {
+    "file": "Simone_De_Beauvoir_(cropped).jpg",
+    "artist": "Moshe Milner",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Simone_De_Beauvoir_%28cropped%29.jpg"
+  },
+  "byung-chul-han": {
+    "file": "2015_Byung-Chul_Han_(3x4_cropped).jpg",
+    "artist": "ActuaLitté",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2015_Byung-Chul_Han_%283x4_cropped%29.jpg"
+  },
+  "diogenes": {
+    "file": "Portret van Diogenes van Sinope Diogenes (titel op object) Bustes van filosofen en koningen (serietitel), RP-P-1909-1143.jpg",
+    "artist": "Jérôme David",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APortret_van_Diogenes_van_Sinope_Diogenes_%28titel_op_object%29_Bustes_van_filosofen_en_koningen_%28serietitel%29%2C_RP-P-1909-1143.jpg"
+  },
+  "epictetus": {
+    "file": "Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece_(cropped).jpg",
+    "artist": "William Sonmans / Michael Burghers",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_%28Oxford_1715%29_frontispiece_%28cropped%29.jpg"
+  },
+  "frankl": {
+    "file": "Viktor_Frankl2.jpg",
+    "artist": "Prof. Dr. Franz Vesely",
+    "license": "CC BY-SA 3.0 de",
+    "source": "https://commons.wikimedia.org/wiki/File:Viktor_Frankl2.jpg"
+  },
+  "fromm": {
+    "file": "Erich_Fromm_1974.jpg",
+    "artist": "Müller-May",
+    "license": "CC BY-SA 3.0 de",
+    "source": "https://commons.wikimedia.org/wiki/File:Erich_Fromm_1974.jpg"
+  },
+  "hume": {
+    "file": "David Hume Ramsay.jpg",
+    "artist": "Allan Ramsay",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADavid_Hume_Ramsay.jpg"
+  },
+  "lucretius": {
+    "file": "Lucretius portrait.jpg",
+    "artist": "Unknown authorUnknown author",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALucretius_portrait.jpg"
+  },
+  "mill": {
+    "file": "John_Stuart_Mill_by_London_Stereoscopic_Company,_c1870.jpg",
+    "artist": "London Stereoscopic Company",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:John_Stuart_Mill_by_London_Stereoscopic_Company%2C_c1870.jpg"
+  },
+  "spinoza": {
+    "file": "Spinoza.jpg",
+    "artist": "anonymous",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Spinoza.jpg"
+  },
+  "thoreau": {
+    "file": "Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored.jpg",
+    "artist": "Benjamin D. Maxham active 1848 - 1858",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Benjamin_D._Maxham_-_Henry_David_Thoreau_-_Restored.jpg"
   }
 }

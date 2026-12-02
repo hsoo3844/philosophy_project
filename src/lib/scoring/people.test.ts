@@ -61,8 +61,8 @@ describe("결과를 사람으로", () => {
 
   it("이 사람 카드와 이어진 내 답", () => {
     const answers = { t1: "t1a", t2: "t2a", t3: "t3d" };
-    expect(echoesFor("epictetus", c.test, c.cards, answers)).toEqual([
-      { questionId: "t2", optionText: "결과는 내 몫이 아니다. 할 만큼 했다", cardId: "anxiety-control-epictetus" },
+    expect(echoesFor("marcus-aurelius", c.test, c.cards, answers)).toEqual([
+      { questionId: "t2", optionText: "결과는 내 몫이 아니다. 할 만큼 했다", cardId: "anxiety-control-marcus-aurelius" },
     ]);
     expect(echoesFor("buddha", c.test, c.cards, answers)).toEqual([]);
   });

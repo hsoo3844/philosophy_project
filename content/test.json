@@ -59,7 +59,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "anxiety-control-epictetus"
+          "echo": "anxiety-control-marcus-aurelius"
         },
         {
           "id": "t2b",
@@ -203,7 +203,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "anxiety-control-epictetus"
+          "echo": "anxiety-control-marcus-aurelius"
         },
         {
           "id": "t5b",
@@ -298,7 +298,7 @@
             "existential": 1,
             "community": 1
           },
-          "echo": "work-success-mill"
+          "echo": "work-success-nietzsche"
         },
         {
           "id": "t7b",
@@ -580,7 +580,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "relation-love-fromm"
+          "echo": "relation-love-aristotle"
         },
         {
           "id": "t13b",
@@ -674,7 +674,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "relation-love-fromm"
+          "echo": "relation-love-aristotle"
         },
         {
           "id": "t15b",
@@ -721,7 +721,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "relation-gaze-epictetus"
+          "echo": "relation-gaze-schopenhauer"
         },
         {
           "id": "t16b",
@@ -823,7 +823,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "relation-gaze-epictetus"
+          "echo": "relation-gaze-kant"
         },
         {
           "id": "t18c",
@@ -909,7 +909,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "anxiety-control-epictetus"
+          "echo": "anxiety-control-marcus-aurelius"
         },
         {
           "id": "t20b",
@@ -956,7 +956,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "anxiety-control-epictetus"
+          "echo": "anxiety-control-marcus-aurelius"
         },
         {
           "id": "t21b",
@@ -1035,7 +1035,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "anxiety-control-epictetus"
+          "echo": "anxiety-control-marcus-aurelius"
         }
       ]
     },
@@ -1144,7 +1144,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "anxiety-control-epictetus"
+          "echo": "anxiety-control-marcus-aurelius"
         },
         {
           "id": "t25b",
@@ -1152,7 +1152,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": "anxiety-anxiety-lucretius"
+          "echo": "life-death-epicurus"
         },
         {
           "id": "t25c",

@@ -5,10 +5,8 @@
     "name": "스토아",
     "summary": "내 것과 아닌 것을 나눠 받아들인다",
     "philosophers": [
-      "epictetus",
       "seneca",
-      "marcus-aurelius",
-      "spinoza"
+      "marcus-aurelius"
     ],
     "persona": "멘탈 관리 장인",
     "thinking": [
@@ -27,7 +25,6 @@
     "summary": "소박한 즐거움과 마음의 평정",
     "philosophers": [
       "epicurus",
-      "lucretius",
       "montaigne"
     ],
     "persona": "소확행 큐레이터",
@@ -48,9 +45,7 @@
     "philosophers": [
       "nietzsche",
       "kierkegaard",
-      "sartre",
-      "frankl",
-      "beauvoir"
+      "sartre"
     ],
     "persona": "내 인생 직접 쓰는 작가",
     "thinking": [
@@ -68,8 +63,7 @@
     "name": "염세",
     "summary": "삶의 고통을 직시하고 기대를 줄인다",
     "philosophers": [
-      "schopenhauer",
-      "byung-chul-han"
+      "schopenhauer"
     ],
     "persona": "기대치 조절 전문가",
     "thinking": [
@@ -88,8 +82,6 @@
     "summary": "애쓰지 않고 흐름에 맡긴다",
     "philosophers": [
       "zhuangzi",
-      "diogenes",
-      "thoreau",
       "laozi"
     ],
     "persona": "물 흐르듯 사는 자유인",
@@ -128,15 +120,11 @@
     "summary": "좋은 삶은 타인·사회 속에 있다",
     "philosophers": [
       "aristotle",
-      "mill",
       "marx",
-      "fromm",
       "socrates",
       "plato",
-      "hume",
       "rousseau",
       "kant",
-      "arendt",
       "confucius",
       "jeong-yakyong"
     ],
