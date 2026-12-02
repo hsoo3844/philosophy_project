@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { LimitsNote } from "@/components/explain/LimitsNote";
-import { track, withShareUtm } from "@/lib/analytics/events";
+import { track } from "@/lib/analytics/events";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { answersParam, decodeAnswers, nicknameParam, resultHash } from "@/lib/scoring/answers";
+import { parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
@@ -38,8 +38,9 @@ type Props = {
 export function ResultView({ personId, test, schools, philosophers, cards, fallback }: Props) {
   const router = useRouter();
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
-  const answers = useMemo(() => decodeAnswers(test, answersParam(hash)), [test, hash]);
-  const nickname = nicknameParam(hash);
+  const parsed = useMemo(() => parseResultHash(test, hash), [test, hash]);
+  const answers = parsed?.answers ?? null;
+  const nickname = parsed?.nickname ?? null;
   const result = useMemo(() => (answers ? scoreTest(test, schools, answers) : null), [answers, test, schools]);
   const ranking = useMemo(() => (result ? rankPeople(result, test, schools, philosophers) : null), [result, test, schools, philosophers]);
   const [copied, setCopied] = useState(false);
@@ -95,7 +96,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           <button
             type="button"
             onClick={async () => {
-              await navigator.clipboard.writeText(withShareUtm(window.location.href));
+              // 짧은 형식으로 다시 만들어 복사한다(예전 형식으로 들어온 링크도 짧아진다).
+              await navigator.clipboard.writeText(`${window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`);
               track("share", { method: "link_copy", school: result.top });
               setCopied(true);
             }}
