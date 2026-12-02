@@ -66,13 +66,31 @@ function theirShape(person: Philosopher, schools: School[]) {
   return v.map((x) => x - CENTERING * m);
 }
 
-/** 닮은 순서. 동점이면 명단 순서(앞사람)로 정해 결과가 늘 같게 한다. */
-export function rankPeople(result: ScoreResult, test: Test, schools: School[], philosophers: Philosopher[]): PersonMatch[] {
+/**
+ * 닮은 순서. 동점이면 명단 순서(앞사람)로 정해 결과가 늘 같게 한다.
+ * prefer: 결과 링크 주소에 담긴 사람. 화면에 보이는 닮음(%)이 1위와 같으면(동률) 그 사람을 1위로 둔다.
+ * 그래야 링크 미리보기 사진(주소의 사람)과 결과 맨 위가 늘 같다. 콘텐츠가 바뀐 뒤 옛 링크를 열어도, 동률이면 그대로.
+ */
+export function rankPeople(
+  result: ScoreResult,
+  test: Test,
+  schools: School[],
+  philosophers: Philosopher[],
+  prefer?: string,
+): PersonMatch[] {
   const mine = myShape(result, test, schools);
-  return philosophers
+  const ranked = philosophers
     .map((p, i) => ({ id: p.id, i, r: cosine(mine, theirShape(p, schools)) }))
     .sort((a, b) => b.r - a.r || a.i - b.i)
     .map(({ id, r }) => ({ id, similarity: Math.round(((r + 1) / 2) * 100) }));
+  const at = prefer ? ranked.findIndex((m) => m.id === prefer) : -1;
+  if (at > 0 && ranked[at].similarity === ranked[0].similarity) ranked.unshift(...ranked.splice(at, 1));
+  return ranked;
+}
+
+/** 1위와 화면상 닮음(%)이 같은 다른 사람들. */
+export function tiedWithTop(ranking: PersonMatch[]): PersonMatch[] {
+  return ranking.slice(1).filter((m) => m.similarity === ranking[0].similarity);
 }
 
 /** 가장 먼 사람. 닮음이 같은 사람이 여럿이면 명단 순서로 앞사람. tied = 같은 닮음인 사람 수. */

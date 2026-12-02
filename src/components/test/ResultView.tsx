@@ -41,7 +41,10 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
   const answers = parsed?.answers ?? null;
   const nickname = parsed?.nickname ?? null;
   const result = useMemo(() => (answers ? scoreTest(test, schools, answers) : null), [answers, test, schools]);
-  const ranking = useMemo(() => (result ? rankPeople(result, test, schools, philosophers) : null), [result, test, schools, philosophers]);
+  const ranking = useMemo(
+    () => (result ? rankPeople(result, test, schools, philosophers, personId) : null),
+    [result, test, schools, philosophers, personId],
+  );
   const topId = ranking?.[0].id;
 
   // 주소의 철학자와 계산한 1위가 다르면(주소를 손으로 고친 경우 등) 맞는 결과 주소로 옮긴다.

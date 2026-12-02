@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
 import type { Philosopher } from "@/lib/content/schema";
 import { simulateDistribution } from "./distribution";
-import { contrastFor, echoesFor, expectedTotals, farthestPerson, rankPeople, sharedHigh } from "./people";
+import { contrastFor, echoesFor, expectedTotals, farthestPerson, rankPeople, sharedHigh, tiedWithTop } from "./people";
 import { scoreTest } from "./score";
 
 const c = loadContent();
@@ -36,6 +36,14 @@ describe("결과를 사람으로", () => {
     const people = [person("a", { buddhist: 10 }), person("b", { buddhist: 10 })];
     expect(rankPeople(result, c.test, c.schools, people).map((x) => x.id)).toEqual(["a", "b"]);
     expect(farthestPerson(rankPeople(result, c.test, c.schools, people), people)).toMatchObject({ id: "a", tied: 2 });
+  });
+
+  it("링크 주소의 사람은 화면상 닮음이 1위와 같을 때만 1위로(미리보기 사진과 결과 맨 위가 같게)", () => {
+    const people = [person("a", { stoic: 100 }), person("b", { stoic: 100 }), person("c", { buddhist: 100 })];
+    expect(rankPeople(result, c.test, c.schools, people, "b").map((x) => x.id)).toEqual(["b", "a", "c"]);
+    expect(tiedWithTop(rankPeople(result, c.test, c.schools, people, "b")).map((x) => x.id)).toEqual(["a"]);
+    // 닮음이 다르면 주소의 사람이라도 앞으로 오지 않는다
+    expect(rankPeople(result, c.test, c.schools, people, "c")[0].id).toBe("a");
   });
 
   it("실제 명단 모두 순위에 들고, 같은 답이면 같은 순위", () => {
