@@ -53,6 +53,10 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
 
   if (!answers || !result || !ranking) return fallback;
   if (topId !== personId) return null;
+  const style = thinkingStyle(result, test, schools);
+  const person = philosophers.find((p) => p.id === personId)!;
+  const mainSchool = schools.find((s) => s.id === style.main)!;
+  const extraSchool = style.extra ? schools.find((s) => s.id === style.extra)! : null;
   const answered = Object.keys(answers).length;
   const total = test.questions.length;
 
@@ -66,7 +70,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
         )}
 
         <StyleBlock
-          style={thinkingStyle(result, test, schools)}
+          style={style}
           schools={schools}
           me={nickname ? `${nickname}님` : "나"}
           percents={result.percents}
@@ -95,6 +99,14 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           personName={philosophers.find((p) => p.id === personId)!.name}
           nickname={nickname}
           school={result.top}
+          image={{
+            avatar: person.avatar,
+            persona: mainSchool.persona,
+            styleLine: `${mainSchool.name} 쪽이 가장 두드러져요${extraSchool ? ` · ${extraSchool.name} 한 스푼` : ""}`,
+            meta: `닮음 ${ranking[0].similarity}% · ${person.years}`,
+            idea: person.ideas[0],
+            because: style.because[0]?.optionText ?? null,
+          }}
         />
       </div>
     </ExplainProvider>
