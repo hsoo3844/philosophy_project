@@ -6,6 +6,9 @@ export const LIMITS = {
   background: 200,
   explanation: 400,
   excerptKo: 60,
+  /** 철학자 페이지 '주장 펼쳐보기'. */
+  claimWhy: 260,
+  claimLimits: 160,
 } as const;
 
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "id는 소문자·숫자·하이픈만 쓴다");
@@ -117,6 +120,36 @@ export const testSchema = z.strictObject({
   questions: z.array(testQuestionSchema).min(1),
 });
 
+/**
+ * 철학자 페이지 심화(사용자 결정 2026-12-02: 주장 펼쳐보기 + 핵심 개념·생애).
+ * claims[i]는 philosophers.json의 ideas[i]를 펼친 것: 왜 그렇게 봤나 → 원문 한 문장(확실할 때만) → 반론·한계.
+ * 카드처럼 approved일 때만 배포 사이트에 보인다.
+ */
+export const thinkerSchema = z
+  .strictObject({
+    id,
+    claims: z
+      .array(
+        z.strictObject({
+          why: z.string().min(1),
+          quote: z
+            .strictObject({ ko: z.string().min(1), original: z.string().min(1), lang: z.string().min(2), location: z.string().min(1) })
+            .nullable(),
+          limits: z.string().min(1),
+        }),
+      )
+      .length(3),
+    concepts: z.array(z.strictObject({ term: z.string().min(1), meaning: z.string().min(1) })).min(1).max(3),
+    life: z.array(z.strictObject({ when: z.string().min(1), what: z.string().min(1) })).min(2).max(5),
+    status: z.enum(["draft", "approved"]),
+    reviewedAt: z.iso.date().nullable(),
+  })
+  .refine((t) => t.status !== "approved" || t.reviewedAt !== null, {
+    message: "approved는 reviewedAt(검수일)이 있어야 한다",
+    path: ["reviewedAt"],
+  });
+
+export type Thinker = z.infer<typeof thinkerSchema>;
 export type School = z.infer<typeof schoolSchema>;
 export type Philosopher = z.infer<typeof philosopherSchema>;
 export type Axis = z.infer<typeof axisSchema>;
@@ -133,4 +166,6 @@ export type Content = {
   topics: Topic[];
   cards: Card[];
   test: Test;
+  /** 철학자 페이지 심화(없는 철학자도 있다). */
+  thinkers: Thinker[];
 };

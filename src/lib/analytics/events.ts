@@ -15,6 +15,7 @@ export type ExplainKind =
   | "empathy"
   | "consent"
   | "method"
+  | "claim"
   | "style";
 
 export type AnalyticsEvent = {

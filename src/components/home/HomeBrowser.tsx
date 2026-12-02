@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import Link from "next/link";
+import { Avatar } from "@/components/avatar/Avatar";
 import { QuestionModal } from "@/components/question/QuestionModal";
 
 export type BrowserTopic = {
@@ -28,17 +30,24 @@ const ALL = "all";
  * - 넘기기: 손가락 밀기(scroll-snap), 좌우 버튼, 키보드 ←→. 가운데 카드만 크고 또렷하게.
  * - 카드를 누르면 상세 팝업(QuestionModal).
  */
+export type BrowserPerson = { id: string; name: string; school: string };
+
 export function HomeBrowser({
   topics,
   items,
+  people,
+  schools,
 }: {
   topics: BrowserTopic[];
   items: BrowserItem[];
+  /** 철학자 보기(사용자 결정 2026-12-02): 계열별 얼굴 격자 → 철학자 페이지. */
+  people: BrowserPerson[];
+  schools: { id: string; name: string }[];
 }) {
   const [topic, setTopic] = useState(ALL);
   const [active, setActive] = useState(0);
   // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록
-  const [view, setView] = useState<"cards" | "list">("cards");
+  const [view, setView] = useState<"cards" | "list" | "people">("cards");
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const shown = topic === ALL ? items : items.filter((i) => i.topic === topic);
@@ -128,37 +137,83 @@ export function HomeBrowser({
   return (
     <section aria-label="질문 카드">
       {/* 카테고리: 누르면 팝업에서 고른다 */}
-      <div className="flex items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => sheet.current?.showModal()}
-          aria-haspopup="dialog"
-          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
+      <div className="flex flex-col items-center gap-2.5">
+        <div
+          role="group"
+          aria-label="보기 방식"
+          className="flex rounded-full border border-line bg-surface p-1 shadow-sm"
         >
-          <span className="text-muted">카테고리</span>
-          <span>{current.name}</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">
-            {current.count}
-          </span>
-          <span
-            aria-hidden
-            className="text-muted transition group-hover:translate-y-0.5"
+          {(
+            [
+              ["cards", "카드"],
+              ["list", "전체보기"],
+              ["people", "철학자"],
+            ] as const
+          ).map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              aria-pressed={view === v}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-muted transition hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {view !== "people" && (
+          <button
+            type="button"
+            onClick={() => sheet.current?.showModal()}
+            aria-haspopup="dialog"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
           >
-            ▾
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setView(view === "cards" ? "list" : "cards")}
-          aria-pressed={view === "list"}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
-        >
-          <span aria-hidden>{view === "cards" ? "☰" : "▭"}</span>
-          {view === "cards" ? "전체보기" : "카드로 보기"}
-        </button>
+            <span className="text-muted">카테고리</span>
+            <span>{current.name}</span>
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">
+              {current.count}
+            </span>
+            <span
+              aria-hidden
+              className="text-muted transition group-hover:translate-y-0.5"
+            >
+              ▾
+            </span>
+          </button>
+        )}
       </div>
 
-      {view === "list" ? (
+      {view === "people" ? (
+        <div className="animate-rise mt-5 space-y-6">
+          {schools.map((s) => {
+            const list = people.filter((p) => p.school === s.id);
+            if (list.length === 0) return null;
+            return (
+              <section key={s.id} aria-labelledby={`people-${s.id}`}>
+                <h2
+                  id={`people-${s.id}`}
+                  className="text-sm font-semibold tracking-wide text-muted"
+                >
+                  {s.name} <span className="tabular-nums">{list.length}</span>
+                </h2>
+                <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                  {list.map((p) => (
+                    <li key={p.id}>
+                      <Link
+                        href={`/philosophers/${p.id}/`}
+                        className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center text-sm transition hover:border-accent"
+                      >
+                        <Avatar id={p.id} name={p.name} size={56} />
+                        <span className="leading-tight">{p.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      ) : view === "list" ? (
         <div className="animate-rise mt-5 space-y-7">
           {(topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
             (t) => {

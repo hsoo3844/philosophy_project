@@ -17,6 +17,12 @@ export function publishedCards(content: Content, drafts = showDrafts()): Card[] 
   return content.cards.filter((card) => card.status === "approved" || drafts);
 }
 
+/** 철학자 페이지 심화: approved만(초안 미리보기에서는 초안도). */
+export function publishedThinker(content: Content, id: string, drafts = showDrafts()) {
+  const t = content.thinkers.find((x) => x.id === id);
+  return t && (t.status === "approved" || drafts) ? t : null;
+}
+
 /**
  * 목록(홈·카테고리·탭·사이트맵)에 보일 질문: 공개된 카드가 한 장이라도 있는 질문만.
  * 카드가 모두 초안인 새 질문이 배포 사이트에 빈 채로 뜨지 않게 한다(초안 미리보기에서는 보인다). 질문이 없는 카테고리는 뺀다.
