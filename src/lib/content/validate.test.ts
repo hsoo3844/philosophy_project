@@ -5,7 +5,7 @@ import { charCount, validateContent } from "./validate";
 
 const content = loadContent();
 // 카드가 늘어도 같은 카드로 시험하도록 id로 고른다(아래 '없는 관점 축' 검사가 에픽테토스 카드를 전제한다).
-const sample = content.cards.find((c) => c.id === "anxiety-control-epictetus")!;
+const sample = content.cards.find((c) => c.id === "anxiety-control-marcus-aurelius")!;
 
 describe("content/", () => {
   it("현재 콘텐츠는 오류가 없다", () => {
@@ -28,7 +28,7 @@ describe("카드 검사", () => {
     const bad = { ...sample, id: "wrong-id", axis: "amor-fati", hook: "가".repeat(26) };
     const { errors } = validateContent({ ...content, cards: [bad] });
     expect(errors.some((e) => e.includes("hook 26자"))).toBe(true);
-    expect(errors.some((e) => e.includes("관점 축 amor-fati에 없는 철학자 epictetus"))).toBe(true);
+    expect(errors.some((e) => e.includes("관점 축 amor-fati에 없는 철학자 marcus-aurelius"))).toBe(true);
     expect(errors.some((e) => e.includes("id는"))).toBe(true);
   });
 
@@ -40,14 +40,14 @@ describe("카드 검사", () => {
 
 describe("철학자 성향 검사", () => {
   it("성향 합이 10이 아니거나, school이 가장 높은 계열이 아니면 오류", () => {
-    const p = content.philosophers.find((x) => x.id === "epictetus")!;
+    const p = content.philosophers.find((x) => x.id === "marcus-aurelius")!;
     const bad: (typeof p)[] = [
       { ...p, profile: { stoic: 9 } },
       { ...p, profile: { stoic: 4, taoist: 6 } },
     ];
     for (const b of bad) {
       const { errors } = validateContent({ ...content, philosophers: content.philosophers.map((x) => (x.id === p.id ? b : x)) });
-      expect(errors.some((e) => e.startsWith("철학자 epictetus: 성향") || e.includes("가장 높은 계열이 아님"))).toBe(true);
+      expect(errors.some((e) => e.startsWith("철학자 marcus-aurelius: 성향") || e.includes("가장 높은 계열이 아님"))).toBe(true);
     }
   });
 });
