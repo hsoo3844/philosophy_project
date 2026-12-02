@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadContent, visibleCards } from "./load";
 import { cardSchema } from "./schema";
-import { charCount, validateContent } from "./validate";
+import { charCount, isDirectQuote, validateContent } from "./validate";
 
 const content = loadContent();
 // 카드가 늘어도 같은 카드로 시험하도록 id로 고른다(아래 '없는 관점 축' 검사가 에픽테토스 카드를 전제한다).
@@ -66,5 +66,13 @@ describe("테스트 균형 검사", () => {
     };
     const { errors } = validateContent(skewed);
     expect(errors.some((e) => e.startsWith("테스트 균형: 스토아"))).toBe(true);
+  });
+});
+
+describe("직접 인용 판정(외부 감사 2026-12-03)", () => {
+  it("원문 번역을 줄이기만 했으면 직접 인용, 말을 바꿨으면 아님", () => {
+    expect(isDirectQuote("캐묻지 않는 삶은 살 가치가 없다", "캐묻지 않는 삶은 사람에게 살 가치가 없다.")).toBe(true);
+    expect(isDirectQuote("큰 그릇은 늦게 이루어진다", "큰 네모는 모서리가 없고, 큰 그릇은 늦게 이루어지며")).toBe(true);
+    expect(isDirectQuote("사랑은 받기보다 하는 데 있다", "우정은 사랑받는 것보다 사랑하는 데 있는 것 같다.")).toBe(false);
   });
 });

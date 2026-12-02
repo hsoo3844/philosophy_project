@@ -12,14 +12,14 @@ type Props = {
 };
 
 /**
- * 테스트 시작 화면(사용자 결정 2026-12-02): 닉네임 + 동의 체크박스 하나.
+ * 테스트 시작 화면: 닉네임 + 안내 한 줄(2026-12-02 결정은 동의 체크였으나, 외부 감사 12/3 지적을 사용자가 받아들여
+ * 필수 동의를 없앰: 테스트 답은 서버로 가지 않아 동의가 필요한 처리가 없고, 필수 아닌 처리에 동의를 강제하면 안 됨).
  * 흐름을 늘리지 않도록 한 화면에 모으고, 왜 묻는지는 접힌 설명 하나로만 둔다.
  */
 export function TestIntro({ total, onStart }: Props) {
   const [nickname, setNickname] = useState("");
-  const [agreed, setAgreed] = useState(false);
   const clean = cleanNickname(nickname);
-  const ready = clean !== null && agreed;
+  const ready = clean !== null;
 
   return (
     <form
@@ -53,29 +53,21 @@ export function TestIntro({ total, onStart }: Props) {
         {NICKNAME_MAX}자까지 · 실명이 아니어도 돼요
       </p>
 
-      <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
-        />
-        <span>
-          <Link href="/privacy/" target="_blank" className="underline underline-offset-4">
-            개인정보처리방침
-          </Link>
-          을 확인했고, 이용 통계와 공감 수 처리에 동의해요
-        </span>
-      </label>
+      <p className="mt-6 text-sm leading-relaxed text-muted">
+        답과 닉네임은 서버로 보내지 않고 결과 링크에만 담겨요. 링크를 공유하면 받는 사람도 닉네임을 볼 수 있어요.{" "}
+        <Link href="/privacy/" target="_blank" className="underline underline-offset-4">
+          개인정보처리방침
+        </Link>
+      </p>
       <div className="mt-2">
         <WhyButton panelId="intro-why" kind="consent">
-          왜 묻나요?
+          무엇이 어디에 남나요?
         </WhyButton>
         <ExplainPanel id="intro-why">
           <ul className="list-disc space-y-1 pl-4">
             <li>닉네임과 고른 답은 서버로 보내지 않아요. 이 기기와 결과 링크 주소의 &lsquo;#&rsquo; 뒤에만 담겨요.</li>
             <li>결과 링크를 공유하면 받은 사람도 닉네임과 결과를 볼 수 있어요.</li>
-            <li>어떤 화면이 많이 쓰이는지 보는 통계와, 카드별 공감 합계는 처리해요. 누가 했는지는 남기지 않아요.</li>
+            <li>카드의 공감 버튼을 누르면 카드별 합계만 남아요. 누가 눌렀는지는 남기지 않아요.</li>
           </ul>
         </ExplainPanel>
       </div>
