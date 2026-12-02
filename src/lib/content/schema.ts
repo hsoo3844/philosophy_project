@@ -36,7 +36,8 @@ export const philosopherSchema = z.strictObject({
   copyright: copyrightSchema,
   intro: z.string().min(1),
   /** 성향: 사상 계열 7개에 10점을 나눈 것. 테스트 결과를 '사람'으로 보여줄 때 내 비율과 견준다. */
-  profile: z.record(id, z.number().int().min(0).max(10)),
+  /** 계열 7개에 100점(사용자 2026-12-02: 10점은 80·20처럼 딱 떨어져 불명확). */
+  profile: z.record(id, z.number().int().min(0).max(100)),
   /** 그 성향으로 본 이유 한 줄(결과 화면·철학자 페이지의 "왜?"). */
   profileNote: z.string().min(1),
   /** 핵심 주장 2개(결과 화면·철학자 페이지). */

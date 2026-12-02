@@ -15,7 +15,7 @@ type Props = {
  */
 export function ProfileBars({ schools, profile, label, compare }: Props) {
   const rows = schools
-    .map((s) => ({ s, mine: compare?.percents[s.id] ?? 0, theirs: (profile[s.id] ?? 0) * 10 }))
+    .map((s) => ({ s, mine: compare?.percents[s.id] ?? 0, theirs: profile[s.id] ?? 0 }))
     .filter((r) => r.mine > 0 || r.theirs > 0)
     .sort((a, b) => b.theirs + b.mine - (a.theirs + a.mine));
 
