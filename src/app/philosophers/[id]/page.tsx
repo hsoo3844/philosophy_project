@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProfileBars } from "@/components/ProfileBars";
 import { getContent, publishedCards } from "@/lib/content/data";
 
 type Props = { params: Promise<{ id: string }> };
@@ -46,7 +47,10 @@ export default async function PhilosopherPage({ params }: Props) {
         <Link href="/" className="hover:text-ink">
           홈
         </Link>{" "}
-        › 철학자
+        ›{" "}
+        <Link href="/philosophers/" className="hover:text-ink">
+          철학자
+        </Link>
       </p>
       <h1 className="mt-3 text-3xl font-semibold">{p.name}</h1>
       <p className="mt-1 text-sm text-muted">{p.years}</p>
@@ -59,8 +63,25 @@ export default async function PhilosopherPage({ params }: Props) {
       )}
       <p className="mt-2 text-xs text-muted">{COPYRIGHT[p.copyright]}</p>
 
+      <section aria-labelledby="profile-title" className="mt-10">
+        <h2 id="profile-title" className="font-semibold">
+          생각의 성향
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>
+        <div className="mt-4">
+          <ProfileBars schools={content.schools} profile={p.profile} label={p.name} />
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          계열 7개에 10점을 나눠 본 것으로, 성향 테스트에서 내 답과 견줄 때 씁니다. 한 사람의 사상을 숫자로 줄인
+          것이라 거칠 수밖에 없습니다.
+        </p>
+      </section>
+
       <h2 className="mt-10 font-semibold">이 철학자가 답한 질문</h2>
-      <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+      {appearances.length === 0 && (
+        <p className="mt-3 text-sm text-muted">이 철학자의 카드는 아직 준비 중입니다.</p>
+      )}
+      <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface empty:hidden">
         {appearances.map(({ topic, q, axis, card }) => (
           <li key={q.id}>
             <Link

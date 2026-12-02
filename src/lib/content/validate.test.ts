@@ -38,6 +38,20 @@ describe("카드 검사", () => {
   });
 });
 
+describe("철학자 성향 검사", () => {
+  it("성향 합이 10이 아니거나, school이 가장 높은 계열이 아니면 오류", () => {
+    const p = content.philosophers.find((x) => x.id === "epictetus")!;
+    const bad: (typeof p)[] = [
+      { ...p, profile: { stoic: 9 } },
+      { ...p, profile: { stoic: 4, taoist: 6 } },
+    ];
+    for (const b of bad) {
+      const { errors } = validateContent({ ...content, philosophers: content.philosophers.map((x) => (x.id === p.id ? b : x)) });
+      expect(errors.some((e) => e.startsWith("철학자 epictetus: 성향") || e.includes("가장 높은 계열이 아님"))).toBe(true);
+    }
+  });
+});
+
 describe("테스트 균형 검사", () => {
   it("한 계열만 고를 기회가 많으면 오류", () => {
     // 모든 문항의 첫 선택지를 스토아 +2로 바꾼다 → 스토아 최대 점수가 평균보다 크게 높아진다.

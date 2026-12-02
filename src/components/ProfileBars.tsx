@@ -1,0 +1,59 @@
+import type { School } from "@/lib/content/schema";
+
+type Props = {
+  schools: School[];
+  /** 철학자 성향(계열마다 0~10, 합 10). %로 바꿔 그린다. */
+  profile: Record<string, number>;
+  label: string;
+  /** 함께 견줄 값(%, 예: 내 테스트 비율). 있으면 막대 두 줄로 나란히 그린다. */
+  compare?: { label: string; percents: Record<string, number> };
+};
+
+/**
+ * 계열별 성향 막대. 철학자 페이지에서는 한 줄, 결과 화면에서는 '나 vs 철학자' 두 줄.
+ * 둘 다 0인 계열은 뺀다(화면을 짧게).
+ */
+export function ProfileBars({ schools, profile, label, compare }: Props) {
+  const rows = schools
+    .map((s) => ({ s, mine: compare?.percents[s.id] ?? 0, theirs: (profile[s.id] ?? 0) * 10 }))
+    .filter((r) => r.mine > 0 || r.theirs > 0)
+    .sort((a, b) => b.theirs + b.mine - (a.theirs + a.mine));
+
+  return (
+    <div>
+      {compare && (
+        <p className="flex gap-4 text-xs text-muted" aria-hidden>
+          <span className="flex items-center gap-1">
+            <span className="inline-block h-2 w-3 rounded-sm bg-accent" /> {compare.label}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block h-2 w-3 rounded-sm bg-muted" /> {label}
+          </span>
+        </p>
+      )}
+      <ul className="mt-2 space-y-2.5">
+        {rows.map(({ s, mine, theirs }) => (
+          <li key={s.id}>
+            <div className="flex justify-between text-sm">
+              <span>{s.name}</span>
+              <span className="tabular-nums text-muted">
+                {compare ? `${mine}% · ${theirs}%` : `${theirs}%`}
+              </span>
+            </div>
+            {compare && (
+              <div className="mt-1 h-1.5 rounded-full bg-line" aria-hidden>
+                <div className="h-1.5 rounded-full bg-accent" style={{ width: `${mine}%` }} />
+              </div>
+            )}
+            <div className="mt-1 h-1.5 rounded-full bg-line" aria-hidden>
+              <div className="h-1.5 rounded-full bg-muted" style={{ width: `${theirs}%` }} />
+            </div>
+            <span className="sr-only">
+              {compare ? `${compare.label} ${mine}%, ${label} ${theirs}%` : `${label} ${theirs}%`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

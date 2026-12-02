@@ -35,6 +35,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="border-t border-line">
           <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
             카드는 AI가 초안을 쓰고 사람이 원문과 대조해 검수합니다. 원문 발췌는 원어에서 직접 옮겼습니다.{" "}
+            <Link href="/philosophers/" className="underline underline-offset-4 hover:text-ink">
+              철학자
+            </Link>{" "}
+            ·{" "}
             <Link href="/about/" className="underline underline-offset-4 hover:text-ink">
               소개·번역 원칙
             </Link>{" "}

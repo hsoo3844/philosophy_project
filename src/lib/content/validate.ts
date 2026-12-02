@@ -48,6 +48,16 @@ export function validateContent(c: Content): ValidationResult {
     else if (!c.schools.find((s) => s.id === p.school)!.philosophers.includes(p.id)) {
       errors.push(`철학자 ${p.id}: 계열 ${p.school}의 philosophers 목록에 없음`);
     }
+    // 성향 프로필: 계열 7개에 10점, school은 가장 높은 계열(라벨과 프로필이 어긋나지 않게)
+    const sum = Object.values(p.profile).reduce((a, b) => a + b, 0);
+    if (sum !== 10) errors.push(`철학자 ${p.id}: 성향 점수 합 ${sum} (10이어야 함)`);
+    for (const sid of Object.keys(p.profile)) {
+      if (!schoolIds.has(sid)) errors.push(`철학자 ${p.id}: 성향에 없는 계열 ${sid}`);
+    }
+    const top = Math.max(...Object.values(p.profile));
+    if ((p.profile[p.school] ?? 0) < top) {
+      errors.push(`철학자 ${p.id}: school(${p.school})이 성향에서 가장 높은 계열이 아님`);
+    }
   }
 
   // 관점 축의 철학자
