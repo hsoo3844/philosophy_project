@@ -46,6 +46,20 @@ export function SiteMenu({ topics }: Props) {
   }, [open]);
 
   // 홈 보기 값을 먼저 넣고 이동은 Link에 맡긴다(홈에 있으면 그 자리에서 보기만 바뀐다)
+  // '홈': 홈을 처음 상태로(사용자 제보 2026-12-02: 홈에서 눌러도 반응이 없었다)
+  const goHome = () => {
+    try {
+      sessionStorage.removeItem("home-card");
+    } catch {
+      // 무시
+    }
+    setSessionValue("home-topic", "all");
+    setSessionValue("home-view", "cards");
+    setOpen(false);
+    window.dispatchEvent(new Event("home-reset")); // 이미 홈이면 카드 넘기기도 첫 카드로
+    if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const homeView = (view: "cards" | "list" | "people") => () => {
     setSessionValue("home-view", view);
     setOpen(false);
@@ -73,12 +87,15 @@ export function SiteMenu({ topics }: Props) {
       {open && <div aria-hidden className="fixed inset-0 z-20" onClick={() => setOpen(false)} />}
       <nav
         id={panelId}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a")) setOpen(false); // 같은 페이지 링크여도 닫는다
+        }}
         aria-label="사이트 메뉴"
         hidden={!open}
         className="animate-rise absolute right-0 top-full z-30 mt-2 max-h-[80dvh] w-64 overflow-y-auto rounded-2xl border border-line bg-bg p-2 shadow-xl"
       >
         <p className={label}>둘러보기</p>
-        <Link href="/" className={item}>
+        <Link href="/" onClick={goHome} className={item}>
           홈
         </Link>
         <Link href="/" onClick={homeView("cards")} className={item}>

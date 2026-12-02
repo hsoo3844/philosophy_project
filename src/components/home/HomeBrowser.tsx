@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { QuestionModal } from "@/components/question/QuestionModal";
@@ -24,6 +24,7 @@ export type BrowserItem = {
 };
 
 const ALL = "all";
+const CARD_KEY = "home-card";
 
 /**
  * 홈의 카테고리 + 카드 넘기기(사용자 요청 2026-12-02: 카테고리별로 나열하지 말고, 카테고리를 팝업에서 골라 그 카드를 한 장씩 옆으로).
@@ -60,6 +61,43 @@ export function HomeBrowser({
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const shown = topic === ALL ? items : items.filter((i) => i.topic === topic);
+
+  // 보던 카드 기억(사용자 제보 2026-12-02: 다른 페이지에 갔다 오면 첫 카드로 돌아감).
+  // 카드 목록이 그려질 때 저장된 카드로 바로 스크롤만 한다 → 스크롤 처리(onScroll)가 '지금 카드'를 맞춘다.
+  useEffect(() => {
+    if (view !== "cards") return;
+    let saved: string | null = null;
+    try {
+      saved = sessionStorage.getItem(CARD_KEY);
+    } catch {
+      return;
+    }
+    const el = track.current;
+    const i = shown.findIndex((x) => x.id === saved);
+    const li = el?.children[i] as HTMLElement | undefined;
+    if (!el || !li || i <= 0) return;
+    el.scrollTo({ left: li.offsetLeft - (el.clientWidth - li.offsetWidth) / 2, behavior: "instant" });
+    // 목록이 새로 그려질 때(보기·카테고리가 바뀔 때)만 되돌린다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, topic]);
+  // 메뉴의 '홈': 이미 홈이면 첫 카드로 되돌린다
+  useEffect(() => {
+    const onReset = () => {
+      track.current?.scrollTo({ left: 0, behavior: "smooth" });
+      setActive(0);
+    };
+    window.addEventListener("home-reset", onReset);
+    return () => window.removeEventListener("home-reset", onReset);
+  }, []);
+  // 지금 카드를 저장(처음 그려질 때 0번이 저장돼도, 위 되돌리기가 먼저 읽는다)
+  useEffect(() => {
+    if (view !== "cards" || !shown[active]) return;
+    try {
+      sessionStorage.setItem(CARD_KEY, shown[active].id);
+    } catch {
+      // 저장이 막혀도 무시
+    }
+  }, [view, active, shown]);
   const current =
     topic === ALL
       ? { name: "전체", count: items.length }
@@ -140,6 +178,11 @@ export function HomeBrowser({
   const pick = (id: string) => {
     setTopic(id);
     setActive(0);
+    try {
+      sessionStorage.removeItem(CARD_KEY); // 새 카테고리는 첫 카드부터
+    } catch {
+      // 무시
+    }
     sheet.current?.close();
   };
 
