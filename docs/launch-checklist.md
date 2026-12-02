@@ -7,7 +7,8 @@ M8 완료 기준. 모두 체크되면 공개한다. (담당) 표시가 없으면
 - [x] D1 `philosophy-empathy` 생성(APAC), `wrangler.toml`에 id (12/2)
 - [x] 원격 D1에 empathy 테이블 (12/2)
 - [x] Pages 프로젝트 `philosophy-project` 생성·첫 배포(직접 업로드, `npm run deploy`) → https://philosophy-project.pages.dev (12/2)
-- [ ] (선택) Pages를 GitHub 저장소에 연결해 main 병합 시 자동 배포
+- [x] 자동 배포 워크플로(병합 직후 배포) (12/2)
+- [ ] Cloudflare API 토큰 만들어 GitHub secret `CLOUDFLARE_API_TOKEN`에 등록 (사용자)
 - [ ] 배포 환경 변수: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_EMPATHY=1`, `NEXT_PUBLIC_CONTACT_EMAIL`
 - [ ] GA4 속성 만들기, 측정 ID 전달 (사용자)
 - [ ] GA4 데이터 보존 기간 2개월로 설정(개인정보처리방침 2번과 맞춤) (사용자)

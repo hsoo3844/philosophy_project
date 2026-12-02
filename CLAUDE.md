@@ -13,7 +13,7 @@
 - 콘텐츠: 카드 27/27장 검수 통과(2026-12-02), 테스트 25/25문항 검수 통과. 카뮈는 국내 저작권 확인 전까지 제외(사용자 결정 12/2, `content/_excluded/`에 보관). 남은 것: 프롬 인용 쪽수. 카드 초안 작성·검수는 계획 문서 '할 일' 탭 일정대로.
 - 확정(2026-11-30): 호스팅 Cloudflare Pages, 공감 수 저장 Cloudflare D1, 공감 버튼 문구 "나랑 비슷해 / 나랑 달라".
 - 미정: 서비스 이름 확정(초안 갈림길). 시각 방향은 Claude가 설명 가능성 기준으로 정해 진행(12/2 위임). 공유 이미지는 토큰 절약을 위해 나중에(`share-image` 브랜치에 일부). GA4는 실사용자 테스트 전까지 보류. 연락처 hsoo3844@gmail.com(사용자가 연락용으로 줌).
-- 배포(2026-12-02 첫 배포): https://philosophy-project.pages.dev — Cloudflare Pages 프로젝트 `philosophy-project`, D1 `philosophy-empathy`(APAC). 배포는 이 컴퓨터에서 `fnm exec --using=22 npm run deploy`(직접 업로드). GitHub 자동 배포 연결은 아직.
+- 배포(2026-12-02 첫 배포): https://philosophy-project.pages.dev — Cloudflare Pages 프로젝트 `philosophy-project`, D1 `philosophy-empathy`(APAC). 배포는 자동: PR 자동 병합 직후(또는 main 직접 push 뒤) GitHub Actions `deploy` 작업이 D1 마이그레이션 → 빌드 → `wrangler pages deploy`. 필요한 것: secret `CLOUDFLARE_API_TOKEN`, 변수 `CLOUDFLARE_ACCOUNT_ID`(설정됨). 수동은 `gh workflow run check.yml` 또는 이 컴퓨터에서 `fnm exec --using=22 npm run deploy`.
 - 아직 안 만든 외부 계정: GA4. GA4 측정 ID를 받으면 `NEXT_PUBLIC_GA_ID=G-… npm run deploy`. 필요해지는 마일스톤(M6, M8)에서 사용자에게 요청한다.
 
 ## 문서
