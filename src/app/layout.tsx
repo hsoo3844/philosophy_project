@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
+import { LogoMark } from "@/components/LogoMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -22,7 +23,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh antialiased">
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
-            <Link href="/" className="flex items-baseline gap-2">
+            <Link href="/" className="flex items-center gap-2">
+              <LogoMark className="h-5 w-5 text-accent" />
               <span className="font-semibold">{SITE_NAME}</span>
               <span className="hidden text-xs text-muted sm:inline">{SITE_TAGLINE}</span>
             </Link>
