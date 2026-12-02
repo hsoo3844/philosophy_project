@@ -133,7 +133,7 @@
             "existential": 1,
             "stoic": 1
           },
-          "echo": null
+          "echo": "work-late-seneca"
         },
         {
           "id": "t3e",
@@ -172,7 +172,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "work-success-socrates"
         },
         {
           "id": "t4d",
@@ -235,7 +235,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": null
+          "echo": "work-rest-montaigne"
         }
       ]
     },
@@ -258,7 +258,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": null
+          "echo": "work-late-seneca"
         },
         {
           "id": "t6c",
@@ -306,7 +306,7 @@
           "scores": {
             "community": 2
           },
-          "echo": null
+          "echo": "relation-family-confucius"
         },
         {
           "id": "t7c",
@@ -330,7 +330,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "relation-family-sartre"
         }
       ]
     },
@@ -345,7 +345,7 @@
           "scores": {
             "community": 2
           },
-          "echo": null
+          "echo": "work-success-jeong-yakyong"
         },
         {
           "id": "t8b",
@@ -361,7 +361,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-wonhyo"
         },
         {
           "id": "t8d",
@@ -369,7 +369,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null
+          "echo": "work-meaning-zhuangzi"
         },
         {
           "id": "t8e",
@@ -463,7 +463,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "work-meaning-marx"
         },
         {
           "id": "t10e",
@@ -471,7 +471,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null
+          "echo": "work-rest-zhuangzi"
         }
       ]
     },
@@ -635,7 +635,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "relation-love-plato"
         },
         {
           "id": "t14c",
@@ -643,7 +643,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null
+          "echo": "anxiety-control-laozi"
         },
         {
           "id": "t14d",
@@ -753,7 +753,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "relation-gaze-rousseau"
         }
       ]
     },
@@ -800,7 +800,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": null
+          "echo": "anxiety-anger-seneca"
         }
       ]
     },
@@ -815,7 +815,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "life-freedom-sartre"
         },
         {
           "id": "t18b",
@@ -839,7 +839,7 @@
           "scores": {
             "community": 2
           },
-          "echo": null
+          "echo": "relation-gaze-confucius"
         },
         {
           "id": "t18e",
@@ -847,7 +847,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null
+          "echo": "anxiety-anxiety-wonhyo"
         }
       ]
     },
@@ -933,7 +933,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": null
+          "echo": "work-money-epicurus"
         },
         {
           "id": "t20e",
@@ -1058,7 +1058,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": null
+          "echo": "work-rest-montaigne"
         },
         {
           "id": "t23c",
@@ -1176,7 +1176,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null
+          "echo": "life-death-montaigne"
         }
       ]
     }
