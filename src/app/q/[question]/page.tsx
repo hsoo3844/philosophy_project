@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CardSurface } from "@/components/card/CardSurface";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { TrackQuestionView } from "@/components/TrackView";
-import { SortNote } from "@/components/explain/SortNote";
+import { QuestionDetail } from "@/components/question/QuestionDetail";
 import { findQuestion, getContent, philosopherById, publishedCards } from "@/lib/content/data";
 
 type Props = { params: Promise<{ question: string }> };
@@ -57,45 +56,8 @@ export default async function QuestionPage({ params }: Props) {
         </ul>
       </nav>
 
-      <h1 className="mt-6 text-2xl font-semibold leading-snug [text-wrap:balance]">{question.title}</h1>
-
-      {/* 관점 축 문장: 왜 이 철학자들이 맞서는지. 설명 가능성 원칙상 접지 않고 항상 보인다. */}
-      <section aria-label="어디서 갈리나" className="mt-5 rounded-xl bg-accent-soft p-4">
-        <p className="text-xs font-semibold text-accent">어디서 갈리나</p>
-        <p className="mt-1 leading-relaxed">{question.divide}</p>
-      </section>
-
-      <div className="mt-8">
-        <SortNote />
-      </div>
-
-      <div className={`mt-4 grid gap-8 ${question.axes.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-        {question.axes.map((axis) => {
-          const axisCards = axis.philosophers.map((pid) => ({
-            philosopher: people.get(pid)!,
-            card: cards.find((c) => c.axis === axis.id && c.philosopher === pid),
-          }));
-          return (
-            <section key={axis.id} aria-labelledby={`axis-${axis.id}`} className="min-w-0">
-              <h2 id={`axis-${axis.id}`} className="border-b border-line pb-2 font-semibold">
-                {axis.name}
-              </h2>
-              <ul className="mt-4 space-y-4">
-                {axisCards.map(({ philosopher, card }) => (
-                  <li key={philosopher.id}>
-                    {card ? (
-                      <CardSurface card={card} philosopher={philosopher} axis={axis} />
-                    ) : (
-                      <div className="rounded-xl border border-dashed border-line p-5 text-sm text-muted">
-                        {philosopher.name} 카드 준비 중
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+      <div className="mt-6">
+        <QuestionDetail question={question} cards={cards} people={people} />
       </div>
     </ExplainProvider>
   );

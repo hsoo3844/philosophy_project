@@ -3,12 +3,14 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
+import { QuestionDetail } from "@/components/question/QuestionDetail";
+import { QuestionModal } from "@/components/question/QuestionModal";
 import { getContent, philosopherById, publishedCards } from "@/lib/content/data";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 /**
- * 홈. 설명 가능성 기준(docs/design.md): 카드를 열기 전에도 '어디서 갈리는지, 누가 어느 편인지'가 보이고,
- * 숫자(카드 수)와 테스트 결과가 어떻게 나오는지 그 자리에서 알 수 있게 한다.
+ * 홈(사용자 요청 2026-12-02): 질문 카드가 맨 위, 테스트는 아래.
+ * 카드 표면에는 질문과 갈래(누가 어느 편인지)만. 누르면 페이지를 옮기지 않고 상세가 팝업으로 열린다.
  */
 export default function Home() {
   const content = getContent();
@@ -24,11 +26,108 @@ export default function Home() {
           <p className="text-sm font-semibold text-accent">{SITE_NAME}</p>
           <h1 className="mt-1 text-3xl font-semibold leading-tight [text-wrap:balance]">{SITE_TAGLINE}</h1>
           <p className="mt-3 max-w-prose leading-relaxed text-muted">
-            일, 관계, 불안에 대한 질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다.
+            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다. 카드를 누르면 철학자별 카드와 원문 근거가 열려요.
           </p>
+        </section>
 
-          {/* 읽는 법: 모달·튜토리얼 대신 늘 보이는 세 단계 */}
-          <ol aria-label="읽는 법" className="mt-5 grid gap-2 text-sm sm:grid-cols-3">
+        {content.topics.map((topic) => (
+          <section key={topic.id} aria-labelledby={`topic-${topic.id}`}>
+            <h2 id={`topic-${topic.id}`} className="text-sm font-semibold tracking-wide text-muted">
+              <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
+                {topic.name}
+              </Link>
+            </h2>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              {topic.questions.map((q, i) => {
+                const qCards = cards.filter((c) => c.question === q.id);
+                const total = q.axes.reduce((n, a) => n + a.philosophers.length, 0);
+                const open = q.axes.reduce(
+                  (n, a) => n + a.philosophers.filter((pid) => published.has(`${q.id}-${pid}`)).length,
+                  0,
+                );
+                return (
+                  <li key={q.id}>
+                    <QuestionModal
+                      questionId={q.id}
+                      href={`/q/${q.id}/`}
+                      triggerClassName="flex h-full min-h-64 flex-col rounded-2xl border border-line bg-surface p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+                      trigger={
+                        <>
+                          <span className="text-xs font-semibold text-accent">질문 {i + 1}</span>
+                          <span className="mt-2 font-semibold leading-snug [text-wrap:pretty]">{q.title}</span>
+
+                          {/* 갈림길: 갈래마다 관점 이름과 그 편 철학자 */}
+                          <span role="list" aria-label="갈래" className="mt-4 block space-y-2 border-l-2 border-line pl-3">
+                            {q.axes.map((axis) => (
+                              <span role="listitem" key={axis.id} className="relative block">
+                                <span aria-hidden className="absolute -left-3 top-2 h-0.5 w-2 bg-line" />
+                                <span className="block text-xs font-semibold leading-snug">{axis.name}</span>
+                                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+                                  <span className="flex -space-x-1.5" aria-hidden>
+                                    {axis.philosophers.map((pid) => (
+                                      <span key={pid} className="rounded-full ring-2 ring-surface">
+                                        <Avatar id={pid} name={people.get(pid)!.name} size={22} />
+                                      </span>
+                                    ))}
+                                  </span>
+                                  {axis.philosophers.map((pid) => people.get(pid)!.name).join(" · ")}
+                                </span>
+                              </span>
+                            ))}
+                          </span>
+
+                          <span className="mt-auto block pt-3 text-xs tabular-nums text-muted">
+                            {open > 0 ? `공개된 철학자 카드 ${open}/${total}장` : "철학자 카드 준비 중"}
+                          </span>
+                        </>
+                      }
+                    >
+                      <QuestionDetail question={q} cards={qCards} people={people} as="h2" />
+                    </QuestionModal>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+
+        <p className="text-xs text-muted">
+          대주제와 질문은 편집한 순서대로 놓았습니다. 인기순이 아니고, 어느 관점이 더 옳다는 뜻도 아닙니다.
+        </p>
+
+        {/* 테스트와 읽는 법: 카드 아래 */}
+        <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5">
+          <h2 id="test-title" className="font-semibold">
+            나와 닮은 철학자는 누구일까?
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            답 {nq}개로 철학자 {content.philosophers.length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여
+            줘요.{" "}
+            <WhyButton panelId="home-method" kind="method">
+              어떻게 계산하나?
+            </WhyButton>
+          </p>
+          <ExplainPanel id="home-method">
+            선택지마다 사상 계열(스토아·에피쿠로스·실존 등 {content.schools.length}개) 점수가 정해져 있습니다. 고른 답의
+            점수를 계열별로 더해 내 비율을 만들고, 철학자마다 매긴 성향(계열별 100점)과 모양이 가장 비슷한 사람을
+            고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이 그대로
+            나오고, 답은 서버에 저장하지 않습니다.
+          </ExplainPanel>
+          <p className="mt-4">
+            <Link
+              href="/test/"
+              className="inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface"
+            >
+              테스트 시작 · {nq}문항
+            </Link>
+          </p>
+        </section>
+
+        <section aria-labelledby="howto-title">
+          <h2 id="howto-title" className="text-sm font-semibold tracking-wide text-muted">
+            읽는 법
+          </h2>
+          <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
             {[
               ["질문 하나", "일상에서 한 번쯤 해 본 질문"],
               ["어디서 갈리나", "생각이 갈라지는 지점과 갈래마다 선 철학자"],
@@ -45,89 +144,7 @@ export default function Home() {
               </li>
             ))}
           </ol>
-
-          <div className="mt-6">
-            <Link
-              href="/test/"
-              className="inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface"
-            >
-              나와 닮은 철학자 찾기 · {nq}문항
-            </Link>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              답 {nq}개로 철학자 {content.philosophers.length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께
-              보여 줘요.{" "}
-              <WhyButton panelId="home-method" kind="method">
-                어떻게 계산하나?
-              </WhyButton>
-            </p>
-            <ExplainPanel id="home-method">
-              선택지마다 사상 계열(스토아·에피쿠로스·실존 등 {content.schools.length}개) 점수가 정해져 있습니다. 고른 답의
-              점수를 계열별로 더해 내 비율을 만들고, 철학자마다 매긴 성향(계열별 100점)과 모양이 가장 비슷한 사람을
-              고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이 그대로
-              나오고, 답은 서버에 저장하지 않습니다.
-            </ExplainPanel>
-          </div>
         </section>
-
-        <p className="text-xs text-muted">
-          대주제와 질문은 편집한 순서대로 놓았습니다. 인기순이 아니고, 어느 관점이 더 옳다는 뜻도 아닙니다.
-        </p>
-
-        {content.topics.map((topic) => (
-          <section key={topic.id} aria-labelledby={`topic-${topic.id}`}>
-            <h2 id={`topic-${topic.id}`} className="text-sm font-semibold tracking-wide text-muted">
-              <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
-                {topic.name}
-              </Link>
-            </h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-              {topic.questions.map((q, i) => {
-                const total = q.axes.reduce((n, a) => n + a.philosophers.length, 0);
-                const open = q.axes.reduce(
-                  (n, a) => n + a.philosophers.filter((pid) => published.has(`${q.id}-${pid}`)).length,
-                  0,
-                );
-                return (
-                  <li key={q.id}>
-                    <Link
-                      href={`/q/${q.id}/`}
-                      className="flex h-full min-h-72 flex-col rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
-                    >
-                      <span className="text-xs font-semibold text-accent">질문 {i + 1}</span>
-                      <p className="mt-2 font-semibold leading-snug [text-wrap:pretty]">{q.title}</p>
-                      {/* 관점 축 문장: 항상 보인다 */}
-                      <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">{q.divide}</p>
-
-                      {/* 갈림길: 갈래마다 관점 이름과 그 편 철학자 */}
-                      <ul aria-label="갈래" className="mt-3 space-y-2 border-l-2 border-line pl-3">
-                        {q.axes.map((axis) => (
-                          <li key={axis.id} className="relative">
-                            <span aria-hidden className="absolute -left-3 top-2 h-0.5 w-2 bg-line" />
-                            <p className="text-xs font-semibold leading-snug">{axis.name}</p>
-                            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                              <span className="flex -space-x-1.5" aria-hidden>
-                                {axis.philosophers.map((pid) => (
-                                  <span key={pid} className="rounded-full ring-2 ring-surface">
-                                    <Avatar id={pid} name={people.get(pid)!.name} size={22} />
-                                  </span>
-                                ))}
-                              </span>
-                              {axis.philosophers.map((pid) => people.get(pid)!.name).join(" · ")}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <p className="mt-auto pt-3 text-xs tabular-nums text-muted">
-                        {open > 0 ? `공개된 철학자 카드 ${open}/${total}장` : "철학자 카드 준비 중"}
-                      </p>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
       </div>
     </ExplainProvider>
   );
