@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import { setSessionValue } from "@/lib/home-view";
+
+type Props = { topics: { id: string; name: string }[] };
+
+/**
+ * 머리글 오른쪽 위 햄버거 메뉴(사용자 요청 2026-12-02). 누르면 드롭다운.
+ * 바깥 누르기·Esc·페이지 이동으로 닫히고, Esc면 포커스가 ☰ 버튼으로 돌아간다.
+ * '질문 카드·전체보기·철학자'는 홈의 그 보기로 바로 연다(홈 보기 기억과 같은 값).
+ */
+export function SiteMenu({ topics }: Props) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const [lastPath, setLastPath] = useState(pathname);
+
+  // 페이지를 옮기면 닫기(렌더 중 비교: effect 안 setState를 피한다)
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    if (open) setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  // 홈 보기 값을 먼저 넣고 이동은 Link에 맡긴다(홈에 있으면 그 자리에서 보기만 바뀐다)
+  const homeView = (view: "cards" | "list" | "people") => () => {
+    setSessionValue("home-view", view);
+    setOpen(false);
+    if (pathname === "/") window.scrollTo({ top: 0 });
+  };
+
+  const item =
+    "flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-accent-soft hover:text-accent";
+  const label = "px-3 pb-1 pt-3 text-xs font-semibold text-muted";
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label="메뉴"
+        className="grid size-11 place-items-center rounded-full border border-line text-lg text-ink transition hover:border-accent aria-expanded:border-accent aria-expanded:bg-accent-soft aria-expanded:text-accent"
+      >
+        <span aria-hidden>{open ? "✕" : "☰"}</span>
+      </button>
+      {/* 열려 있는 동안 투명 뒷판: 바깥을 처음 누르면 메뉴만 닫히고 아래 카드는 눌리지 않는다 */}
+      {open && <div aria-hidden className="fixed inset-0 z-20" onClick={() => setOpen(false)} />}
+      <nav
+        id={panelId}
+        aria-label="사이트 메뉴"
+        hidden={!open}
+        className="animate-rise absolute right-0 top-full z-30 mt-2 max-h-[80dvh] w-64 overflow-y-auto rounded-2xl border border-line bg-bg p-2 shadow-xl"
+      >
+        <p className={label}>둘러보기</p>
+        <Link href="/" className={item}>
+          홈
+        </Link>
+        <Link href="/" onClick={homeView("cards")} className={item}>
+          질문 카드
+        </Link>
+        <Link href="/" onClick={homeView("list")} className={item}>
+          질문 전체보기
+        </Link>
+        <Link href="/" onClick={homeView("people")} className={item}>
+          철학자
+        </Link>
+        <p className={label}>카테고리</p>
+        {topics.map((t) => (
+          <Link key={t.id} href={`/topics/${t.id}/`} className={item}>
+            {t.name}
+          </Link>
+        ))}
+        <p className={label}>테스트</p>
+        <Link href="/test/" className={`${item} font-semibold text-accent`}>
+          나와 닮은 철학자 찾기
+        </Link>
+        <p className={label}>기타</p>
+        <Link href="/about/" className={item}>
+          소개·번역 원칙
+        </Link>
+        <Link href="/privacy/" className={item}>
+          개인정보처리방침
+        </Link>
+      </nav>
+    </div>
+  );
+}
