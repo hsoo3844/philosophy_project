@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { getContent, publishedCards } from "@/lib/content/data";
+import { getContent, philosopherById, publishedCards } from "@/lib/content/data";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export default function Home() {
   const content = getContent();
   const cards = publishedCards(content);
+  const people = philosopherById(content);
 
   return (
     <div className="space-y-12">
@@ -32,16 +33,28 @@ export default function Home() {
               {topic.name}
             </Link>
           </h2>
-          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
-            {topic.questions.map((q) => {
+          {/* 질문 하나 = 카드 한 장(3:4 직사각형). 열기 전에 누가 답하는지, 몇 갈래로 갈리는지 보인다. */}
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {topic.questions.map((q, i) => {
               const n = cards.filter((c) => c.question === q.id).length;
+              const who = q.axes.flatMap((a) => a.philosophers).map((pid) => people.get(pid)?.name);
               return (
                 <li key={q.id}>
-                  <Link href={`/q/${q.id}/`} className="flex items-baseline justify-between gap-4 px-5 py-4 hover:bg-accent-soft">
-                    <span className="leading-snug">{q.title}</span>
-                    <span className="shrink-0 text-xs text-muted tabular-nums">
-                      {n > 0 ? `카드 ${n}장` : "준비 중"}
-                    </span>
+                  <Link
+                    href={`/q/${q.id}/`}
+                    className="flex aspect-[3/4] flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+                  >
+                    <div>
+                      <span className="text-xs font-semibold text-accent">질문 {i + 1}</span>
+                      <p className="mt-2 line-clamp-4 font-semibold leading-snug [text-wrap:pretty]">{q.title}</p>
+                      <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-muted sm:text-sm">{q.divide}</p>
+                    </div>
+                    <div className="text-xs leading-relaxed text-muted">
+                      <p className="line-clamp-2">{who.join(" · ")}</p>
+                      <p className="mt-1 tabular-nums">
+                        관점 {q.axes.length}갈래 · {n > 0 ? `카드 ${n}장` : "준비 중"}
+                      </p>
+                    </div>
                   </Link>
                 </li>
               );
