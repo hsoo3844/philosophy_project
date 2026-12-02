@@ -39,7 +39,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
   const answers = useMemo(() => decodeAnswers(test, answersParam(hash)), [test, hash]);
   const nickname = nicknameParam(hash);
   const result = useMemo(() => (answers ? scoreTest(test, schools, answers) : null), [answers, test, schools]);
-  const ranking = useMemo(() => (result ? rankPeople(result, schools, philosophers) : null), [result, schools, philosophers]);
+  const ranking = useMemo(() => (result ? rankPeople(result, test, schools, philosophers) : null), [result, test, schools, philosophers]);
   const [copied, setCopied] = useState(false);
   const topId = ranking?.[0].id;
 

@@ -60,6 +60,15 @@ export function validateContent(c: Content): ValidationResult {
     }
   }
 
+  // 성향이 똑같은 철학자가 있으면, 동점 규칙 때문에 뒷사람은 결과로 영영 안 나온다.
+  const seen = new Map<string, string>();
+  for (const p of c.philosophers) {
+    const key = JSON.stringify(Object.entries(p.profile).filter(([, v]) => v > 0).sort());
+    const other = seen.get(key);
+    if (other) errors.push(`철학자 ${p.id}: 성향이 ${other}와 똑같음(결과로 나올 수 없음)`);
+    else seen.set(key, p.id);
+  }
+
   // 관점 축의 철학자
   for (const q of questions) {
     for (const axis of q.axes) {

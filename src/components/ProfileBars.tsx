@@ -6,7 +6,7 @@ type Props = {
   profile: Record<string, number>;
   label: string;
   /** 함께 견줄 값(%, 예: 내 테스트 비율). 있으면 막대 두 줄로 나란히 그린다. */
-  compare?: { label: string; percents: Record<string, number> };
+  compare?: { label: string; percents: Record<string, number>; baseline?: Record<string, number> };
 };
 
 /**
@@ -29,6 +29,11 @@ export function ProfileBars({ schools, profile, label, compare }: Props) {
           <span className="flex items-center gap-1">
             <span className="inline-block h-2 w-3 rounded-sm bg-muted" /> {label}
           </span>
+          {compare.baseline && (
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-3 w-0.5 bg-ink" /> 평균적인 답
+            </span>
+          )}
         </p>
       )}
       <ul className="mt-2 space-y-2.5">
@@ -41,15 +46,23 @@ export function ProfileBars({ schools, profile, label, compare }: Props) {
               </span>
             </div>
             {compare && (
-              <div className="mt-1 h-1.5 rounded-full bg-line" aria-hidden>
+              <div className="relative mt-1 h-1.5 rounded-full bg-line" aria-hidden>
                 <div className="h-1.5 rounded-full bg-accent" style={{ width: `${mine}%` }} />
+                {compare.baseline && (
+                  <div
+                    className="absolute -top-0.5 h-2.5 w-0.5 bg-ink"
+                    style={{ left: `${compare.baseline[s.id] ?? 0}%` }}
+                  />
+                )}
               </div>
             )}
             <div className="mt-1 h-1.5 rounded-full bg-line" aria-hidden>
               <div className="h-1.5 rounded-full bg-muted" style={{ width: `${theirs}%` }} />
             </div>
             <span className="sr-only">
-              {compare ? `${compare.label} ${mine}%, ${label} ${theirs}%` : `${label} ${theirs}%`}
+              {compare
+                ? `${compare.label} ${mine}%${compare.baseline ? `(평균적인 답 ${compare.baseline[s.id] ?? 0}%)` : ""}, ${label} ${theirs}%`
+                : `${label} ${theirs}%`}
             </span>
           </li>
         ))}
