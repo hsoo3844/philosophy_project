@@ -11,7 +11,7 @@ type Props = { params: Promise<{ topic: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getContent().topics.map((t) => ({ topic: t.id }));
+  return visibleTopics(getContent()).map((t) => ({ topic: t.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

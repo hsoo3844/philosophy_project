@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { hasPortrait, Silhouette } from "../src/components/avatar/Avatar";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
+import { visibleTopics } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
 import { questionPeopleIds } from "../src/lib/seo/meta";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
@@ -32,7 +33,8 @@ const card = (id: string, inner: string) =>
 const brand = `<div style="position:absolute;left:80px;bottom:44px;font-size:28px;color:#6B6A72"><b style="color:#3446B8">${SITE_NAME}</b> · ${SITE_TAGLINE}</div>`;
 
 const people = new Map(c.philosophers.map((p) => [p.id, p]));
-const questions = c.topics.flatMap((t) => t.questions.map((q) => ({ topic: t, q })));
+// 질문 이미지는 배포 기준 공개 질문(공개 카드가 있는 질문)만 그린다. 초안뿐인 질문의 이미지가 public/에 있으면 배포 빌드 out/에 복사되기 때문.
+const questions = visibleTopics(c, false).flatMap((t) => t.questions.map((q) => ({ topic: t, q })));
 
 /** 질문 카드: 위에 대주제·질문, 아래에 갈래마다 이름 + 얼굴 + 이름들, 갈래 사이에 'vs'. */
 function questionCard(topicName: string, q: (typeof questions)[number]["q"]) {

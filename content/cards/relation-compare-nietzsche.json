@@ -1,0 +1,29 @@
+{
+  "id": "relation-compare-nietzsche",
+  "question": "relation-compare",
+  "axis": "ressentiment",
+  "philosopher": "nietzsche",
+  "copyright": "expired",
+  "axisReason": "자기를 긍정하지 못하고 늘 바깥의 남에게 '아니'라고 말하는 시선이 원한이라고 보기 때문에, 비교는 원한이 된다는 쪽에 선다.",
+  "hook": "바깥만 보는 시선은 원한이 된다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "원한",
+    "시기",
+    "자기 긍정"
+  ],
+  "background": "니체는 『도덕의 계보』를 1887년 여름 스위스 실스마리아에서 몇 주 만에 썼다. 선과 악이라는 도덕의 말들이 어떤 마음에서 생겨났는지 캐묻는 책이다. 원한(르상티망)이라는 말은 이 책으로 널리 알려졌다.",
+  "explanation": "니체는 두 가지 가치 매기기를 구분했다. 하나는 스스로에게 '그렇다'고 말하는 데서 자라나고, 다른 하나는 처음부터 바깥의 '남'에게 '아니'라고 말하는 데서 시작한다. 뒤의 것은 자기를 세우려면 늘 맞서 볼 상대가 필요하다. 행동하지 못하고 상상 속에서 앙갚음하는 이 마음이 원한이다. 자기에게 돌아가는 대신 바깥을 향하는 시선이 원한의 본질이라고 그는 말했다. 남과 견주며 깎아내리는 마음은 결국 내가 나를 긍정하지 못한다는 표시다. 비교를 멈추는 길은 남을 덜 보는 것보다 나에게 '그렇다'고 말할 거리를 만드는 것이다.",
+  "limits": "니체는 이 개념으로 '노예 도덕'과 기독교 도덕의 기원을 공격했고, 그 서술에는 특정 민족을 뭉뚱그린 대목도 있다. 개인의 시기심에 대한 조언으로 쓰는 것은 그 맥락을 떼어 낸 것이다.",
+  "source": {
+    "book": "도덕의 계보(1887)",
+    "location": "1논문 10절"
+  },
+  "excerpt": {
+    "ko": "자기에게 돌아가는 대신 바깥을 향하는 이 시선이 바로 원한에 속한 것이다.",
+    "original": "diese notwendige Richtung nach außen statt zurück auf sich selber – gehört eben zum Ressentiment",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { visibleQuestionIds } from "../src/lib/content/data";
 import { loadContent, visibleCards } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
 import { validateContent } from "../src/lib/content/validate";
@@ -60,8 +61,12 @@ try {
     if (!existsSync(`public/og/${p.id}.jpg`)) errors.push(`철학자 ${p.id}: 링크 미리보기 이미지 없음(npm run og)`);
   }
   // 질문 페이지 링크 미리보기(public/og/q/). 질문을 새로 넣으면 npm run og로 함께 그린다.
+  // 배포 기준 공개 질문(공개 카드가 있는 질문)만 그린다. 초안뿐인 질문의 이미지가 남아 있으면 배포 빌드에 새어 나가므로 오류.
+  const visibleQ = visibleQuestionIds(content, false);
   for (const q of content.topics.flatMap((t) => t.questions)) {
-    if (!existsSync(`public/og/q/${q.id}.jpg`)) errors.push(`질문 ${q.id}: 링크 미리보기 이미지 없음(npm run og)`);
+    const has = existsSync(`public/og/q/${q.id}.jpg`);
+    if (visibleQ.has(q.id) && !has) errors.push(`질문 ${q.id}: 링크 미리보기 이미지 없음(npm run og)`);
+    if (!visibleQ.has(q.id) && has) errors.push(`질문 ${q.id}: 공개 카드가 없는데 링크 미리보기 이미지가 있음(public/og/q/${q.id}.jpg 삭제)`);
   }
   checkMarketing(content, errors, warnings);
   if (errors.length) {

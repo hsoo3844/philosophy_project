@@ -5,16 +5,17 @@ import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { TrackQuestionView } from "@/components/TrackView";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
 import { JsonLd } from "@/components/JsonLd";
-import { findQuestion, getContent, philosopherById, publishedCards, visibleTopics } from "@/lib/content/data";
+import { findQuestion, getContent, philosopherById, publishedCards, visibleQuestionIds, visibleTopics } from "@/lib/content/data";
 import { questionLd } from "@/lib/seo/jsonld";
-import { pageMeta, questionDescription } from "@/lib/seo/meta";
+import { DEFAULT_OG, pageMeta, questionDescription } from "@/lib/seo/meta";
 
 type Props = { params: Promise<{ question: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getContent().topics.flatMap((t) => t.questions.map((q) => ({ question: q.id })));
+  // 공개 카드가 없는 질문은 배포 빌드에서 페이지를 만들지 않는다(초안 미리보기에서는 만든다).
+  return visibleTopics(getContent()).flatMap((t) => t.questions.map((q) => ({ question: q.id })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -23,12 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = findQuestion(content, question);
   if (!found) return {};
   const q = found.question;
-  // 링크 미리보기 이미지: public/og/q/<id>.jpg (npm run og)
+  // 링크 미리보기 이미지: public/og/q/<id>.jpg (npm run og). 배포 기준 공개 질문만 그리므로, 초안뿐인 질문(초안 미리보기)은 기본 이미지.
+  const og = visibleQuestionIds(content, false).has(q.id) ? { image: `/og/q/${q.id}.jpg` } : { image: DEFAULT_OG.image };
   return pageMeta({
     title: q.title,
     description: questionDescription(content, q),
     path: `/q/${q.id}/`,
-    image: `/og/q/${q.id}.jpg`,
+    ...og,
     imageAlt: `${q.title} — ${q.axes.map((a) => a.name).join(" / ")}`,
   });
 }

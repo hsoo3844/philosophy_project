@@ -1,0 +1,29 @@
+{
+  "id": "relation-compare-rousseau",
+  "question": "relation-compare",
+  "axis": "society-made",
+  "philosopher": "rousseau",
+  "copyright": "expired",
+  "axisReason": "남보다 나를 더 높이 치려는 마음은 본성이 아니라 사회 속에서 생긴 감정이라고 보기 때문에, 비교는 사회가 만든 병이라는 쪽에 선다.",
+  "hook": "비교하는 마음은 사회가 만들었다",
+  "quoteType": "interpretation",
+  "tags": [
+    "자존심",
+    "비교",
+    "사회"
+  ],
+  "background": "루소는 디종 아카데미의 현상 공모 '사람들 사이 불평등의 기원은 무엇인가'에 이 글을 냈지만 상을 받지 못했다. 본문에 다 넣지 못한 생각은 길고 많은 주석에 담았고, 이 구절도 그 주석에 있다.",
+  "explanation": "루소는 두 가지 자기 사랑을 구분했다. '자기애'는 모든 동물이 자기를 지키려는 자연스러운 감정이고, 이성과 연민이 더해지면 사람다움과 덕이 된다. 반면 '자존심'은 남과 견주어서만 생기는 상대적이고 인위적인 감정이다. 이 감정은 저마다 자기를 누구보다 높이 치게 하고, 사람들이 서로에게 저지르는 온갖 악을 낳는다. 그는 자연 상태의 사람에게는 이것이 없었다고 봤다. 남과 견주는 마음은 타고난 성격이 아니라 모여 살며 서로를 바라보기 시작하면서 생긴 병이다. 그러니 내 탓만 할 일이 아니라, 무엇이 끝없이 견주게 만드는지 볼 일이다.",
+  "limits": "루소는 비교하는 마음을 없앨 방법보다 그 기원을 설명하는 데 집중했다. 또 '자연 상태'는 역사적 사실이 아니라 생각 실험이라고 그 자신도 밝혔다.",
+  "source": {
+    "book": "인간 불평등 기원론(1755)",
+    "location": "주석 15"
+  },
+  "excerpt": {
+    "ko": "자존심은 사회 속에서 생겨난 상대적이고 인위적인 감정일 뿐이며, 저마다 자기를 누구보다 높이 치게 한다.",
+    "original": "L'amour-propre n'est qu'un sentiment relatif, factice et né dans la société, qui porte chaque individu à faire plus cas de soi que de tout autre",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

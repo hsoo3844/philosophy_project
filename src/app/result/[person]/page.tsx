@@ -50,12 +50,12 @@ export default async function ResultPage({ params }: Props) {
   const p = content.philosophers.find((x) => x.id === person);
   const legacyId = p ? null : (content.schools.find((s) => s.id === person)?.id ?? removedIds.find((x) => x === person));
   if (!p && !legacyId) notFound();
-  const published = new Set(publishedCards(content).map((c) => c.id));
-  const cards = content.cards.map((c) => ({
+  // 공개 카드만 넘긴다(배포 빌드에 초안 카드 id·초안뿐인 질문 id가 실리지 않게). 없는 카드는 받는 쪽에서 '카드 보기' 링크를 생략한다.
+  const cards = publishedCards(content).map((c) => ({
     id: c.id,
     philosopher: c.philosopher,
     question: c.question,
-    hook: published.has(c.id) ? c.hook : null,
+    hook: c.hook,
   }));
 
   // 답이 없는 링크(공유 미리보기, 자바스크립트 꺼짐)에서 보이는 화면.
