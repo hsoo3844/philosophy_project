@@ -1,0 +1,82 @@
+{
+  "area": "work",
+  "questions": [
+    {
+      "id": "w1",
+      "prompt": "친구들은 하나둘 취업했는데 나만 아직이다. 이럴 때 나는?",
+      "relatedQuestion": "work-late",
+      "options": [
+        { "id": "w1a", "text": "비교는 접어 두고, 오늘 할 수 있는 준비에만 집중한다", "scores": { "stoic": 2 }, "echo": "work-late-seneca", "reason": "남의 속도(바꿀 수 없는 것) 대신 오늘 내 몫에 집중 — 스토아의 '내 것과 아닌 것 나누기'" },
+        { "id": "w1b", "text": "늦게 풀리는 사람도 있다고 생각하며 조급해하지 않는다", "scores": { "taoist": 2 }, "echo": "work-late-laozi", "reason": "때가 되면 이루어진다고 보고 억지로 서두르지 않음 — 도가(큰 그릇은 늦게 이루어진다)" },
+        { "id": "w1c", "text": "취업만 길은 아니니, 지금 쓸모 있는 일을 찾아 해 본다", "scores": { "community": 1, "stoic": 1 }, "echo": "work-late-jeong-yakyong", "reason": "막힌 길 대신 남에게 쓸모 있는 일로 방향을 돌림(공동체) + 주어진 조건에서 할 일을 함(스토아) — 정약용의 유배기 저술" },
+        { "id": "w1d", "text": "조급한 마음이 올라오면, 그걸 알아차리고 잠시 숨을 고른다", "scores": { "buddhist": 2 }, "echo": null, "reason": "불안을 붙잡지 않고 알아차림으로 거리를 둠 — 불교" }
+      ]
+    },
+    {
+      "id": "w2",
+      "prompt": "복권에 당첨돼서 더는 일하지 않아도 된다. 그러면 나는?",
+      "relatedQuestion": "work-meaning",
+      "options": [
+        { "id": "w2a", "text": "그래도 내가 잘하고 보람 느끼는 일을 찾아서 할 것 같다", "scores": { "community": 1, "existential": 1 }, "echo": "work-meaning-marx", "reason": "일을 생계가 아니라 자기실현·사회적 활동으로 봄 — 마르크스(공동체) + 스스로 의미를 만듦(실존)" },
+        { "id": "w2b", "text": "좋아하는 사람들과 맛있는 거 먹으며 소박하게 지낼 것 같다", "scores": { "epicurean": 2 }, "echo": "work-meaning-epicurus", "reason": "친구와 소박한 즐거움을 행복의 중심에 둠 — 에피쿠로스" },
+        { "id": "w2c", "text": "계획 없이 그날 끌리는 대로 놀고 쉬며 지낼 것 같다", "scores": { "taoist": 2 }, "echo": "work-meaning-zhuangzi", "reason": "쓸모·계획에서 벗어나 노닒 — 장자(쓸모없음의 쓸모)" },
+        { "id": "w2d", "text": "처음엔 좋다가 금방 지루하고 허전해질 것 같다", "scores": { "pessimist": 2 }, "echo": "work-rest-schopenhauer", "reason": "결핍이 채워지면 곧 권태가 온다 — 쇼펜하우어의 고통·권태 시계추" }
+      ]
+    },
+    {
+      "id": "w3",
+      "prompt": "부모님은 안정적인 회사를 바라시는데, 나는 하고 싶은 일이 따로 있다. 이럴 때 나는?",
+      "relatedQuestion": "work-success",
+      "options": [
+        { "id": "w3a", "text": "죄송하지만 결국 내 인생이니, 내가 원하는 쪽을 고른다", "scores": { "existential": 2 }, "echo": "work-success-nietzsche", "reason": "남이 정한 성공 대신 내가 고르고 책임짐 — 실존(너 자신이 되어라)" },
+        { "id": "w3b", "text": "그 일을 왜 하고 싶은지, 남의 말 말고 내 이유를 끝까지 따져 본다", "scores": { "existential": 1, "stoic": 1 }, "echo": "work-success-socrates", "reason": "선택의 이유를 스스로 캐물음 — 소크라테스(캐묻는 삶). 내 원칙 확인(스토아) + 스스로 찾은 답(실존)" },
+        { "id": "w3c", "text": "내 능력이 남에게도 가장 도움이 될 수 있는 쪽을 고른다", "scores": { "community": 2 }, "echo": "work-success-jeong-yakyong", "reason": "성공의 기준을 사회적 쓸모에 둠 — 정약용(공부의 절반은 남을 위한 것)" },
+        { "id": "w3d", "text": "어느 쪽이든 크게 집착하지 않고, 해 보면서 맞는 길로 흘러가게 둔다", "scores": { "taoist": 1, "buddhist": 1 }, "echo": null, "reason": "정답에 매달리지 않고 흐름을 따름(도가) + 집착 내려놓기(불교)" }
+      ]
+    },
+    {
+      "id": "w4",
+      "prompt": "주말 내내 아무것도 안 하고 쉬었다. 일요일 저녁, 드는 생각은?",
+      "relatedQuestion": "work-rest",
+      "options": [
+        { "id": "w4a", "text": "잘 쉬었다. 이렇게 푹 쉬는 것도 주말을 잘 보낸 거다", "scores": { "epicurean": 2 }, "echo": "work-rest-montaigne", "reason": "쉼 자체를 즐거움으로 온전히 누림 — 몽테뉴(춤출 때는 춤만 춘다)" },
+        { "id": "w4b", "text": "주말을 그냥 흘려보낸 것 같아서 아깝다", "scores": { "stoic": 2 }, "echo": "work-rest-seneca", "reason": "시간을 내 것으로 지키지 못했다는 아쉬움 — 세네카(삶이 짧은 게 아니라 낭비할 뿐)" },
+        { "id": "w4c", "text": "막상 실컷 쉬었는데도 개운하기보다 허전하다", "scores": { "pessimist": 2 }, "echo": "work-rest-schopenhauer", "reason": "쉼이 곧 권태로 바뀜 — 쇼펜하우어" },
+        { "id": "w4d", "text": "이런 시간을 누리려고 일하는 거다. 쉴 시간이 더 늘어야 한다", "scores": { "community": 1, "epicurean": 1 }, "echo": "work-rest-marx", "reason": "자유 시간이 노동의 목적이며 사회가 늘려야 할 조건 — 마르크스(공동체) + 쉼의 즐거움(에피쿠로스)" }
+      ]
+    },
+    {
+      "id": "w5",
+      "prompt": "연봉은 높지만 야근이 잦은 회사와, 연봉은 낮아도 저녁이 있는 회사에 둘 다 붙었다. 나는?",
+      "relatedQuestion": "work-money",
+      "options": [
+        { "id": "w5a", "text": "나한테 얼마면 충분한지 먼저 정하고, 그 기준으로 고른다", "scores": { "community": 1, "stoic": 1 }, "echo": "work-money-aristotle", "reason": "부는 목적이 아니라 좋은 삶의 수단이라 적정선을 정함 — 아리스토텔레스(공동체) + 절제(스토아)" },
+        { "id": "w5b", "text": "덜 벌어도 저녁이 있는 삶이 낫다. 여유 있는 곳으로 간다", "scores": { "epicurean": 2 }, "echo": "work-money-epicurus", "reason": "필요 이상의 부보다 평온한 일상 — 에피쿠로스(한계 없는 부는 큰 가난)" },
+        { "id": "w5c", "text": "돈은 벌수록 더 갖고 싶어질 테니, 연봉에 큰 기대를 걸지 않는다", "scores": { "pessimist": 1, "buddhist": 1 }, "echo": "work-money-schopenhauer", "reason": "욕망은 채울수록 커짐 — 쇼펜하우어(바닷물)(염세) + 욕심 내려놓기(불교)" },
+        { "id": "w5d", "text": "조건보다는 그곳에서 내가 어떤 사람이 될지를 보고 고른다", "scores": { "existential": 2 }, "echo": "work-success-nietzsche", "reason": "선택의 기준을 '내가 되어 갈 나'에 둠 — 실존" }
+      ]
+    },
+    {
+      "id": "w6",
+      "prompt": "회사 일이 너무 힘들어서 그만두고 싶은 마음이 매일 든다. 이럴 때 나는?",
+      "relatedQuestion": "work-quit",
+      "options": [
+        { "id": "w6a", "text": "힘들어도 내가 맡은 일이니, 오늘 몫은 묵묵히 해낸다", "scores": { "stoic": 2 }, "echo": "work-quit-marcus-aurelius", "reason": "자기 몫의 의무를 다함 — 마르쿠스 아우렐리우스(나는 사람의 일을 하러 일어난다)" },
+        { "id": "w6b", "text": "내 탓인지 회사 구조 탓인지 따져 보고, 안 바뀌면 나온다", "scores": { "community": 2 }, "echo": "work-quit-marx", "reason": "괴로움의 원인을 개인보다 일의 조건·구조에서 찾음 — 마르크스" },
+        { "id": "w6c", "text": "그냥 꾹 참고만 있는 건 아닌지, 지금 내 상태부터 들여다본다", "scores": { "buddhist": 2 }, "echo": "work-quit-simone-weil", "reason": "생각을 멈춘 채 버티지 않고 내 마음을 주의 깊게 봄 — 시몬 베유(불교 계열로 분류)" },
+        { "id": "w6d", "text": "어딜 가도 힘든 건 비슷할 테니, 큰 기대 없이 그냥 다닌다", "scores": { "pessimist": 2 }, "echo": null, "reason": "삶의 고통은 어디에나 있다고 보고 기대를 낮춤 — 염세" }
+      ]
+    },
+    {
+      "id": "w7",
+      "prompt": "SNS에서 또래의 승진·창업 소식을 봤다. 그때 나는?",
+      "relatedQuestion": "work-success",
+      "options": [
+        { "id": "w7a", "text": "잠깐 부럽지만, 어제의 나보다 나아졌는지만 보기로 한다", "scores": { "taoist": 2 }, "echo": "relation-compare-laozi", "reason": "남을 이기기보다 자기를 이기는 데 둠 — 노자(자기를 이기는 사람이 강하다)" },
+        { "id": "w7b", "text": "부럽다는 마음이 드는 걸 느끼지만, 붙잡지 않고 흘려보낸다", "scores": { "buddhist": 2 }, "echo": null, "reason": "감정을 알아차리되 집착하지 않음 — 불교" },
+        { "id": "w7c", "text": "부러움이 남 탓으로 번지기 전에, 내가 진짜 원하는 걸 다시 본다", "scores": { "existential": 2 }, "echo": "relation-compare-nietzsche", "reason": "바깥만 보는 시선이 원한이 되기 전에 자기 가치로 돌아옴 — 니체" },
+        { "id": "w7d", "text": "이렇게 서로 비교하게 만드는 분위기 자체가 좀 이상하다고 생각한다", "scores": { "community": 1, "taoist": 1 }, "echo": "relation-compare-rousseau", "reason": "비교심은 사회가 만든 것이라 봄 — 루소(공동체 45·도가 25 성향)" }
+      ]
+    }
+  ]
+}
