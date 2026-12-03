@@ -13,6 +13,7 @@ import {
   getContent,
   publishedCards,
   publishedThinker,
+  visibleTopics,
 } from "@/lib/content/data";
 
 type Props = { params: Promise<{ id: string }> };
@@ -56,7 +57,8 @@ export default async function PhilosopherPage({ params }: Props) {
   const cards = publishedCards(content);
   const thinker = publishedThinker(content, p.id);
 
-  const appearances = content.topics.flatMap((topic) =>
+  // 공개 카드가 없는 질문(배포 빌드)은 철학자 페이지에도 나오지 않는다.
+  const appearances = visibleTopics(content).flatMap((topic) =>
     topic.questions.flatMap((q) =>
       q.axes
         .filter((a) => a.philosophers.includes(p.id))

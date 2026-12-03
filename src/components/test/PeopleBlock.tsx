@@ -11,7 +11,7 @@ import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { tiedWithTop, contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch, closeness } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 
-/** 결과 화면에 필요한 카드 정보. 검수 전 카드는 hook이 null이라 링크하지 않는다. */
+/** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
 export type ResultCardRef = { id: string; philosopher: string; question: string; hook: string | null };
 
 type Props = {

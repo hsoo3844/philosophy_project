@@ -34,6 +34,11 @@ export function visibleTopics(content: Content, drafts = showDrafts()) {
     .filter((t) => t.questions.length > 0);
 }
 
+/** 공개 질문 id(배포 빌드 = 공개 카드가 있는 질문). 페이지 생성·철학자 페이지·OG 이미지가 모두 이 기준을 쓴다. */
+export function visibleQuestionIds(content: Content, drafts = showDrafts()): Set<string> {
+  return new Set(visibleTopics(content, drafts).flatMap((t) => t.questions.map((q) => q.id)));
+}
+
 export function findQuestion(content: Content, questionId: string) {
   for (const topic of content.topics) {
     const question = topic.questions.find((q) => q.id === questionId);

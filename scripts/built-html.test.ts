@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../src/lib/content/load";
 import { SITE_URL } from "../src/lib/site";
@@ -102,5 +102,29 @@ describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
     for (const q of visibleQuestions) {
       expect(xml).toMatch(new RegExp(`<loc>${SITE_URL}/q/${q.id}/</loc>\\s*<lastmod>`));
     }
+  });
+});
+
+/** out/ 아래 모든 파일 경로(out/ 기준). */
+function walk(dir: string, base = ""): string[] {
+  return readdirSync(`${dir}/${base}`, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(dir, `${base}${e.name}/`) : [`${base}${e.name}`],
+  );
+}
+
+describe.skipIf(!hasOut)("공개 카드가 없는 질문은 배포 빌드 어디에도 없다", () => {
+  const hidden = c.topics.flatMap((t) => t.questions).filter((q) => !visibleQuestions.includes(q));
+  it.skipIf(hidden.length === 0)("페이지·데이터·사이트맵·이미지에 id·제목이 없음", () => {
+    const leaks: string[] = [];
+    for (const f of walk(OUT)) {
+      for (const q of hidden) if (f.includes(q.id)) leaks.push(`${f} (경로에 ${q.id})`);
+      if (!/\.(html|txt|json|xml|js|rsc)$/.test(f)) continue;
+      const text = readFileSync(`${OUT}/${f}`, "utf8");
+      for (const q of hidden) {
+        if (text.includes(q.id)) leaks.push(`${f} (${q.id})`);
+        else if (text.includes(q.title)) leaks.push(`${f} (제목 '${q.title}')`);
+      }
+    }
+    expect(leaks, `초안뿐인 질문이 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
   });
 });
