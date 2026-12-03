@@ -172,6 +172,15 @@ export function validateContent(c: Content): ValidationResult {
     });
   }
 
+  // 홈 질문 순서(2026-12-03): priority가 있으면 근거 한 줄도, 같은 priority는 경고
+  for (const q of questions) {
+    if (q.priority !== undefined && !q.priorityReason) errors.push(`쟁점 ${q.id}: priority가 있으면 priorityReason(근거 한 줄)도 있어야 함`);
+  }
+  for (const d of duplicates(questions.flatMap((q) => (q.priority === undefined ? [] : [String(q.priority)]))))
+    warnings.push(`질문 순서 priority ${d}가 둘 이상(원래 순서로 정렬됨)`);
+  const noPriority = questions.filter((q) => q.priority === undefined).map((q) => q.id);
+  if (noPriority.length) warnings.push(`priority 없는 질문 ${noPriority.length}개(홈 맨 뒤): ${noPriority.join(", ")}`);
+
   // 성장 콘텐츠(2026-12-03): 철학자가 명단에 있는지, 철학자당 파일 하나, id 중복, 글자 수, 이어지는 카드가 있는지
   const tooLong = (where: string, pairs: [string, string | undefined, number][]) => {
     for (const [field, value, max] of pairs) {
