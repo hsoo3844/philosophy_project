@@ -10,6 +10,9 @@ async function openModal(page: Page) {
   await page.evaluate(() => ((window as unknown as { __marker: number }).__marker = 1));
   await track(page).locator('li[data-active="true"] a').first().click();
   await expect(dialog(page)).toBeVisible();
+  // 팝업 내용은 열 때 /data/q/<id>.json을 받아 그린다(지연 로딩): 카드가 뜰 때까지 기다린다
+  await expect(dialog(page).locator("article").first()).toBeVisible();
+  await expect(dialog(page).getByRole("status", { name: "불러오는 중" })).toHaveCount(0);
   return dialog(page);
 }
 const sameDocument = (page: Page) =>
@@ -26,7 +29,22 @@ test.describe("질문 팝업", () => {
     const question = content.topics.flatMap((t) => t.questions).find((q) => q.id === id)!;
     await expect(dlg.getByRole("heading", { level: 2, name: question.title })).toBeVisible();
     await expect(dlg.getByRole("region", { name: "어디서 갈리나" })).toBeVisible();
-    expect(await dlg.locator("article").count()).toBeGreaterThan(0);
+    await expect(dlg.locator("article").first()).toBeVisible();
+  });
+
+  test("내용을 못 받으면 안내와 '다시 시도', 다시 시도하면 뜬다", async ({ page, errors }) => {
+    let fail = true;
+    await page.route("**/data/q/*.json", (route) => (fail ? route.fulfill({ status: 500, body: "" }) : route.continue()));
+    await gotoHome(page);
+    await track(page).locator('li[data-active="true"] a').first().click();
+    const dlg = dialog(page);
+    await expect(dlg.getByRole("alert")).toContainText("내용을 불러오지 못했어요");
+    fail = false;
+    await dlg.getByRole("button", { name: "다시 시도" }).click();
+    await expect(dlg.locator("article").first()).toBeVisible();
+    // 일부러 만든 500 응답 로그는 뺀다
+    const rest = errors.filter((e) => !/Failed to load resource.*500/.test(e));
+    errors.splice(0, errors.length, ...rest);
   });
 
   test("'왜?'는 한 번에 하나만 펼침", async ({ page }) => {
@@ -94,7 +112,7 @@ test.describe("질문 페이지", () => {
     const card = approved[0];
     await page.goto(`/q/${card.question}/`);
     await expect(page.getByRole("heading", { level: 1 })).not.toBeEmpty();
-    expect(await page.locator("article").count()).toBeGreaterThan(0);
+    await expect(page.locator("article").first()).toBeVisible();
   });
 
   test("#카드id 딥링크로 열면 그 카드가 펼쳐져 있고, 공감 버튼이 동작", async ({ page }) => {

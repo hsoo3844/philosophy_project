@@ -134,9 +134,10 @@ test.describe("홈 카테고리·보기 방식", () => {
     await expect(viewButton(page, "카드")).toHaveAttribute("aria-pressed", "true");
     const region = page.getByRole("region", { name: "질문 카드" });
     const items = region.locator("section ul > li > a");
-    expect(await items.count()).toBeGreaterThan(3);
+    await expect(items.nth(3)).toBeVisible();
     await items.first().click();
     await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page).locator("article").first()).toBeVisible();
     await dialog(page).getByRole("button", { name: /닫기/ }).click();
     await expect(dialog(page)).toHaveCount(0);
     await listToggle(page).click();

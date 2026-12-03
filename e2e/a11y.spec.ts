@@ -31,7 +31,7 @@ const core: Screen[] = [
     open: async (page) => {
       await gotoHome(page);
       await track(page).locator('li[data-active="true"] a').first().click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.getByRole("dialog").locator("article").first()).toBeVisible();
       await page.getByRole("dialog").getByRole("button", { name: /이 문장은 누구의 말인가/ }).first().click();
     },
     scope: "dialog[open]",
