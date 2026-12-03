@@ -21,6 +21,7 @@
     "og": "tsx scripts/og.tsx",
     "carousel": "tsx scripts/carousel.tsx",
     "card-images": "tsx scripts/card-images.tsx",
+    "approve": "tsx scripts/approve.ts",
     "deploy:admin": "bash scripts/deploy-admin.sh",
     "deploy:drafts": "bash scripts/deploy-drafts.sh"
   },

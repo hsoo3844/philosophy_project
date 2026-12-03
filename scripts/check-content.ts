@@ -3,6 +3,7 @@ import portraits from "../content/portraits.json";
 import { portraitPath } from "../src/components/avatar/Avatar";
 import { loadCorrections, validateCorrections } from "../src/lib/content/corrections-data";
 import { visibleQuestionIds } from "../src/lib/content/data";
+import { pendingSchema, validatePending } from "./approve-lib";
 import { loadContent, visibleCards } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
 import { validateContent } from "../src/lib/content/validate";
@@ -78,6 +79,11 @@ try {
   }
   // 정정 기록(content/corrections.json): 대상이 콘텐츠에 있어야 한다.
   errors.push(...validateCorrections(content, loadCorrections()));
+  // 승인되면 함께 적용할 변경(npm run approve가 적용·삭제)
+  if (existsSync("content/pending-on-approve.json")) {
+    const pending = pendingSchema.parse(JSON.parse(readFileSync("content/pending-on-approve.json", "utf8")));
+    errors.push(...validatePending(content, pending));
+  }
   checkMarketing(content, errors, warnings);
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`);
