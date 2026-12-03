@@ -40,6 +40,9 @@ export function QuestionCardFace({
   /** 테스트를 마친 사람의 닮은 철학자(#me). 그 초상에 파란 테두리(어느 편에 섰는지 찾기 쉽게). */
   me?: string;
 }) {
+  // 갈래 3개 이상인 카드는 촘촘하게: 이 몇 장이 덱의 줄 높이(가장 긴 카드)를 정해 다른 카드 안에 빈칸이 생겼다(12/3).
+  // 갈래 칸 글자·초상을 조금 줄이고, 철학자 한 줄은 1줄 말줄임(전문은 팝업). '최대 2줄' 규칙 안.
+  const dense = axes.length >= 3;
   return (
     <>
       {/* 대주제 안 번호('질문 n')는 뺐다: 홈 순서가 고민 순(priority)이라 번호와 보이는 순서가 어긋난다(12/3). 위치는 아래 'n / N' */}
@@ -56,20 +59,26 @@ export function QuestionCardFace({
           style={{ gridTemplateColumns: `repeat(${axes.length}, minmax(0, 1fr))` }}
         >
           {axes.map((axis) => (
-            <span role="listitem" key={axis.name} className="flex flex-col items-center px-2 py-3 text-center">
-              <span className="text-sm font-semibold leading-snug [text-wrap:balance]">{axis.name}</span>
-              <span className="mt-2 flex -space-x-2" aria-hidden>
+            <span
+              role="listitem"
+              key={axis.name}
+              className={`flex flex-col items-center text-center ${dense ? "px-1 py-2.5" : "px-2 py-3"}`}
+            >
+              <span className={`font-semibold [text-wrap:balance] ${dense ? "text-[0.8125rem] leading-tight" : "text-sm leading-snug"}`}>
+                {axis.name}
+              </span>
+              <span className={`flex -space-x-2 ${dense ? "mt-1.5" : "mt-2"}`} aria-hidden>
                 {axis.people.map((p) => (
                   <span
                     key={p.id}
                     data-school={schoolOf?.[p.id]}
                     className={`rounded-full ring-2 ${p.id === me ? "ring-accent" : "ring-surface"}`}
                   >
-                    <Avatar id={p.id} name={p.name} size={30} />
+                    <Avatar id={p.id} name={p.name} size={dense ? 26 : 30} />
                   </span>
                 ))}
               </span>
-              <span className="mt-1.5 text-xs leading-snug text-muted">
+              <span className={`mt-1 leading-snug text-muted ${dense ? "text-[0.6875rem]" : "text-xs"}`}>
                 {axis.people.map((p) => p.name).join(" · ")}
                 {axis.people.some((p) => p.id === me) && <span className="sr-only"> (나와 닮은 철학자 포함)</span>}
               </span>
@@ -77,7 +86,8 @@ export function QuestionCardFace({
           ))}
         </span>
 
-        <span role="list" aria-label="철학자 한 줄" className="blur-side mt-3 space-y-1.5">
+        {/* mt-auto: 카드가 덱의 가장 긴 카드 높이로 늘어나면 남는 높이는 갈래와 이 줄 사이에 들어간다(위: 질문·갈래, 아래: 철학자 한 줄·하단) */}
+        <span role="list" aria-label="철학자 한 줄" className="blur-side mt-auto space-y-1.5 pt-3">
           {axes.map(
             (axis) =>
               axis.lead && (
@@ -85,7 +95,7 @@ export function QuestionCardFace({
                   <span className="mt-px shrink-0">
                     <QuoteTypeLabel type={axis.lead.quote} short />
                   </span>
-                  <span className="line-clamp-2 min-w-0">
+                  <span className={`min-w-0 ${dense ? "line-clamp-1" : "line-clamp-2"}`}>
                     <span className="text-muted">{axis.lead.by}</span> &ldquo;{axis.lead.hook}&rdquo;
                   </span>
                 </span>

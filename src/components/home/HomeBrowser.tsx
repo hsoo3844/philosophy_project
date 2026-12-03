@@ -430,21 +430,23 @@ export function HomeBrowser({
                   go(Number(li.dataset.index));
                 }
               }}
-              className={`animate-rise flex items-start snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+              className={`animate-rise flex items-stretch snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
             >
-              {/* 높이: 고정 최소 높이(480px) 없이 카드는 내용만큼(items-start), 줄 높이는 덱에서 가장 긴 카드라 넘겨도 아래가 출렁이지 않는다(디자인 리뷰 12/3) */}
+              {/* 높이: 고정 최소 높이 없이 줄 높이 = 덱에서 가장 긴 카드(넘겨도 아래가 출렁이지 않음, 디자인 리뷰 12/3).
+                  카드는 모두 줄 높이로 늘리고(items-stretch + h-full) 남는 높이는 카드 안, 하단 줄 위로 들어간다.
+                  예전(items-start)에는 짧은 카드 아래에 최대 약 150px 빈칸이 생겼다(메인 담당 12/3) */}
               {shown.map((item, i) => (
                 <li
                   key={item.id}
                   data-index={i}
                   data-active={i === active}
                   aria-current={i === active ? "true" : undefined}
-                  className="w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
+                  className="flex w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
                 >
                   <QuestionModal
                     questionId={item.id}
                     href={item.href}
-                    triggerClassName="flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                    triggerClassName="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
                     trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
                     tabIndex={i === active ? 0 : -1}
                     title={item.title}
