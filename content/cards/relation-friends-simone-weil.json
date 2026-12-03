@@ -1,0 +1,29 @@
+{
+  "id": "relation-friends-simone-weil",
+  "question": "relation-friends",
+  "axis": "keep-distance",
+  "philosopher": "simone-weil",
+  "copyright": "expired",
+  "axisReason": "완전한 우정은 하나가 되는 것이 아니라 둘이라는 거리를 존중하는 것이라고 보기 때문에, 거리를 두는 쪽에 선다.",
+  "hook": "우정은 거리를 두고 바라보는 기적",
+  "quoteType": "direct",
+  "tags": [
+    "우정",
+    "거리",
+    "존중"
+  ],
+  "background": "베유는 프랑스 최고 명문인 고등사범학교를 나와 철학 교사가 됐지만, 스물다섯에 휴직하고 1년 가까이 공장에서 일했다. 몸이 약했는데도 고통받는 사람과 같은 처지에 서려 했고, 서른넷에 런던 근교에서 세상을 떠났다.",
+  "explanation": "베유는 우정을 아주 엄격하게 정의했다. 상대가 내게 꼭 필요할수록 우리는 그를 붙잡고 내 뜻대로 하고 싶어진다. 그런데 그 순간 우정은 더럽혀진다. 완전한 우정에서 두 친구는 하나가 아니라 둘이라는 사실을 그대로 받아들이고, 서로 다른 존재라서 생기는 거리를 존중한다. 잘 보이고 싶은 마음도, 그 반대의 마음도 없다. 배가 고파도 열매에 손을 뻗지 않고 바라보기만 하듯, 꼭 필요한 사람을 내 것으로 만들지 않고 바라보는 것. 그래서 그는 우정을 '기적'이라고 불렀다. 친구가 몇 명이냐보다, 친구를 소유하려 하지 않느냐가 중요하다.",
+  "limits": "베유가 말한 거리는 쇼펜하우어처럼 다치지 않으려는 거리가 아니라 상대의 자유를 지키려는 존중이다. 또 그는 이런 우정을 신의 사랑을 비추는 것으로 봤는데, 이 요약은 그 종교적 맥락을 뺐다.",
+  "source": {
+    "book": "신을 기다리며(1950)",
+    "location": "「신에 대한 암묵적 사랑의 형태들」 중 '우정' (La Colombe판 203쪽)"
+  },
+  "excerpt": {
+    "ko": "우정은 양식처럼 꼭 필요한 존재를 다가가지 않고 거리를 두고 바라보기로 받아들이는 기적이다.",
+    "original": "L'amitié est le miracle par lequel un être humain accepte de regarder à distance et sans s'approcher l'être même qui lui est nécessaire comme une nourriture.",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

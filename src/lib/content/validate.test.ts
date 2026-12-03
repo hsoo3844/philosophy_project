@@ -32,6 +32,12 @@ describe("카드 검사", () => {
     expect(errors.some((e) => e.includes("id는"))).toBe(true);
   });
 
+  it("한 철학자의 카드가 5장을 넘으면 오류", () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({ ...sample, id: `${sample.id}-${i}` }));
+    const { errors } = validateContent({ ...content, cards: six });
+    expect(errors.some((e) => e.includes("카드 6장 (최대 5장)"))).toBe(true);
+  });
+
   it("한글 글자 수를 1자씩 센다", () => {
     // 띄어쓰기 포함: 내·␣·것·이·␣·아·닌·␣·일
     expect(charCount("내 것이 아닌 일")).toBe(9);
