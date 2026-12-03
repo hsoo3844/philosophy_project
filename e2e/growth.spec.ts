@@ -38,7 +38,13 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
     const items = content.practices.find((p) => p.thinker === withGrowth)!.items;
 
     const practice = page.getByRole("region", { name: new RegExp(`${name}(이)?라면 오늘 이렇게`) });
+    // 첫 화면에는 1개, 나머지는 '더 보기'(지인 테스트 피드백 12/3)
+    await expect(practice.getByRole("listitem")).toHaveCount(1);
+    if (approved(items).length > 1) await practice.getByRole("button", { name: /개 더 보기/ }).click();
     await expect(practice.getByRole("listitem")).toHaveCount(approved(items).length);
+    await expect(page.getByRole("button", { name: /^펼치기\s?: / }).first()).toBeVisible();
+    // 펼치면 이름이 '접기'로 바뀌므로 남은 '펼치기'의 첫 번째를 차례로 누른다
+    while (await page.getByRole("button", { name: /^펼치기\s?: / }).count()) await page.getByRole("button", { name: /^펼치기\s?: / }).first().click();
     for (const it of approved(items)) await expect(practice).toContainText(it.how);
     for (const it of drafts(items)) await expect(page.getByText(it.how)).toHaveCount(0);
 
@@ -59,6 +65,9 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
   test("'왜?'는 한 번에 하나: 실천의 왜 → 질문의 왜 → 한마디의 왜", async ({ page }) => {
     await page.goto(resultUrl(withGrowth!, hit!.answers));
     await waitHydrated(page);
+    await expect(page.getByRole("button", { name: /^펼치기\s?: / }).first()).toBeVisible();
+    // 펼치면 이름이 '접기'로 바뀌므로 남은 '펼치기'의 첫 번째를 차례로 누른다
+    while (await page.getByRole("button", { name: /^펼치기\s?: / }).count()) await page.getByRole("button", { name: /^펼치기\s?: / }).first().click();
     const practiceWhy = page.getByRole("button", { name: /이걸 권했나/ }).first();
     const askWhy = page.getByRole("button", { name: "왜 이 질문?" }).first();
     const wordWhy = page.getByRole("button", { name: "왜 이 말?" });

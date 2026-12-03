@@ -44,6 +44,8 @@ function readProgress(test: Test): Progress | null {
 export function TestFlow({ test, schools, philosophers }: Props) {
   const router = useRouter();
   const [nickname, setNickname] = useState<string | null>(null);
+  // 첫 문항에서 '이전'으로 시작 화면에 돌아가도 닉네임을 그대로 채워 둔다(지인 테스트 피드백 12/3)
+  const [draftNickname, setDraftNickname] = useState("");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const question = test.questions[step];
@@ -90,6 +92,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
       <ExplainProvider>
         <TestIntro
           total={test.questions.length}
+          initialNickname={draftNickname}
           onStart={(n) => {
             track("test_start", {});
             setNickname(n);
@@ -114,15 +117,18 @@ export function TestFlow({ test, schools, philosophers }: Props) {
         onChange={(optionId) => setAnswers({ ...answers, [question.id]: optionId })}
       />
       <div className="mt-8 flex gap-3">
-        {step > 0 && (
-          <button
-            type="button"
-            onClick={() => setStep(step - 1)}
-            className="btn-secondary"
-          >
-            이전
-          </button>
-        )}
+        {/* 첫 문항에서도 '이전': 시작 화면으로(닉네임·고른 답 유지). 지인 테스트 피드백 12/3 */}
+        <button
+          type="button"
+          onClick={() => {
+            if (step > 0) return setStep(step - 1);
+            setDraftNickname(nickname);
+            setNickname(null);
+          }}
+          className="btn-secondary"
+        >
+          이전
+        </button>
         <button
           type="submit"
           disabled={!chosen}
