@@ -68,9 +68,8 @@ test.describe("질문 팝업", () => {
     expect(await sameDocument(page)).toBe(true);
   });
 
-  // 버그(2026-12-03 QA): '왜?' 설명을 펼친 상태에서 Esc를 한 번 누르면 설명만 닫혀야 하는데
-  // (ExplainProvider의 Esc 처리 + 예전 점검 스크립트의 기대) <dialog>의 cancel도 같이 일어나 팝업까지 닫힌다.
-  test.fixme("Esc는 펼친 '왜?' 설명을 먼저 닫고, 한 번 더 누르면 팝업을 닫는다", async ({ page }) => {
+  // 2026-12-03 QA에서 찾은 버그(설명 펼친 채 Esc → 팝업까지 닫힘), PR #77에서 고침
+  test("Esc는 펼친 '왜?' 설명을 먼저 닫고, 한 번 더 누르면 팝업을 닫는다", async ({ page }) => {
     const dlg = await openModal(page);
     const whys = dlg.getByRole("button", { name: /이 문장은 누구의 말인가/ });
     await whys.nth(1).click();

@@ -55,6 +55,19 @@ test.describe("홈 카드 넘기기", () => {
     await expect(counter(page)).toHaveText(`2 / ${n}`);
   });
 
+  test("키보드 연타: →를 빠르게 두 번 누르면 두 장 넘어감", async ({ page }) => {
+    await gotoHome(page);
+    const n = await total(page);
+    await track(page).focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(counter(page)).toHaveText(`3 / ${n}`);
+    await waitCardSettled(page);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(counter(page)).toHaveText(`1 / ${n}`);
+  });
+
   test("손가락으로 밀기(모바일)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "터치 밀기는 모바일에서");
     await gotoHome(page);
