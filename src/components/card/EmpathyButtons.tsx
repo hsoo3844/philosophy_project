@@ -101,7 +101,7 @@ export function EmpathyButtons({ card }: { card: string }) {
         </WhyButton>
         <ExplainPanel id={panelId}>
           이 카드를 읽은 사람들이 &lsquo;{EMPATHY_LABELS.near}&rsquo; 또는 &lsquo;{EMPATHY_LABELS.far}&rsquo;를 누른
-          횟수입니다. 한 브라우저에서 카드 하나에 한 번만 셉니다. 한 인터넷 연결에서는 같은 카드를 하루 5번까지만 셉니다.
+          횟수입니다. 한 브라우저에서 카드 하나에 한 번만 셉니다. 한 인터넷 연결에서는 같은 카드를 하루 50번까지만 셉니다.
           누가 눌렀는지는 저장하지 않고, 카드 순서를 정하는 데도 쓰지 않습니다.
         </ExplainPanel>
       </div>

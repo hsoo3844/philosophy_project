@@ -8,7 +8,7 @@
  * 스크립트로 한쪽 관점을 부풀리지 못하게 서버에서도 회선당 하루 상한을 둔다(src/lib/ratelimit/limit.ts,
  * IP는 저장하지 않고 그날 솔트의 해시만 하루 보관). 넘으면 429.
  */
-import { overLimit, type LimitDb } from "../ratelimit/limit";
+import { noteSurge, overLimit, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
 
 export const EMPATHY_KINDS = ["near", "far"] as const;
 export type EmpathyKind = (typeof EMPATHY_KINDS)[number];
@@ -22,12 +22,18 @@ type Stmt = {
 export type EmpathyDb = { prepare(sql: string): Stmt } & LimitDb;
 
 /**
- * 한 회선(IPv4 주소 하나 또는 IPv6 /64)에서 하루에 셀 수 있는 횟수.
- * 같은 카드: 브라우저에서는 한 번만 누를 수 있으니, 집·학교·통신사 공유 IP에서 몇 사람이 같은 카드를 누르는 정도만 허용.
- * 모든 카드 합: 공개 카드 전부(59장)를 한 번씩 눌러도 남는 수.
+ * 한 회선(IPv4 주소 하나 또는 IPv6 /56)에서 하루에 셀 수 있는 횟수(외부 감사 3차: 5 → 50).
+ * 브라우저가 이미 카드당 한 번으로 막으므로, 서버 상한은 정상 사용자가 닿지 않고 스크립트 남용만 잡는 크기로 둔다.
+ * 국내 휴대폰은 통신사 공유 IPv4(CGNAT) 하나를 많은 사람이 나눠 써서, 공유 링크로 몰리면 한 IP에서 같은 카드가
+ * 여러 번 눌릴 수 있다. 50은 그 경우에도 남고, 남용자 한 명은 카드당 하루 50까지만 보탤 수 있다.
+ * 모든 카드 합 500: 공개 카드 전부를 한 사람 열 명 가까이가 한 번씩 눌러도 남는 수.
+ * IPv6 /48 넓은 상한은 그 10배(휴대폰은 /48 하나에 많은 기기가 섞일 수 있어 넉넉히).
  */
-export const EMPATHY_PER_CARD_DAY = 5;
-export const EMPATHY_PER_NETWORK_DAY = 200;
+export const EMPATHY_PER_CARD_DAY = 50;
+export const EMPATHY_PER_NETWORK_DAY = 500;
+export const WIDE_FACTOR = 10;
+/** 사이트 전체에서 같은 카드에 10분 동안 이보다 많이 들어오면 어드민 집계에 '급증'으로 남긴다(막지 않음). */
+export const EMPATHY_SURGE_10MIN = 30;
 
 const CARD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -53,8 +59,9 @@ export async function handleEmpathy(
   request: Request,
   db: EmpathyDb,
   isPublished: (card: string) => Promise<boolean>,
-  now = new Date(),
+  opts: LimitOptions = {},
 ): Promise<Response> {
+  const now = opts.now ?? new Date();
   const url = new URL(request.url);
 
   if (request.method === "GET") {
@@ -87,11 +94,15 @@ export async function handleEmpathy(
       db,
       request,
       [
-        { scope: `empathy-card:${card}`, max: EMPATHY_PER_CARD_DAY },
-        { scope: "empathy", max: EMPATHY_PER_NETWORK_DAY },
+        { scope: `empathy-card:${card}`, name: "card", max: EMPATHY_PER_CARD_DAY },
+        { scope: `empathy-card-wide:${card}`, name: "card-wide", max: EMPATHY_PER_CARD_DAY * WIDE_FACTOR, wide: true },
+        { scope: "empathy", name: "network", max: EMPATHY_PER_NETWORK_DAY },
+        { scope: "empathy-wide", name: "network-wide", max: EMPATHY_PER_NETWORK_DAY * WIDE_FACTOR, wide: true },
       ],
-      now,
+      { ...opts, now },
     );
+    await noteSurge(db, card, EMPATHY_SURGE_10MIN, now);
+    await recordStat(db, `empathy:${limited ?? "ok"}`, now);
     if (limited) return json({ error: "too many" }, 429);
 
     await db

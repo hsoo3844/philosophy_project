@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { kstDay } from "@/lib/ratelimit/limit";
+import { sqliteD1 } from "@/lib/testing/sqlite-d1";
 import { areaOfPath, FEEDBACK_AREAS } from "@/lib/feedback/page";
-import { AREA_PATH_PATTERNS, handleAdminEmpathy, handleAdminFeedback, type ReadOnlyDb } from "./dashboard";
+import { AREA_PATH_PATTERNS, handleAdminEmpathy, handleAdminFeedback, handleAdminLimits, type ReadOnlyDb } from "./dashboard";
 
 function fakeDb(results: unknown[] | Error) {
   const seen: string[] = [];
@@ -42,6 +44,22 @@ describe("어드민 대시보드 API", () => {
     const res = await handleAdminEmpathy(req("/admin/api/empathy"), db);
     expect(await res.json()).toEqual({ items: [{ card: "a-b", near: 3, far: 1 }] });
     expect(seen[0]).toMatch(/^SELECT .*GROUP BY card ORDER BY \(near \+ far\) DESC/);
+  });
+
+  it("남용 제한 집계는 최근 7일 숫자만 읽는다", async () => {
+    const items = [{ day: "2026-12-03", name: "empathy:ok", n: 4 }];
+    const { db, seen } = fakeDb(items);
+    const res = await handleAdminLimits(req("/admin/api/limits"), db);
+    expect(await res.json()).toEqual({ items });
+    expect(seen[0]).toMatch(/^SELECT day, name, n FROM rate_stats WHERE day >= date\('now', '\+9 hours', '-6 days'\)/);
+  });
+
+  it("집계 쿼리가 실제 SQLite에서 7일 안만 고른다", async () => {
+    const { db } = sqliteD1();
+    const today = kstDay(new Date());
+    await db.prepare("INSERT INTO rate_stats (day, name, n) VALUES (?, 'empathy:ok', 3), ('2000-01-01', 'empathy:ok', 9)").bind(today).run();
+    const res = await handleAdminLimits(req("/admin/api/limits"), db);
+    expect(await res.json()).toEqual({ items: [{ day: today, name: "empathy:ok", n: 3 }] });
   });
 
   it("GET만 받고, DB가 없거나 실패하면 오류로 답한다", async () => {

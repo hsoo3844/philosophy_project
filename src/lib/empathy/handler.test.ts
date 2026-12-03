@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetLimitCache } from "../ratelimit/limit";
 import { sqliteD1 } from "../testing/sqlite-d1";
-import { EMPATHY_PER_CARD_DAY, EMPATHY_PER_NETWORK_DAY, handleEmpathy } from "./handler";
+import { EMPATHY_PER_CARD_DAY, EMPATHY_PER_NETWORK_DAY, EMPATHY_SURGE_10MIN, handleEmpathy, WIDE_FACTOR } from "./handler";
 
 const BASE = "https://example.pages.dev/api/empathy";
 const CARD = "anxiety-control-epictetus";
@@ -28,21 +28,21 @@ beforeEach(() => resetLimitCache());
 describe("공감 API", () => {
   it("누르면 1 오르고, 조회하면 종류별 수가 나온다", async () => {
     const { db } = sqliteD1();
-    await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, NOW);
-    const res = await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, NOW);
+    await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW });
+    const res = await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW });
     expect(await res.json()).toEqual({ near: 2, far: 0 });
-    const get = await handleEmpathy(new Request(`${BASE}?card=${CARD}`), db, published, NOW);
+    const get = await handleEmpathy(new Request(`${BASE}?card=${CARD}`), db, published, { now: NOW });
     expect(await get.json()).toEqual({ near: 2, far: 0 });
   });
 
   it("검수 전 카드·잘못된 값은 받지 않는다", async () => {
     const { db, rows } = sqliteD1();
-    expect((await handleEmpathy(post({ card: "draft-card", kind: "near" }), db, published, NOW)).status).toBe(404);
-    expect((await handleEmpathy(post({ card: CARD, kind: "love" }), db, published, NOW)).status).toBe(400);
-    expect((await handleEmpathy(post({ card: "<x>", kind: "near" }), db, published, NOW)).status).toBe(400);
+    expect((await handleEmpathy(post({ card: "draft-card", kind: "near" }), db, published, { now: NOW })).status).toBe(404);
+    expect((await handleEmpathy(post({ card: CARD, kind: "love" }), db, published, { now: NOW })).status).toBe(400);
+    expect((await handleEmpathy(post({ card: "<x>", kind: "near" }), db, published, { now: NOW })).status).toBe(400);
     const badJson = new Request(BASE, { method: "POST", body: "{", headers: { origin: "https://example.pages.dev" } });
-    expect((await handleEmpathy(badJson, db, published, NOW)).status).toBe(400);
-    expect((await handleEmpathy(new Request(`${BASE}?card=nope`), db, published, NOW)).status).toBe(404);
+    expect((await handleEmpathy(badJson, db, published, { now: NOW })).status).toBe(400);
+    expect((await handleEmpathy(new Request(`${BASE}?card=nope`), db, published, { now: NOW })).status).toBe(404);
     expect(total(rows)).toBe(0);
     // 잘못된 요청은 제한 횟수도 쓰지 않는다
     expect(rows("SELECT * FROM rate_limit")).toHaveLength(0);
@@ -50,7 +50,7 @@ describe("공감 API", () => {
 
   it("다른 사이트에서 온 요청은 막는다", async () => {
     const { db, rows } = sqliteD1();
-    const res = await handleEmpathy(post({ card: CARD, kind: "far" }, { origin: "https://evil.example" }), db, published, NOW);
+    const res = await handleEmpathy(post({ card: CARD, kind: "far" }, { origin: "https://evil.example" }), db, published, { now: NOW });
     expect(res.status).toBe(403);
     expect(total(rows)).toBe(0);
   });
@@ -61,58 +61,88 @@ describe("공감 API", () => {
       new Request(BASE, { method: "POST", body: JSON.stringify({ card: CARD, kind: "near" }) }),
       db,
       published,
-      NOW,
+      { now: NOW },
     );
     expect(res.status).toBe(403);
     expect(total(rows)).toBe(0);
   });
 
-  it("같은 회선에서 같은 카드는 하루 5번까지만 세고, 그 뒤는 429", async () => {
+  it("같은 회선에서 같은 카드는 하루 50번까지 세고, 그 뒤는 429", async () => {
     const { db, rows } = sqliteD1();
     for (let i = 0; i < EMPATHY_PER_CARD_DAY; i++) {
-      expect((await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, NOW)).status).toBe(200);
+      expect((await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW })).status).toBe(200);
     }
-    const over = await handleEmpathy(post({ card: CARD, kind: "far" }), db, published, NOW);
+    const over = await handleEmpathy(post({ card: CARD, kind: "far" }), db, published, { now: NOW });
     expect(over.status).toBe(429);
     expect(await over.json()).toEqual({ error: "too many" });
     expect(total(rows)).toBe(EMPATHY_PER_CARD_DAY);
     // 같은 회선의 다른 카드, 다른 회선의 같은 카드는 영향 없음
-    expect((await handleEmpathy(post({ card: OTHER, kind: "near" }), db, published, NOW)).status).toBe(200);
+    expect((await handleEmpathy(post({ card: OTHER, kind: "near" }), db, published, { now: NOW })).status).toBe(200);
     const otherNet = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": "198.51.100.9" });
-    expect((await handleEmpathy(otherNet, db, published, NOW)).status).toBe(200);
+    expect((await handleEmpathy(otherNet, db, published, { now: NOW })).status).toBe(200);
     // 한국 시간으로 다음 날이면 다시 센다
     const tomorrow = new Date("2026-12-03T15:00:00.000Z"); // 12/4 00:00 KST
-    expect((await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, tomorrow)).status).toBe(200);
+    expect((await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: tomorrow })).status).toBe(200);
   });
 
-  it("IPv6는 /64 단위로 센다(주소 끝만 바꿔 피하지 못함)", async () => {
+  it("IPv6는 /56 단위로 센다(그 안에서 주소를 바꿔 피하지 못함)", async () => {
     const { db } = sqliteD1();
-    for (let i = 1; i <= EMPATHY_PER_CARD_DAY; i++) {
-      const req = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": `2001:db8:1:2::${i.toString(16)}` });
-      expect((await handleEmpathy(req, db, published, NOW)).status).toBe(200);
+    for (let i = 0; i < EMPATHY_PER_CARD_DAY; i++) {
+      // 2001:db8:1:200::/56 안의 서로 다른 /64
+      const req = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": `2001:db8:1:2${(i % 256).toString(16).padStart(2, "0")}::1` });
+      expect((await handleEmpathy(req, db, published, { now: NOW })).status).toBe(200);
     }
-    const req = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": "2001:db8:1:2:ffff::1" });
-    expect((await handleEmpathy(req, db, published, NOW)).status).toBe(429);
+    const req = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": "2001:db8:1:2ff:ffff::1" });
+    expect((await handleEmpathy(req, db, published, { now: NOW })).status).toBe(429);
+    // 옆 /56은 따로 센다
+    const next = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": "2001:db8:1:300::1" });
+    expect((await handleEmpathy(next, db, published, { now: NOW })).status).toBe(200);
   });
 
-  it("한 회선의 모든 카드 합은 하루 200번까지", async () => {
+  it("IPv6 /48 하나를 /56으로 쪼개 써도 같은 카드는 /48 전체 500번에서 막힌다", async () => {
+    const { db } = sqliteD1();
+    const wideMax = EMPATHY_PER_CARD_DAY * WIDE_FACTOR;
+    for (let i = 0; i < wideMax; i++) {
+      const sub = Math.floor(i / EMPATHY_PER_CARD_DAY); // /56마다 50번씩
+      const req = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": `2001:db8:7:${sub.toString(16)}00::1` });
+      expect((await handleEmpathy(req, db, published, { now: NOW })).status).toBe(200);
+    }
+    const req = post({ card: CARD, kind: "near" }, { "cf-connecting-ip": "2001:db8:7:ff00::1" });
+    expect((await handleEmpathy(req, db, published, { now: NOW })).status).toBe(429);
+  });
+
+  it("한 회선의 모든 카드 합은 하루 500번까지", async () => {
     const { db } = sqliteD1();
     for (let i = 0; i < EMPATHY_PER_NETWORK_DAY; i++) {
-      expect((await handleEmpathy(post({ card: `bulk-${i}`, kind: "near" }), db, published, NOW)).status).toBe(200);
+      expect((await handleEmpathy(post({ card: `bulk-${i}`, kind: "near" }), db, published, { now: NOW })).status).toBe(200);
     }
-    expect((await handleEmpathy(post({ card: "bulk-x", kind: "near" }), db, published, NOW)).status).toBe(429);
+    expect((await handleEmpathy(post({ card: "bulk-x", kind: "near" }), db, published, { now: NOW })).status).toBe(429);
   });
 
   it("정상 사용자: 카드 여러 장을 한 번씩 누르면 모두 센다", async () => {
     const { db, rows } = sqliteD1();
     for (const card of [CARD, OTHER, "bulk-a", "bulk-b"]) {
-      expect((await handleEmpathy(post({ card, kind: "far" }), db, published, NOW)).status).toBe(200);
+      expect((await handleEmpathy(post({ card, kind: "far" }), db, published, { now: NOW })).status).toBe(200);
     }
     expect(total(rows)).toBe(4);
   });
 
+  it("어드민 집계: 통과·막힘 횟수와 급증한 카드를 숫자로만 남긴다", async () => {
+    const { db, rows } = sqliteD1();
+    for (let i = 0; i < EMPATHY_PER_CARD_DAY + 2; i++) {
+      await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW });
+    }
+    const stats = rows<{ name: string; n: number }>("SELECT name, n FROM rate_stats ORDER BY name");
+    expect(stats).toEqual([
+      { name: "empathy:card", n: 2 },
+      { name: "empathy:ok", n: EMPATHY_PER_CARD_DAY },
+      { name: `surge:${CARD}`, n: 1 }, // 10분 안에 30번 넘게 → 한 번만 기록
+    ]);
+    expect(EMPATHY_SURGE_10MIN).toBeLessThan(EMPATHY_PER_CARD_DAY);
+  });
+
   it("GET·POST 말고는 405", async () => {
     const { db } = sqliteD1();
-    expect((await handleEmpathy(new Request(BASE, { method: "DELETE" }), db, published, NOW)).status).toBe(405);
+    expect((await handleEmpathy(new Request(BASE, { method: "DELETE" }), db, published, { now: NOW })).status).toBe(405);
   });
 });
