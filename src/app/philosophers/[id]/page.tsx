@@ -7,11 +7,14 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar/Avatar";
 import { JsonLd } from "@/components/JsonLd";
 import { ProfileBars } from "@/components/ProfileBars";
+import { CrisisStory, PracticeList } from "@/components/growth/Growth";
 import { philosopherLd } from "@/lib/seo/jsonld";
 import { pageMeta, philosopherDescription } from "@/lib/seo/meta";
 import {
   getContent,
   publishedCards,
+  publishedCrisis,
+  publishedPractices,
   publishedThinker,
   visibleTopics,
 } from "@/lib/content/data";
@@ -56,6 +59,8 @@ export default async function PhilosopherPage({ params }: Props) {
   const school = content.schools.find((s) => s.id === p.school);
   const cards = publishedCards(content);
   const thinker = publishedThinker(content, p.id);
+  const crisis = publishedCrisis(content, p.id);
+  const practices = publishedPractices(content, p.id);
 
   // 공개 카드가 없는 질문(배포 빌드)은 철학자 페이지에도 나오지 않는다.
   const appearances = visibleTopics(content).flatMap((topic) =>
@@ -92,6 +97,18 @@ export default async function PhilosopherPage({ params }: Props) {
         <h1 className="mt-3 text-3xl font-semibold">{p.name}</h1>
         <p className="mt-1 text-sm text-muted">{p.years}</p>
         <p className="mt-4 leading-relaxed">{p.intro}</p>
+        {/* '이 사람도 흔들렸다'(사용자 승인 2026-12-03): 소개 바로 다음, 주장보다 앞.
+            혼란스러운 사람이 먼저 '이 사람도 나처럼 흔들렸구나'를 보고 나서 생각(주장)을 읽는 순서가 자연스럽다. */}
+        {crisis && (
+          <section aria-labelledby="crisis-title" className="mt-8">
+            <h2 id="crisis-title" className="font-semibold">
+              이 사람도 흔들렸다
+            </h2>
+            <div className="mt-3">
+              <CrisisStory crisis={crisis} />
+            </div>
+          </section>
+        )}
         <section aria-labelledby="claims-title" className="mt-8">
           <h2 id="claims-title" className="font-semibold">
             {p.name}의 주장
@@ -116,6 +133,18 @@ export default async function PhilosopherPage({ params }: Props) {
           </p>
         )}
         <p className="mt-2 text-xs text-muted">{COPYRIGHT[p.copyright]}</p>
+
+        {/* 오늘 해 볼 것(사용자 승인 2026-12-03): 주장을 읽은 다음 바로 실천으로 */}
+        {practices.length > 0 && (
+          <section aria-labelledby="practice-title" className="mt-10">
+            <h2 id="practice-title" className="font-semibold">
+              오늘 해 볼 것
+            </h2>
+            <div className="mt-3">
+              <PracticeList items={practices} name={p.name} prefix={p.id} />
+            </div>
+          </section>
+        )}
 
         {thinker && (
           <>

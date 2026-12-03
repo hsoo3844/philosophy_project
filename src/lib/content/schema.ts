@@ -57,6 +57,8 @@ export const axisSchema = z.strictObject({
 export const questionSchema = z.strictObject({
   id,
   title: z.string().min(1),
+  /** 홈 카테고리 팝업에 대주제 옆으로 작게 보이는 키워드(한두 낱말, 예: "퇴사"). 2026-12-03 */
+  keyword: z.string().min(1).max(6).optional(),
   /** 관점이 어디서 갈리는지 한 문장. 쟁점 화면 상단에 항상 보인다. */
   divide: z.string().min(1),
   axes: z.array(axisSchema).min(2),
@@ -149,6 +151,121 @@ export const thinkerSchema = z
     path: ["reviewedAt"],
   });
 
+/*
+ * ── 성장 콘텐츠(사용자 승인 2026-12-03) ──────────────────────────────────────────
+ * 서비스 최종 목적: 혼란스러운 청년이 내 상태와 와닿는 철학자를 깨닫고, 삶을 이끌어 갈 기반과 힘을 얻는 것.
+ * 그래서 결과·철학자 페이지에 '오늘 해 볼 것'(practices)·'지금 당신에게 묻는 질문'(ask)·'이 사람도 흔들렸다'(crisis)를 둔다.
+ * 파일은 철학자별로 나눈다(content/practices|ask|crisis/<철학자id>.json, 콘텐츠 팀끼리 충돌 방지).
+ * 항목마다 status: approved만 배포 빌드에 나온다(SHOW_DRAFTS면 전부). 글자 수는 GROWTH_LIMITS(validate.ts가 검사).
+ * 문서: docs/content/growth-schema.md
+ */
+export const GROWTH_LIMITS = {
+  practiceTitle: 20,
+  practiceHow: 140,
+  practiceWhy: 140,
+  practiceKo: 80,
+  practiceLimits: 160,
+  askQuestion: 60,
+  oppositeText: 90,
+  oppositeWhy: 140,
+  crisisTitle: 30,
+  crisisStory: 320,
+  crisisHeldOnto: 140,
+  crisisUncertain: 120,
+} as const;
+
+const growthStatus = z.enum(["draft", "approved"]);
+const quoteType = z.enum(["direct", "paraphrase", "interpretation"]);
+/** 출처: 저작(책·편지 등)과 위치(권·장·절·쪽). */
+export const basisSchema = z.strictObject({ work: z.string().min(1), locus: z.string().min(1) });
+const reviewed = <T extends { status: string; reviewedAt?: string | null }>(x: T) => x.status !== "approved" || !!x.reviewedAt;
+const reviewedMsg = { message: "approved는 reviewedAt(검수일)이 있어야 한다", path: ["reviewedAt"] };
+
+export const practiceSchema = z
+  .strictObject({
+    id,
+    title: z.string().min(1),
+    /** 오늘 실제로 할 것(구체 행동). */
+    how: z.string().min(1),
+    /** 이 사람이 왜 이걸 권했나. */
+    why: z.string().min(1),
+    source: basisSchema,
+    /** 원어 발췌(있을 때). */
+    original: z.string().min(1).optional(),
+    /** 발췌 번역. */
+    ko: z.string().min(1).optional(),
+    quoteType,
+    /** 이 실천이 놓친 것·주의. */
+    limits: z.string().min(1),
+    status: growthStatus,
+    reviewedAt: z.iso.date().nullable().optional(),
+  })
+  .refine(reviewed, reviewedMsg);
+
+export const practicesSchema = z.strictObject({
+  thinker: id,
+  items: z.array(practiceSchema).min(1).max(3),
+});
+
+export const askSchema = z.strictObject({
+  thinker: id,
+  /** 이 사람이 지금 당신에게 물을 질문(답 입력·저장 없음). */
+  askYou: z
+    .array(
+      z
+        .strictObject({
+          id,
+          question: z.string().min(1),
+          /** 이어지는 카드(공개 카드일 때만 링크). */
+          cardId: id.optional(),
+          basis: basisSchema,
+          status: growthStatus,
+          reviewedAt: z.iso.date().nullable().optional(),
+        })
+        .refine(reviewed, reviewedMsg),
+    )
+    .min(1)
+    .max(3),
+  /** 성향이 가장 먼 사람(결과의 '가장 먼 1명')에게 건네는 한마디. */
+  toOpposite: z
+    .strictObject({
+      text: z.string().min(1),
+      why: z.string().min(1),
+      basis: basisSchema,
+      quoteType,
+      status: growthStatus,
+      reviewedAt: z.iso.date().nullable().optional(),
+    })
+    .refine(reviewed, reviewedMsg)
+    .optional(),
+});
+
+export const crisisSchema = z
+  .strictObject({
+    thinker: id,
+    /** 그때 나이(예: "29세", "20대 후반"). */
+    age: z.string().min(1),
+    title: z.string().min(1),
+    /** 무엇에 흔들렸나(사실만). */
+    story: z.string().min(1),
+    /** 그때 붙잡은 생각. */
+    heldOnto: z.string().min(1),
+    sources: z.array(basisSchema).min(1),
+    /** 전기적 논란·불확실한 점. */
+    uncertain: z.string().min(1).optional(),
+    status: growthStatus,
+    reviewedAt: z.iso.date().nullable().optional(),
+  })
+  .refine(reviewed, reviewedMsg);
+
+export type Basis = z.infer<typeof basisSchema>;
+export type Practice = z.infer<typeof practiceSchema>;
+export type Practices = z.infer<typeof practicesSchema>;
+export type Ask = z.infer<typeof askSchema>;
+export type AskYou = Ask["askYou"][number];
+export type ToOpposite = NonNullable<Ask["toOpposite"]>;
+export type Crisis = z.infer<typeof crisisSchema>;
+
 export type Thinker = z.infer<typeof thinkerSchema>;
 export type School = z.infer<typeof schoolSchema>;
 export type Philosopher = z.infer<typeof philosopherSchema>;
@@ -168,4 +285,8 @@ export type Content = {
   test: Test;
   /** 철학자 페이지 심화(없는 철학자도 있다). */
   thinkers: Thinker[];
+  /** 성장 콘텐츠(없는 철학자도 있다). 파일 하나 = 철학자 한 명. */
+  practices: Practices[];
+  asks: Ask[];
+  crises: Crisis[];
 };

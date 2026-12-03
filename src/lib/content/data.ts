@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { loadContent } from "./load";
-import type { Card, Content } from "./schema";
+import type { AskYou, Card, Content, Crisis, Practice, ToOpposite } from "./schema";
 
 /** 빌드 중 콘텐츠를 한 번만 읽는다. */
 export const getContent = cache(() => loadContent());
@@ -59,4 +59,56 @@ export function findQuestion(content: Content, questionId: string) {
 
 export function philosopherById(content: Content) {
   return new Map(content.philosophers.map((p) => [p.id, p]));
+}
+
+/*
+ * 성장 콘텐츠(사용자 승인 2026-12-03): approved 항목만(초안 미리보기에서는 전부). 없으면 빈 배열·null.
+ * 화면은 '승인된 항목이 있을 때만' 그 블록을 그린다.
+ */
+const shown = <T extends { status: string }>(x: T, drafts: boolean) => x.status === "approved" || drafts;
+
+/** '{이름}이라면 오늘 이렇게': 오늘 해 볼 것. */
+export function publishedPractices(content: Content, id: string, drafts = showDrafts()): Practice[] {
+  return content.practices.find((p) => p.thinker === id)?.items.filter((x) => shown(x, drafts)) ?? [];
+}
+
+/** 질문 + 이어지는 카드 주소(공개 카드일 때만, 아니면 null). */
+export type AskItem = AskYou & { cardHref: string | null };
+
+/** '{이름}이 지금 당신에게 묻는 질문'. */
+export function publishedAskYou(content: Content, id: string, drafts = showDrafts()): AskItem[] {
+  const cards = new Map(publishedCards(content, drafts).map((c) => [c.id, c]));
+  return (content.asks.find((a) => a.thinker === id)?.askYou ?? [])
+    .filter((x) => shown(x, drafts))
+    .map((x) => {
+      const card = x.cardId ? cards.get(x.cardId) : undefined;
+      return { ...x, cardHref: card ? `/q/${card.question}/#${card.id}` : null };
+    });
+}
+
+/** '{먼 사람}이 당신에게 건네는 한마디'. */
+export function publishedToOpposite(content: Content, id: string, drafts = showDrafts()): ToOpposite | null {
+  const t = content.asks.find((a) => a.thinker === id)?.toOpposite;
+  return t && shown(t, drafts) ? t : null;
+}
+
+/** 결과 화면에 넘길 성장 콘텐츠(철학자 id → 승인 항목). 아무것도 없는 철학자는 빼서 페이지 데이터를 작게. */
+export type ResultGrowth = Record<string, { practices: Practice[]; ask: AskItem[]; opposite: ToOpposite | null }>;
+export function resultGrowth(content: Content, ids: string[], drafts = showDrafts()): ResultGrowth {
+  const out: ResultGrowth = {};
+  for (const id of ids) {
+    const g = {
+      practices: publishedPractices(content, id, drafts),
+      ask: publishedAskYou(content, id, drafts),
+      opposite: publishedToOpposite(content, id, drafts),
+    };
+    if (g.practices.length || g.ask.length || g.opposite) out[id] = g;
+  }
+  return out;
+}
+
+/** '이 사람도 흔들렸다'. */
+export function publishedCrisis(content: Content, id: string, drafts = showDrafts()): Crisis | null {
+  const c = content.crises.find((x) => x.thinker === id);
+  return c && shown(c, drafts) ? c : null;
 }

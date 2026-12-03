@@ -480,7 +480,7 @@ export function HomeBrowser({
             aria-hidden
           />
           <h2 id="topic-sheet-title" className="font-semibold">
-            어떤 고민이 궁금해요?
+            요즘 무슨 고민이 있어요?
           </h2>
           <ul className="mt-4 space-y-2">
             {[

@@ -14,6 +14,8 @@ const OUT = "out";
 const hasOut = existsSync(`${OUT}/index.html`);
 if (process.env.REQUIRE_OUT === "1" && !hasOut) throw new Error("out/이 없습니다. npm run build 먼저.");
 
+// build:e2e는 성장 콘텐츠 예시(content/_examples/)를 넣어 빌드한다. 같은 콘텐츠로 검사해야 예시 초안이 새는지도 본다.
+process.env.GROWTH_EXAMPLES ??= "1";
 const c = loadContent();
 const approved = c.cards.filter((x) => x.status === "approved");
 const visibleQuestions = c.topics.flatMap((t) => t.questions).filter((q) => approved.some((x) => x.question === q.id));
@@ -155,5 +157,36 @@ describe.skipIf(!hasOut)("공개 카드가 없는 질문은 배포 빌드 어디
       }
     }
     expect(leaks, `초안뿐인 질문이 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
+  });
+});
+
+describe.skipIf(!hasOut)("성장 콘텐츠: 초안 문구는 배포 빌드 어디에도 없다", () => {
+  const draftTexts = [
+    ...c.practices.flatMap((p) => p.items.filter((x) => x.status !== "approved").flatMap((x) => [x.how, x.why, x.limits])),
+    ...c.asks.flatMap((a) => [
+      ...a.askYou.filter((x) => x.status !== "approved").map((x) => x.question),
+      ...(a.toOpposite && a.toOpposite.status !== "approved" ? [a.toOpposite.text, a.toOpposite.why] : []),
+    ]),
+    ...c.crises.filter((x) => x.status !== "approved").flatMap((x) => [x.story, x.heldOnto]),
+  ];
+  it.skipIf(draftTexts.length === 0)("페이지·데이터에 초안 실천·질문·한마디·이야기가 없음", () => {
+    const leaks: string[] = [];
+    for (const f of walk(OUT)) {
+      if (!/\.(html|txt|json|js|rsc)$/.test(f)) continue;
+      const text = readFileSync(`${OUT}/${f}`, "utf8");
+      for (const t of draftTexts) if (text.includes(t)) leaks.push(`${f}: ${t.slice(0, 30)}`);
+    }
+    expect(leaks, `초안 성장 콘텐츠가 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
+  });
+
+  const approvedPages = c.philosophers.flatMap((p) => {
+    const items = c.practices.find((x) => x.thinker === p.id)?.items.filter((x) => x.status === "approved") ?? [];
+    const crisis = c.crises.find((x) => x.thinker === p.id && x.status === "approved");
+    return items.length || crisis ? [[p.id, items.map((x) => x.how), crisis?.story ?? null] as const] : [];
+  });
+  it.skipIf(approvedPages.length === 0).each(approvedPages)("철학자 %s: 승인된 실천·이야기가 페이지에 있음", (id, hows, story) => {
+    const doc = body(html(`/philosophers/${id}/`));
+    for (const h of hows) expect(doc).toContain(h);
+    if (story) expect(doc).toContain(story);
   });
 });
