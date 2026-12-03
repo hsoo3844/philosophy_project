@@ -14,6 +14,7 @@ import {
   visibleTopics,
 } from "@/lib/content/data";
 import { SITE_TAGLINE } from "@/lib/site";
+import { byPriority } from "@/lib/content/priority";
 
 /**
  * 홈(사용자 요청 2026-12-02): 카테고리는 팝업에서 고르고, 그 질문 카드를 한 장씩 옆으로 넘긴다. 테스트는 아래.
@@ -93,7 +94,9 @@ export default function Home() {
             // 카테고리 팝업: 그 안 질문 키워드 2~4개(사용자 승인 2026-12-03, 예: 일·진로 — 취업·돈·쉼·퇴사)
             sample: keywordLine(t.questions),
           }))}
-          items={topics.flatMap((topic) =>
+          // 질문 순서 = 2030이 실제로 많이 꺼내는 고민 순(priority, docs/marketing/question-audit-2026-12.md). 공감 수 아님.
+          // 대주제별 보기는 이 순서에서 그 대주제만 걸러 쓰므로 그 안에서도 같은 순서다.
+          items={byPriority(topics.flatMap((topic) =>
             topic.questions.map((q, i) => {
               const total = q.axes.reduce(
                 (n, a) => n + a.philosophers.length,
@@ -112,6 +115,8 @@ export default function Home() {
                 topic: topic.id,
                 topicName: topic.name,
                 index: i + 1,
+                priority: q.priority,
+                priorityReason: q.priorityReason ?? null,
                 href: `/q/${q.id}/`,
                 title: q.title,
                 answered: q.axes.flatMap((a) => a.philosophers.filter((pid) => published.has(`${q.id}-${pid}`))),
@@ -131,13 +136,27 @@ export default function Home() {
                 }),
               };
             }),
-          )}
+          ))}
         />
 
         <p className="text-xs text-muted">
-          대주제와 질문은 편집한 순서대로 놓았습니다. 인기순이 아니고, 어느
-          관점이 더 옳다는 뜻도 아닙니다.
+          2030이 실제로 많이 꺼내는 고민 순서예요.{" "}
+          <WhyButton panelId="home-order" kind="sort">
+            왜?
+          </WhyButton>
         </p>
+        <ExplainPanel id="home-order">
+          <p>
+            청년 고민 조사에서 큰 비율로 직접 나오는 고민일수록 앞에 놓았어요. 예를 들어 번아웃의 가장 큰 원인은 진로
+            불안(39.1%), 청년 고민 편지에서 가장 많은 주제는 연애·인간관계(33.5%)예요. 조사에서 직접 수치를 찾지 못한
+            질문은 뒤에 두었고, 새로 들어온 질문도 순서가 정해지기 전까지 맨 뒤예요.
+          </p>
+          <p className="mt-2 text-xs text-muted">
+            근거: 국무조정실 청년의 삶 실태조사(2024), 청년재단·서울대 온기우편함 편지 분석(2025), 국가데이터처 청년 삶의
+            질(2025), 통계청 사회조사(2024), 한국경제인협회 청년 일자리 인식 조사(2026). 공감 수나 조회 수로 정하지 않고,
+            어느 관점이 더 옳다는 뜻도 아니에요. 질문마다의 근거는 &lsquo;전체보기&rsquo;에서 볼 수 있어요.
+          </p>
+        </ExplainPanel>
 
         {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 계열 페르소나 카드 → 팝업 */}
         <StyleGallery

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
+import { ExplainPanel } from "@/components/explain/ExplainPanel";
+import { WhyButton } from "@/components/explain/WhyButton";
 import { QuestionModal } from "@/components/question/QuestionModal";
 import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
@@ -16,6 +18,9 @@ export type BrowserTopic = {
   sample: string;
 };
 export type BrowserItem = CardFaceData & {
+  /** 홈 순서(작을수록 앞)와 그 근거 한 줄. 없으면 맨 뒤·근거 없음. */
+  priority?: number;
+  priorityReason: string | null;
   id: string;
   topic: string;
   href: string;
@@ -317,7 +322,30 @@ export function HomeBrowser({
         </div>
       ) : view === "list" ? (
         <div className="animate-rise mt-5 space-y-7">
-          {(meOnly || topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
+          {/* '전체'는 대주제로 나누지 않고 고민 순서(priority) 그대로 한 목록, 질문마다 '왜 이 순서?'(한 번에 하나) */}
+          {!meOnly && topic === ALL ? (
+            <section aria-labelledby="list-all">
+              <h2 id="list-all" className="text-sm font-semibold tracking-wide text-muted">
+                전체 <span className="tabular-nums">{shown.length}</span>
+                <span className="font-normal"> · 많이 꺼내는 고민 순</span>
+              </h2>
+              <ol className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+                {shown.map((item) => (
+                  <li key={item.id}>
+                    <ListRow item={item} label={item.topicName} />
+                    {item.priorityReason && (
+                      <div className="-mt-2 px-4 pb-2">
+                        <WhyButton panelId={`prio-${item.id}`} kind="sort">
+                          왜 이 순서?
+                        </WhyButton>
+                        <ExplainPanel id={`prio-${item.id}`}>{item.priorityReason}</ExplainPanel>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : (meOnly || topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
             (t) => {
               const list = shown.filter((i) => i.topic === t.id);
               if (list.length === 0) return null;
@@ -332,40 +360,7 @@ export function HomeBrowser({
                   <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
                     {list.map((item) => (
                       <li key={item.id}>
-                        <QuestionModal
-                          questionId={item.id}
-                          href={item.href}
-                          triggerClassName="block px-4 py-3.5 transition hover:bg-accent-soft/50"
-                          trigger={
-                            <>
-                              <span className="block font-semibold leading-snug">
-                                {item.title}
-                              </span>
-                              <span className="mt-1.5 block space-y-0.5 text-xs leading-relaxed text-muted">
-                                {item.axes.map((a) => (
-                                  <span key={a.name} className="flex gap-1.5">
-                                    <span aria-hidden className="text-muted">
-                                      ┗
-                                    </span>
-                                    <span className="min-w-0">
-                                      <span className="text-ink">{a.name}</span>{" "}
-                                      — {a.people.map((p) => p.name).join(" · ")}
-                                      {a.lead && (
-                                        <span className="mt-0.5 block line-clamp-2 text-ink">
-                                          <span className="mr-1.5 whitespace-nowrap rounded-full border border-line px-1.5 text-muted">
-                                            {quoteTypeText(a.lead.quote)}
-                                          </span>
-                                          {a.lead.by} &ldquo;{a.lead.hook}&rdquo;
-                                        </span>
-                                      )}
-                                    </span>
-                                  </span>
-                                ))}
-                              </span>
-                            </>
-                          }
-                          title={item.title}
-                        />
+                        <ListRow item={item} />
                       </li>
                     ))}
                   </ul>
@@ -532,5 +527,43 @@ export function HomeBrowser({
         </div>
       </dialog>
     </section>
+  );
+}
+
+/** 전체보기 목록의 한 줄(질문 + 갈래·대표 카드 한 줄). label이 있으면 대주제 이름을 작게. */
+function ListRow({ item, label }: { item: BrowserItem; label?: string }) {
+  return (
+    <QuestionModal
+      questionId={item.id}
+      href={item.href}
+      triggerClassName="block px-4 py-3.5 transition hover:bg-accent-soft/50"
+      trigger={
+        <>
+          {label && <span className="block text-xs text-muted">{label}</span>}
+          <span className="block font-semibold leading-snug">{item.title}</span>
+          <span className="mt-1.5 block space-y-0.5 text-xs leading-relaxed text-muted">
+            {item.axes.map((a) => (
+              <span key={a.name} className="flex gap-1.5">
+                <span aria-hidden className="text-muted">
+                  ┗
+                </span>
+                <span className="min-w-0">
+                  <span className="text-ink">{a.name}</span> — {a.people.map((p) => p.name).join(" · ")}
+                  {a.lead && (
+                    <span className="mt-0.5 block line-clamp-2 text-ink">
+                      <span className="mr-1.5 whitespace-nowrap rounded-full border border-line px-1.5 text-muted">
+                        {quoteTypeText(a.lead.quote)}
+                      </span>
+                      {a.lead.by} &ldquo;{a.lead.hook}&rdquo;
+                    </span>
+                  )}
+                </span>
+              </span>
+            ))}
+          </span>
+        </>
+      }
+      title={item.title}
+    />
   );
 }

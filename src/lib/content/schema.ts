@@ -59,6 +59,13 @@ export const questionSchema = z.strictObject({
   title: z.string().min(1),
   /** 홈 카테고리 팝업에 대주제 옆으로 작게 보이는 키워드(한두 낱말, 예: "퇴사"). 2026-12-03 */
   keyword: z.string().min(1).max(6).optional(),
+  /**
+   * 홈 질문 순서(작을수록 앞, 10 단위라 사이에 끼워 넣기 쉽다). 2030이 실제로 많이 꺼내는 고민 순으로 정한다
+   * (docs/marketing/question-audit-2026-12.md ④, 2026-12-03). 없으면 맨 뒤. 공감 수로 정하지 않는다.
+   */
+  priority: z.number().int().min(1).optional(),
+  /** 그 순서의 근거 한 줄(조사·수치·출처). 홈 전체보기의 '왜 이 순서?'에 보인다. priority가 있으면 필수. */
+  priorityReason: z.string().min(1).max(80).optional(),
   /** 관점이 어디서 갈리는지 한 문장. 쟁점 화면 상단에 항상 보인다. */
   divide: z.string().min(1),
   axes: z.array(axisSchema).min(2),

@@ -28,7 +28,6 @@ export type CardFaceData = {
  */
 export function QuestionCardFace({
   topicName,
-  index,
   title,
   total,
   open,
@@ -40,9 +39,9 @@ export function QuestionCardFace({
 }) {
   return (
     <>
+      {/* 대주제 안 번호('질문 n')는 뺐다: 홈 순서가 고민 순(priority)이라 번호와 보이는 순서가 어긋난다(12/3). 위치는 아래 'n / N' */}
       <span className="blur-side-soft flex items-center justify-between border-b border-line px-5 py-2.5 text-xs font-semibold text-muted">
         <span>{topicName}</span>
-        <span className="tabular-nums">질문 {index}</span>
       </span>
       <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <span className="blur-side-soft text-xl font-semibold leading-snug [text-wrap:pretty]">{title}</span>

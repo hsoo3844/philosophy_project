@@ -148,7 +148,7 @@ test.describe("홈 카테고리·보기 방식", () => {
     await expect(track(page)).toHaveCount(0);
     await expect(viewButton(page, "카드")).toHaveAttribute("aria-pressed", "true");
     const region = page.getByRole("region", { name: "질문 카드" });
-    const items = region.locator("section ul > li > a");
+    const items = region.locator("section :is(ul, ol) > li > a");
     await expect(items.nth(3)).toBeVisible();
     await items.first().click();
     await expect(dialog(page)).toBeVisible();
@@ -248,7 +248,7 @@ test.describe("머리글 메뉴", () => {
     await gotoHome(page);
     await listToggle(page).click();
     await menuButton(page).click();
-    const item = page.getByRole("region", { name: "질문 카드" }).locator("section ul > li > a").first();
+    const item = page.getByRole("region", { name: "질문 카드" }).locator("section :is(ul, ol) > li > a").first();
     const box = (await item.boundingBox())!;
     await page.mouse.click(box.x + 20, box.y + 15);
     await expect(siteMenu(page)).toBeHidden();
