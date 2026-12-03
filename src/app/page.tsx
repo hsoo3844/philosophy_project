@@ -37,7 +37,8 @@ export default function Home() {
     <ExplainProvider>
       {/* 모바일은 첫 화면에 질문 카드가 보이도록 간격을 줄인다(메인 담당 결정 12/3: 375×812에서 첫 카드 위끝 450px 이하) */}
       <div className="-mt-2 space-y-6 sm:mt-0 sm:space-y-12">
-        {/* 히어로: 사이트 이름은 머리글 로고에 있으니 여기선 부제만(외부 감사 2026-12-03: 이름 중복) */}
+        {/* 히어로: 사이트 이름은 머리글 로고에 있으니 여기선 부제만(외부 감사 2026-12-03: 이름 중복).
+            테스트 버튼은 두지 않는다(사용자 결정 2026-12-03: 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션) */}
         <section>
           <h1 className="text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
             {SITE_TAGLINE}
@@ -50,15 +51,6 @@ export default function Home() {
               원문 근거가 열려요.
             </span>
           </p>
-          {/* 첫 화면 테스트 진입점(외부 감사 2026-12-03). 카드가 첫 화면에서 밀리지 않게 한 줄짜리 작은 버튼. */}
-          <Link
-            href="/test/"
-            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-surface sm:mt-4"
-          >
-            나와 닮은 철학자 찾기
-            <span className="font-normal">· {nq}문항</span>
-            <span aria-hidden>→</span>
-          </Link>
         </section>
 
         {/* 오늘의 한 문장(사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게 */}
@@ -140,10 +132,10 @@ export default function Home() {
           }))}
         />
 
-        {/* 테스트: 시작 버튼은 히어로에 있으니 여기서는 계산 방식 설명 위주 */}
+        {/* 테스트: 홈에서 테스트로 가는 곳은 여기 하나(사용자 결정 2026-12-03). 계산 방식은 "왜?"로 */}
         <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5">
           <h2 id="test-title" className="font-semibold">
-            나와 닮은 철학자는 어떻게 찾나?
+            나와 닮은 철학자는 누구일까?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             답 {nq}개로 철학자 {content.philosophers.length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
@@ -157,9 +149,12 @@ export default function Home() {
             고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이
             그대로 나오고, 답은 서버에 저장하지 않습니다.
           </ExplainPanel>
-          <p className="mt-3">
-            <Link href="/test/" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">
-              테스트 시작 · {nq}문항 →
+          <p className="mt-4">
+            <Link
+              href="/test/"
+              className="block rounded-xl bg-accent px-5 py-3.5 text-center font-semibold text-surface sm:inline-block sm:rounded-lg sm:py-3 sm:text-sm"
+            >
+              테스트 시작 · {nq}문항
             </Link>
           </p>
         </section>
