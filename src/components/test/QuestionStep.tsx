@@ -25,12 +25,12 @@ export function QuestionStep({ question, index, total, value, onChange }: Props)
         {index + 1} / {total}
       </p>
       <div className="mt-2 h-1 rounded-full bg-line" aria-hidden>
-        <div className="h-1 rounded-full bg-accent transition-[width]" style={{ width: `${((index + 1) / total) * 100}%` }} />
+        <div className="h-1 rounded-full bg-muted transition-[width]" style={{ width: `${((index + 1) / total) * 100}%` }} />
       </div>
       <legend
         ref={legendRef}
         tabIndex={-1}
-        className="float-left mt-6 w-full text-xl font-semibold leading-snug [text-wrap:balance] focus:outline-none"
+        className="float-left mt-6 w-full max-w-none break-keep text-xl font-semibold leading-snug focus:outline-none"
       >
         <span className="sr-only">
           {total}문항 중 {index + 1}번째.{" "}

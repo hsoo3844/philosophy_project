@@ -75,7 +75,7 @@ export function TestIntro({ total, onStart }: Props) {
       <button
         type="submit"
         disabled={!ready}
-        className="mt-8 w-full rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn-primary mt-8 sm:w-full"
       >
         시작하기
       </button>

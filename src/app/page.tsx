@@ -152,7 +152,7 @@ export default function Home() {
           <p className="mt-4">
             <Link
               href="/test/"
-              className="block rounded-xl bg-accent px-5 py-3.5 text-center font-semibold text-surface sm:inline-block sm:rounded-lg sm:py-3 sm:text-sm"
+              className="btn-primary"
             >
               테스트 시작 · {nq}문항
             </Link>

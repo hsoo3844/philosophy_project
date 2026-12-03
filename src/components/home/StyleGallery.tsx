@@ -53,7 +53,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               onClick={() => open(s)}
               className="flex h-full w-full flex-col rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-accent"
             >
-              <span className="text-xs font-semibold text-accent">{s.name}</span>
+              <span className="text-xs font-semibold text-muted">{s.name}</span>
               <span className="mt-1 font-semibold leading-snug">{s.persona}</span>
               <span className="mt-2 text-xs leading-relaxed text-muted">{s.summary}</span>
               <span aria-hidden className="mt-auto flex -space-x-2 pt-3">
@@ -83,7 +83,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
           <div className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-accent">{current.name} 계열</p>
+                <p className="text-xs font-semibold text-muted">{current.name} 계열</p>
                 <h3 id="style-dialog-title" className="mt-1 text-xl font-semibold leading-snug">
                   {current.persona}
                 </h3>
@@ -102,7 +102,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
             <ul className="mt-1.5 space-y-1.5 text-sm leading-relaxed">
               {current.thinking.map((t) => (
                 <li key={t} className="flex gap-2">
-                  <span aria-hidden className="text-accent">
+                  <span aria-hidden className="text-muted">
                     ·
                   </span>
                   <span>{t}</span>
@@ -140,7 +140,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
             </p>
             <Link
               href="/test/"
-              className="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-surface"
+              className="btn-primary mt-4 sm:w-full"
             >
               나는 어느 쪽일까? 테스트 해 보기 · {testQuestions}문항
             </Link>

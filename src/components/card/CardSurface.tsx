@@ -64,7 +64,7 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
       </p>
       <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="키워드">
         {card.tags.map((tag) => (
-          <li key={tag} className="rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent">
+          <li key={tag} className="rounded border border-line px-1.5 py-0.5 text-xs text-muted">
             #{tag}
           </li>
         ))}

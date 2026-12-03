@@ -85,13 +85,13 @@ export default async function ResultPage({ params }: Props) {
           <ProfileBars schools={content.schools} profile={p.profile} label={p.name} />
         </div>
       </section>
-      <section className="rounded-xl bg-accent-soft p-5">
+      <section className="rounded-xl border border-line bg-surface p-5">
         <p className="text-sm leading-relaxed">
           이 링크에는 테스트 답이 담겨 있지 않아 철학자 소개만 보여요. 테스트를 하면 나와 얼마나, 왜 닮았는지와 나의
           생각 스타일을 볼 수 있어요.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          <Link href="/test/" className="inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface">
+          <Link href="/test/" className="btn-primary">
             나도 테스트 하기
           </Link>
           <Link href={`/philosophers/${p.id}/`} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
@@ -108,7 +108,7 @@ export default async function ResultPage({ params }: Props) {
         예전 결과 링크예요. 링크에 답이 담겨 있으면 지금 명단에서 닮은 철학자를 다시 찾아 옮겨 가요. 옮겨 가지 않으면
         테스트를 다시 해 주세요.
       </p>
-      <Link href="/test/" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface">
+      <Link href="/test/" className="btn-primary mt-6">
         테스트 하기
       </Link>
     </section>

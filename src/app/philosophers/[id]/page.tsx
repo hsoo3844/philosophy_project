@@ -147,7 +147,7 @@ export default async function PhilosopherPage({ params }: Props) {
                   >
                     <span
                       aria-hidden
-                      className="absolute -left-[1.4rem] top-1.5 size-2.5 rounded-full border-2 border-accent bg-bg"
+                      className="absolute -left-[1.4rem] top-1.5 size-2.5 rounded-full border-2 border-muted bg-bg"
                     />
                     <span className="font-semibold tabular-nums">{l.when}</span>
                     <span className="text-muted"> · {l.what}</span>

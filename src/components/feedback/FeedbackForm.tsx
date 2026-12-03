@@ -59,7 +59,7 @@ export function FeedbackForm() {
 
   if (state === "done") {
     return (
-      <section className="mt-6 rounded-xl bg-accent-soft p-5">
+      <section className="mt-6 rounded-xl border border-line bg-surface p-5">
         <h2 ref={done} tabIndex={-1} className="font-semibold outline-none">
           의견 고마워요!
         </h2>
@@ -176,7 +176,7 @@ export function FeedbackForm() {
       <button
         type="submit"
         disabled={state === "sending"}
-        className="rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface disabled:opacity-60"
+        className="btn-primary"
       >
         {state === "sending" ? "보내는 중…" : "보내기"}
       </button>

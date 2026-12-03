@@ -7,7 +7,7 @@ export type Theme = (typeof THEMES)[number];
 
 export const THEME_KEY = "theme";
 
-export const THEME_LABELS: Record<Theme, string> = { system: "시스템", light: "밝게", dark: "어둡게" };
+export const THEME_LABELS: Record<Theme, string> = { system: "기기 설정", light: "밝게", dark: "어둡게" };
 
 export function isTheme(v: unknown): v is Theme {
   return typeof v === "string" && (THEMES as readonly string[]).includes(v);
