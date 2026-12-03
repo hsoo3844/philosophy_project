@@ -115,6 +115,28 @@
             ]
           }
         ]
+      },
+      {
+        "id": "work-quit",
+        "title": "회사를 그만두고 싶을 때, 버텨야 할까?",
+        "divide": "맡은 자리에서 내 몫을 다하느냐, 나를 잃게 하는 일의 조건부터 따지느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "do-your-part",
+            "name": "일어나 내 몫을 한다",
+            "philosophers": [
+              "marcus-aurelius"
+            ]
+          },
+          {
+            "id": "check-conditions",
+            "name": "나를 잃게 하는 일이라면 조건부터 본다",
+            "philosophers": [
+              "marx",
+              "simone-weil"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -256,6 +278,62 @@
             "name": "원한은 곧음으로 갚아라",
             "philosophers": [
               "confucius"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "relation-breakup",
+        "title": "헤어진 사람을 잊어야 할까?",
+        "divide": "끝난 관계를 흘려보내느냐, 슬픔을 알맞게 겪어 내느냐, 그 사랑을 나를 키운 계단으로 삼느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "let-go",
+            "name": "변하는 것은 흘려보낸다",
+            "philosophers": [
+              "marcus-aurelius"
+            ]
+          },
+          {
+            "id": "grieve-well",
+            "name": "슬픔을 피하지 말고 알맞게 겪는다",
+            "philosophers": [
+              "seneca"
+            ]
+          },
+          {
+            "id": "love-as-ladder",
+            "name": "지나간 사랑이 나를 더 높이 데려간다",
+            "philosophers": [
+              "plato"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "relation-compare",
+        "title": "남과 비교하는 마음을 멈출 수 있을까?",
+        "divide": "비교를 사회가 만든 병으로 보느냐, 남이 아닌 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "society-made",
+            "name": "비교는 사회가 만든 병",
+            "philosophers": [
+              "rousseau"
+            ]
+          },
+          {
+            "id": "beat-yourself",
+            "name": "남이 아니라 나를 이긴다",
+            "philosophers": [
+              "laozi"
+            ]
+          },
+          {
+            "id": "ressentiment",
+            "name": "바깥만 보는 시선은 원한이 된다",
+            "philosophers": [
+              "nietzsche"
             ]
           }
         ]

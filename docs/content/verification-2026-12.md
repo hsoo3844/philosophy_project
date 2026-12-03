@@ -156,6 +156,28 @@
 | zhuangzi#2 | 장자 소요유 첫머리 · Wikisource | 확인됨 | |
 | zhuangzi#3 | 장자 제물론 · [Wikisource](https://zh.wikisource.org/wiki/莊子/齊物論) | 확인됨 | |
 
+## 추가 대조: 새 카드 초안 (2026-12-03)
+
+같은 방식으로 대조했다. 새 카드 원문 17개는 모두 처음부터 원전과 글자 단위로 맞게 썼다. 고친 것은 없다.
+
+- 시몬 베유 2장(`roster-balance.md`)
+- 카드가 1장뿐이던 철학자 보강 6장(`cards-depth.md`)
+- 새 질문 3개의 카드 9장(아래)
+
+### 새 질문 카드 (9장, 모두 draft)
+
+| 카드 id | 원전 · 사이트 | 결과 |
+|---|---|---|
+| relation-breakup-marcus-aurelius | 명상록 7.18 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=7:chapter=18) | 확인됨 |
+| relation-breakup-seneca | 루킬리우스에게 보낸 편지 63.1 · [Latin Library](https://www.thelatinlibrary.com/sen/seneca.ep7.shtml) | 확인됨 |
+| relation-breakup-plato | 향연 211c · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0173:text=Sym.:page=211) | 확인됨 |
+| work-quit-marcus-aurelius | 명상록 5.1 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=5:chapter=1) | 확인됨 |
+| work-quit-marx | 1844년 수고, 소외된 노동 · [zeno.org](http://www.zeno.org/Philosophie/M/Marx,+Karl/%C3%96konomisch-philosophische+Manuskripte+aus+dem+Jahre+1844/%5B1.+Manuskript%5D/Die+entfremdete+Arbeit) | 확인됨 |
+| work-quit-simone-weil | 노동자의 조건, 공장 일기(Gallimard 1951, 51쪽) · [Wikisource](https://fr.wikisource.org/wiki/Page:Weil_-_La_Condition_ouvri%C3%A8re,_1951.djvu/59) | 확인됨 |
+| relation-compare-rousseau | 인간 불평등 기원론 주석 15 · [Wikisource](https://fr.wikisource.org/wiki/Discours_sur_l%E2%80%99origine_et_les_fondements_de_l%E2%80%99in%C3%A9galit%C3%A9_parmi_les_hommes/Notes) | 확인됨 |
+| relation-compare-laozi | 도덕경 33장 · [Wikisource(왕필본)](https://zh.wikisource.org/wiki/道德經_(王弼本)) | 확인됨 |
+| relation-compare-nietzsche | 도덕의 계보 1논문 10절 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Zur+Genealogie+der+Moral/Erste+Abhandlung%3A+%C2%BBGut+und+B%C3%B6se%C2%AB,+%C2%BBGut+und+Schlecht%C2%AB/1-10) | 확인됨 |
+
 ## 남은 일
 
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.

@@ -1,0 +1,29 @@
+{
+  "id": "work-quit-simone-weil",
+  "question": "work-quit",
+  "axis": "check-conditions",
+  "philosopher": "simone-weil",
+  "copyright": "expired",
+  "axisReason": "지친 노동이 사람에게서 생각할 힘을 빼앗는 것을 직접 겪었기 때문에, 나를 잃게 하는 일의 조건부터 보는 쪽에 선다.",
+  "hook": "생각을 멈추는 것이 가장 강한 유혹",
+  "quoteType": "paraphrase",
+  "tags": [
+    "번아웃",
+    "생각",
+    "공장"
+  ],
+  "background": "철학 교사였던 베유는 1934년 12월부터 이듬해 여름까지 파리의 전기 회사와 르노 공장 등에서 미숙련 노동자로 일했다. 그때 쓴 「공장 일기」는 그가 죽은 뒤 『노동자의 조건』(1951)에 실렸다.",
+  "explanation": "베유는 공장 일기에 이렇게 적었다. 지칠 대로 지치자 자신이 왜 공장에 들어왔는지조차 잊게 되었다. 그리고 이 삶이 품은 가장 강한 유혹이 찾아왔다. 생각하기를 그만두는 것. 그것만이 괴롭지 않을 유일한 방법이었다. 주말에야 겨우 자신이 생각하는 존재라는 것이 떠올랐다. 그는 쉬는 날마저 없어진다면 자신도 순하고 체념한 짐승이 될 것이라며 두려워했다. 일이 나에게서 생각할 힘을 빼앗고 있다면, 그것은 버티는 힘이 모자란 것이 아니라 일의 조건이 사람을 짓누르고 있다는 신호다.",
+  "limits": "베유는 이 경험을 그만두라는 조언이 아니라 노동 조건을 바꾸자는 글로 이어 갔다. 버티든 떠나든, 무엇이 사람을 짓누르는지 똑똑히 보라는 쪽에 가깝다.",
+  "source": {
+    "book": "노동자의 조건(1951)",
+    "location": "「공장 일기」(1934~35) (Gallimard판 51쪽)"
+  },
+  "excerpt": {
+    "ko": "이 삶이 품은 가장 강한 유혹, 생각하기를 그만두는 것. 그것만이 괴롭지 않을 유일한 방법이다.",
+    "original": "la tentation la plus forte que comporte cette vie : celle de ne plus penser, seul et unique moyen de ne pas en souffrir",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
