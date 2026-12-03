@@ -1,0 +1,29 @@
+{
+  "id": "relation-lean-montaigne",
+  "question": "relation-lean",
+  "axis": "lean-on",
+  "philosopher": "montaigne",
+  "copyright": "expired",
+  "axisReason": "완전한 우정에서는 도움을 받는 쪽이 오히려 친구에게 베풀 기회를 준다고 보기 때문에, 기대는 것도 서로를 위한 일이라는 쪽에 선다.",
+  "hook": "도움을 받는 쪽이 오히려 베푸는 셈",
+  "quoteType": "direct",
+  "tags": [
+    "우정",
+    "도움",
+    "기대기"
+  ],
+  "background": "몽테뉴는 스물다섯 무렵 만난 친구 라 보에시를 다섯 해 만에 병으로 잃었다. 그는 죽어 가는 친구의 곁을 끝까지 지켰고, 훗날 『에세』에 「우정에 대하여」를 써서 그 우정을 되새겼다.",
+  "explanation": "몽테뉴는 참된 친구 사이에서는 도움을 주고받는 일을 셈하지 않는다고 했다. 그런 사이에서는 '은혜', '의무', '고마움', '부탁', '감사' 같은 말이 오히려 둘을 갈라놓는다. 둘 다 무엇보다 서로에게 잘해 주고 싶어 하니, 도움을 받는 쪽은 친구에게 그 바람을 이룰 기회를 주는 셈이다. 그는 철학자 디오게네스가 돈이 떨어지면 친구에게 '달라'고 하지 않고 '돌려 달라'고 했다는 이야기도 덧붙인다. 이 눈으로 보면 힘들 때 기대는 일은 짐을 떠넘기는 것이 아니라, 친구가 나를 아낄 자리를 내어 주는 일이다.",
+  "limits": "몽테뉴는 이것이 아주 드문 완전한 우정의 이야기라고 했다. 보통의 친구 사이에서는 '고삐를 손에 쥐고' 조심스럽게 지내라고도 했다. 모든 관계에서 기대도 늘 반갑게 받아 줄 거라는 뜻은 아니다.",
+  "source": {
+    "book": "에세",
+    "location": "1권 28장 「우정에 대하여」(보르도본)"
+  },
+  "excerpt": {
+    "ko": "내가 말하는 우정에서 무엇을 줄 수 있다면, 도움을 받는 쪽이 오히려 친구에게 베푸는 셈이다.",
+    "original": "Si, en l'amitié dequoy je parle, l'un pouvoit donner à l'autre, ce seroit celuy qui recevroit le bien-fait, qui obligeroit son compagnon.",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

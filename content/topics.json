@@ -336,6 +336,29 @@
             ]
           }
         ]
+      },
+      {
+        "id": "relation-lean",
+        "title": "힘들 때 남에게 기대도 될까?",
+        "keyword": "기대기",
+        "divide": "기대는 일을 서로를 위한 일로 보느냐, 짐은 되도록 스스로 지고 기댈 곳은 믿어 두는 것으로 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "lean-on",
+            "name": "기대는 것도 서로를 위한 일",
+            "philosophers": [
+              "montaigne",
+              "simone-weil"
+            ]
+          },
+          {
+            "id": "carry-first",
+            "name": "짐은 스스로, 기댈 곳은 믿어 둔다",
+            "philosophers": [
+              "kant"
+            ]
+          }
+        ]
       }
     ]
   },
