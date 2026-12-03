@@ -7,8 +7,17 @@ const run = (answers: Record<string, string>) =>
   scoreTest(content.test, content.schools, answers);
 
 describe("scoreTest", () => {
-  // t1a(공동체1·실존1) + t2a(스토아2) + t3d(실존1·스토아1) → 스토아 3, 실존 2, 공동체 1
-  const result = run({ t1: "t1a", t2: "t2a", t3: "t3d" });
+  // 문항마다 점수가 2점 하나인 선택지 셋(계열이 서로 다름) → 세 계열이 2점씩 동점
+  const answers: Record<string, string> = {};
+  const used = new Set<string>();
+  for (const q of content.test.questions.slice(0, 3)) {
+    const o = q.options.find((x) => Object.keys(x.scores).length === 1 && !used.has(Object.keys(x.scores)[0]))!;
+    used.add(Object.keys(o.scores)[0]);
+    answers[q.id] = o.id;
+  }
+  const order = content.schools.map((s) => s.id);
+  const tied = [...used].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const result = run(answers);
 
   it("백분율 합계는 100", () => {
     expect(Object.values(result.percents).reduce((a, b) => a + b, 0)).toBe(100);
@@ -21,16 +30,16 @@ describe("scoreTest", () => {
   });
 
   it("동점은 계열 순서(A→G)로 정한다", () => {
-    expect(result.ranking.slice(0, 3)).toEqual(["stoic", "existential", "community"]);
-    expect(result.top).toBe("stoic");
+    expect(result.ranking.slice(0, 3)).toEqual(tied);
+    expect(result.top).toBe(tied[0]);
     // 0점 계열 중 순서상 마지막
-    expect(result.low).toBe("buddhist");
+    expect(result.low).toBe(order.filter((id) => !used.has(id)).at(-1));
   });
 
 
 
   it("같은 답이면 같은 결과(결과 링크 재현)", () => {
-    expect(run({ t3: "t3d", t1: "t1a", t2: "t2a" })).toEqual(result);
+    expect(run(Object.fromEntries(Object.entries(answers).reverse()))).toEqual(result);
   });
 
   it("모르는 선택지는 거부한다", () => {

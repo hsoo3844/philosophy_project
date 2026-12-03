@@ -1,5 +1,5 @@
 import removed from "../content/_excluded/philosophers.json";
-import { decodeAnswers } from "../src/lib/scoring/answers";
+import { encodeAnswers } from "../src/lib/scoring/answers";
 import { answersBy, findNonCandidateTop, findTie, nameOf, quiz, rank, resultUrl } from "./content";
 import { expect, test, waitHydrated } from "./fixtures";
 
@@ -84,13 +84,15 @@ test.describe("성향 테스트", () => {
     await expect(page.locator("#top-person")).toContainText(nameOf(first));
   });
 
-  test("예전 학파 결과 링크(#a=…&n=…) → 닮은 사람 결과로 옮김, 닉네임 유지", async ({ page }) => {
-    const answers = decodeAnswers(quiz, "t1a.t2a.t3d")!;
+  test("예전 형식 링크(#a=…&n=…): 지금 문항을 모두 담았으면 닮은 사람 결과로, 문항 수가 다르면(옛 세트) 다시 계산할 수 없다는 안내", async ({ page }) => {
+    const answers = answersBy((i, n) => (i * 2) % n);
     const expected = rank(answers)[0].id;
-    await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
-    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=`));
+    await page.goto(`/result/stoic/#a=${encodeAnswers(quiz, answers)}&n=${encodeURIComponent("민지")}`);
+    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=3`));
     await expect(page.getByText("민지님의 생각 스타일")).toBeVisible();
-    await expect(page.getByText(`${quiz.questions.length}문항 중 3문항`)).toBeVisible();
+
+    await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
+    await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
   });
 
   test("명단에서 빠진 철학자 링크 → 지금 명단의 닮은 사람으로, 답 없으면 안내", async ({ page }) => {
@@ -113,7 +115,7 @@ test.describe("성향 테스트", () => {
     await expect(page.locator("#top-person")).toContainText(nameOf(hit!.expected));
   });
 
-  test("답 코드가 있지만 풀 수 없는 링크 → 다시 계산할 수 없다는 안내, 철학자를 결과처럼 보이지 않음", async ({ page }) => {
+  test("답 코드가 있지만 풀 수 없는 링크(옛 문항 세트의 2판 등) → 다시 계산할 수 없다는 안내, 철학자를 결과처럼 보이지 않음", async ({ page }) => {
     await page.goto("/result/schopenhauer/#r=2ZZWWRKIOfiDm5");
     await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: nameOf("schopenhauer") })).toHaveCount(0);
