@@ -22,9 +22,9 @@
   /* 카드 그림자: 따뜻한 갈색 기운의 아주 옅은 그림자(검정 그림자는 종이 톤에서 탁해 보임) */
   --shadow-tint: 60 42 16;
   /* 생각의 결 색: 진한 색(글자·막대, 밝은 면·옅은 색 위 AA) / 옅은 색(배경) / 중간 색(테두리·초상 고리) */
-  --school-stoic: #007089;
-  --school-stoic-soft: #def5fc;
-  --school-stoic-line: #89c9dc;
+  --school-stoic: #3f6c6c;
+  --school-stoic-soft: #e5f4f3;
+  --school-stoic-line: #a5c5c5;
   --school-epicurean: #8b4a70;
   --school-epicurean-soft: #feeaf4;
   --school-epicurean-line: #e0acc8;
@@ -60,9 +60,9 @@
   --overlay: rgba(0, 0, 0, 0.55);
   --portrait-filter: brightness(0.85);
   --shadow-tint: 0 0 0;
-  --school-stoic: #88d8f0;
-  --school-stoic-soft: #183840;
-  --school-stoic-line: #3c7c8d;
+  --school-stoic: #abd4d3;
+  --school-stoic-soft: #243737;
+  --school-stoic-line: #5a7878;
   --school-epicurean: #f4b5d7;
   --school-epicurean-soft: #422b37;
   --school-epicurean-line: #8f617b;
@@ -98,9 +98,9 @@
     --overlay: rgba(0, 0, 0, 0.55);
     --portrait-filter: brightness(0.85);
     --shadow-tint: 0 0 0;
-    --school-stoic: #88d8f0;
-    --school-stoic-soft: #183840;
-    --school-stoic-line: #3c7c8d;
+    --school-stoic: #abd4d3;
+    --school-stoic-soft: #243737;
+    --school-stoic-line: #5a7878;
     --school-epicurean: #f4b5d7;
     --school-epicurean-soft: #422b37;
     --school-epicurean-line: #8f617b;
