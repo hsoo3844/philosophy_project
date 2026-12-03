@@ -68,7 +68,7 @@ export function SiteMenu({ topics }: Props) {
   };
 
   const item =
-    "flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-accent-soft hover:text-accent";
+    "flex min-h-12 items-center rounded-lg px-3 text-base hover:bg-accent-soft hover:text-accent";
   const label = "px-3 pb-1 pt-3 text-xs font-semibold text-muted";
 
   return (
@@ -80,12 +80,12 @@ export function SiteMenu({ topics }: Props) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label="메뉴"
-        className="grid size-11 place-items-center rounded-full border border-line text-lg text-ink transition hover:border-accent aria-expanded:border-accent aria-expanded:bg-accent-soft aria-expanded:text-accent"
+        className="relative z-30 grid size-11 place-items-center rounded-full border border-line bg-bg text-lg text-ink transition hover:border-accent aria-expanded:border-accent aria-expanded:bg-accent-soft aria-expanded:text-accent"
       >
         <span aria-hidden>{open ? "✕" : "☰"}</span>
       </button>
-      {/* 열려 있는 동안 투명 뒷판: 바깥을 처음 누르면 메뉴만 닫히고 아래 카드는 눌리지 않는다 */}
-      {open && <div aria-hidden className="fixed inset-0 z-20" onClick={() => setOpen(false)} />}
+      {/* 열려 있는 동안 어두운 뒷판(overlay 토큰): 메뉴가 앞에 떠 있음을 보이고, 바깥을 처음 누르면 메뉴만 닫힌다 */}
+      {open && <div aria-hidden className="fixed inset-0 z-20 bg-overlay" onClick={() => setOpen(false)} />}
       <nav
         id={panelId}
         onClick={(e) => {
@@ -93,7 +93,7 @@ export function SiteMenu({ topics }: Props) {
         }}
         aria-label="사이트 메뉴"
         hidden={!open}
-        className="animate-rise absolute right-0 top-full z-30 mt-2 max-h-[80dvh] w-64 overflow-y-auto rounded-2xl border border-line bg-bg p-2 shadow-xl"
+        className="animate-rise absolute right-0 top-full z-30 mt-2 max-h-[80dvh] w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-2xl"
       >
         <p className={label}>둘러보기</p>
         <Link href="/" onClick={goHome} className={item}>

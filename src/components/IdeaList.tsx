@@ -6,7 +6,7 @@ export function IdeaList({ ideas, className = "space-y-2" }: { ideas: Philosophe
     <ul className={className}>
       {ideas.map((idea) => (
         <li key={idea.text} className="flex gap-2 leading-relaxed">
-          <span aria-hidden className="text-accent">
+          <span aria-hidden className="text-muted">
             “
           </span>
           <span>

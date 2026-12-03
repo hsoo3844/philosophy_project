@@ -16,7 +16,7 @@ export function portraitPath(id: string) {
 /** 쓸 수 있는 초상이 없을 때: 연필 빗금으로 칠한 머리·어깨 실루엣(PencilDefs의 무늬). */
 export function Silhouette({ size }: { size: number }) {
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden className="shrink-0 overflow-hidden rounded-full">
+    <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden className="portrait shrink-0 overflow-hidden rounded-full">
       <rect width="120" height="120" fill="#F3EFE6" />
       <g fill="url(#pencil-mid)" stroke="#4A4A4A" strokeWidth="1.2" filter="url(#pencil-line)">
         <ellipse cx="60" cy="52" rx="22" ry="26" />
@@ -38,7 +38,7 @@ export function Avatar({ id, name, size = 96, labelled = false }: { id: string; 
       height={size}
       alt={labelled ? `${name} 초상(연필 소묘)` : ""}
       loading="lazy"
-      className="shrink-0 rounded-full object-cover"
+      className="portrait shrink-0 rounded-full object-cover"
       style={{ width: size, height: size }}
     />
   );

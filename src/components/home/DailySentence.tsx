@@ -73,7 +73,7 @@ export function DailySentence() {
   return (
     <section aria-labelledby="daily-title" className="rounded-2xl border border-line bg-surface px-4 py-2.5 sm:p-5">
       <div className="flex items-baseline justify-between gap-x-3">
-        <h2 id="daily-title" className="min-w-0 truncate text-xs font-semibold text-accent">
+        <h2 id="daily-title" className="min-w-0 truncate text-xs font-semibold text-muted">
           오늘의 한 문장
           {item && folded && <span className="font-normal text-muted sm:hidden"> · {item.philosopher}</span>}
         </h2>
@@ -154,8 +154,8 @@ export function DailySentence() {
           </figure>
         ) : (
           <div role="status" aria-label="오늘의 문장을 불러오는 중" className="space-y-2 pt-0.5">
-            <div className="h-5 w-11/12 animate-pulse rounded bg-accent-soft motion-reduce:animate-none" />
-            <div className="h-5 w-3/4 animate-pulse rounded bg-accent-soft motion-reduce:animate-none" />
+            <div className="h-5 w-11/12 animate-pulse rounded bg-line motion-reduce:animate-none" />
+            <div className="h-5 w-3/4 animate-pulse rounded bg-line motion-reduce:animate-none" />
             <div className="hidden h-4 w-1/2 animate-pulse rounded bg-line motion-reduce:animate-none sm:block" />
           </div>
         )}

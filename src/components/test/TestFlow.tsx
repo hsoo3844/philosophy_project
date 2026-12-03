@@ -118,7 +118,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
           <button
             type="button"
             onClick={() => setStep(step - 1)}
-            className="rounded-lg border border-line px-5 py-3 text-sm text-muted hover:text-ink"
+            className="btn-secondary"
           >
             이전
           </button>
@@ -126,7 +126,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
         <button
           type="submit"
           disabled={!chosen}
-          className="flex-1 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn-primary flex-1"
         >
           {last ? "결과 보기" : "다음"}
         </button>

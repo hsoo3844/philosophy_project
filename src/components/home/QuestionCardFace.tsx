@@ -29,7 +29,7 @@ export type CardFaceData = {
 export function QuestionCardFace({ topicName, index, title, total, open, axes }: CardFaceData) {
   return (
     <>
-      <span className="blur-side-soft flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
+      <span className="blur-side-soft flex items-center justify-between border-b border-line px-5 py-2.5 text-xs font-semibold text-muted">
         <span>{topicName}</span>
         <span className="tabular-nums">질문 {index}</span>
       </span>

@@ -28,7 +28,7 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
         {main.persona}
       </h2>
       <p className="mt-1 text-sm">
-        <strong className="font-semibold text-accent">{main.name}</strong> 쪽이 가장 두드러져요
+        <strong className="font-semibold">{main.name}</strong> 쪽이 가장 두드러져요
         {extra && (
           <>
             {" "}
@@ -78,7 +78,7 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
         <ul className="mt-2 space-y-1.5 leading-relaxed">
           {main.thinking.map((t) => (
             <li key={t} className="flex gap-2">
-              <span aria-hidden className="text-accent">
+              <span aria-hidden className="text-muted">
                 ✓
               </span>
               {t}
@@ -94,7 +94,7 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-line p-4">
-            <p className="text-xs font-semibold text-accent">이럴 때 빛나요</p>
+            <p className="text-xs font-semibold text-muted">이럴 때 빛나요</p>
             <p className="mt-1 text-sm leading-relaxed">{main.strength}</p>
           </div>
           <div className="rounded-xl border border-line p-4">

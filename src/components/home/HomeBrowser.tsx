@@ -235,7 +235,7 @@ export function HomeBrowser({
             >
               <span className="text-muted">카테고리</span>
               <span>{current.name}</span>
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs tabular-nums text-accent">
+              <span className="rounded-full border border-line px-2 py-0.5 text-xs tabular-nums text-muted">
                 {current.count}
               </span>
               <span
@@ -318,7 +318,7 @@ export function HomeBrowser({
                               <span className="mt-1.5 block space-y-0.5 text-xs leading-relaxed text-muted">
                                 {item.axes.map((a) => (
                                   <span key={a.name} className="flex gap-1.5">
-                                    <span aria-hidden className="text-accent">
+                                    <span aria-hidden className="text-muted">
                                       ┗
                                     </span>
                                     <span className="min-w-0">
@@ -434,7 +434,7 @@ export function HomeBrowser({
             {shown.map((item, i) => (
               <span
                 key={item.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-accent" : "w-1.5 bg-line"}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-muted" : "w-1.5 bg-line"}`}
               />
             ))}
           </div>

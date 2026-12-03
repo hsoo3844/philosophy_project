@@ -78,7 +78,7 @@ export function LazyQuestionDetail({ questionId, title, href }: { questionId: st
         </p>
       ) : (
         <div role="status" className="mt-5 space-y-3" aria-label="불러오는 중">
-          <div className="h-20 animate-pulse rounded-xl bg-accent-soft motion-reduce:animate-none" />
+          <div className="h-20 animate-pulse rounded-xl bg-line motion-reduce:animate-none" />
           <div className="h-40 animate-pulse rounded-xl border border-line bg-surface motion-reduce:animate-none" />
         </div>
       )}

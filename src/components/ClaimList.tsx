@@ -20,7 +20,7 @@ export function ClaimList({
         const panel = `claim-${thinker.id}-${i}`;
         return (
           <li key={idea.text} className="flex gap-2 leading-relaxed">
-            <span aria-hidden className="text-accent">
+            <span aria-hidden className="text-muted">
               “
             </span>
             <div className="min-w-0 flex-1">
