@@ -222,6 +222,17 @@ test.describe("홈 기억(이 탭 동안)", () => {
   });
 });
 
+test.describe("홈 테스트 진입점", () => {
+  test("아래 '테스트 시작' 버튼 → /test/", async ({ page }) => {
+    await gotoHome(page);
+    const start = page.getByRole("main").getByRole("link", { name: /^테스트 시작/ });
+    await expect(start).toHaveCount(1); // 홈의 유일한 진입점
+    await start.click();
+    await expect(page).toHaveURL("/test/");
+    await expect(page.getByLabel("닉네임")).toBeVisible();
+  });
+});
+
 test.describe("머리글 메뉴", () => {
   test("열기 · Esc로 닫고 포커스는 메뉴 버튼으로", async ({ page }) => {
     await gotoHome(page);
