@@ -33,18 +33,21 @@ export function QuestionCardFace({
   open,
   axes,
   me,
+  schoolOf,
 }: CardFaceData & {
+  /** 철학자 id → 결 id. 초상에 결 색 고리(장식, 2026-12-03 시각 보강). */
+  schoolOf?: Record<string, string>;
   /** 테스트를 마친 사람의 닮은 철학자(#me). 그 초상에 파란 테두리(어느 편에 섰는지 찾기 쉽게). */
   me?: string;
 }) {
   return (
     <>
       {/* 대주제 안 번호('질문 n')는 뺐다: 홈 순서가 고민 순(priority)이라 번호와 보이는 순서가 어긋난다(12/3). 위치는 아래 'n / N' */}
-      <span className="blur-side-soft flex items-center justify-between border-b border-line px-5 py-2.5 text-xs font-semibold text-muted">
+      <span className="blur-side-soft flex items-center justify-between border-b border-line bg-bg/60 px-5 py-2.5 text-xs font-semibold text-muted">
         <span>{topicName}</span>
       </span>
       <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
-        <span className="blur-side-soft text-xl font-semibold leading-snug [text-wrap:pretty]">{title}</span>
+        <span className="blur-side-soft text-xl font-bold leading-snug tracking-tight [text-wrap:pretty]">{title}</span>
 
         <span
           role="list"
@@ -57,7 +60,11 @@ export function QuestionCardFace({
               <span className="text-sm font-semibold leading-snug [text-wrap:balance]">{axis.name}</span>
               <span className="mt-2 flex -space-x-2" aria-hidden>
                 {axis.people.map((p) => (
-                  <span key={p.id} className={`rounded-full ring-2 ${p.id === me ? "ring-accent" : "ring-surface"}`}>
+                  <span
+                    key={p.id}
+                    data-school={schoolOf?.[p.id]}
+                    className={`rounded-full ring-2 ${p.id === me ? "ring-accent" : "ring-surface"}`}
+                  >
                     <Avatar id={p.id} name={p.name} size={30} />
                   </span>
                 ))}

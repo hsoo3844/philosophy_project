@@ -46,9 +46,14 @@ export function ProfileBars({ schools, profile, label, compare }: Props) {
       )}
       <ul className="mt-2 space-y-2.5">
         {rows.map(({ s, mine, theirs }) => (
-          <li key={s.id}>
+          // data-school: 결 이름 앞 점(장식)과, 비교 없는 한 줄(철학자 페이지)의 막대를 결 색으로(2026-12-03 시각 보강).
+          // 비교(결과 화면)에서는 범례와 맞도록 나 = 파랑, 그 사람 = 회색 그대로.
+          <li key={s.id} data-school={s.id}>
             <div className="flex justify-between text-sm">
-              <span>{s.name}</span>
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className="size-2 shrink-0 rounded-full bg-sc" />
+                {s.name}
+              </span>
               <span className="tabular-nums text-muted">
                 {compare ? `${mine}% · ${theirs}%` : `${theirs}%`}
               </span>
@@ -65,7 +70,7 @@ export function ProfileBars({ schools, profile, label, compare }: Props) {
               </div>
             )}
             <div className="mt-1 h-1.5 rounded-full bg-line" aria-hidden>
-              <div className="h-1.5 rounded-full bg-muted" style={{ width: `${theirs}%` }} />
+              <div className={`h-1.5 rounded-full ${compare ? "bg-muted" : "bg-sc"}`} style={{ width: `${theirs}%` }} />
             </div>
             <span className="sr-only">
               {compare

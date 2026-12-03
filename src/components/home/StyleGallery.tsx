@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Avatar } from "@/components/avatar/Avatar";
+import { SchoolChip } from "@/components/SchoolChip";
 
 export type StyleItem = {
   id: string;
@@ -37,7 +38,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
 
   return (
     <section aria-labelledby="styles-title">
-      <h2 id="styles-title" className="font-semibold">
+      <h2 id="styles-title" className="text-lg font-bold">
         생각 스타일 {styles.length}가지
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-muted">
@@ -54,14 +55,19 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               type="button"
               aria-haspopup="dialog"
               onClick={() => open(s)}
-              className="flex h-full w-full flex-col rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-accent"
+              data-school={s.id}
+              // 결 색 바탕(정체성 표시). 누를 수 있다는 표시는 다른 카드처럼 hover 시 파란 테두리
+              className="flex h-full w-full flex-col rounded-2xl border border-sc-line/60 bg-sc-soft p-4 text-left shadow-sm transition hover:border-accent"
             >
-              <span className="text-xs font-semibold text-muted">{s.name}</span>
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-sc">
+                <span aria-hidden className="size-1.5 rounded-full bg-sc" />
+                {s.name}
+              </span>
               <span className="mt-1 font-semibold leading-snug">{s.persona}</span>
               <span className="mt-2 text-xs leading-relaxed text-muted">{s.summary}</span>
               <span aria-hidden className="mt-auto flex -space-x-2 pt-3">
                 {s.people.slice(0, 4).map((p) => (
-                  <span key={p.id} className="rounded-full ring-2 ring-surface">
+                  <span key={p.id} className="rounded-full ring-2 ring-sc-soft">
                     <Avatar id={p.id} name={p.name} size={28} />
                   </span>
                 ))}
@@ -86,8 +92,10 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
           <div className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-muted">생각의 결 · {current.name}</p>
-                <h3 id="style-dialog-title" className="mt-1 text-xl font-semibold leading-snug">
+                <SchoolChip id={current.id} as="p">
+                  생각의 결 · {current.name}
+                </SchoolChip>
+                <h3 id="style-dialog-title" className="mt-2 text-xl font-bold leading-snug">
                   {current.persona}
                 </h3>
               </div>
@@ -127,7 +135,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
             <h4 className="mt-5 text-xs font-semibold text-muted">
               이 결로 생각한 사람들 <span className="font-normal">— 같은 학파라는 뜻은 아니에요</span>
             </h4>
-            <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <ul data-school={current.id} className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {current.people.map((p) => (
                 <li key={p.id}>
                   <Link

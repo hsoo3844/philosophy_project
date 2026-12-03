@@ -34,7 +34,7 @@ export function QuestionStep({ question, index, total, value, onChange }: Props)
       <legend
         ref={legendRef}
         tabIndex={-1}
-        className="float-left mt-6 w-full max-w-none break-keep text-xl font-semibold leading-snug focus:outline-none"
+        className="float-left mt-7 w-full max-w-none break-keep text-[1.375rem] font-bold leading-snug tracking-tight focus:outline-none sm:text-2xl"
       >
         <span className="sr-only">
           {total}문항 중 {index + 1}번째.{" "}
@@ -45,7 +45,7 @@ export function QuestionStep({ question, index, total, value, onChange }: Props)
         {question.options.map((o) => (
           <label
             key={o.id}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-4 leading-relaxed has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+            className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4 leading-relaxed shadow-sm transition-colors hover:border-muted has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
           >
             <input
               type="radio"

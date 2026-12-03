@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
@@ -71,6 +71,8 @@ export function HomeBrowser({
   // 테스트를 마친 사람(#me=<철학자>): 띠나 카테고리 팝업에서 그 철학자가 답한 질문만 볼 수 있다(디자인 리뷰 12/3)
   const me = useMe();
   const mePerson = me ? people.find((p) => p.id === me) : undefined;
+  // 카드 갈래 초상의 결 색 고리(2026-12-03 시각 보강)
+  const schoolOf = useMemo(() => Object.fromEntries(people.map((p) => [p.id, p.school])), [people]);
   const meOnly = useMeFilter() && !!mePerson;
   const meItems = mePerson ? items.filter((i) => i.answered.includes(mePerson.id)) : [];
   const shown = meOnly ? meItems : topic === ALL ? items : items.filter((i) => i.topic === topic);
@@ -299,11 +301,13 @@ export function HomeBrowser({
             const list = people.filter((p) => p.school === s.id);
             if (list.length === 0) return null;
             return (
-              <section key={s.id} aria-labelledby={`people-${s.id}`}>
+              // 결 색(정체성 표시): 제목 글자·점과 초상 고리. 결 이름 글자가 함께라 색만으로 전하지 않는다
+              <section key={s.id} aria-labelledby={`people-${s.id}`} data-school={s.id}>
                 <h2
                   id={`people-${s.id}`}
-                  className="text-sm font-semibold tracking-wide text-muted"
+                  className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-sc"
                 >
+                  <span aria-hidden className="size-2 rounded-full bg-sc" />
                   {s.name} <span className="tabular-nums">{list.length}</span>
                 </h2>
                 <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -444,7 +448,7 @@ export function HomeBrowser({
                     questionId={item.id}
                     href={item.href}
                     triggerClassName="flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                    trigger={<QuestionCardFace {...item} me={mePerson?.id} />}
+                    trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
                     tabIndex={i === active ? 0 : -1}
                     title={item.title}
                   />

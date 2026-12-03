@@ -56,7 +56,7 @@ export default function Home() {
             테스트 버튼은 두지 않는다(사용자 결정 2026-12-03: 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션) */}
         {/* 모바일: 히어로·오늘의 한 문장 아래 간격을 16px로(오늘의 한 문장에 라벨·출처 줄이 늘어도 첫 카드 위끝 396px 이하, 12/3) */}
         <section className="max-sm:mb-4">
-          <h1 className="text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
             {SITE_TAGLINE}
           </h1>
           <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
@@ -178,8 +178,8 @@ export default function Home() {
         />
 
         {/* 테스트: 홈에서 테스트로 가는 곳은 여기 하나(사용자 결정 2026-12-03). 계산 방식은 "왜?"로 */}
-        <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5">
-          <h2 id="test-title" className="font-semibold">
+        <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+          <h2 id="test-title" className="text-lg font-bold">
             나와 닮은 철학자는 누구일까?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
