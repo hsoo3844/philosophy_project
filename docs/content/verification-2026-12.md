@@ -194,7 +194,7 @@
 | buddha (한마디) | 상윳따 니카야 56:11 초전법륜경, 둘째 진리 | [SuttaCentral](https://suttacentral.net/sn56.11/pli/ms) | 확인됨 | sn56.11:4.4 'yāyaṁ taṇhā ponobbhavikā …', 4.5 'kāmataṇhā, bhavataṇhā, vibhavataṇhā' |
 | plato (질문 2) | 국가 4권 439d~441e | [Perseus 439](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=4:page=439) · [441](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=4:page=441) | 확인됨 | 439d λογιστικόν·ἐπιθυμητικόν, 441 θυμοειδές(영혼의 세 부분) |
 | wonhyo (질문 3) | 삼국유사 권4 의해 「원효불기」 | [Wikisource](https://zh.wikisource.org/wiki/三國遺事/卷第四) | 확인됨 | '千村萬落且歌且舞。化詠而歸。使桑樞瓮牖玃猴之輩。皆識佛陀之號' |
-| wonhyo (질문 2·한마디) | 십문화쟁론 남은 글 「공유화쟁문」 | 공개 원전 사이트 없음([관련 논문, 불교학연구 62](https://journal.kabs.re.kr/articles/pdf/8Okw/ksbs-2020-062-00-6.pdf)) | 확인 못 함 | 잔본 대목이 논문으로 존재만 확인. 한국불교전서 1책 스캔으로 대목을 확인해야 한다 |
+| wonhyo (질문 2·한마디) | 열반종요(T38, No. 1769) 242c | [CBETA XML(GitHub)](https://github.com/cbeta-org/xml-p5/blob/master/T/T38/T38n1769.xml) · [CBETA Online](https://cbetaonline.dila.edu.tw/zh/T1769_001) | 확인됨 | 0242c06 '問：如是二說，何得何失？答：若如言取，二說皆失，互相異諍失佛意故。若非定執，二說俱得，法門無礙不相妨故。' 같은 취지가 245b·248b·255b에도 되풀이되고, 서문 239a26에 '和百家之異諍'. 처음 쓴 『십문화쟁론』 「공유화쟁문」은 공개 원전이 없어 이 위치로 바꿨다 |
 
 ### 기존 대조 재사용
 
@@ -206,7 +206,6 @@
 
 ## 남은 일
 
-- 『십문화쟁론』 「공유화쟁문」(원효 묻는 질문·한마디): 한국불교전서 1책 스캔으로 대목 확인.
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.
 - 『바티칸 금언집』 25: Usener 『Epicurea』 같은 인쇄본 스캔으로 확인해야 한다.
 - 아리스토텔레스 행 번호: 필요하면 Bywater판 스캔(OCT)으로 확인한다.
