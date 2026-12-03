@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { loadContent } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
-import { applyApproval, pendingSchema, planApproval, todayKst, validatePending } from "./approve-lib";
+import { applyApproval, draftGrowth, pendingSchema, planApproval, todayKst, validatePending } from "./approve-lib";
 
 const real = loadContent();
 const approvedCard = real.cards.find((c) => c.status === "approved")!;
@@ -62,5 +62,52 @@ describe("content/pending-on-approve.json", () => {
   it("스키마에 맞고 가리키는 카드·선택지가 있다", () => {
     const pending = pendingSchema.parse(JSON.parse(readFileSync("content/pending-on-approve.json", "utf8")));
     expect(validatePending(real, pending)).toEqual([]);
+  });
+});
+
+describe("성장 콘텐츠 승인(예시 데이터 content/_examples)", () => {
+  const prev = process.env.GROWTH_EXAMPLES;
+  process.env.GROWTH_EXAMPLES = "1";
+  const ex = loadContent();
+  if (prev === undefined) delete process.env.GROWTH_EXAMPLES;
+  else process.env.GROWTH_EXAMPLES = prev;
+
+  it("--all-drafts는 초안 항목만 고른다(practices·askYou 항목, toOpposite, crisis 파일)", () => {
+    const g = planApproval(ex, ["--all-drafts"]).growth;
+    expect(g.length).toBeGreaterThan(0);
+    expect(new Set(g)).toEqual(new Set(draftGrowth(ex)));
+  });
+
+  it("철학자 단위·철학자/항목·항목 id만으로 고를 수 있다", () => {
+    const practice = ex.practices[0];
+    const draft = practice.items.find((i) => i.status !== "approved")!;
+    const byFile = planApproval(ex, [`practices:${practice.thinker}`]).growth;
+    expect(byFile).toEqual([{ kind: "practice", thinker: practice.thinker, item: draft.id }]);
+    expect(planApproval(ex, [`practices:${practice.thinker}/${draft.id}`]).growth).toEqual(byFile);
+    expect(planApproval(ex, [`practices:${draft.id}`]).growth).toEqual(byFile);
+  });
+
+  it("이미 승인됐거나 없는 대상은 오류", () => {
+    const who = ex.practices[0].thinker;
+    const approvedItem = ex.practices[0].items.find((i) => i.status === "approved")!;
+    const approvedCrisis = ex.crises.find((c) => c.status === "approved")!;
+    const noOpposite = ex.asks.find((a) => !a.toOpposite)!;
+    const plan = planApproval(ex, [`practices:${who}/${approvedItem.id}`, `crisis:${approvedCrisis.thinker}`, `opposite:${noOpposite.thinker}`, "ask:nope"]);
+    expect(plan.errors).toEqual([
+      `이미 승인된 항목: ${who}/${approvedItem.id}`,
+      `이미 승인된 '흔들렸다': ${approvedCrisis.thinker}`,
+      `없는 한마디(toOpposite): ${noOpposite.thinker}`,
+      "없는 항목: ask:nope",
+    ]);
+  });
+
+  it("승인하면 고른 항목만 approved + 오늘 날짜, 원래 승인된 항목의 날짜는 그대로", () => {
+    const plan = planApproval(ex, ["--all-drafts"]);
+    const next = applyApproval(ex, plan, "2026-12-04");
+    expect(draftGrowth(next)).toEqual([]);
+    const crisis = plan.growth.find((g) => g.kind === "crisis")!;
+    expect(next.crises.find((c) => c.thinker === crisis.thinker)).toMatchObject({ status: "approved", reviewedAt: "2026-12-04" });
+    const before = ex.practices[0].items.find((i) => i.status === "approved")!;
+    expect(next.practices[0].items.find((i) => i.id === before.id)!.reviewedAt).toBe(before.reviewedAt);
   });
 });

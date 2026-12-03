@@ -1,4 +1,7 @@
-// npm run approve -- <카드id...> [thinker:<철학자id>...] [--all-drafts] [--dry-run] [--skip-checks] [--force]
+// npm run approve -- <카드id...> [thinker:<철학자id>...] [practices:<철학자>[/<항목>]] [ask:<철학자>[/<항목>]] [opposite:<철학자>] [crisis:<철학자>]
+//                     [--all-drafts] [--dry-run] [--skip-checks] [--force]
+// 성장 콘텐츠(docs/content/growth-schema.md)는 practices·askYou는 항목마다, toOpposite(opposite)·crisis는 따로 승인한다.
+// GROWTH_EXAMPLES=1(예시 데이터)로는 --dry-run만 된다(예시 파일은 고치지 않는다).
 // 사용자가 검수를 통과시킨 카드(와 철학자 심화)를 approved로 바꾸고, 따라오는 일을 한 번에 한다.
 //  1) status = approved, reviewedAt = 오늘(한국 시간)
 //  2) content/pending-on-approve.json에 그 카드를 기다리던 변경(테스트 echo)을 적용하고 목록에서 지움
@@ -39,7 +42,7 @@ const dirtyFiles = (dirs: string[]) =>
 const content = loadContent();
 const pending: Pending = existsSync(PENDING) ? pendingSchema.parse(readJson(PENDING)) : {};
 if (!args.some((a) => !a.startsWith("--") || a === "--all-drafts")) {
-  console.error("승인할 카드 id(또는 thinker:<id>, --all-drafts)를 주세요. 예: npm run approve -- work-quit-marx --dry-run");
+  console.error("승인할 카드 id(또는 thinker:<id>, practices:/ask:/opposite:/crisis:<철학자>, --all-drafts)를 주세요. 예: npm run approve -- work-quit-marx --dry-run");
   process.exit(1);
 }
 const plan = planApproval(content, args, pending);
@@ -59,6 +62,10 @@ if (dry) {
   console.log("\n(--dry-run: 아무것도 바꾸지 않았습니다)");
   process.exit(0);
 }
+if (process.env.GROWTH_EXAMPLES === "1") {
+  console.error("GROWTH_EXAMPLES=1(예시 데이터)로는 --dry-run만 할 수 있습니다.");
+  process.exit(1);
+}
 
 // 1) 카드·심화 파일
 const next = applyApproval(content, plan, date);
@@ -70,6 +77,13 @@ for (const id of plan.thinkers) {
   const f = `content/thinkers/${id}.json`;
   writeJson(f, { ...readJson(f), status: "approved", reviewedAt: date });
 }
+// 성장 콘텐츠: 파일 단위로 applyApproval 결과의 해당 파일을 그대로 쓴다
+for (const thinker of new Set(plan.growth.filter((g) => g.kind === "practice").map((g) => g.thinker)))
+  writeJson(`content/practices/${thinker}.json`, next.practices.find((f) => f.thinker === thinker));
+for (const thinker of new Set(plan.growth.filter((g) => g.kind === "ask" || g.kind === "opposite").map((g) => g.thinker)))
+  writeJson(`content/ask/${thinker}.json`, next.asks.find((f) => f.thinker === thinker));
+for (const thinker of new Set(plan.growth.filter((g) => g.kind === "crisis").map((g) => g.thinker)))
+  writeJson(`content/crisis/${thinker}.json`, next.crises.find((f) => f.thinker === thinker));
 // 2) 테스트 echo + 대기 목록 정리
 const applied = plan.echo.filter((e) => !e.skipped);
 if (applied.length) writeJson("content/test.json", next.test);
@@ -104,4 +118,4 @@ if (!skipChecks) {
   run("npm", ["run", "build"]);
   run("npm", ["run", "check:built"]);
 }
-console.log(`\n승인 완료: 카드 ${plan.cards.length}장, 심화 ${plan.thinkers.length}명, echo ${applied.length}개. 커밋·PR은 직접.`);
+console.log(`\n승인 완료: 카드 ${plan.cards.length}장, 심화 ${plan.thinkers.length}명, 성장 콘텐츠 ${plan.growth.length}개, echo ${applied.length}개. 커밋·PR은 직접.`);
