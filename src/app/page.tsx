@@ -35,7 +35,8 @@ export default function Home() {
 
   return (
     <ExplainProvider>
-      <div className="space-y-8 sm:space-y-12">
+      {/* 모바일은 첫 화면에 질문 카드가 보이도록 간격을 줄인다(메인 담당 결정 12/3: 375×812에서 첫 카드 위끝 450px 이하) */}
+      <div className="-mt-2 space-y-6 sm:mt-0 sm:space-y-12">
         {/* 히어로: 사이트 이름은 머리글 로고에 있으니 여기선 부제만(외부 감사 2026-12-03: 이름 중복) */}
         <section>
           <h1 className="text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
@@ -52,7 +53,7 @@ export default function Home() {
           {/* 첫 화면 테스트 진입점(외부 감사 2026-12-03). 카드가 첫 화면에서 밀리지 않게 한 줄짜리 작은 버튼. */}
           <Link
             href="/test/"
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-surface sm:mt-4"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-surface sm:mt-4"
           >
             나와 닮은 철학자 찾기
             <span className="font-normal">· {nq}문항</span>

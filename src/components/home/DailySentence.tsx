@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { langName } from "@/components/card/CardDetail";
+import { useExplain } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { QuestionModal } from "@/components/question/QuestionModal";
@@ -36,12 +37,14 @@ const COPYRIGHT_NOTE: Record<DailyItem["copyright"], string> = {
 
 /**
  * 홈 '오늘의 한 문장'(사용자 결정 2026-12-03). 공개 카드의 원문 발췌 하나를 한국 날짜로 골라 모두에게 같게 보인다.
- * 높이를 고정해 자리 표시 → 문장으로 바뀔 때 아래 카드가 밀리지 않게 한다.
+ * 높이를 고정해 자리 표시 → 문장으로 바뀔 때 아래 카드가 밀리지 않게 한다. 모바일은 접힌 형태(문장 2줄 + 이름 + 더 보기).
  */
 export function DailySentence() {
   const key = useSyncExternalStore(subscribeDay, todayKey, noDate);
   const [list, setList] = useState<DailyItem[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [more, setMore] = useState(false);
+  const { openId, close } = useExplain();
 
   useEffect(() => {
     let alive = true;
@@ -58,36 +61,70 @@ export function DailySentence() {
   // 받기에 실패하면 자리를 비워 두지 않고 접는다(홈의 다른 내용은 그대로).
   if (failed && !item) return null;
 
+  // 모바일(640px 미만)은 접힌 형태가 기본(메인 담당 결정 2026-12-03: 카드가 홈의 중심, 첫 화면에 카드가 보이게).
+  // 접힘 = 문장 2줄 + 철학자 이름 + '더 보기'. 640px 이상은 늘 펼친 형태라 이 값과 상관없다.
+  const folded = !more;
+  const onlyOpen = folded ? "hidden sm:flex" : "flex";
+  const toggleMore = () => {
+    if (more && openId?.startsWith("daily")) close(); // 접을 때 열어 둔 설명도 닫는다
+    setMore(!more);
+  };
+
   return (
-    <section aria-labelledby="daily-title" className="rounded-2xl border border-line bg-surface p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 id="daily-title" className="text-xs font-semibold text-accent">
+    <section aria-labelledby="daily-title" className="rounded-2xl border border-line bg-surface px-4 py-2.5 sm:p-5">
+      <div className="flex items-baseline justify-between gap-x-3">
+        <h2 id="daily-title" className="min-w-0 truncate text-xs font-semibold text-accent">
           오늘의 한 문장
+          {item && folded && <span className="font-normal text-muted sm:hidden"> · {item.philosopher}</span>}
         </h2>
-        <WhyButton panelId="daily-why" kind="daily">
-          왜 이 문장?
-        </WhyButton>
+        <span className={`${onlyOpen} shrink-0`}>
+          <WhyButton panelId="daily-why" kind="daily">
+            왜 이 문장?
+          </WhyButton>
+        </span>
+        {item && (
+          <button
+            type="button"
+            onClick={toggleMore}
+            aria-expanded={more}
+            aria-controls="daily-body"
+            className="-my-2.5 inline-flex shrink-0 items-center gap-1 rounded py-2.5 text-xs font-semibold text-accent sm:hidden"
+          >
+            {more ? "접기" : "더 보기"}
+            <span className="sr-only">: 오늘의 한 문장 출처·원어·이 질문</span>
+            <span aria-hidden className="text-[0.7em]">
+              {more ? "▲" : "▼"}
+            </span>
+          </button>
+        )}
       </div>
       <ExplainPanel id="daily-why">
         한국 시간 오늘 날짜로 공개된 카드 {list?.length ?? ""}장 가운데 하나를 골랐어요. 오늘은 누구에게나 같은 문장이고,
         내일 바뀌어요. 인기순이나 공감 수로 고르지 않아요.
       </ExplainPanel>
 
-      {/* 높이 고정: 59장 중 가장 긴 문장 높이(320~375px에서 200px, 640px 이상 137px를 재서 정함). 자리 표시와 같은 칸을 써서 아래가 밀리지 않는다. 카드가 늘면 다시 잴 것. */}
-      <div className="mt-3 min-h-[12.5rem] sm:min-h-[8.75rem]" aria-busy={!item}>
+      {/* 높이 고정(자리 표시 → 문장으로 바뀔 때 아래가 밀리지 않게).
+          모바일 접힘: 문장 2줄 높이로 고정. 640px 이상: 59장 중 가장 긴 문장 높이(137px 실측). 카드가 늘면 다시 잴 것. */}
+      <div
+        id="daily-body"
+        className={`mt-1.5 sm:mt-3 sm:h-auto sm:min-h-[8.75rem] sm:overflow-visible ${folded ? "h-[3.25rem] overflow-hidden" : ""}`}
+        aria-busy={!item}
+      >
         {item ? (
           <figure>
-            <blockquote className="text-base font-semibold leading-relaxed [text-wrap:pretty] sm:text-lg">
+            <blockquote
+              className={`text-base font-semibold leading-relaxed [text-wrap:pretty] sm:line-clamp-none sm:text-lg ${folded ? "line-clamp-2" : ""}`}
+            >
               &ldquo;{item.excerpt.ko}&rdquo;
             </blockquote>
-            <figcaption className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+            <figcaption className={`${onlyOpen} mt-2 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted`}>
               {/* 인용 수준: 발췌는 원문을 그대로 옮긴 것(카드의 굵은 한 줄 라벨과 다름) */}
               <span className="whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-xs">원문 그대로 옮김</span>
               <span>
                 {item.philosopher} · {item.source.book}, {item.source.location}
               </span>
             </figcaption>
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
+            <div className={`${onlyOpen} mt-1 flex-wrap items-center justify-between gap-x-4`}>
               <WhyButton panelId="daily-original" kind="daily" card={item.id}>
                 원어로 보기 · 놓친 것
               </WhyButton>
@@ -116,10 +153,10 @@ export function DailySentence() {
             </ExplainPanel>
           </figure>
         ) : (
-          <div role="status" aria-label="오늘의 문장을 불러오는 중" className="space-y-2">
-            <div className="h-6 w-11/12 animate-pulse rounded bg-accent-soft motion-reduce:animate-none" />
-            <div className="h-6 w-3/4 animate-pulse rounded bg-accent-soft motion-reduce:animate-none" />
-            <div className="h-4 w-1/2 animate-pulse rounded bg-line motion-reduce:animate-none" />
+          <div role="status" aria-label="오늘의 문장을 불러오는 중" className="space-y-2 pt-0.5">
+            <div className="h-5 w-11/12 animate-pulse rounded bg-accent-soft motion-reduce:animate-none" />
+            <div className="h-5 w-3/4 animate-pulse rounded bg-accent-soft motion-reduce:animate-none" />
+            <div className="hidden h-4 w-1/2 animate-pulse rounded bg-line motion-reduce:animate-none sm:block" />
           </div>
         )}
       </div>
