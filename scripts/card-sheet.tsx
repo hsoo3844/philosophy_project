@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
-import { renderToStaticMarkup } from "react-dom/server";
-import { hasPortrait, Silhouette } from "../src/components/avatar/Avatar";
+import { portraitPath } from "../src/components/avatar/Avatar";
 import { quoteTypeMeaning } from "../src/components/explain/QuoteTypeLabel";
 import type { Card, Content, Question } from "../src/lib/content/schema";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
@@ -26,9 +25,7 @@ export const H = 1350;
 
 export const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 export const face = (id: string, size: number) =>
-  hasPortrait(id)
-    ? `<img src="data:image/jpeg;base64,${readFileSync(`public/portraits/${id}.jpg`).toString("base64")}" width="${size}" height="${size}" style="border-radius:50%;object-fit:cover;display:block">`
-    : renderToStaticMarkup(<Silhouette size={size} />);
+  `<img src="data:image/webp;base64,${readFileSync(`public${portraitPath(id)}`).toString("base64")}" width="${size}" height="${size}" style="border-radius:50%;object-fit:cover;display:block">`;
 /** 갈림길 마크(src/app/icon.svg와 같은 모양): 파란 바탕에 흰 Y자. */
 export const mark = (size: number) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${T.accent}"/><path d="M16 27v-9M16 18 9 7M16 18l7-11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

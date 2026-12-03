@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { hasPortrait, portraitPath, Silhouette } from "@/components/avatar/Avatar";
+import { useState } from "react";
+import { portraitPath } from "@/components/avatar/Avatar";
 import { track } from "@/lib/analytics/events";
 import { josa } from "@/lib/ko/josa";
 import { buildShareSvg, svgToPng } from "@/lib/share/image";
@@ -33,7 +33,6 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
   // 복사가 막힌 경우(권한·오래된 브라우저): 링크를 보여 주고 직접 복사하게 한다.
   const [copyFailed, setCopyFailed] = useState<{ text: string; url: string } | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
-  const avatarRef = useRef<HTMLDivElement>(null);
 
   /** 9:16 결과 이미지. 휴대폰은 공유 창(인스타 스토리 등), 그 밖에는 PNG 내려받기. */
   async function saveImage() {
@@ -41,16 +40,14 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
     setImageFailed(false);
     try {
       const defs = document.getElementById("pencil-dark")?.closest("svg")?.outerHTML ?? "";
-      let avatarSvg = avatarRef.current?.innerHTML ?? "";
-      if (hasPortrait(personId)) {
-        const blob = await (await fetch(portraitPath(personId))).blob();
-        const data = await new Promise<string>((ok) => {
-          const fr = new FileReader();
-          fr.onload = () => ok(String(fr.result));
-          fr.readAsDataURL(blob);
-        });
-        avatarSvg = `<svg viewBox="0 0 120 120"><image href="${data}" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;
-      }
+      // 초상(없으면 연필 실루엣) 파일을 data URL로 넣는다(이미지로 바꿀 때 바깥 경로를 못 읽으므로).
+      const portrait = await (await fetch(portraitPath(personId))).blob();
+      const data = await new Promise<string>((ok) => {
+        const fr = new FileReader();
+        fr.onload = () => ok(String(fr.result));
+        fr.readAsDataURL(portrait);
+      });
+      const avatarSvg = `<svg viewBox="0 0 120 120"><image href="${data}" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;
       const svg = buildShareSvg({
         me: nickname ? `${nickname}님` : "나",
         personName,
@@ -157,9 +154,6 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
           이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.
         </p>
       )}
-      <div ref={avatarRef} hidden>
-        <Silhouette size={120} />
-      </div>
       <p className="mt-2 text-xs leading-relaxed text-muted">
         결과 공유는 내 결과를, 테스트 공유는 친구가 직접 해 볼 수 있는 링크를 보내요. 이미지는 인스타 스토리 크기(9:16)예요.
       </p>
