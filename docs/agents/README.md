@@ -69,6 +69,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run check` | 타입·린트·단위 테스트·콘텐츠 검사. PR 전 필수 |
 | `fnm exec --using=22 npm run build` | `out/`(공개 카드만). 공감·의견까지 보려면 `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1` |
 | `SHOW_DRAFTS=1 … npm run build` | 초안 포함 미리보기 빌드 |
+| `fnm exec --using=22 npm run build:e2e && fnm exec --using=22 npm run e2e` | 브라우저 E2E(`e2e/`, 모바일·데스크톱). 다른 팀과 동시에 돌리면 `E2E_PORT=4174 …`처럼 포트를 바꾼다. 떠 있는 서버는 다시 쓰지 않음(직접 띄운 것을 쓰려면 `E2E_REUSE=1`) |
 | `fnm exec --using=22 npm run simulate` | 무작위 답 2만 개로 결과 분포(테스트 문항·성향 바꾼 뒤) |
 | `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome) |
 | `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수(check:built가 확인) |
