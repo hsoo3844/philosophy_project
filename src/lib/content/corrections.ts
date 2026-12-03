@@ -16,6 +16,7 @@ export const CORRECTION_KINDS = {
   limits: "이 요약이 놓친 것",
   school: "사상 계열",
   intro: "철학자 소개",
+  merge: "질문 합침",
   profile: "성향 점수",
 } as const;
 export const CORRECTION_REASONS = {
