@@ -11,6 +11,10 @@ try {
   for (const p of content.philosophers) {
     if (!existsSync(`public/og/${p.id}.jpg`)) errors.push(`철학자 ${p.id}: 링크 미리보기 이미지 없음(npm run og)`);
   }
+  // 질문 페이지 링크 미리보기(public/og/q/). 질문을 새로 넣으면 npm run og로 함께 그린다.
+  for (const q of content.topics.flatMap((t) => t.questions)) {
+    if (!existsSync(`public/og/q/${q.id}.jpg`)) errors.push(`질문 ${q.id}: 링크 미리보기 이미지 없음(npm run og)`);
+  }
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`);
     console.error(`\n콘텐츠 오류 ${errors.length}개`);

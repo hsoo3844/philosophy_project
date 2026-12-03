@@ -1,0 +1,106 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { loadContent } from "../src/lib/content/load";
+import { SITE_URL } from "../src/lib/site";
+
+/**
+ * 빌드 결과(out/) 검사: 링크 미리보기 meta와 구조화 데이터(JSON-LD)가 실제 HTML에 들어갔는지.
+ * `npm run build` 뒤에 돈다. out/이 없으면 건너뛰고(npm run check는 빌드 전에 돈다),
+ * CI는 빌드 다음 단계에서 REQUIRE_OUT=1로 돌려 out/이 없으면 실패하게 한다.
+ * 배포 빌드(approved 카드만)를 기준으로 본다.
+ */
+const OUT = "out";
+const hasOut = existsSync(`${OUT}/index.html`);
+if (process.env.REQUIRE_OUT === "1" && !hasOut) throw new Error("out/이 없습니다. npm run build 먼저.");
+
+const c = loadContent();
+const approved = c.cards.filter((x) => x.status === "approved");
+const visibleQuestions = c.topics.flatMap((t) => t.questions).filter((q) => approved.some((x) => x.question === q.id));
+
+const html = (path: string) => readFileSync(`${OUT}${path}index.html`, "utf8");
+
+/** <meta property|name="key" content="…"> 값들. */
+function meta(doc: string, key: string) {
+  return [...doc.matchAll(/<meta\s[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => tag.includes(`property="${key}"`) || tag.includes(`name="${key}"`))
+    .map((tag) => decode(/content="([^"]*)"/.exec(tag)?.[1] ?? ""));
+}
+const decode = (s: string) =>
+  s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+type Ld = Record<string, unknown> & { "@type"?: string; "@graph"?: Ld[] };
+function jsonLd(doc: string): Ld[] {
+  return [...doc.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Ld);
+}
+const types = (lds: Ld[]) => lds.flatMap((l) => (l["@graph"] ?? [l]).map((x) => x["@type"]));
+/** script·style을 뺀 본문(화면에 그려지는 HTML). */
+const body = (doc: string) => decode(doc.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, ""));
+
+describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
+  it("모든 페이지에 WebSite JSON-LD가 하나", () => {
+    expect(types(jsonLd(html("/"))).filter((t) => t === "WebSite")).toHaveLength(1);
+  });
+
+  it.each(visibleQuestions.map((q) => [q.id, q] as const))("질문 %s: 제목·설명·OG·트위터·정식 주소·JSON-LD", (id, q) => {
+    const doc = html(`/q/${id}/`);
+    const image = `${SITE_URL}/og/q/${id}.jpg`;
+    expect(meta(doc, "og:image")).toContain(image);
+    expect(meta(doc, "twitter:image")).toContain(image);
+    expect(meta(doc, "og:title")[0]).toBe(q.title);
+    expect(meta(doc, "description")[0].startsWith(q.divide)).toBe(true);
+    expect(meta(doc, "og:site_name")).toHaveLength(1);
+    expect(doc).toContain(`<link rel="canonical" href="${SITE_URL}/q/${id}/"/>`);
+    expect(existsSync(`${OUT}/og/q/${id}.jpg`)).toBe(true);
+
+    const page = jsonLd(doc).flatMap((l) => l["@graph"] ?? []).find((x) => x["@type"] === "WebPage") as
+      | { name: string; hasPart: { text: string; spokenByCharacter: { name: string } }[] }
+      | undefined;
+    expect(page?.name).toBe(q.title);
+    const cards = approved.filter((x) => x.question === id);
+    expect(page?.hasPart).toHaveLength(cards.length);
+    // 구조화 데이터의 인용문·철학자 이름은 화면(HTML 본문)에도 있어야 한다
+    const shown = body(doc);
+    for (const part of page!.hasPart) {
+      expect(shown).toContain(part.text);
+      expect(shown).toContain(part.spokenByCharacter.name);
+    }
+  });
+
+  it.each(c.philosophers.map((p) => [p.id, p] as const))("철학자 %s: OG·설명·Person", (id, p) => {
+    const doc = html(`/philosophers/${id}/`);
+    expect(meta(doc, "og:image")).toContain(`${SITE_URL}/og/${id}.jpg`);
+    expect(meta(doc, "description")[0]).toContain(p.intro);
+    expect(types(jsonLd(doc))).toContain("Person");
+  });
+
+  it("대주제 페이지: 설명과 CollectionPage", () => {
+    for (const t of c.topics.filter((t) => t.questions.some((q) => visibleQuestions.includes(q)))) {
+      const doc = html(`/topics/${t.id}/`);
+      expect(meta(doc, "description")[0]).toContain(t.name);
+      expect(types(jsonLd(doc))).toContain("CollectionPage");
+    }
+  });
+
+  it("페이지마다 설명 문장이 다르다", () => {
+    const paths = [
+      "/",
+      "/test/",
+      "/about/",
+      "/philosophers/",
+      ...visibleQuestions.map((q) => `/q/${q.id}/`),
+      ...c.topics.map((t) => `/topics/${t.id}/`),
+      ...c.philosophers.map((p) => `/philosophers/${p.id}/`),
+    ];
+    const descriptions = paths.map((p) => meta(html(p), "description")[0]);
+    expect(new Set(descriptions).size).toBe(paths.length);
+  });
+
+  it("sitemap.xml: 결과·어드민 없음, 질문은 모두 lastmod와 함께", () => {
+    const xml = readFileSync(`${OUT}/sitemap.xml`, "utf8");
+    expect(xml).not.toMatch(/\/(result|admin|feedback)\//);
+    for (const q of visibleQuestions) {
+      expect(xml).toMatch(new RegExp(`<loc>${SITE_URL}/q/${q.id}/</loc>\\s*<lastmod>`));
+    }
+  });
+});

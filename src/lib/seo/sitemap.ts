@@ -1,0 +1,49 @@
+import { publishedCards, publishedThinker, visibleTopics } from "@/lib/content/data";
+import type { Content } from "@/lib/content/schema";
+
+export type SitemapEntry = { path: string; lastModified?: string };
+
+/** 날짜 문자열(YYYY-MM-DD) 중 가장 늦은 것. 없으면 undefined. */
+const latest = (dates: (string | null | undefined)[]) =>
+  dates.filter((d): d is string => Boolean(d)).sort().at(-1);
+
+/**
+ * 사이트맵에 넣을 주소와 마지막 수정일(lastmod).
+ *
+ * 넣는 것: 홈, 성향 테스트 시작, 소개, 철학자 목록, 공개 카드가 있는 대주제·질문, 철학자 페이지.
+ * 빼는 것: 결과(/result/, 답이 해시(#a=)에 있어 주소마다 내용이 같다), 어드민, 의견 보내기(noindex),
+ *          개인정보처리방침(검색 유입 가치가 없다), 카드가 모두 초안인 질문·대주제.
+ *
+ * lastmod는 콘텐츠 기준: 질문 = 그 질문 공개 카드의 가장 늦은 승인일(reviewedAt),
+ * 대주제 = 그 안 질문들의 가장 늦은 날, 철학자 = 그 사람 카드·심화 내용(thinker)의 가장 늦은 승인일,
+ * 홈·철학자 목록 = 전체에서 가장 늦은 날. 콘텐츠 날짜가 없는 화면(테스트·소개)은 lastmod를 넣지 않는다
+ * (빌드 시각을 넣으면 매번 바뀐 것처럼 보여 오히려 신호가 흐려진다).
+ */
+export function sitemapEntries(content: Content, drafts = false): SitemapEntry[] {
+  const cards = publishedCards(content, drafts);
+  const topics = visibleTopics(content, drafts);
+  const questionDate = new Map(
+    topics.flatMap((t) =>
+      t.questions.map((q) => [q.id, latest(cards.filter((c) => c.question === q.id).map((c) => c.reviewedAt))] as const),
+    ),
+  );
+  const people = content.philosophers
+    .map((p) => {
+      const thinker = publishedThinker(content, p.id, drafts);
+      const own = cards.filter((c) => c.philosopher === p.id);
+      return { id: p.id, hasContent: own.length > 0 || thinker !== null, date: latest([...own.map((c) => c.reviewedAt), thinker?.reviewedAt]) };
+    })
+    // 카드도 심화 내용도 없는 사람은 '준비 중' 화면이라 빼 둔다(공개되면 자동으로 들어간다).
+    .filter((p) => p.hasContent);
+  const all = latest([...questionDate.values(), ...people.map((p) => p.date)]);
+
+  return [
+    { path: "/", lastModified: all },
+    { path: "/test/" },
+    { path: "/about/" },
+    { path: "/philosophers/", lastModified: all },
+    ...topics.map((t) => ({ path: `/topics/${t.id}/`, lastModified: latest(t.questions.map((q) => questionDate.get(q.id))) })),
+    ...topics.flatMap((t) => t.questions.map((q) => ({ path: `/q/${q.id}/`, lastModified: questionDate.get(q.id) }))),
+    ...people.map((p) => ({ path: `/philosophers/${p.id}/`, lastModified: p.date })),
+  ];
+}

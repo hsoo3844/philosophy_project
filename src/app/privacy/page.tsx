@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "개인정보처리방침",
   description: "이 사이트가 처리하는 정보와 그 이유, 거부하는 방법",
-};
+  path: "/privacy/",
+  ...DEFAULT_OG,
+});
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (

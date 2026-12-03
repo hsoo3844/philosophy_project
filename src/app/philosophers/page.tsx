@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { getContent, publishedCards } from "@/lib/content/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "철학자",
-  description: "사상 계열별로 모은 철학자들",
-};
+  description: `철학자 ${getContent().philosophers.length}명을 사상 계열 ${getContent().schools.length}개로 묶었습니다. 사람마다 어떤 질문에 답했는지, 남긴 생각을 출처와 함께 봅니다.`,
+  path: "/philosophers/",
+  ...DEFAULT_OG,
+});
 
 /** 철학자 목록: 사상 계열별로. 카드가 있는 사람은 장 수를 함께 보여준다. */
 export default function PhilosophersPage() {

@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:content": "tsx scripts/check-content.ts",
+    "check:built": "REQUIRE_OUT=1 vitest run scripts/built-html.test.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run check:content",
     "deploy": "NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main",
     "simulate": "tsx scripts/simulate-results.ts",

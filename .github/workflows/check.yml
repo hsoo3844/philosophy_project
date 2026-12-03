@@ -22,6 +22,8 @@ jobs:
       - run: npm run check
       # 정적 내보내기(approved 카드만)
       - run: npm run build
+      # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
+      - run: npm run check:built
 
   # 검사가 통과하면 PR을 main에 자동 병합한다(사용자 지시, 2026-11-30).
   # 건너뛰는 경우: Draft PR, 'hold' 라벨, 다른 저장소에서 온 PR.

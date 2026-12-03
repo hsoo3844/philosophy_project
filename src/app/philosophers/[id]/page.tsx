@@ -5,7 +5,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar/Avatar";
+import { JsonLd } from "@/components/JsonLd";
 import { ProfileBars } from "@/components/ProfileBars";
+import { philosopherLd } from "@/lib/seo/jsonld";
+import { pageMeta, philosopherDescription } from "@/lib/seo/meta";
 import {
   getContent,
   publishedCards,
@@ -22,17 +25,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const p = getContent().philosophers.find((x) => x.id === id);
+  const content = getContent();
+  const p = content.philosophers.find((x) => x.id === id);
   return p
-    ? {
+    ? pageMeta({
         title: p.name,
-        description: p.intro,
-        openGraph: {
-          title: p.name,
-          description: p.intro,
-          images: [`/og/${p.id}.jpg`],
-        },
-      }
+        description: philosopherDescription(content, p),
+        path: `/philosophers/${p.id}/`,
+        image: `/og/${p.id}.jpg`,
+        imageAlt: `${p.name} 초상과 남긴 생각`,
+      })
     : {};
 }
 
@@ -71,6 +73,7 @@ export default async function PhilosopherPage({ params }: Props) {
 
   return (
     <ExplainProvider>
+      <JsonLd data={philosopherLd(content, p, philosopherDescription(content, p))} />
       <div>
         <p className="text-sm text-muted">
           <Link href="/" className="hover:text-ink">
