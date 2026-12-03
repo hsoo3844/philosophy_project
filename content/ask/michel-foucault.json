@@ -1,0 +1,45 @@
+{
+  "thinker": "michel-foucault",
+  "askYou": [
+    {
+      "id": "foucault-a1",
+      "question": "아무도 안 보는데 고쳐 쓰는 그 말, 누구의 눈에 맞추고 있나요?",
+      "cardId": "relation-gaze-michel-foucault",
+      "basis": {
+        "work": "『감시와 처벌』(1975)",
+        "locus": "3부 3장 「판옵티콘 체제」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "foucault-a2",
+      "question": "당신을 조급하게 하는 그 '정상'은 언제부터 정상이었나요?",
+      "cardId": "work-success-michel-foucault",
+      "basis": {
+        "work": "『감시와 처벌』(1975)",
+        "locus": "3부 2장 「바른 훈육의 수단」 중 '정상화하는 처벌'"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "foucault-a3",
+      "question": "오늘의 나는 주어진 대로인가요, 내가 빚은 쪽인가요?",
+      "cardId": "life-freedom-michel-foucault",
+      "basis": {
+        "work": "대담 「자유의 실천으로서 자기 배려의 윤리」(1984)",
+        "locus": "『말과 글』 4권 356번, 해방과 자유의 실천을 나누는 대목"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "'원래 다 그런 거야'라는 말이 들리면 한 번만 물어봐요. 그 '원래'는 언제, 누가 만든 걸까요?",
+    "why": "푸코는 당연해 보이는 것이 역사 속에서 만들어졌음을 드러내는 일을 비판이라 불렀다. 만들어진 것이라면 다르게 만들 수도 있다는 것이다.",
+    "basis": {
+      "work": "「계몽이란 무엇인가(Qu'est-ce que les Lumières ?)」(1984)",
+      "locus": "후반부, '우리 자신에 대한 비판적 존재론'을 말하는 대목(『말과 글』 4권 339번)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}
