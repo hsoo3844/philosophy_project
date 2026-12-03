@@ -9,8 +9,8 @@
         "work": "『억제, 증상, 불안』(1926)",
         "locus": "8장, GW 14권 165쪽"
       },
-      "status": "draft",
-      "reviewedAt": null
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "sigmund-freud-a2",
@@ -20,8 +20,8 @@
         "work": "「애도와 멜랑콜리」(1917)",
         "locus": "GW 10권 429~430쪽"
       },
-      "status": "draft",
-      "reviewedAt": null
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "sigmund-freud-a3",
@@ -31,8 +31,8 @@
         "work": "『문명 속의 불만』(1930)",
         "locus": "2장, GW 14권 434쪽"
       },
-      "status": "draft",
-      "reviewedAt": null
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -43,7 +43,7 @@
       "locus": "GW 10권 256~257쪽"
     },
     "quoteType": "interpretation",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

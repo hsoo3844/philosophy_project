@@ -9,7 +9,8 @@
         "work": "『감시와 처벌』(1975)",
         "locus": "3부 3장 「판옵티콘 체제」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "foucault-a2",
@@ -19,7 +20,8 @@
         "work": "『감시와 처벌』(1975)",
         "locus": "3부 2장 「바른 훈육의 수단」 중 '정상화하는 처벌'"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "foucault-a3",
@@ -29,7 +31,8 @@
         "work": "대담 「자유의 실천으로서 자기 배려의 윤리」(1984)",
         "locus": "『말과 글』 4권 356번, 해방과 자유의 실천을 나누는 대목"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -40,6 +43,7 @@
       "locus": "후반부, '우리 자신에 대한 비판적 존재론'을 말하는 대목(『말과 글』 4권 339번)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

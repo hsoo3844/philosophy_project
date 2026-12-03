@@ -58,6 +58,12 @@ const POSTS: Post[] = [
   { id: "p22", question: "life-human", cards: ["life-human-rousseau"], cta: "compare" },
   { id: "p23", question: "work-rest", cards: ["work-rest-montaigne"], cta: "test" },
   { id: "p24", question: "anxiety-control", cards: ["anxiety-control-zhuangzi"], cta: "compare" },
+  // 9~10주 차(docs/marketing/weeks-9-10.md) A·B 형식. 12/3 전체 승인 뒤. D(철학자 소개)·E(설명)는 형식 추가 뒤.
+  { id: "p25", question: "relation-marriage", cards: ["relation-marriage-kierkegaard", "relation-marriage-montaigne", "relation-marriage-nietzsche"], cta: "compare" },
+  { id: "p26", question: "work-ai", cards: ["work-ai-marx", "work-ai-kant"], cta: "test" },
+  { id: "p27", question: "work-exam", cards: ["work-exam-confucius", "work-exam-laozi"], cta: "compare" },
+  { id: "p28", question: "anxiety-empty", cards: ["anxiety-empty-kierkegaard", "anxiety-empty-laozi", "anxiety-empty-confucius"], cta: "compare" },
+  { id: "p29", question: "relation-lean", cards: ["relation-lean-montaigne", "relation-lean-simone-weil", "relation-lean-kant"], cta: "compare" },
 ];
 
 const OUT = "out-marketing";

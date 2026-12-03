@@ -12,7 +12,8 @@
       },
       "quoteType": "interpretation",
       "limits": "만들어진 기준이라고 다 버려야 한다는 뜻은 아니다. 출처를 알고 나서도 지키고 싶은 기준은 내 선택으로 남길 수 있다. 보호 저작물이라 원문을 싣지 않았고 쪽수도 확인하지 못했다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "foucault-p2",
@@ -25,7 +26,8 @@
       },
       "quoteType": "interpretation",
       "limits": "푸코가 말한 것은 속마음을 파헤쳐 고백하는 일기가 아니라, 이미 말해진 좋은 말을 모아 행동의 바탕으로 삼는 일이다. 감정을 털어놓는 일기와는 결이 다르다. 보호 저작물이라 원문을 싣지 않았다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ]
 }
