@@ -14,12 +14,15 @@ export const CORRECTION_KINDS = {
   label: "인용 수준 라벨",
   hook: "굵은 한 줄",
   limits: "이 요약이 놓친 것",
+  school: "사상 계열",
+  profile: "성향 점수",
 } as const;
 export const CORRECTION_REASONS = {
   verification: "원문 대조",
   report: "독자 제보",
   review: "다시 검수",
   audit: "외부 점검(원문·출처 재검토)",
+  "school-review": "외부 점검(학파 재검토)",
 } as const;
 export const CORRECTION_SUMMARY_MAX = 160;
 
