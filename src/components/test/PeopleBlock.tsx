@@ -34,7 +34,7 @@ type Props = {
   styleSlot?: React.ReactNode;
   /** 성장 콘텐츠(승인 항목만, 철학자 id → 항목). 없으면 그 블록을 그리지 않는다. */
   growth?: ResultGrowth;
-  /** 생각 스타일(평균 대비 %p·결론 계열). '나 vs 그 사람' 막대의 순서·파란 줄·근거에 쓴다. */
+  /** 생각 스타일(평균 대비 %p·결론 결). '나 vs 그 사람' 막대의 순서·파란 줄·근거에 쓴다. */
   style: ThinkingStyle;
 };
 
@@ -48,7 +48,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const me = nickname ? `${nickname}님` : "나";
   const top = byId.get(ranking[0].id)!;
-  const shared = sharedHigh(result, top, test, schools).map((id) => schoolName.get(id)!);
+  const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
   const echoIds = new Set(echoes.map((e) => e.cardId));
   // 검수 통과(hook 있음) 카드만. 내 답과 이어진 카드를 앞에.
@@ -91,7 +91,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
               </p>
             )}
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-              {top.years} <SchoolChip id={top.school}>{schoolName.get(top.school)} 계열</SchoolChip>
+              {top.years} · 생각의 결 <SchoolChip id={top.school}>{schoolName.get(top.school)}</SchoolChip>
             </p>
           </div>
         </div>
@@ -124,7 +124,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         summary={
           <>
             {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
-            {shared.length > 0 && ` · 둘 다 평균보다 ${shared.join("·")} 쪽이 두드러져요`}
+            {shared.length > 0 && ` · 둘 다 평균보다 ${shared.join(", ")} 쪽이 두드러져요`}
           </>
         }
       >
@@ -139,7 +139,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           </WhyButton>
           <ExplainPanel id="why-person">
             <p>
-              누구나 답하면 7개 계열에 점수가 고루 퍼져요. 그래서 내 답의 모양을 그대로 쓰되, 평균적인 답(막대의 세로선)을
+              누구나 답하면 생각의 결 {schools.length}가지에 점수가 고루 퍼져요. 그래서 내 답의 모양을 그대로 쓰되, 평균적인 답(막대의 세로선)을
               일부 덜어 내 내가 어느 쪽으로 두드러지는지가 더 잘 보이게 했어요. 철학자 {philosophers.length}명의 성향도 같은
               방식으로 견줘, 모양이 가장 비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 점수는 0~100점이에요. 100점은 &lsquo;모양이 똑같음&rsquo;, 50점은 &lsquo;닮지도 다르지도 않음&rsquo;, 0점은 &lsquo;정반대&rsquo;예요. 그래서 80점이면 &lsquo;아주 가까움&rsquo;이지 80%가 같다는 뜻은 아니에요.
             </p>

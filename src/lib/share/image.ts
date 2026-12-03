@@ -5,7 +5,8 @@
 export type ShareImageData = {
   me: string;
   persona: string;
-  styleLine: string;
+  /** 생각 스타일 한두 줄: '○○ 쪽이 가장 두드러져요', '+ △△ 한 스푼'(생각의 결 이름이 길어 한 줄에 다 안 들어감, 12/3). */
+  styleLines: string[];
   personName: string;
   meta: string;
   idea: string;
@@ -51,14 +52,20 @@ export function buildShareSvg(d: ShareImageData): string {
   const avatar = d.avatarSvg.replace(/<svg[^>]*>/, '<svg x="290" y="560" width="500" height="500" viewBox="0 0 120 120">');
   const idea = wrap(`“${d.idea}”`, 20, 2);
   const because = d.because ? wrap(`‘${d.because}’`, 22, 2) : [];
+  // 별명: 12자까지는 한 줄(12자는 글자를 줄여서), 넘으면 두 줄. 스타일 두 줄이 아래 원(위 끝 y=540)에 닿지 않게 한다.
+  const personaOneLine = d.persona.length <= 12;
+  const personaSvg = personaOneLine
+    ? `<text x="90" y="390" font-size="${d.persona.length > 10 ? 72 : 84}" font-weight="700" ${ink}>${esc(d.persona)}</text>`
+    : lines(wrap(d.persona, 11, 2), 90, 390, 84, 100, `font-weight="700" ${ink}`);
+  const styleY = personaOneLine ? 460 : 560;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
 ${d.defsSvg.replace(/<svg[^>]*>|<\/svg>/g, "")}
 <rect width="1080" height="1920" fill="#F6F3EC"/>
 <text x="90" y="150" font-size="44" font-weight="700" ${accent}>갈림길</text>
 <text x="250" y="150" font-size="34" ${muted}>같은 질문, 다른 철학자</text>
 <text x="90" y="300" font-size="40" ${muted}>${esc(d.me)}의 생각 스타일</text>
-${lines(wrap(d.persona, 11, 2), 90, 390, 84, 100, `font-weight="700" ${ink}`)}
-<text x="90" y="${d.persona.length > 11 ? 590 : 490}" font-size="38" ${accent}>${esc(d.styleLine)}</text>
+${personaSvg}
+${lines(d.styleLines.slice(0, 2), 90, styleY, 38, 52, accent)}
 <circle cx="540" cy="810" r="270" fill="#EDE7DA"/>
 <clipPath id="share-avatar"><circle cx="540" cy="810" r="250"/></clipPath>
 <g clip-path="url(#share-avatar)">${avatar}</g>

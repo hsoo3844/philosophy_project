@@ -11,6 +11,8 @@ export type StyleItem = {
   name: string;
   persona: string;
   summary: string;
+  /** 이 결의 뿌리(학파·전통). */
+  roots: string;
   thinking: string[];
   strength: string;
   watchOut: string;
@@ -18,8 +20,8 @@ export type StyleItem = {
 };
 
 /**
- * 홈 '생각 스타일 7가지'(사용자 결정 2026-12-03). 사상 계열 7개를 가로로 넘기는 카드로, 누르면 팝업.
- * 팝업은 하나만 두고 고른 계열만 그린다(홈 DOM 절약). <dialog>라 포커스 가두기·Esc는 브라우저가,
+ * 홈 '생각 스타일 7가지'(사용자 결정 2026-12-03). 생각의 결 7개를 가로로 넘기는 카드로, 누르면 팝업.
+ * 팝업은 하나만 두고 고른 결만 그린다(홈 DOM 절약). <dialog>라 포커스 가두기·Esc는 브라우저가,
  * 닫으면 누른 카드로 포커스가 돌아간다. 바깥(배경) 누르기·닫기 버튼으로도 닫힌다.
  */
 export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; testQuestions: number }) {
@@ -75,7 +77,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
         ))}
       </ul>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        사상 계열은 비교하기 쉽게 만든 묶음이에요. 한 철학자의 생각이 한 계열에 딱 들어맞지는 않아요.
+        학파가 아니라 생각하는 방식으로 나눈 묶음이에요. 한 철학자의 생각이 한 결에 딱 들어맞지는 않아요.
       </p>
 
       <dialog
@@ -91,7 +93,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
             <div className="flex items-start justify-between gap-3">
               <div>
                 <SchoolChip id={current.id} as="p">
-                  {current.name} 계열
+                  생각의 결 · {current.name}
                 </SchoolChip>
                 <h3 id="style-dialog-title" className="mt-2 text-xl font-bold leading-snug">
                   {current.persona}
@@ -106,6 +108,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               </button>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted">{current.summary}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">뿌리: {current.roots}</p>
 
             <h4 className="mt-5 text-xs font-semibold text-muted">이렇게 생각해요</h4>
             <ul className="mt-1.5 space-y-1.5 text-sm leading-relaxed">
@@ -129,7 +132,9 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               </div>
             </dl>
 
-            <h4 className="mt-5 text-xs font-semibold text-muted">이 계열 철학자</h4>
+            <h4 className="mt-5 text-xs font-semibold text-muted">
+              이 결로 생각한 사람들 <span className="font-normal">— 같은 학파라는 뜻은 아니에요</span>
+            </h4>
             <ul data-school={current.id} className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {current.people.map((p) => (
                 <li key={p.id}>
@@ -145,7 +150,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
             </ul>
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              계열은 철학자들을 비교하려고 거칠게 나눈 묶음이에요. 같은 계열 안에서도 생각이 꽤 달라요.
+              생각의 결은 철학자들을 비교하려고 거칠게 나눈 묶음이에요. 같은 결 안에서도 생각이 꽤 달라요.
             </p>
             <Link
               href="/test/"

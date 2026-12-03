@@ -133,7 +133,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           questionCount={total}
           image={{
             persona: mainSchool.persona,
-            styleLine: `${mainSchool.name} 쪽이 가장 두드러져요${extraSchool ? ` · ${extraSchool.name} 한 스푼` : ""}`,
+            styleLines: [`${mainSchool.name} 쪽이 가장 두드러져요`, ...(extraSchool ? [`+ ${extraSchool.name} 한 스푼`] : [])],
             meta: `${closeness(ranking[0].similarity)} · ${person.years}`,
             idea: person.ideas[0].text,
             because: style.because[0]?.optionText ?? null,

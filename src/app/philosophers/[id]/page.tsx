@@ -104,7 +104,7 @@ export default async function PhilosopherPage({ params }: Props) {
             {school && (
               <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-sc">
                 <span aria-hidden className="size-2 rounded-full bg-sc" />
-                {school.name} 계열
+                생각의 결 · {school.name}
               </p>
             )}
           </div>
@@ -141,8 +141,11 @@ export default async function PhilosopherPage({ params }: Props) {
         </section>
         {school && (
           <p className="mt-3 text-sm">
-            사상 계열: <SchoolChip id={school.id}>{school.name}</SchoolChip>{" "}
+            생각의 결: <SchoolChip id={school.id}>{school.name}</SchoolChip>{" "}
             <span className="text-muted">· {school.summary}</span>
+            <span className="mt-0.5 block text-xs text-muted">
+              뿌리는 {school.roots}. 생각하는 방식이 닮았다는 뜻이지, 그 학파에 속한다는 뜻은 아니에요.
+            </span>
           </p>
         )}
         <p className="mt-2 text-xs text-muted">{COPYRIGHT[p.copyright]}</p>
@@ -217,7 +220,7 @@ export default async function PhilosopherPage({ params }: Props) {
             />
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted">
-            계열 7개에 100점을 나눠 본 것으로, 성향 테스트에서 내 답과 견줄 때
+            생각의 결 {content.schools.length}가지에 100점을 나눠 본 것으로, 성향 테스트에서 내 답과 견줄 때
             씁니다. 한 사람의 사상을 숫자로 줄인 것이라 거칠 수밖에 없습니다.
           </p>
         </section>
