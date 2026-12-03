@@ -1,4 +1,4 @@
-import { LIMITS, type Content } from "./schema";
+import { GROWTH_LIMITS as G, LIMITS, type Content } from "./schema";
 
 export type ValidationResult = { errors: string[]; warnings: string[] };
 
@@ -171,6 +171,56 @@ export function validateContent(c: Content): ValidationResult {
       }
     });
   }
+
+  // 성장 콘텐츠(2026-12-03): 철학자가 명단에 있는지, 철학자당 파일 하나, id 중복, 글자 수, 이어지는 카드가 있는지
+  const tooLong = (where: string, pairs: [string, string | undefined, number][]) => {
+    for (const [field, value, max] of pairs) {
+      const n = charCount(value ?? "");
+      if (n > max) errors.push(`${where}: ${field} ${n}자 (최대 ${max}자)`);
+    }
+  };
+  for (const [kind, list] of [
+    ["practices", c.practices.map((x) => x.thinker)],
+    ["ask", c.asks.map((x) => x.thinker)],
+    ["crisis", c.crises.map((x) => x.thinker)],
+  ] as const) {
+    for (const t of list) if (!philosopherById.has(t)) errors.push(`${kind}/${t}: 명단에 없는 철학자`);
+    for (const d of duplicates([...list])) errors.push(`${kind}: 철학자 ${d}의 파일이 둘 이상`);
+  }
+  for (const pr of c.practices) {
+    const where = `practices/${pr.thinker}`;
+    for (const d of duplicates(pr.items.map((x) => x.id))) errors.push(`${where}: id 중복 ${d}`);
+    if (pr.items.length < 2) warnings.push(`${where}: 실천 ${pr.items.length}개(2~3개 권장)`);
+    for (const it of pr.items)
+      tooLong(`${where}/${it.id}`, [
+        ["title", it.title, G.practiceTitle],
+        ["how", it.how, G.practiceHow],
+        ["why", it.why, G.practiceWhy],
+        ["ko", it.ko, G.practiceKo],
+        ["limits", it.limits, G.practiceLimits],
+      ]);
+  }
+  for (const a of c.asks) {
+    const where = `ask/${a.thinker}`;
+    for (const d of duplicates(a.askYou.map((x) => x.id))) errors.push(`${where}: id 중복 ${d}`);
+    if (a.askYou.length !== 3) warnings.push(`${where}: 질문 ${a.askYou.length}개(3개 권장)`);
+    for (const q of a.askYou) {
+      tooLong(`${where}/${q.id}`, [["question", q.question, G.askQuestion]]);
+      if (q.cardId && !cardIds.has(q.cardId)) errors.push(`${where}/${q.id}: 없는 카드 ${q.cardId}`);
+    }
+    if (a.toOpposite)
+      tooLong(`${where}/toOpposite`, [
+        ["text", a.toOpposite.text, G.oppositeText],
+        ["why", a.toOpposite.why, G.oppositeWhy],
+      ]);
+  }
+  for (const cr of c.crises)
+    tooLong(`crisis/${cr.thinker}`, [
+      ["title", cr.title, G.crisisTitle],
+      ["story", cr.story, G.crisisStory],
+      ["heldOnto", cr.heldOnto, G.crisisHeldOnto],
+      ["uncertain", cr.uncertain, G.crisisUncertain],
+    ]);
 
   // 인용 수준 라벨(외부 감사 2026-12-03): '직접 인용'이면 후킹의 어절이 원문 발췌 번역에 같은 순서로 모두 있어야 한다
   // (줄이기만 하고 말을 바꾸지 않은 경우, 어미 1~2자 차이는 허용). 아니면 '의역'이나 '해석'으로 표시한다.

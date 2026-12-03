@@ -18,7 +18,11 @@ export type ExplainKind =
   | "claim"
   | "style"
   | "daily"
-  | "correction";
+  | "correction"
+  | "practice"
+  | "ask"
+  | "opposite_word"
+  | "crisis";
 
 export type AnalyticsEvent = {
   /** 쟁점 화면을 봤다. */

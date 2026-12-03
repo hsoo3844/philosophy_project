@@ -10,6 +10,8 @@ import { josa, josaOnly } from "@/lib/ko/josa";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { tiedWithTop, contrastFor, echoesFor, expectedPercents, farthestPerson, sharedHigh, type PersonMatch, closeness } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
+import type { ResultGrowth } from "@/lib/content/data";
+import { AskList, OppositeWord, PracticeList } from "@/components/growth/Growth";
 
 /** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
 export type ResultCardRef = { id: string; philosopher: string; question: string; hook: string | null };
@@ -25,6 +27,8 @@ type Props = {
   answers: Answers;
   /** 결론 바로 아래에 둘 근거(생각 스타일 요약). */
   styleSlot?: React.ReactNode;
+  /** 성장 콘텐츠(승인 항목만, 철학자 id → 항목). 없으면 그 블록을 그리지 않는다. */
+  growth?: ResultGrowth;
 };
 
 /**
@@ -32,7 +36,7 @@ type Props = {
  * 결론 → 생각 스타일 요약(styleSlot) → 소개·남긴 생각 → 나 vs 그 사람 비율. 근거(비율)는 접지 않고 바로 보여주고,
  * 계산 방법과 이어진 카드만 접어 둔다. 그다음 닮은 2명과 가장 먼 1명은 짧게.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, styleSlot }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, styleSlot, growth = {} }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const me = nickname ? `${nickname}님` : "나";
@@ -156,6 +160,26 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         </div>
       </section>
 
+      {/* 성장 콘텐츠(사용자 승인 2026-12-03): 닮은 사람을 알고 끝나지 않게, 오늘 할 것과 스스로 물을 질문으로 잇는다 */}
+      {(growth[top.id]?.practices.length ?? 0) > 0 && (
+        <section aria-labelledby="practice-title">
+          <h2 id="practice-title" className="font-semibold">
+            {josa(top.name, "이라면")} 오늘 이렇게
+          </h2>
+          <div className="mt-3">
+            <PracticeList items={growth[top.id].practices} name={top.name} prefix="result" />
+          </div>
+        </section>
+      )}
+      {(growth[top.id]?.ask.length ?? 0) > 0 && (
+        <section aria-labelledby="ask-title">
+          <h2 id="ask-title" className="font-semibold">
+            {josa(top.name, "이")} 지금 당신에게 묻는 질문
+          </h2>
+          <AskList items={growth[top.id].ask} name={top.name} />
+        </section>
+      )}
+
       <section aria-labelledby="next-people">
         <h2 id="next-people" className="font-semibold">
           그다음으로 닮은 사람
@@ -223,6 +247,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             </div>
           </ExplainPanel>
         </div>
+        {growth[far.id]?.opposite && <OppositeWord word={growth[far.id].opposite!} name={far.name} />}
       </section>
     </div>
   );

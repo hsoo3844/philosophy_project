@@ -19,6 +19,13 @@ import { SITE_TAGLINE } from "@/lib/site";
  * 홈(사용자 요청 2026-12-02): 카테고리는 팝업에서 고르고, 그 질문 카드를 한 장씩 옆으로 넘긴다. 테스트는 아래.
  * 카드 표면에는 질문과 갈래(누가 어느 편인지)만. 누르면 페이지를 옮기지 않고 상세가 팝업으로 열린다.
  */
+/** 대주제 안 질문 키워드를 최대 4개 '·'로(키워드가 없는 질문은 건너뜀, 다 없으면 첫 질문 제목). */
+function keywordLine(questions: { title: string; keyword?: string }[]) {
+  const words = questions.flatMap((q) => (q.keyword ? [q.keyword] : []));
+  if (words.length === 0) return questions[0].title;
+  return words.slice(0, 4).join(" · ") + (words.length > 4 ? " …" : "");
+}
+
 export default function Home() {
   const content = getContent();
   const people = philosopherById(content);
@@ -83,7 +90,8 @@ export default function Home() {
             id: t.id,
             name: t.name,
             count: t.questions.length,
-            sample: t.questions[0].title,
+            // 카테고리 팝업: 그 안 질문 키워드 2~4개(사용자 승인 2026-12-03, 예: 일·진로 — 취업·돈·쉼·퇴사)
+            sample: keywordLine(t.questions),
           }))}
           items={topics.flatMap((topic) =>
             topic.questions.map((q, i) => {

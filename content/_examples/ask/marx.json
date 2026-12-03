@@ -1,0 +1,19 @@
+{
+  "thinker": "marx",
+  "askYou": [
+    {
+      "id": "example-marx-ask-draft",
+      "question": "[예시-초안] 이 질문은 배포 빌드에 나오면 안 됩니다(마르크스)",
+      "basis": { "work": "예시", "locus": "예시" },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "[예시] 마음을 다스리는 것만큼, 그 마음을 흔드는 조건도 함께 바꿔 보세요.",
+    "why": "[예시] 화면 확인용 예시 문장입니다. 성향이 가장 먼 사람이 건네는 한마디 자리.",
+    "basis": { "work": "포이어바흐에 관한 테제", "locus": "11번째 테제" },
+    "quoteType": "interpretation",
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
+  }
+}

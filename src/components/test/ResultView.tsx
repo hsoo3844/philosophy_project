@@ -6,6 +6,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import { LimitsNote } from "@/components/explain/LimitsNote";
+import type { ResultGrowth } from "@/lib/content/data";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { closeness, rankPeople } from "@/lib/scoring/people";
@@ -46,6 +47,8 @@ type Props = {
   schools: School[];
   philosophers: Philosopher[];
   cards: ResultCardRef[];
+  /** 성장 콘텐츠(승인 항목만): 오늘 해 볼 것·지금 묻는 질문·건네는 한마디. */
+  growth: ResultGrowth;
   /** 답이 없는 링크에서 보여줄 화면(철학자 소개). */
   fallback: React.ReactNode;
 };
@@ -54,7 +57,7 @@ type Props = {
  * 결과 링크(`#a=`)의 답으로 결과를 다시 계산해 보여준다. 같은 링크면 누가 열어도 같은 사람과 설명이 나온다.
  * 답이 없거나 잘못된 링크면 fallback을 보여준다.
  */
-export function ResultView({ personId, test, schools, philosophers, cards, fallback }: Props) {
+export function ResultView({ personId, test, schools, philosophers, cards, growth, fallback }: Props) {
   const router = useRouter();
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const parsed = useMemo(() => parseResultHash(test, hash), [test, hash]);
@@ -103,6 +106,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           schools={schools}
           philosophers={philosophers}
           cards={cards}
+          growth={growth}
           test={test}
           answers={answers}
           styleSlot={

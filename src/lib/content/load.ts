@@ -2,8 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import {
+  askSchema,
   cardSchema,
+  crisisSchema,
   philosopherSchema,
+  practicesSchema,
   schoolSchema,
   testSchema,
   thinkerSchema,
@@ -28,6 +31,17 @@ function jsonFiles(d: string) {
   return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".json")).sort().map((f) => path.join(d, f)) : [];
 }
 
+/**
+ * 성장 콘텐츠 예시(content/_examples/<종류>/): 화면·E2E 확인용 가짜 데이터. GROWTH_EXAMPLES=1일 때만 읽고(build:e2e),
+ * 배포 빌드(npm run deploy·CI deploy)에는 절대 들어가지 않는다. 같은 철학자의 실제 파일이 있으면 실제 파일이 이긴다.
+ */
+function growthFiles(dir: string, kind: string) {
+  const real = jsonFiles(path.join(dir, kind));
+  if (process.env.GROWTH_EXAMPLES !== "1") return real;
+  const names = new Set(real.map((f) => path.basename(f)));
+  return [...real, ...jsonFiles(path.join(dir, "_examples", kind)).filter((f) => !names.has(path.basename(f)))];
+}
+
 export function loadContent(dir: string = CONTENT_DIR): Content {
   const cardDir = path.join(dir, "cards");
   const cardFiles = fs.existsSync(cardDir)
@@ -41,6 +55,9 @@ export function loadContent(dir: string = CONTENT_DIR): Content {
     cards: cardFiles.map((f) => readJson(path.join(cardDir, f), cardSchema)),
     test: readJson(path.join(dir, "test.json"), testSchema),
     thinkers: jsonFiles(path.join(dir, "thinkers")).map((f) => readJson(f, thinkerSchema)),
+    practices: growthFiles(dir, "practices").map((f) => readJson(f, practicesSchema)),
+    asks: growthFiles(dir, "ask").map((f) => readJson(f, askSchema)),
+    crises: growthFiles(dir, "crisis").map((f) => readJson(f, crisisSchema)),
   };
 }
 

@@ -128,7 +128,7 @@ test.describe("홈 카테고리·보기 방식", () => {
     await page.keyboard.press("ArrowRight");
     await categoryButton(page).click();
     const sheet = dialog(page);
-    await expect(sheet.getByRole("heading", { name: "어떤 고민이 궁금해요?" })).toBeVisible();
+    await expect(sheet.getByRole("heading", { name: "요즘 무슨 고민이 있어요?" })).toBeVisible();
     const choice = sheet.getByRole("button", { name: /관계/ });
     const count = Number((await choice.innerText()).match(/질문 (\d+)개/)![1]);
     await choice.click();
