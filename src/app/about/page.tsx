@@ -3,6 +3,7 @@ import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import Link from "next/link";
 import portraits from "../../../content/portraits.json";
 import { getContent } from "@/lib/content/data";
+import { INSTAGRAM } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: "소개",
@@ -106,6 +107,17 @@ export default function AboutPage() {
             개인정보처리방침
           </Link>
           에 있습니다.
+        </p>
+      </Section>
+
+      <Section title="소식">
+        <p>
+          새 질문과 카드 소식은{" "}
+          <a href={INSTAGRAM.url} target="_blank" rel="noopener" className="inline-flex min-h-6 items-center underline underline-offset-4">
+            인스타그램 {INSTAGRAM.handle}
+            <span className="sr-only"> (새 탭에서 열림)</span>
+          </a>
+          에 올립니다.
         </p>
       </Section>
     </div>

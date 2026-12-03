@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { JsonLd } from "@/components/JsonLd";
 import { getContent, visibleTopics } from "@/lib/content/data";
 import { websiteLd } from "@/lib/seo/jsonld";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { INSTAGRAM, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -88,6 +88,18 @@ export default function RootLayout({
                     </Link>
                   </li>
                 ))}
+                {/* 공식 인스타그램(2026-12-03): 텍스트 링크만, 새 탭. 추적 스크립트·임베드 없음 */}
+                <li>
+                  <a
+                    href={INSTAGRAM.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-ink"
+                  >
+                    인스타그램 {INSTAGRAM.handle}
+                    <span className="sr-only"> (새 탭에서 열림)</span>
+                  </a>
+                </li>
               </ul>
             </nav>
           </div>

@@ -11,6 +11,9 @@ export const SITE_TAGLINE = "같은 질문, 다른 철학자";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://philosophy-project.pages.dev").replace(/\/$/, "");
 
+/** 공식 인스타그램(사용자가 만든 계정, 2026-12-03). 꼬리말·소개 페이지 링크와 JSON-LD sameAs에 쓴다. 추적 스크립트·임베드는 넣지 않는다. */
+export const INSTAGRAM = { handle: "@gal.lim.gil", url: "https://www.instagram.com/gal.lim.gil/" } as const;
+
 /** 개인정보처리방침의 연락처(사용자가 연락용으로 준 주소. 2026-12-03 사용자 요청으로 Gmail → 네이버 메일). */
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hsoo3844@naver.com";
 

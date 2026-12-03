@@ -1,7 +1,7 @@
 import { hasPortrait, portraitPath } from "@/components/avatar/Avatar";
 import { publishedCards, publishedThinker, visibleTopics } from "@/lib/content/data";
 import type { Content, Philosopher, Question, Topic } from "@/lib/content/schema";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { INSTAGRAM, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 /**
  * 구조화 데이터(JSON-LD, schema.org). 검색엔진이 페이지 내용을 기계적으로 읽게 돕는 표기.
@@ -37,6 +37,7 @@ export function websiteLd(description: string): Ld {
     description: `${SITE_TAGLINE}. ${description}`,
     url: abs("/"),
     inLanguage: "ko",
+    sameAs: [INSTAGRAM.url],
   };
 }
 
