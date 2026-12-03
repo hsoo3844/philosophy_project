@@ -1,0 +1,49 @@
+{
+  "thinker": "sigmund-freud",
+  "askYou": [
+    {
+      "id": "sigmund-freud-a1",
+      "question": "요즘 자꾸 드는 불안, 그건 무엇이 다가온다고 알리는 걸까요?",
+      "cardId": "anxiety-anxiety-sigmund-freud",
+      "basis": {
+        "work": "『억제, 증상, 불안』(1926)",
+        "locus": "8장, GW 14권 165쪽"
+      },
+      "status": "draft",
+      "reviewedAt": null
+    },
+    {
+      "id": "sigmund-freud-a2",
+      "question": "놓지 못한 기억이 있다면, 그걸 천천히 다시 떠올릴 시간을 자신에게 줬나요?",
+      "cardId": "relation-breakup-sigmund-freud",
+      "basis": {
+        "work": "「애도와 멜랑콜리」(1917)",
+        "locus": "GW 10권 429~430쪽"
+      },
+      "status": "draft",
+      "reviewedAt": null
+    },
+    {
+      "id": "sigmund-freud-a3",
+      "question": "늘 행복해야 한다는 생각이 오히려 당신을 지치게 하고 있지는 않나요?",
+      "cardId": "life-happiness-sigmund-freud",
+      "basis": {
+        "work": "『문명 속의 불만』(1930)",
+        "locus": "2장, GW 14권 434쪽"
+      },
+      "status": "draft",
+      "reviewedAt": null
+    }
+  ],
+  "toOpposite": {
+    "text": "흘러가는 대로 두는 게 편해 보여도, 마음에서 밀어낸 것은 사라지지 않고 다른 모습으로 돌아오곤 해요. 가끔은 그게 뭔지 들여다보세요.",
+    "why": "프로이트는 억누른 생각과 소원이 없어지지 않고 꿈·실수·증상 같은 다른 모습으로 돌아온다고 봤다. 그는 이를 '억압된 것의 회귀'라고 불렀다.",
+    "basis": {
+      "work": "「억압」(Die Verdrängung, 1915)",
+      "locus": "GW 10권 256~257쪽"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  }
+}

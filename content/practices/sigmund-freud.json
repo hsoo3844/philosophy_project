@@ -1,0 +1,51 @@
+{
+  "thinker": "sigmund-freud",
+  "items": [
+    {
+      "id": "sigmund-freud-p1",
+      "title": "실수 하나 붙잡아 보기",
+      "how": "오늘 이름을 잘못 부르거나, 할 일을 깜빡하거나, 물건을 엉뚱한 데 둔 일이 있으면 하나만 적는다. 그 옆에 '혹시 내가 이걸 내키지 않아 했나?'를 한 줄 덧붙인다. 답을 정하지 않아도 된다.",
+      "why": "프로이트는 말실수·잊어버림·잘못 쥐기 같은 일상의 실수가 늘 우연은 아니고, 겉으로 내세우지 못한 마음이 끼어든 흔적일 수 있다고 봤다.",
+      "source": {
+        "work": "『일상생활의 정신병리학』(Zur Psychopathologie des Alltagslebens, 1901)",
+        "locus": "12장 첫머리, GW 4권 267쪽"
+      },
+      "original": "Gewisse Unzulänglichkeiten unserer psychischen Leistungen … und gewisse absichtslos erscheinende Verrichtungen erweisen sich, wenn man das Verfahren der psychoanalytischen Untersuchung auf sie anwendet, als wohlmotiviert und durch dem Bewußtsein unbekannte Motive determiniert.",
+      "ko": "마음이 하는 일의 어떤 서투름과 아무 뜻 없어 보이는 어떤 행동은, 정신분석으로 살펴보면 의식이 모르는 동기에서 나온 것으로 드러난다.",
+      "quoteType": "interpretation",
+      "limits": "모든 실수에 숨은 뜻이 있다고 단정하면 지나친 해석이 된다. 그도 피로나 딴생각 같은 조건이 함께 작용한다고 봤다. 남의 실수를 해석해 들이밀지는 말 것. '적어 보기'는 그의 생각을 오늘 행동으로 옮긴 해석이다.",
+      "status": "draft",
+      "reviewedAt": null
+    },
+    {
+      "id": "sigmund-freud-p2",
+      "title": "아침에 꿈 세 줄 적기",
+      "how": "깨자마자 기억나는 꿈을 세 줄로 적는다. 그다음 '어제 있었던 일 가운데 이 꿈과 닿는 것이 있나?'를 한 줄 적는다. 뜻을 풀려고 애쓰지 않아도 된다.",
+      "why": "프로이트는 꿈이 대개 전날의 일을 재료로 삼는다고 봤다. 꿈을 적고 거기서 떠오르는 생각을 따라가는 것이 그의 꿈 연구의 출발이었다.",
+      "source": {
+        "work": "『꿈의 해석』(1900)",
+        "locus": "5장 A 「꿈에 나오는 최근의 일과 사소한 일」"
+      },
+      "quoteType": "interpretation",
+      "limits": "꿈 해석은 그의 이론에서도 가장 논쟁적인 부분이고, 오늘날 과학은 꿈이 소원 성취라는 주장을 뒷받침하지 않는다. 꿈을 점처럼 읽지 말고, 어제의 나를 돌아보는 실마리 정도로만 쓰자.",
+      "status": "draft",
+      "reviewedAt": null
+    },
+    {
+      "id": "sigmund-freud-p3",
+      "title": "내 행복 방식 알아보기",
+      "how": "오늘 기분이 나아진 순간 세 가지를 적고, 각각 '괴로운 것을 피해서'인지 '즐거운 것을 얻어서'인지 표시한다. 어느 쪽이 더 많은지 본다.",
+      "why": "프로이트는 사람마다 행복을 찾는 길이 달라서, 즐거움 얻기를 앞세우는 사람도 괴로움 피하기를 앞세우는 사람도 있다고 했다. 모두에게 맞는 처방은 없다고 봤다.",
+      "source": {
+        "work": "『문명 속의 불만』(1930)",
+        "locus": "2장 끝, GW 14권 442쪽"
+      },
+      "original": "Es gibt hier keinen Rat, der für alle taugt; ein jeder muß selbst versuchen, auf welche besondere Fasson er selig werden kann.",
+      "ko": "여기에는 모두에게 맞는 조언이 없다. 저마다 자기만의 어떤 방식으로 행복해질 수 있을지 스스로 해 봐야 한다.",
+      "quoteType": "interpretation",
+      "limits": "두 갈래 표시는 그의 구분(쾌를 얻기 / 불쾌를 피하기)을 단순하게 옮긴 것이다. 그는 어느 길을 가도 바라는 것을 다 얻을 수는 없다고 덧붙였다.",
+      "status": "draft",
+      "reviewedAt": null
+    }
+  ]
+}

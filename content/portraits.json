@@ -150,5 +150,13 @@
     "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 화가 1495년 사망",
     "died": "1495",
     "source": "https://commons.wikimedia.org/wiki/File:Saint_Thomas_Aquinas_by_Carlo_Crivelli.jpg"
+  },
+  "sigmund-freud": {
+    "file": "Sigmund Freud, by Max Halberstadt (cropped).jpg",
+    "artist": "막스 할버슈타트(Max Halberstadt) 사진, 1921년경",
+    "license": "Public domain",
+    "basis": "PD-old-80-expired: 사진가 1940년 사망(사후 80년 넘음), 1921년경 촬영. 같은 사진이 미 의회도서관 소장본(Sigmund_Freud_LIFE.jpg)으로도 PD 공개",
+    "died": "1940",
+    "source": "https://commons.wikimedia.org/wiki/File:Sigmund_Freud,_by_Max_Halberstadt_(cropped).jpg"
   }
 }

@@ -256,7 +256,8 @@
             "id": "love-as-drive",
             "name": "사랑은 충동·집착",
             "philosophers": [
-              "buddha"
+              "buddha",
+              "sigmund-freud"
             ]
           },
           {
@@ -401,7 +402,8 @@
             "id": "grieve-well",
             "name": "슬픔을 피하지 말고 알맞게 겪는다",
             "philosophers": [
-              "seneca"
+              "seneca",
+              "sigmund-freud"
             ]
           },
           {
@@ -465,6 +467,13 @@
             "name": "불안은 자유의 신호",
             "philosophers": [
               "kierkegaard"
+            ]
+          },
+          {
+            "id": "anxiety-as-alarm",
+            "name": "불안은 위험을 알리는 경보",
+            "philosophers": [
+              "sigmund-freud"
             ]
           }
         ]
@@ -539,7 +548,7 @@
         "keyword": "행복",
         "priority": 170,
         "priorityReason": "15~29세 삶의 만족도 6.5점(OECD 31위) — 청년 삶의 질 2025",
-        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐, 이 세상 무엇으로도 다 채워지지 않는 것으로 보느냐에서 갈린다.",
+        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐, 이 세상 무엇으로도 다 채워지지 않는 것으로 보느냐, 본래 잠깐 스치는 것으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "pleasure",
@@ -560,6 +569,13 @@
             "name": "이 세상 무엇도 다 채우지 못한다",
             "philosophers": [
               "thomas-aquinas"
+            ]
+          },
+          {
+            "id": "brief-happiness",
+            "name": "행복은 잠깐 스칠 뿐이다",
+            "philosophers": [
+              "sigmund-freud"
             ]
           }
         ]
