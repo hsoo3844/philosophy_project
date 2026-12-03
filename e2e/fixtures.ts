@@ -54,7 +54,7 @@ export const counter = (page: Page) =>
 
 /** 홈 카드 넘기기 목록(가로 스크롤 ul). */
 export const track = (page: Page) =>
-  page.getByRole("list", { name: /좌우로 넘기기/ });
+  page.getByRole("region", { name: "질문 카드" }).getByRole("list", { name: /좌우로 넘기기/ });
 
 /**
  * 카드 넘기기 스크롤이 끝나 '지금 카드'가 가운데에 멈출 때까지 기다린다.
@@ -65,7 +65,7 @@ export async function waitCardSettled(page: Page) {
     .poll(
       () =>
         page.evaluate(() => {
-          const ul = document.querySelector<HTMLElement>('ul[aria-label$="좌우로 넘기기"]');
+          const ul = document.querySelector<HTMLElement>('section[aria-label="질문 카드"] ul[aria-label$="좌우로 넘기기"]');
           const li = ul?.querySelector<HTMLElement>('li[data-active="true"]');
           if (!ul || !li) return Infinity;
           const a = ul.getBoundingClientRect();

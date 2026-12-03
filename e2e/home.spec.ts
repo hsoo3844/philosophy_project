@@ -81,6 +81,8 @@ test.describe("홈 카드 넘기기", () => {
     test.skip(isMobile, "마우스 끌기는 데스크톱에서");
     await gotoHome(page);
     const n = await total(page);
+    // 위에 내용이 늘면 카드가 화면 아래로 밀리므로 먼저 화면 가운데로
+    await track(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
     const box = (await activeCard(page).boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(box.x + box.width * 0.7, y);
