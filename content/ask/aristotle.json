@@ -9,7 +9,8 @@
         "work": "『니코마코스 윤리학』",
         "locus": "1권 7장 (1098a)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "aristotle-a2",
@@ -19,7 +20,8 @@
         "work": "『니코마코스 윤리학』",
         "locus": "4권 5장 (1125b)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "aristotle-a3",
@@ -29,7 +31,8 @@
         "work": "『니코마코스 윤리학』",
         "locus": "9권 10장 (1171a)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -40,6 +43,7 @@
       "locus": "1권 2장 (1253a)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

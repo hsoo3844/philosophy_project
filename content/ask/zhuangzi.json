@@ -9,7 +9,8 @@
         "work": "『장자』",
         "locus": "「인간세」 끝"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "zhuangzi-a2",
@@ -19,7 +20,8 @@
         "work": "『장자』",
         "locus": "「소요유」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "zhuangzi-a3",
@@ -28,7 +30,8 @@
         "work": "『장자』",
         "locus": "「제물론」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -39,6 +42,7 @@
       "locus": "「인간세」"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

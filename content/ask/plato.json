@@ -8,7 +8,8 @@
         "work": "『국가』",
         "locus": "7권 514a 이하(동굴의 비유)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "plato-a2",
@@ -17,7 +18,8 @@
         "work": "『국가』",
         "locus": "4권 439d~441e(영혼의 세 부분)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "plato-a3",
@@ -27,7 +29,8 @@
         "work": "『향연』",
         "locus": "206a"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "7권 514a 이하(동굴의 비유)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

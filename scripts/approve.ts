@@ -13,7 +13,7 @@
 // 안전장치: 시작할 때 public/og·public/card에 커밋 안 된 변경이 있으면 중단한다(--force로만 진행).
 //   og 이미지를 되돌릴 때도 이번 실행이 새로 바꾼 파일만 되돌리고, 원래 바뀌어 있던 파일은 건드리지 않는다.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { loadContent } from "../src/lib/content/load";
 import { applyApproval, formatPlan, pendingSchema, planApproval, todayKst, type Pending } from "./approve-lib";
 import { OG_MANIFEST, readManifest } from "./image-manifest";
@@ -114,6 +114,8 @@ if (plan.cards.length) run("npm", ["run", "card-images", "--", ...plan.cards]);
 if (applied.length) run("npm", ["run", "simulate"]);
 // 6) 검사
 if (!skipChecks) {
+  // 예전 빌드 결과(out/)가 남아 있으면 npm run check 안의 빌드 결과 검사가 옛 out/을 보고 실패하므로 지운다.
+  rmSync("out", { recursive: true, force: true });
   run("npm", ["run", "check"]);
   run("npm", ["run", "build"]);
   run("npm", ["run", "check:built"]);

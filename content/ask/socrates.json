@@ -9,7 +9,8 @@
         "work": "플라톤, 『소크라테스의 변론』",
         "locus": "38a"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "socrates-a2",
@@ -18,7 +19,8 @@
         "work": "플라톤, 『소크라테스의 변론』",
         "locus": "21d"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "socrates-a3",
@@ -27,7 +29,8 @@
         "work": "플라톤, 『고르기아스』",
         "locus": "469c"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "38a"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

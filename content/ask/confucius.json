@@ -8,7 +8,8 @@
         "work": "『논어』",
         "locus": "「학이」 1"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "confucius-a2",
@@ -17,7 +18,8 @@
         "work": "『논어』",
         "locus": "「위령공」 23"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "confucius-a3",
@@ -27,7 +29,8 @@
         "work": "『논어』",
         "locus": "「이인」 17"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "「위령공」 23"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

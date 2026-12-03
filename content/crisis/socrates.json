@@ -11,5 +11,6 @@
     }
   ],
   "uncertain": "플라톤이 쓴 『변론』 속 말이라 실제 발언 그대로인지 알 수 없다. 신탁을 받은 시기와 그때 나이도 전하지 않는다.",
-  "status": "draft"
+  "status": "approved",
+  "reviewedAt": "2026-12-03"
 }

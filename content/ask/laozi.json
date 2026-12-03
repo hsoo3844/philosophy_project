@@ -8,7 +8,8 @@
         "work": "『도덕경』",
         "locus": "48장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "laozi-a2",
@@ -17,7 +18,8 @@
         "work": "『도덕경』",
         "locus": "33장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "laozi-a3",
@@ -27,7 +29,8 @@
         "work": "『도덕경』",
         "locus": "41장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "48장"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

@@ -11,5 +11,6 @@
     }
   ],
   "uncertain": "대학을 떠난 이유와 정확한 시기는 본인 기록이 없어 전기 작가들의 추정이다.",
-  "status": "draft"
+  "status": "approved",
+  "reviewedAt": "2026-12-03"
 }

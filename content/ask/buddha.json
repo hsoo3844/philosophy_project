@@ -9,7 +9,8 @@
         "work": "『법구경』",
         "locus": "16장 「사랑」 212게"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "buddha-a2",
@@ -19,7 +20,8 @@
         "work": "『맛지마 니카야』",
         "locus": "10경 「마음챙김의 확립 경」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "buddha-a3",
@@ -29,7 +31,8 @@
         "work": "『법구경』",
         "locus": "1장 5게"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -40,6 +43,7 @@
       "locus": "둘째 진리(괴로움의 원인)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

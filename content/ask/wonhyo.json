@@ -9,7 +9,8 @@
         "work": "찬녕, 『송고승전』",
         "locus": "권4 「의상전」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "wonhyo-a2",
@@ -18,7 +19,8 @@
         "work": "『열반종요』(대정신수대장경 38권 No. 1769)",
         "locus": "242c('두 주장 중 무엇이 맞나'에 답하는 대목)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "wonhyo-a3",
@@ -27,7 +29,8 @@
         "work": "일연, 『삼국유사』",
         "locus": "권4 의해 「원효불기」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "242c('두 주장 중 무엇이 맞나'에 답하는 대목)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

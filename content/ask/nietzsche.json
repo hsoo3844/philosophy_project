@@ -9,7 +9,8 @@
         "work": "『즐거운 학문』",
         "locus": "3권 270절"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "nietzsche-a2",
@@ -19,7 +20,8 @@
         "work": "『우상의 황혼』",
         "locus": "「잠언과 화살」 12"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "nietzsche-a3",
@@ -29,7 +31,8 @@
         "work": "『즐거운 학문』",
         "locus": "4권 276절"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -40,6 +43,7 @@
       "locus": "1부 「세 가지 변화에 대하여」"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }
