@@ -155,6 +155,51 @@
             ]
           }
         ]
+      },
+      {
+        "id": "work-ai",
+        "title": "AI가 내 일을 대신하게 되면, 나는 무엇으로 살까?",
+        "keyword": "AI와 일",
+        "divide": "기계를 누가 어떻게 쓰느냐를 묻느냐, 일의 쓸모와 상관없는 내 가치를 묻느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "machine-use",
+            "name": "기계가 아니라 쓰는 방식을 묻는다",
+            "philosophers": [
+              "marx"
+            ]
+          },
+          {
+            "id": "beyond-price",
+            "name": "나는 쓸모로 매겨지는 값이 아니다",
+            "philosophers": [
+              "kant"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "work-exam",
+        "title": "시험에 계속 떨어지면 그만둬야 할까?",
+        "keyword": "시험",
+        "divide": "멈추는 것도 내 몫이니 한 걸음 더 가느냐, 멈출 때를 아는 것을 지혜로 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "one-more-basket",
+            "name": "멈추는 것도 나다, 한 삼태기 더",
+            "philosophers": [
+              "confucius"
+            ]
+          },
+          {
+            "id": "know-when-to-stop",
+            "name": "내려놓을 줄 아는 것도 지혜다",
+            "philosophers": [
+              "laozi",
+              "montaigne"
+            ]
+          }
+        ]
       }
     ]
   },
