@@ -1102,7 +1102,7 @@
     {
       "id": "t26",
       "prompt": "친구가 좋은 회사에 붙었다고 단톡방에 알렸다. 축하는 했지만 마음이 복잡하다. 이럴 때 나는…",
-      "relatedQuestion": "relation-compare",
+      "relatedQuestion": "relation-gaze",
       "options": [
         {
           "id": "t26a",
@@ -1110,7 +1110,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": "relation-compare-laozi",
+          "echo": "relation-gaze-laozi",
           "reason": "남을 이기기보다 나를 이기는 쪽, 남의 기준에 매이지 않음(노자, 도가)"
         },
         {
@@ -1119,7 +1119,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": "relation-compare-nietzsche",
+          "echo": "relation-gaze-nietzsche",
           "reason": "바깥을 원망하지 않고 나를 긍정하며 내 길을 만듦(니체, 실존)"
         },
         {
@@ -1129,7 +1129,7 @@
             "community": 1,
             "taoist": 1
           },
-          "echo": "relation-compare-rousseau",
+          "echo": "relation-gaze-rousseau",
           "reason": "비교는 사회가 만든 병(루소: 사회 비판은 공동체, 자연으로 돌아가기는 도가)"
         },
         {
