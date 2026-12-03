@@ -1,0 +1,32 @@
+{
+  "work-rest-marx": {
+    "note": "docs/content/cards-depth.md 테스트 echo 제안: 쉬는 시간을 '능력이 자라는 시간'으로 본 마르크스가 '책·배우기' 선택지와 더 가깝다",
+    "echo": [
+      {
+        "option": "t9b",
+        "from": "work-rest-seneca",
+        "to": "work-rest-marx"
+      }
+    ]
+  },
+  "relation-gaze-socrates": {
+    "note": "docs/content/cards-depth.md 테스트 echo 제안: '믿을 만한 몇 명의 의견만'은 다수가 아니라 아는 사람의 판단을 따르라는 『크리톤』과 같다",
+    "echo": [
+      {
+        "option": "t18d",
+        "from": "relation-gaze-confucius",
+        "to": "relation-gaze-socrates"
+      }
+    ]
+  },
+  "anxiety-anger-marcus-aurelius": {
+    "note": "docs/content/cards-depth.md 테스트 echo 제안: '티 내지 않고 다음 발언 준비'는 판단을 바꾸는 연습인 마르쿠스 카드와 결이 비슷하다(둘 다 스토아)",
+    "echo": [
+      {
+        "option": "t17e",
+        "from": "anxiety-anger-seneca",
+        "to": "anxiety-anger-marcus-aurelius"
+      }
+    ]
+  }
+}
