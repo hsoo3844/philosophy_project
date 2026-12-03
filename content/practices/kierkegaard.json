@@ -14,7 +14,8 @@
       "ko": "삶은 뒤돌아볼 때 이해되어야 한다. 그러나 … 앞을 향해 살아야 한다.",
       "quoteType": "paraphrase",
       "limits": "그가 남에게 일기 쓰기를 권한 것은 아니고, 스스로 그렇게 살았다. 일기가 끝없는 자기 분석이 되어 결정을 미루게 만든다면 그의 결론('앞을 향해 살라')과 반대다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "kierkegaard-p2",
@@ -29,7 +30,8 @@
       "ko": "'군중'은 비진리다.",
       "quoteType": "interpretation",
       "limits": "그의 '단독자'는 신앙 앞에 선 개인이라는 종교적 뜻이 강하다. 남의 의견을 듣지 말라는 말도 아니다. 다만 숫자에 기대어 내 책임을 지우지 말라는 것이다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ]
 }

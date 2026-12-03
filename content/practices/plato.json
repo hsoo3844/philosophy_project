@@ -14,7 +14,8 @@
       "ko": "무엇을 살필 때 영혼이 자기 자신을 향해 죽 나누는 말.",
       "quoteType": "paraphrase",
       "limits": "플라톤에게 진짜 대화는 함께 묻는 상대가 있을 때 깊어진다. 혼자 문답하다 같은 생각만 맴돌면 믿을 만한 사람과 이야기하는 편이 낫다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "plato-p2",
@@ -29,7 +30,8 @@
       "ko": "영혼에서 그것으로 따져 보는 부분을 '헤아리는 부분'이라고 부르며.",
       "quoteType": "interpretation",
       "limits": "욕구를 나쁜 것으로만 보라는 뜻은 아니다. 플라톤도 셋의 조화를 말했다. 또 이 구분은 철학적 비유이고, 오늘날 심리학의 설명과는 다르다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ]
 }

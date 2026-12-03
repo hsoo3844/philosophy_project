@@ -14,7 +14,8 @@
       "ko": "뜻을 하나로 모아라. 귀로 듣지 말고 마음으로 들으며, 마음으로 듣지 말고 기로 들어라.",
       "quoteType": "interpretation",
       "limits": "원래 심재는 폭군을 설득하러 가는 제자에게 '내 생각을 비우라'고 한 이야기로, 대화 기술보다 훨씬 깊은 수양이다. 이 실천은 그 가운데 '비우고 듣기'만 옮겼다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "zhuangzi-p2",
@@ -29,7 +30,8 @@
       "ko": "사람들은 모두 쓸모 있는 것의 쓸모는 알지만, 쓸모없는 것의 쓸모는 알지 못한다.",
       "quoteType": "interpretation",
       "limits": "장자가 말한 쓸모없음은 취미 생활보다, 세상의 잣대에 쓰이지 않아 해를 피하는 삶의 방식에 가깝다. 이 실천은 그것을 일상의 작은 시간으로 옮긴 해석이다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "zhuangzi-p3",
@@ -44,7 +46,8 @@
       "ko": "자연의 결을 따라 큰 틈을 치고 빈 곳으로 칼을 이끌어, 본래 생긴 그대로를 따른다.",
       "quoteType": "interpretation",
       "limits": "포정 이야기는 업무 효율 요령이 아니라 '삶을 해치지 않고 기르는 법'에 대한 비유다. 결을 따르라는 말이 어려운 일을 늘 피하라는 뜻은 아니다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ]
 }

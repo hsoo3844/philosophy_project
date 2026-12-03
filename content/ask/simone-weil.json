@@ -8,7 +8,8 @@
         "work": "『신을 기다리며』",
         "locus": "「학업의 올바른 사용에 대한 성찰」 (La Colombe판 122쪽)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "simone-weil-a2",
@@ -17,7 +18,8 @@
         "work": "『뿌리내림』",
         "locus": "2부 첫머리 (Gallimard판 45쪽)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "simone-weil-a3",
@@ -26,7 +28,8 @@
         "work": "『노동자의 조건』",
         "locus": "「공장 일기」(1934~35) (Gallimard판 51쪽)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -37,6 +40,7 @@
       "locus": "「학업의 올바른 사용에 대한 성찰」 (La Colombe판 122쪽)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

@@ -9,7 +9,8 @@
         "work": "『실존주의는 휴머니즘이다』(1946)",
         "locus": "강연 앞부분(실존주의를 정의하는 대목)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "sartre-a2",
@@ -19,7 +20,8 @@
         "work": "『실존주의는 휴머니즘이다』(1946)",
         "locus": "강연 중반(신이 없다면 사람은 버려졌다는 대목)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "sartre-a3",
@@ -28,7 +30,8 @@
         "work": "희곡 『닫힌 방』(1944)",
         "locus": "마지막 장면"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -39,6 +42,7 @@
       "locus": "강연 중반(신이 없다면 사람은 버려졌다는 대목)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

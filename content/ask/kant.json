@@ -8,7 +8,8 @@
         "work": "『윤리형이상학 정초』",
         "locus": "2절 (AA IV 421)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "kant-a2",
@@ -17,7 +18,8 @@
         "work": "『윤리형이상학 정초』",
         "locus": "2절 (AA IV 429)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "kant-a3",
@@ -27,7 +29,8 @@
         "work": "「계몽이란 무엇인가에 대한 답변」",
         "locus": "첫 단락 (AA VIII 35)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "2절 (AA IV 421)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

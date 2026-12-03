@@ -9,7 +9,8 @@
         "work": "『목민심서』",
         "locus": "자서"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "jeong-yakyong-a2",
@@ -18,7 +19,8 @@
         "work": "『여유당전서』 1집 21권",
         "locus": "편지 「두 아들에게(寄兩兒)」 1803년 1월 1일"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "jeong-yakyong-a3",
@@ -27,7 +29,8 @@
         "work": "『목민심서』",
         "locus": "자서"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "자서"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

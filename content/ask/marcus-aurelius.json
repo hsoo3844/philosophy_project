@@ -9,7 +9,8 @@
         "work": "『명상록』",
         "locus": "4권 3절"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "marcus-aurelius-a2",
@@ -18,7 +19,8 @@
         "work": "『명상록』",
         "locus": "2권 1절"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "marcus-aurelius-a3",
@@ -27,7 +29,8 @@
         "work": "『명상록』",
         "locus": "6권 54절"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "5권 1절"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

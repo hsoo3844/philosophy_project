@@ -9,7 +9,8 @@
         "work": "『인간 불평등 기원론』",
         "locus": "2부 끝부분"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "rousseau-a2",
@@ -18,7 +19,8 @@
         "work": "『사회계약론』",
         "locus": "1권 1장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "rousseau-a3",
@@ -28,7 +30,8 @@
         "work": "『사회계약론』",
         "locus": "1권 8장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -39,6 +42,7 @@
       "locus": "1권 첫 문장"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

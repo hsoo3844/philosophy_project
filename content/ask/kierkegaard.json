@@ -8,7 +8,8 @@
         "work": "『나의 저술 활동에 대한 관점』",
         "locus": "「단독자」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "kierkegaard-a2",
@@ -18,7 +19,8 @@
         "work": "『불안의 개념』",
         "locus": "2장 2절 (SKS 4, 365)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "kierkegaard-a3",
@@ -27,7 +29,8 @@
         "work": "『일기』",
         "locus": "JJ:167 (1843)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "「단독자」"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

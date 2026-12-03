@@ -9,7 +9,8 @@
         "work": "「메노이케우스에게 보낸 편지」",
         "locus": "127~128"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "epicurus-a2",
@@ -19,7 +20,8 @@
         "work": "세네카, 『루킬리우스에게 보낸 편지』(에피쿠로스 인용)",
         "locus": "19번째 편지 10절"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "epicurus-a3",
@@ -29,7 +31,8 @@
         "work": "『주요 가르침』",
         "locus": "2"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -40,6 +43,7 @@
       "locus": "131"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

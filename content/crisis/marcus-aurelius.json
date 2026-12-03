@@ -15,5 +15,6 @@
     }
   ],
   "uncertain": "각 권을 언제 썼는지는 정확히 알 수 없다. 1·2권 끝에 적힌 진영 이름이 전선에서 썼다는 주된 근거다.",
-  "status": "draft"
+  "status": "approved",
+  "reviewedAt": "2026-12-03"
 }

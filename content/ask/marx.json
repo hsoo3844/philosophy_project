@@ -9,7 +9,8 @@
         "work": "『1844년 경제학·철학 수고』",
         "locus": "제1수고 「소외된 노동」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "marx-a2",
@@ -18,7 +19,8 @@
         "work": "『정치경제학 비판』",
         "locus": "서문(1859, MEW 13, 9쪽)"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "marx-a3",
@@ -27,7 +29,8 @@
         "work": "「포이어바흐에 관한 테제」",
         "locus": "11"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -38,6 +41,7 @@
       "locus": "서문(1859, MEW 13, 9쪽)"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

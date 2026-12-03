@@ -8,7 +8,8 @@
         "work": "『에세』",
         "locus": "2권 12장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "montaigne-a2",
@@ -18,7 +19,8 @@
         "work": "『에세』",
         "locus": "3권 13장 「경험에 대하여」"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "montaigne-a3",
@@ -28,7 +30,8 @@
         "work": "『에세』",
         "locus": "1권 20장"
       },
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ],
   "toOpposite": {
@@ -39,6 +42,7 @@
       "locus": "3권 13장 「경험에 대하여」"
     },
     "quoteType": "interpretation",
-    "status": "draft"
+    "status": "approved",
+    "reviewedAt": "2026-12-03"
   }
 }

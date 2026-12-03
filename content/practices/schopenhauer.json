@@ -14,7 +14,8 @@
       "ko": "그 대신 우리는 더 자주 물어야 한다. '이것이 내 것이 아니라면 어떨까?'",
       "quoteType": "direct",
       "limits": "잃을 것을 상상하다 불안이 커지는 사람에게는 맞지 않을 수 있다. 그는 같은 대목에서 '잃는 상상'이 아니라 '가진 것의 가치를 알아보는 것'을 목표로 삼았다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     },
     {
       "id": "schopenhauer-p2",
@@ -27,7 +28,8 @@
       },
       "quoteType": "interpretation",
       "limits": "그는 사람을 싫어하고 냉소적인 면이 있었다. 남의 시선을 아예 무시하라는 게 아니라 지나친 값을 낮추라는 말이다. 이 '표시하기'는 그의 생각을 오늘 행동으로 옮긴 해석이다.",
-      "status": "draft"
+      "status": "approved",
+      "reviewedAt": "2026-12-03"
     }
   ]
 }
