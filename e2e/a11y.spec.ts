@@ -51,11 +51,10 @@ const core: Screen[] = [
     open: async (page) => {
       await page.goto(resultUrl(topPerson, answers, "접근성"));
       await expect(page.locator("#top-person")).toBeVisible();
-      // 접힌 섹션을 모두 펼친 상태로 검사
-      await expect(page.getByRole("button", { name: /^펼치기\s?: / }).first()).toBeVisible();
-      // 펼치면 이름이 '접기'로 바뀌므로 남은 '펼치기'의 첫 번째를 차례로 누른다
-      while (await page.getByRole("button", { name: /^펼치기\s?: / }).count()) await page.getByRole("button", { name: /^펼치기\s?: / }).first().click();
-      await page.getByRole("button", { name: "어떻게 골랐나요?" }).click();
+      // 근거 묶음('왜 이 결과?', 결과 화면의 유일한 펼침)을 연 상태로 검사
+      await waitHydrated(page);
+      await page.getByRole("button", { name: "왜 이 결과?" }).click();
+      await expect(page.locator("#why-result")).toBeVisible();
     },
   },
   {

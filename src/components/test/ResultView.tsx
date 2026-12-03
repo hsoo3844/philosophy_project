@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
-import { LimitsNote } from "@/components/explain/LimitsNote";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
@@ -13,8 +12,8 @@ import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
 import { PeopleBlock, type ResultCardRef } from "./PeopleBlock";
+import { HomeCta } from "./HomeCta";
 import { ShareButtons } from "./ShareButtons";
-import { StyleBlock } from "./StyleBlock";
 
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -97,7 +96,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           </p>
         )}
 
-        {/* 맨 위 결론 = 가장 닮은 철학자, 생각 스타일은 그 아래 근거(외부 디자인 리뷰 2026-12-03) */}
+        {/* 4묶음(12/3): 결론 카드 → 이 사람이 당신에게 → 다른 철학자와 비교 → 다음 행동(홈 + 공유) */}
         <PeopleBlock
           result={result}
           ranking={ranking}
@@ -109,21 +108,9 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           style={style}
           test={test}
           answers={answers}
-          styleSlot={
-            <StyleBlock
-              style={style}
-              schools={schools}
-              me={nickname ? `${nickname}님` : "나"}
-              percents={result.percents}
-            />
-          }
         />
 
-        <LimitsNote>
-          {total}개 질문에 고른 답으로 나눈 비율과, 철학자의 생각을 숫자로 거칠게 줄인 성향을 견준 결과일 뿐이에요. 한
-          사람의 생각을 단정하지 않고, 닮은 철학자도 &lsquo;이 사람의 책을 읽어 보면 반가울 것&rsquo; 정도의 뜻이에요.
-        </LimitsNote>
-
+        <HomeCta personId={personId} name={person.name}>
         <ShareButtons
           resultUrl={`${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`}
           personName={philosophers.find((p) => p.id === personId)!.name}
@@ -139,6 +126,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
             because: style.because[0]?.optionText ?? null,
           }}
         />
+        </HomeCta>
 
         {feedbackEnabled && (
           <p className="text-sm text-muted">

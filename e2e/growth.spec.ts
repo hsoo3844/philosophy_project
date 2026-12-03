@@ -27,66 +27,57 @@ function findAnswers() {
 }
 const hit = findAnswers();
 
-test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네는 한마디", () => {
+test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네는 한마디(2열 링크 카드)", () => {
   test.skip(!hit, "승인된 성장 콘텐츠가 있는 결과를 찾지 못함");
 
-  test("승인 항목만 보이고, 질문의 카드는 공개 카드일 때만 링크", async ({ page }) => {
+  // 12/3 4묶음(사용자 요청 '펼치는 액션이 너무 많다'): 실천·질문은 펼침 없는 링크 카드. 자세한 근거(왜·출처·놓친 것)는 철학자 페이지·카드에.
+  test("승인 항목만 카드로(실천 최대 2·질문 최대 2), 인용 수준·출처는 카드에 늘 보임, 질문 카드는 공개 카드일 때만 카드로 링크", async ({ page }) => {
     const { answers, far, word } = hit!;
     await page.goto(resultUrl(withGrowth!, answers, "성장"));
     await waitHydrated(page);
     const name = nameOf(withGrowth!);
-    const items = content.practices.find((p) => p.thinker === withGrowth)!.items;
+    const items = approved(content.practices.find((p) => p.thinker === withGrowth)!.items).slice(0, 2);
+    const region = page.getByRole("region", { name: new RegExp(`^${name}(이|가) 당신에게$`) });
 
-    const practice = page.getByRole("region", { name: new RegExp(`${name}(이)?라면 오늘 이렇게`) });
-    // 첫 화면에는 1개, 나머지는 '더 보기'(지인 테스트 피드백 12/3)
-    await expect(practice.getByRole("listitem")).toHaveCount(1);
-    if (approved(items).length > 1) await practice.getByRole("button", { name: /개 더 보기/ }).click();
-    await expect(practice.getByRole("listitem")).toHaveCount(approved(items).length);
-    await expect(page.getByRole("button", { name: /^펼치기\s?: / }).first()).toBeVisible();
-    // 펼치면 이름이 '접기'로 바뀌므로 남은 '펼치기'의 첫 번째를 차례로 누른다
-    while (await page.getByRole("button", { name: /^펼치기\s?: / }).count()) await page.getByRole("button", { name: /^펼치기\s?: / }).first().click();
-    for (const it of approved(items)) await expect(practice).toContainText(it.how);
-    for (const it of drafts(items)) await expect(page.getByText(it.how)).toHaveCount(0);
+    const practiceTiles = region.getByRole("link").filter({ hasText: "오늘 이렇게" });
+    await expect(practiceTiles).toHaveCount(items.length);
+    for (const it of items) await expect(region).toContainText(it.title);
+    for (const t of await practiceTiles.all()) {
+      await expect(t).toHaveAttribute("href", `/philosophers/${withGrowth}/#practice-title`);
+      await expect(t).toContainText(/직접 인용|의역|해석/);
+    }
+    for (const it of drafts(content.practices.find((p) => p.thinker === withGrowth)!.items)) await expect(page.getByText(it.title)).toHaveCount(0);
 
     const ask = content.asks.find((a) => a.thinker === withGrowth)!.askYou;
-    const askRegion = page.getByRole("region", { name: /지금 당신에게 묻는 질문/ });
-    await expect(askRegion.getByRole("listitem")).toHaveCount(approved(ask).length);
+    const shown = approved(ask).slice(0, 2);
+    const askTiles = region.getByRole("link").filter({ hasText: "지금 당신에게 묻는 질문" });
+    await expect(askTiles).toHaveCount(shown.length);
     for (const q of drafts(ask)) await expect(page.getByText(q.question)).toHaveCount(0);
-    const publicCards = new Set(content.cards.filter((c) => c.status === "approved").map((c) => c.id));
-    const linked = approved(ask).filter((q) => q.cardId && publicCards.has(q.cardId));
-    await expect(askRegion.getByRole("link", { name: "이 질문의 카드 →" })).toHaveCount(linked.length);
+    const publicCards = new Map(content.cards.filter((c) => c.status === "approved").map((c) => [c.id, c]));
+    for (const [i, q] of shown.entries()) {
+      const card = q.cardId ? publicCards.get(q.cardId) : undefined;
+      await expect(askTiles.nth(i)).toHaveAttribute("href", card ? `/q/${card.question}/#${card.id}` : `/philosophers/${withGrowth}/`);
+      await expect(askTiles.nth(i)).toContainText("의 생각을 옮긴 질문");
+    }
 
-    const farRegion = page.getByRole("region", { name: new RegExp(nameOf(far)) }).filter({ hasText: "가장 먼 사람" });
-    await expect(farRegion).toContainText(word.text);
-    await expect(farRegion).toContainText("건네는 한마디");
+    const farTile = page.getByRole("region", { name: "다른 철학자와 비교" }).getByRole("link").filter({ hasText: "가장 먼 사람" });
+    await expect(farTile).toContainText(nameOf(far));
+    await expect(farTile).toContainText(word.text);
+    await expect(farTile).toContainText("건네는 한마디");
     await expectNoAxeViolations(page);
   });
 
-  test("'왜?'는 한 번에 하나: 실천의 왜 → 질문의 왜 → 한마디의 왜", async ({ page }) => {
+  test("결과 화면에 '더 보기'·'펼치기' 없음, 실천 카드를 누르면 철학자 페이지의 '오늘 해 볼 것'(왜·출처·놓친 것)", async ({ page }) => {
     await page.goto(resultUrl(withGrowth!, hit!.answers));
     await waitHydrated(page);
-    await expect(page.getByRole("button", { name: /^펼치기\s?: / }).first()).toBeVisible();
-    // 펼치면 이름이 '접기'로 바뀌므로 남은 '펼치기'의 첫 번째를 차례로 누른다
-    while (await page.getByRole("button", { name: /^펼치기\s?: / }).count()) await page.getByRole("button", { name: /^펼치기\s?: / }).first().click();
+    await expect(page.getByRole("button", { name: /더 보기|^펼치기/ })).toHaveCount(0);
+    await page.getByRole("link").filter({ hasText: "오늘 이렇게" }).first().click();
+    await expect(page).toHaveURL(new RegExp(`/philosophers/${withGrowth}/#practice-title$`));
     const practiceWhy = page.getByRole("button", { name: /이걸 권했나/ }).first();
-    const askWhy = page.getByRole("button", { name: "왜 이 질문?" }).first();
-    const wordWhy = page.getByRole("button", { name: "왜 이 말?" });
-
     await practiceWhy.click();
-    await expect(practiceWhy).toHaveAttribute("aria-expanded", "true");
-    const practicePanel = page.locator(`[id="${await practiceWhy.getAttribute("aria-controls")}"]`);
-    await expect(practicePanel).toContainText("이 실천이 놓친 것");
-    await expect(practicePanel).toContainText("출처:");
-
-    await askWhy.click();
-    await expect(askWhy).toHaveAttribute("aria-expanded", "true");
-    await expect(practicePanel).toBeHidden();
-
-    await wordWhy.click();
-    await expect(wordWhy).toHaveAttribute("aria-expanded", "true");
-    await expect(askWhy).toHaveAttribute("aria-expanded", "false");
-    await page.keyboard.press("Escape");
-    await expect(wordWhy).toBeFocused();
+    const panel = page.locator(`[id="${await practiceWhy.getAttribute("aria-controls")}"]`);
+    await expect(panel).toContainText("이 실천이 놓친 것");
+    await expect(panel).toContainText("출처:");
   });
 });
 
