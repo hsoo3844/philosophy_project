@@ -25,3 +25,6 @@ npm-debug.log*
 /playwright-report/
 /test-results/
 /blob-report/
+
+# 파이썬 캐시(초상 스크립트)
+__pycache__/

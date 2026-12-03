@@ -67,8 +67,12 @@ try {
     // 초상(출처가 content/portraits.json에 있으면 소묘, 없으면 실루엣) 파일. scripts/portraits/sketch.py로 만든다.
     if (!existsSync(`public${portraitPath(p.id)}`)) errors.push(`철학자 ${p.id}: 초상 파일 없음 public${portraitPath(p.id)}`);
   }
-  for (const id of Object.keys(portraits)) {
+  // 초상 원본은 퍼블릭 도메인·CC0만(2026-12-03 감사). 근거(basis)와 작가·출처가 비어 있으면 실패.
+  for (const [id, v] of Object.entries(portraits as Record<string, Record<string, string>>)) {
     if (!content.philosophers.some((p) => p.id === id)) errors.push(`content/portraits.json: 철학자 목록에 없는 id ${id}`);
+    for (const k of ["file", "artist", "license", "basis", "source"]) if (!v[k]?.trim()) errors.push(`content/portraits.json ${id}: ${k} 없음`);
+    if (v.license && !["Public domain", "CC0"].includes(v.license)) errors.push(`content/portraits.json ${id}: 라이선스 ${v.license}(퍼블릭 도메인·CC0만, 아니면 출처 표기가 필요)`);
+    if (/Unknown author|Unknown artist/i.test(v.artist ?? "")) errors.push(`content/portraits.json ${id}: 작가 칸 정리 필요(${v.artist})`);
   }
   // 질문 페이지 링크 미리보기(public/og/q/). 질문을 새로 넣으면 npm run og로 함께 그린다.
   // 배포 기준 공개 질문(공개 카드가 있는 질문)만 그린다. 초안뿐인 질문의 이미지가 남아 있으면 배포 빌드에 새어 나가므로 오류.

@@ -67,17 +67,17 @@ export default function AboutPage() {
 
       <Section title="철학자 초상">
         <p>
-          초상은 저작권이 끝났거나 자유 라이선스로 공개된 그림·조각·사진(위키미디어 공용)을 연필 소묘처럼 바꾼 것입니다.
-          쓸 수 있는 초상이 없는 철학자는 실루엣으로 둡니다. 원본과 라이선스는 아래와 같고, CC BY-SA 원본을 바꾼 소묘는
-          같은 라이선스를 따릅니다.
+          초상은 저작권이 끝난 그림·조각·사진, 또는 촬영자가 권리를 포기한(CC0·퍼블릭 도메인) 사진(위키미디어 공용)을
+          연필 소묘처럼 바꾼 것입니다. 권리가 확실하지 않거나 본인 초상이 아닌 원본만 있는 철학자는 실루엣으로 둡니다.
+          원본과 퍼블릭 도메인 근거는 아래와 같습니다.
         </p>
         <details className="text-sm">
           <summary className="cursor-pointer text-accent">이미지 출처 {Object.keys(portraits).length}건 보기</summary>
           <ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted">
-            {Object.entries(portraits as Record<string, { file: string; artist: string; license: string; source: string }>).map(
+            {Object.entries(portraits as Record<string, { file: string; artist: string; license: string; basis: string; source: string }>).map(
               ([id, v]) => (
                 <li key={id} className="py-1.5">
-                  {names.get(id)}: {v.artist || "작자 미상"}, <a href={v.source} className="underline underline-offset-2">{v.file}</a> ({v.license})
+                  {names.get(id)}: {v.artist || "작자 미상"}, <a href={v.source} className="underline underline-offset-2">{v.file}</a> ({v.license} · {v.basis})
                 </li>
               ),
             )}
