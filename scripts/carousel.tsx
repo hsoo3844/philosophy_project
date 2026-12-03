@@ -28,10 +28,10 @@ type Post = { id: string; question: string; cards: string[]; cta: Cta };
 /** 질문 게시물 정의. */
 const POSTS: Post[] = [
   { id: "p1", question: "work-late", cards: ["work-late-laozi", "work-late-seneca"], cta: "compare" },
-  { id: "p2", question: "relation-gaze", cards: ["relation-gaze-schopenhauer", "relation-gaze-rousseau", "relation-gaze-confucius"], cta: "test" },
+  { id: "p2", question: "relation-gaze", cards: ["relation-gaze-kant", "relation-gaze-rousseau", "relation-gaze-confucius"], cta: "test" },
   { id: "p3", question: "work-rest", cards: ["work-rest-seneca", "work-rest-zhuangzi", "work-rest-schopenhauer"], cta: "compare" },
   { id: "p4", question: "relation-family", cards: ["relation-family-confucius", "relation-family-sartre"], cta: "test" },
-  { id: "p5", question: "anxiety-anxiety", cards: ["anxiety-anxiety-epicurus", "anxiety-anxiety-buddha", "anxiety-anxiety-kierkegaard"], cta: "compare" },
+  { id: "p5", question: "anxiety-anxiety", cards: ["anxiety-anxiety-wonhyo", "anxiety-anxiety-buddha", "anxiety-anxiety-kierkegaard"], cta: "compare" },
   { id: "p6", question: "relation-friends", cards: ["relation-friends-aristotle", "relation-friends-montaigne", "relation-friends-schopenhauer"], cta: "test" },
   // 3~4주 차(docs/marketing/weeks-3-4.md). 카드 1장짜리는 '원문 한 문장'형.
   { id: "p7", question: "work-money", cards: ["work-money-epicurus", "work-money-schopenhauer", "work-money-aristotle"], cta: "compare" },
@@ -43,7 +43,7 @@ const POSTS: Post[] = [
   // 5~6주 차(docs/marketing/weeks-5-6.md).
   { id: "p13", question: "life-freedom", cards: ["life-freedom-rousseau", "life-freedom-sartre"], cta: "compare" },
   { id: "p14", question: "work-success", cards: ["work-success-nietzsche", "work-success-socrates", "work-success-jeong-yakyong"], cta: "test" },
-  { id: "p15", question: "relation-love", cards: ["relation-love-aristotle", "relation-love-schopenhauer", "relation-love-plato"], cta: "compare" },
+  { id: "p15", question: "relation-love", cards: ["relation-love-aristotle", "relation-love-buddha", "relation-love-plato"], cta: "compare" },
   { id: "p16", question: "anxiety-control", cards: ["anxiety-control-marcus-aurelius", "anxiety-control-nietzsche", "anxiety-control-laozi"], cta: "test" },
   { id: "p17", question: "work-meaning", cards: ["work-meaning-zhuangzi"], cta: "compare" },
   { id: "p18", question: "relation-alone", cards: ["relation-alone-epicurus", "relation-alone-buddha", "relation-alone-schopenhauer"], cta: "compare" },
