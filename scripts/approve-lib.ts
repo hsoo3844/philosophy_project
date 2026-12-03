@@ -22,9 +22,88 @@ export type Pending = z.infer<typeof pendingSchema>;
 
 export type EchoChange = { card: string; option: string; from: string | null; to: string; skipped?: string };
 
+/**
+ * 성장 콘텐츠의 승인 단위(docs/content/growth-schema.md): practices는 items[] 항목마다, ask는 askYou[] 항목마다와
+ * toOpposite(opposite), crisis는 파일 전체. thinker = 파일 이름(철학자 id), item = 항목 id.
+ */
+export type GrowthTarget =
+  | { kind: "practice"; thinker: string; item: string }
+  | { kind: "ask"; thinker: string; item: string }
+  | { kind: "opposite"; thinker: string }
+  | { kind: "crisis"; thinker: string };
+
+export const growthLabel = (t: GrowthTarget) =>
+  t.kind === "practice"
+    ? `오늘 해 볼 것 ${t.thinker}/${t.item}`
+    : t.kind === "ask"
+      ? `묻는 질문 ${t.thinker}/${t.item}`
+      : t.kind === "opposite"
+        ? `가장 먼 사람에게 한마디 ${t.thinker}`
+        : `이 사람도 흔들렸다 ${t.thinker}`;
+const growthKey = (t: GrowthTarget) => `${t.kind}:${t.thinker}${"item" in t ? `/${t.item}` : ""}`;
+
+/** 지금 초안인 성장 콘텐츠 승인 단위 전부. */
+export function draftGrowth(content: Content): GrowthTarget[] {
+  return [
+    ...content.practices.flatMap((f) =>
+      f.items.filter((i) => i.status !== "approved").map((i) => ({ kind: "practice" as const, thinker: f.thinker, item: i.id })),
+    ),
+    ...content.asks.flatMap((f) => [
+      ...f.askYou.filter((i) => i.status !== "approved").map((i) => ({ kind: "ask" as const, thinker: f.thinker, item: i.id })),
+      ...(f.toOpposite && f.toOpposite.status !== "approved" ? [{ kind: "opposite" as const, thinker: f.thinker }] : []),
+    ]),
+    ...content.crises.filter((f) => f.status !== "approved").map((f) => ({ kind: "crisis" as const, thinker: f.thinker })),
+  ];
+}
+
+/**
+ * `practices:<철학자>`(그 파일의 초안 항목 전부) · `practices:<철학자>/<항목>` · `practices:<항목>`(항목 id가 하나뿐일 때),
+ * `ask:…`(askYou 항목, 같은 규칙) · `opposite:<철학자>` · `crisis:<철학자>`.
+ */
+export function resolveGrowth(content: Content, arg: string): { targets: GrowthTarget[]; error?: string } {
+  const [prefix, rest] = [arg.slice(0, arg.indexOf(":")), arg.slice(arg.indexOf(":") + 1)];
+  const itemized = (kind: "practice" | "ask", files: { thinker: string; items: { id: string; status: string }[] }[]) => {
+    const [who, item] = rest.includes("/") ? rest.split("/") : [rest, undefined];
+    const file = files.find((f) => f.thinker === who);
+    let picked: { thinker: string; item: { id: string; status: string } }[];
+    if (file && item === undefined) {
+      picked = file.items.filter((i) => i.status !== "approved").map((i) => ({ thinker: file.thinker, item: i }));
+      if (!picked.length) return { targets: [], error: `${arg}: 초안 항목이 없음` };
+    } else if (file && item !== undefined) {
+      const i = file.items.find((x) => x.id === item);
+      if (!i) return { targets: [], error: `없는 항목: ${arg}` };
+      picked = [{ thinker: file.thinker, item: i }];
+    } else {
+      const found = files.flatMap((f) => f.items.filter((i) => i.id === rest).map((i) => ({ thinker: f.thinker, item: i })));
+      if (found.length !== 1) return { targets: [], error: found.length ? `항목 id가 여러 파일에 있음: ${arg} (철학자/항목으로)` : `없는 항목: ${arg}` };
+      picked = found;
+    }
+    const done = picked.filter((p) => p.item.status === "approved");
+    if (done.length) return { targets: [], error: `이미 승인된 항목: ${done.map((p) => `${p.thinker}/${p.item.id}`).join(", ")}` };
+    return { targets: picked.map((p) => ({ kind, thinker: p.thinker, item: p.item.id }) as GrowthTarget) };
+  };
+  if (prefix === "practices") return itemized("practice", content.practices.map((f) => ({ thinker: f.thinker, items: f.items })));
+  if (prefix === "ask") return itemized("ask", content.asks.map((f) => ({ thinker: f.thinker, items: f.askYou })));
+  if (prefix === "opposite") {
+    const f = content.asks.find((x) => x.thinker === rest);
+    if (!f?.toOpposite) return { targets: [], error: `없는 한마디(toOpposite): ${rest}` };
+    if (f.toOpposite.status === "approved") return { targets: [], error: `이미 승인된 한마디: ${rest}` };
+    return { targets: [{ kind: "opposite", thinker: rest }] };
+  }
+  if (prefix === "crisis") {
+    const f = content.crises.find((x) => x.thinker === rest);
+    if (!f) return { targets: [], error: `없는 '흔들렸다': ${rest}` };
+    if (f.status === "approved") return { targets: [], error: `이미 승인된 '흔들렸다': ${rest}` };
+    return { targets: [{ kind: "crisis", thinker: rest }] };
+  }
+  return { targets: [], error: `알 수 없는 대상: ${arg}` };
+}
+
 export type ApprovalPlan = {
   cards: string[];
   thinkers: string[];
+  /** 성장 콘텐츠(오늘 해 볼 것·묻는 질문·한마디·흔들렸다) 승인 단위. */
+  growth: GrowthTarget[];
   /** 이 승인으로 배포 사이트에 새로 나타나는 질문(질문 OG 이미지를 새로 그려야 함). */
   newQuestions: string[];
   echo: EchoChange[];
@@ -32,18 +111,26 @@ export type ApprovalPlan = {
   errors: string[];
 };
 
-/** 인자: 카드 id, `thinker:<철학자 id>`, `--all-drafts`(초안 카드·심화 전부). */
+/** 인자: 카드 id, `thinker:<철학자 id>`, 성장 콘텐츠(resolveGrowth), `--all-drafts`(초안 카드·심화·성장 콘텐츠 전부). */
 export function planApproval(content: Content, args: string[], pending: Pending = {}): ApprovalPlan {
   const errors: string[] = [];
   const all = args.includes("--all-drafts");
   const ids = args.filter((a) => !a.startsWith("--"));
   const cards = new Set<string>();
   const thinkers = new Set<string>();
+  const growth = new Map<string, GrowthTarget>();
   if (all) {
     for (const c of content.cards) if (c.status !== "approved") cards.add(c.id);
     for (const t of content.thinkers) if (t.status !== "approved") thinkers.add(t.id);
+    for (const g of draftGrowth(content)) growth.set(growthKey(g), g);
   }
   for (const id of ids) {
+    if (/^(practices|ask|opposite|crisis):/.test(id)) {
+      const r = resolveGrowth(content, id);
+      if (r.error) errors.push(r.error);
+      for (const g of r.targets) growth.set(growthKey(g), g);
+      continue;
+    }
     if (id.startsWith("thinker:")) {
       const tid = id.slice("thinker:".length);
       const t = content.thinkers.find((x) => x.id === tid);
@@ -73,15 +160,25 @@ export function planApproval(content: Content, args: string[], pending: Pending 
       echo.push(change);
     }
   }
-  return { cards: [...cards].sort(), thinkers: [...thinkers].sort(), newQuestions, echo, errors };
+  return {
+    cards: [...cards].sort(),
+    thinkers: [...thinkers].sort(),
+    growth: [...growth.values()].sort((a, b) => growthKey(a).localeCompare(growthKey(b))),
+    newQuestions,
+    echo,
+    errors,
+  };
 }
 
 /** 승인을 반영한 새 콘텐츠(원본은 그대로). */
 export function applyApproval(
   content: Content,
-  plan: Pick<ApprovalPlan, "cards" | "thinkers"> & { echo?: EchoChange[] },
+  plan: Pick<ApprovalPlan, "cards" | "thinkers"> & { echo?: EchoChange[]; growth?: GrowthTarget[] },
   date: string,
 ): Content {
+  const ok = { status: "approved" as const, reviewedAt: date };
+  const g = new Set((plan.growth ?? []).map(growthKey));
+  const has = (t: GrowthTarget) => g.has(growthKey(t));
   const cards = new Set(plan.cards);
   const thinkers = new Set(plan.thinkers);
   const echo = new Map((plan.echo ?? []).filter((e) => !e.skipped).map((e) => [e.option, e.to]));
@@ -89,6 +186,16 @@ export function applyApproval(
     ...content,
     cards: content.cards.map((c) => (cards.has(c.id) ? { ...c, status: "approved", reviewedAt: date } : c)),
     thinkers: content.thinkers.map((t) => (thinkers.has(t.id) ? { ...t, status: "approved", reviewedAt: date } : t)),
+    practices: content.practices.map((f) => ({
+      ...f,
+      items: f.items.map((i) => (has({ kind: "practice", thinker: f.thinker, item: i.id }) ? { ...i, ...ok } : i)),
+    })),
+    asks: content.asks.map((f) => ({
+      ...f,
+      askYou: f.askYou.map((i) => (has({ kind: "ask", thinker: f.thinker, item: i.id }) ? { ...i, ...ok } : i)),
+      ...(f.toOpposite ? { toOpposite: has({ kind: "opposite", thinker: f.thinker }) ? { ...f.toOpposite, ...ok } : f.toOpposite } : {}),
+    })),
+    crises: content.crises.map((f) => (has({ kind: "crisis", thinker: f.thinker }) ? { ...f, ...ok } : f)),
     test: {
       ...content.test,
       questions: content.test.questions.map((q) => ({
@@ -128,6 +235,8 @@ export function formatPlan(plan: ApprovalPlan, date: string) {
   for (const c of plan.cards) lines.push(`  - ${c}`);
   lines.push(`심화 ${plan.thinkers.length}명: draft → approved`);
   for (const t of plan.thinkers) lines.push(`  - ${t}`);
+  lines.push(`성장 콘텐츠 ${plan.growth.length}개: draft → approved`);
+  for (const g of plan.growth) lines.push(`  - ${growthLabel(g)}`);
   lines.push(`새로 공개되는 질문 ${plan.newQuestions.length}개${plan.newQuestions.length ? " (질문 OG 이미지 새로 그림)" : ""}`);
   for (const q of plan.newQuestions) lines.push(`  - ${q}`);
   lines.push(`함께 적용할 테스트 echo 변경 ${plan.echo.filter((e) => !e.skipped).length}개`);

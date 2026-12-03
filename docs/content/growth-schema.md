@@ -80,6 +80,7 @@
 
 ## 승인 스크립트(approve-script)와 맞출 점
 - 승인 대상 단위: practices는 `items[]` 항목마다, ask는 `askYou[]` 항목마다와 `toOpposite`, crisis는 파일 전체. 승인 = `status: "approved"` + `reviewedAt: 오늘`.
+- 명령: `npm run approve -- practices:<철학자>`(그 파일의 초안 항목 전부) · `practices:<철학자>/<항목>` · `practices:<항목>`(항목 id가 하나뿐일 때) · `ask:…`(같은 규칙) · `opposite:<철학자>` · `crisis:<철학자>`, `--all-drafts`에 포함. `GROWTH_EXAMPLES=1 npm run approve -- --all-drafts --dry-run`으로 예시 데이터 표 확인(예시로는 dry-run만).
 - 정정 기록(`content/corrections.json`)에 남길 때 대상 표기 제안: `{ "type": "practice", "id": "<철학자id>/<항목id>" }`, `{ "type": "ask", "id": "<철학자id>/<항목id 또는 toOpposite>" }`, `{ "type": "crisis", "id": "<철학자id>" }`.
 
 ## 예시 데이터
