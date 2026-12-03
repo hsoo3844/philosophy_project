@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { hasPortrait, Silhouette } from "../src/components/avatar/Avatar";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
+import { quoteTypeMeaning } from "../src/components/explain/QuoteTypeLabel";
 import { loadContent } from "../src/lib/content/load";
 import type { Card, Content, Question } from "../src/lib/content/schema";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
@@ -50,11 +51,13 @@ const POSTS: Post[] = [
 
 /** 사이트 밝은 테마 토큰(globals.css)과 같은 값. 파랑은 라벨·"왜?"·행동 유도에만. */
 const T = { bg: "#f6f6f3", surface: "#ffffff", ink: "#1d1e22", muted: "#5f616a", line: "#e2e2dd", accent: "#3446b8", soft: "#e8ebfa" };
-const QUOTE_LABEL = {
-  direct: { text: "직접 인용", meaning: "철학자의 문장을 그대로 옮겼습니다" },
-  paraphrase: { text: "의역", meaning: "철학자의 말을 뜻이 바뀌지 않게 풀어 썼습니다" },
-  interpretation: { text: "해석", meaning: "철학자의 생각을 우리가 정리한 문장입니다" },
-} as const;
+/** 인용 수준 라벨. 설명 문구는 사이트(QuoteTypeLabel)에서 그대로 가져와 한곳에서 관리한다. */
+const QUOTE_TYPES = ["direct", "paraphrase", "interpretation"] as const;
+const QUOTE_TEXT = { direct: "직접 인용", paraphrase: "의역", interpretation: "해석" } as const;
+const QUOTE_LABEL = Object.fromEntries(QUOTE_TYPES.map((t) => [t, { text: QUOTE_TEXT[t], meaning: quoteTypeMeaning(t) }])) as Record<
+  (typeof QUOTE_TYPES)[number],
+  { text: string; meaning: string }
+>;
 
 const W = 1080;
 const H = 1350;
@@ -110,7 +113,7 @@ function cardInner(c: Content, q: Question, k: Card, annotate = false) {
     <div style="font-size:66px;font-weight:800;color:${T.ink};line-height:1.3;margin-top:56px;letter-spacing:-1px">${esc(k.hook)}</div>
     <div style="display:flex;align-items:center;gap:16px;margin-top:24px">${b(1)}
       <span style="font-size:28px;font-weight:700;color:${T.accent};border:2px solid ${T.accent};border-radius:10px;padding:4px 16px">${label.text}</span>
-      <span style="font-size:26px;color:${T.muted}">${label.meaning}</span>
+      <span style="flex:1;font-size:24px;color:${T.muted};line-height:1.4">${label.meaning}</span>
     </div>
     <div style="margin-top:44px;background:${T.soft};border-left:8px solid ${T.accent};border-radius:0 20px 20px 0;padding:32px 36px">
       <div style="display:flex;gap:16px;align-items:flex-start">${b(2)}<div style="font-size:38px;color:${T.ink};line-height:1.5">“${esc(k.excerpt.ko)}”</div></div>
@@ -265,7 +268,7 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
         textInner(
           "인용 수준 라벨",
           "이 문장은<br>누구의 말인가?",
-          "큰 문장 아래 파란 라벨이 늘 붙어 있어요.",
+          "굵은 한 줄 아래 파란 라벨이 늘 붙어 있어요.",
           stack(Object.values(QUOTE_LABEL).map((l) => box(l.text, l.meaning))),
         ),
         cardInner(c, q, k, true),
@@ -274,7 +277,7 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
           "어디를 보면<br>되나요",
           "",
           stack([
-            box("1  인용 수준", "큰 문장이 철학자 말 그대로인지, 풀어 쓴 건지, 우리 해석인지"),
+            box("1  인용 수준", "굵은 한 줄이 철학자 말 그대로인지, 풀어 쓴 건지, 우리 해석인지. 원문 발췌는 언제나 그대로"),
             box("2  원문 발췌", "원어 원문에서 직접 옮긴 문장. 번역서 문장을 그대로 쓰지 않아요"),
             box("3  출처", "책 이름과 권·장·절. 직접 찾아볼 수 있게"),
             box("4  이 요약이 놓친 것", "짧게 줄이면서 빠진 맥락이나 반론"),
