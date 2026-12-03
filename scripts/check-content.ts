@@ -1,4 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import portraits from "../content/portraits.json";
+import { portraitPath } from "../src/components/avatar/Avatar";
 import { visibleQuestionIds } from "../src/lib/content/data";
 import { loadContent, visibleCards } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
@@ -59,6 +61,11 @@ try {
   // 링크 미리보기 이미지(public/og/)가 철학자마다 있어야 한다. 없으면 npm run og로 다시 만든다.
   for (const p of content.philosophers) {
     if (!existsSync(`public/og/${p.id}.jpg`)) errors.push(`철학자 ${p.id}: 링크 미리보기 이미지 없음(npm run og)`);
+    // 초상(출처가 content/portraits.json에 있으면 소묘, 없으면 실루엣) 파일. scripts/portraits/sketch.py로 만든다.
+    if (!existsSync(`public${portraitPath(p.id)}`)) errors.push(`철학자 ${p.id}: 초상 파일 없음 public${portraitPath(p.id)}`);
+  }
+  for (const id of Object.keys(portraits)) {
+    if (!content.philosophers.some((p) => p.id === id)) errors.push(`content/portraits.json: 철학자 목록에 없는 id ${id}`);
   }
   // 질문 페이지 링크 미리보기(public/og/q/). 질문을 새로 넣으면 npm run og로 함께 그린다.
   // 배포 기준 공개 질문(공개 카드가 있는 질문)만 그린다. 초안뿐인 질문의 이미지가 남아 있으면 배포 빌드에 새어 나가므로 오류.

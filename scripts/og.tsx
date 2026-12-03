@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
-import { hasPortrait, Silhouette } from "../src/components/avatar/Avatar";
+import { portraitPath } from "../src/components/avatar/Avatar";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { visibleTopics } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
@@ -23,9 +23,7 @@ mkdirSync(`${out}/q`, { recursive: true });
 const school = new Map(c.schools.map((s) => [s.id, s.name]));
 /** 초상은 파일을 data URL로 넣고(캡처할 때 경로를 못 찾으므로), 없으면 실루엣. */
 const face = (id: string, size: number) =>
-  hasPortrait(id)
-    ? `<img src="data:image/jpeg;base64,${readFileSync(`public/portraits/${id}.jpg`).toString("base64")}" width="${size}" height="${size}" style="border-radius:50%;object-fit:cover;display:block">`
-    : renderToStaticMarkup(<Silhouette size={size} />);
+  `<img src="data:image/webp;base64,${readFileSync(`public${portraitPath(id)}`).toString("base64")}" width="${size}" height="${size}" style="border-radius:50%;object-fit:cover;display:block">`;
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 const card = (id: string, inner: string) =>
