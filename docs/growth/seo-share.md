@@ -68,3 +68,7 @@ JSON-LD = 페이지 내용을 검색엔진이 읽기 쉽게 schema.org 형식으
 4. **홈 페이지 metadata**: 홈은 다른 팀이 작업 중이라 레이아웃 기본값을 그대로 쓴다. 정리되면 홈에도 `alternates.canonical: "/"`를 넣는다.
 5. **철학자 `sameAs`**: 위키백과 주소를 콘텐츠에 넣으면 Person에 `sameAs`로 연결할 수 있다(화면에도 "더 읽기" 링크로 보여야 함).
 6. **질문 이미지 A/B**: 같은 질문으로 "질문만 크게" vs "얼굴 중심" 두 안을 만들어 SNS에서 반응을 비교.
+
+## 카드 '원문 한 장' 이미지(백로그 DEV-1)
+- 공개 카드마다 1080×1350 JPEG `public/card/<카드id>.jpg`(평균 약 90KB). 카드 상세의 '이미지로 저장' 링크(download)가 가리킨다. 모양은 SNS 캐러셀 카드 장과 공용(`scripts/card-sheet.tsx`).
+- **카드를 새로 승인하거나 고치면** `fnm exec --using=22 npm run card-images` → `public/card/` 커밋. 안 돌리면 `npm run check:built`(CI)가 빠진 카드 id를 알리며 실패한다. 공개가 아니게 된 카드의 이미지는 같은 명령이 지운다.

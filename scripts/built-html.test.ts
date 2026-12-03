@@ -103,6 +103,13 @@ describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
       expect(xml).toMatch(new RegExp(`<loc>${SITE_URL}/q/${q.id}/</loc>\\s*<lastmod>`));
     }
   });
+
+  it("공개 카드마다 '원문 한 장' 이미지가 있고, 카드 상세가 그 파일을 가리킨다(npm run card-images)", () => {
+    const missing = approved.filter((k) => !existsSync(`${OUT}/card/${k.id}.jpg`)).map((k) => k.id);
+    expect(missing).toEqual([]);
+    const k = approved.find((x) => visibleQuestions.some((q) => q.id === x.question))!;
+    expect(html(`/q/${k.question}/`)).toContain(`href="/card/${k.id}.jpg"`);
+  });
 });
 
 /** out/ 아래 모든 파일 경로(out/ 기준). */

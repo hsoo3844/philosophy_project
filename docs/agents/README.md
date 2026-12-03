@@ -71,6 +71,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `SHOW_DRAFTS=1 … npm run build` | 초안 포함 미리보기 빌드 |
 | `fnm exec --using=22 npm run simulate` | 무작위 답 2만 개로 결과 분포(테스트 문항·성향 바꾼 뒤) |
 | `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome) |
+| `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수(check:built가 확인) |
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
 | `npx --no-install wrangler@4 pages dev out` | 함수·로컬 D1까지 띄워 확인(`d1 migrations apply philosophy-empathy --local` 먼저) |

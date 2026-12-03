@@ -20,6 +20,7 @@
     "simulate": "tsx scripts/simulate-results.ts",
     "og": "tsx scripts/og.tsx",
     "carousel": "tsx scripts/carousel.tsx",
+    "card-images": "tsx scripts/card-images.tsx",
     "deploy:admin": "bash scripts/deploy-admin.sh"
   },
   "dependencies": {
