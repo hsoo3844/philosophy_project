@@ -1,0 +1,82 @@
+{
+  "area": "relation",
+  "questions": [
+    {
+      "id": "r1",
+      "prompt": "단톡방 친구들이 나만 빼고 따로 약속을 잡은 걸 알게 됐다. 이럴 때 나는…",
+      "relatedQuestion": "relation-friends",
+      "options": [
+        { "id": "r1a", "text": "서운하다고 솔직하게 말하고, 다시 같이 어울릴 자리를 만든다", "scores": { "community": 1, "epicurean": 1 }, "echo": "relation-alone-epicurus", "reason": "관계를 행복의 중심에 두고 직접 풀어 감(공동체), 친구와 함께하는 즐거움을 놓지 않음(에피쿠로스)" },
+        { "id": "r1b", "text": "원래 마음 맞는 몇 명이면 충분하니, 크게 신경 쓰지 않는다", "scores": { "epicurean": 2 }, "echo": "relation-friends-montaigne", "reason": "넓은 무리보다 깊은 친구 몇이면 족하다는 소박한 우정관(몽테뉴·에피쿠로스)" },
+        { "id": "r1c", "text": "솔직히 혼자 있는 게 더 편해서, 이참에 조금 거리를 둔다", "scores": { "pessimist": 2 }, "echo": "relation-alone-schopenhauer", "reason": "사람에게 기대를 줄이고 혼자일 때 자유롭다고 보는 쪽(쇼펜하우어, 염세)" },
+        { "id": "r1d", "text": "서운한 마음이 올라오는 걸 지켜보며, 가라앉을 때까지 기다린다", "scores": { "buddhist": 2 }, "echo": null, "reason": "감정에 휩쓸리지 않고 알아차린 채 지나가게 둠(불교)" }
+      ]
+    },
+    {
+      "id": "r2",
+      "prompt": "친구들 사이에서 나 혼자 다른 의견을 냈더니 분위기가 싸해졌다. 이럴 때 나는…",
+      "relatedQuestion": "relation-gaze",
+      "options": [
+        { "id": "r2a", "text": "곰곰이 따져 봐도 내 생각이 맞다면, 굳이 굽히지 않는다", "scores": { "existential": 1, "stoic": 1 }, "echo": "relation-gaze-kant", "reason": "남의 평가보다 스스로 따진 판단을 따름(실존), 내 원칙에 맞는지가 중요(스토아)" },
+        { "id": "r2b", "text": "다들 왜 불편했는지 들어 보고, 내가 고칠 점이 있나 돌아본다", "scores": { "community": 2 }, "echo": "relation-gaze-confucius", "reason": "남의 시선을 나를 돌아보는 계기로 삼음(공자, 공동체)" },
+        { "id": "r2c", "text": "다들 금방 잊을 일이니, 대수롭지 않게 웃고 넘긴다", "scores": { "taoist": 2 }, "echo": null, "reason": "옳고 그름 다툼에 매이지 않고 가볍게 흘려보냄(도가)" },
+        { "id": "r2d", "text": "괜히 말했나 싶어, 다음부턴 웬만하면 분위기에 맞춘다", "scores": { "epicurean": 1, "pessimist": 1 }, "echo": null, "reason": "부딪힘을 피해 마음 편함을 지킴(에피쿠로스), 사람들에게 기대를 낮춤(염세)" }
+      ]
+    },
+    {
+      "id": "r3",
+      "prompt": "부모님은 안정적인 직장을 원하시는데, 나는 하고 싶은 다른 일이 있다. 이럴 때 나는…",
+      "relatedQuestion": "relation-family",
+      "options": [
+        { "id": "r3a", "text": "부모님 걱정도 이해하니, 차근차근 대화하며 서로 맞춰 간다", "scores": { "community": 2 }, "echo": "relation-family-confucius", "reason": "가족 관계를 지키며 부드럽게 뜻을 전함(공자, 공동체)" },
+        { "id": "r3b", "text": "내 인생이니 결국 내가 고르고, 결과도 내가 책임진다", "scores": { "existential": 2 }, "echo": "relation-family-sartre", "reason": "선택과 책임은 나에게 있다(사르트르, 실존)" },
+        { "id": "r3c", "text": "부모님 마음은 내가 못 바꾸니, 내가 할 수 있는 준비에 집중한다", "scores": { "stoic": 2 }, "echo": "anxiety-control-marcus-aurelius", "reason": "바꿀 수 있는 것과 없는 것을 나눔(스토아)" },
+        { "id": "r3d", "text": "당장 결론 내지 않고, 이것저것 해 보며 길이 보이길 기다린다", "scores": { "taoist": 2 }, "echo": null, "reason": "억지로 정하지 않고 흐름 속에서 길을 찾음(도가)" }
+      ]
+    },
+    {
+      "id": "r4",
+      "prompt": "좋아하는 사람의 답장이 늦을 때마다 하루 종일 휴대폰만 보게 된다. 이럴 때 나는…",
+      "relatedQuestion": "relation-love",
+      "options": [
+        { "id": "r4a", "text": "이렇게 매달리는 마음이 나를 괴롭힌다는 걸 알고, 한 발 물러선다", "scores": { "buddhist": 2 }, "echo": "relation-love-buddha", "reason": "사랑의 집착이 괴로움을 낳는다(붓다, 불교)" },
+        { "id": "r4b", "text": "답장을 기다리기보다, 내가 그 사람에게 해 줄 수 있는 걸 생각한다", "scores": { "stoic": 1, "community": 1 }, "echo": "relation-love-aristotle", "reason": "사랑은 받기보다 하는 것(아리스토텔레스, 공동체), 내 몫에 집중(스토아)" },
+        { "id": "r4c", "text": "좋아하면 원래 이렇게 괴로운 거라며, 기대를 조금 내려놓는다", "scores": { "pessimist": 2 }, "echo": null, "reason": "사랑을 사람을 휘두르는 충동으로 보고 기대를 줄임(쇼펜하우어, 염세)" },
+        { "id": "r4d", "text": "휴대폰은 내려 두고, 친구를 만나거나 좋아하는 걸 하며 보낸다", "scores": { "epicurean": 2 }, "echo": null, "reason": "불안을 키우는 매달림 대신 지금의 소박한 즐거움을 고름(에피쿠로스)" }
+      ]
+    },
+    {
+      "id": "r5",
+      "prompt": "친한 친구가 내 비밀을 다른 사람에게 말한 걸 알게 됐고, 친구는 사과했다. 이럴 때 나는…",
+      "relatedQuestion": "relation-forgive",
+      "options": [
+        { "id": "r5a", "text": "미워하는 마음을 붙들수록 나만 괴로우니, 그냥 내려놓는다", "scores": { "buddhist": 2 }, "echo": "relation-forgive-buddha", "reason": "미움은 미움으로 그치지 않는다, 내려놓음(붓다, 불교)" },
+        { "id": "r5b", "text": "사과는 받되, 잘못은 잘못이라고 분명히 말하고 선을 긋는다", "scores": { "community": 1, "stoic": 1 }, "echo": "relation-forgive-confucius", "reason": "원한은 곧음으로 갚는다(공자, 공동체), 감정보다 원칙(스토아)" },
+        { "id": "r5c", "text": "친구가 한 일은 친구 몫이고, 나는 앞으로 어떻게 할지만 정한다", "scores": { "stoic": 2 }, "echo": "anxiety-anger-marcus-aurelius", "reason": "남의 행동은 내 것이 아니고 내 태도만 내 것(스토아)" },
+        { "id": "r5d", "text": "사람은 원래 그렇다 싶어, 앞으로 누구에게도 속 얘기를 덜 한다", "scores": { "pessimist": 2 }, "echo": "relation-friends-schopenhauer", "reason": "사람에게 기대를 줄이고 다치지 않을 거리를 둠(쇼펜하우어, 염세)" }
+      ]
+    },
+    {
+      "id": "r6",
+      "prompt": "오래 만난 사람과 헤어진 지 몇 달이 지났는데, 아직도 자꾸 생각이 난다. 이럴 때 나는…",
+      "relatedQuestion": "relation-breakup",
+      "options": [
+        { "id": "r6a", "text": "슬픈 건 당연하니 충분히 슬퍼하되, 일상은 놓지 않으려 한다", "scores": { "stoic": 2 }, "echo": "relation-breakup-seneca", "reason": "울되 통곡하지는 마라, 슬픔을 알맞게 겪음(세네카, 스토아)" },
+        { "id": "r6b", "text": "그 시간 덕에 내가 어떤 사람인지 알게 됐다 여기고, 내 길을 간다", "scores": { "existential": 2 }, "echo": null, "reason": "지나간 일의 의미를 스스로 정하고 다음 선택으로 나아감(실존)" },
+        { "id": "r6c", "text": "맛있는 걸 먹고 친구들을 만나며, 기분 좋은 일로 하루를 채운다", "scores": { "epicurean": 2 }, "echo": "relation-alone-epicurus", "reason": "친구와 소박한 즐거움으로 마음의 평정을 되찾음(에피쿠로스)" },
+        { "id": "r6d", "text": "억지로 잊으려 하지 않고, 생각나면 나는 대로 흘러가게 둔다", "scores": { "taoist": 2 }, "echo": null, "reason": "애써 밀어내지 않고 자연스러운 흐름에 맡김(도가)" }
+      ]
+    },
+    {
+      "id": "r7",
+      "prompt": "친구가 좋은 회사에 붙었다고 단톡방에 알렸다. 축하는 했지만 마음이 복잡하다. 이럴 때 나는…",
+      "relatedQuestion": "relation-compare",
+      "options": [
+        { "id": "r7a", "text": "남은 남이고 나는 나라며, 내 속도대로 천천히 간다", "scores": { "taoist": 2 }, "echo": "relation-compare-laozi", "reason": "남을 이기기보다 나를 이기는 쪽, 남의 기준에 매이지 않음(노자, 도가)" },
+        { "id": "r7b", "text": "부러운 만큼 자극으로 삼아, 내가 원하는 쪽으로 더 밀고 나간다", "scores": { "existential": 2 }, "echo": "relation-compare-nietzsche", "reason": "바깥을 원망하지 않고 나를 긍정하며 내 길을 만듦(니체, 실존)" },
+        { "id": "r7c", "text": "이렇게 서로를 재게 만드는 분위기 자체가 문제라고 생각한다", "scores": { "community": 1, "taoist": 1 }, "echo": "relation-compare-rousseau", "reason": "비교는 사회가 만든 병(루소: 사회 비판은 공동체, 자연으로 돌아가기는 도가)" },
+        { "id": "r7d", "text": "부러운 마음이 드는 나를 탓하지 않고, 그냥 지나가게 둔다", "scores": { "buddhist": 2 }, "echo": null, "reason": "올라오는 감정을 판단 없이 알아차리고 흘려보냄(불교)" }
+      ]
+    }
+  ]
+}
