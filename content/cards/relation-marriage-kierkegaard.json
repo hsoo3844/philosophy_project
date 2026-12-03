@@ -1,0 +1,29 @@
+{
+  "id": "relation-marriage-kierkegaard",
+  "question": "relation-marriage",
+  "axis": "marriage-deepens",
+  "philosopher": "kierkegaard",
+  "copyright": "expired",
+  "axisReason": "결혼을 다른 어떤 경험보다 삶을 깊이 알게 하는 모험으로 보기 때문에, 결혼을 해 볼 만한 결단으로 보는 쪽에 선다.",
+  "hook": "결혼은 가장 중요한 발견의 여행",
+  "quoteType": "direct",
+  "tags": [
+    "결혼",
+    "모험",
+    "깊이"
+  ],
+  "background": "『인생길의 여러 단계』(1845)는 키르케고르가 여러 가명 인물의 목소리를 엮어 낸 책이다. 이 대목은 그 안의 글 「결혼에 대한 여러 가지 — 반론에 맞서」의 첫머리로, '한 남편'이라는 인물이 결혼을 변호하며 쓴 글이다.",
+  "explanation": "이 남편은 독자에게 말을 건다. 세계 일주를 할 시간이 없다면 결혼하라. 시간이 있다면 그래도 결혼하라. 세상을 다 보지 못해도 후회하지 않을 것이다. 결혼은 사람이 떠나는 가장 중요한 발견의 여행이고, 다른 모든 앎은 남편의 앎에 비하면 겉핥기라는 것이다. 여기서 결혼은 안정을 얻는 제도가 아니라, 한 사람과 오래 살며 나와 삶을 깊이 알아 가는 모험이다. 여행지를 늘리는 대신 한 사람에게 깊이 들어가는 쪽이 삶을 더 많이 알게 한다는 생각이다.",
+  "limits": "이 글은 키르케고르 자신이 아니라 가명 인물 '한 남편'의 목소리다. 키르케고르 본인은 약혼녀 레기네와 스스로 파혼하고 평생 결혼하지 않았다. 또 19세기 남편의 시점이라 아내의 자리는 잘 보이지 않는다.",
+  "source": {
+    "book": "인생길의 여러 단계(1845)",
+    "location": "「결혼에 대한 여러 가지 — 반론에 맞서」 첫머리, '한 남편'의 글 (SKS 6권)"
+  },
+  "excerpt": {
+    "ko": "결혼은 예나 지금이나 사람이 떠나는 가장 중요한 발견의 여행이다.",
+    "original": "Ægteskabet er og bliver den vigtigste Opdagelses-Reise, et Menneske foretager sig",
+    "lang": "da"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
