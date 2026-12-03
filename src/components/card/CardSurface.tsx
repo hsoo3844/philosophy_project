@@ -12,7 +12,7 @@ import type { CardCorrection } from "@/lib/content/corrections";
 import type { Axis, Card, Philosopher } from "@/lib/content/schema";
 
 /** 카드에 필요한 철학자 정보만(홈 팝업이 질문별 JSON으로 받을 때 크기를 줄인다). */
-export type PersonRef = Pick<Philosopher, "id" | "name" | "years">;
+export type PersonRef = Pick<Philosopher, "id" | "name" | "years"> & Partial<Pick<Philosopher, "school">>;
 import { CardDetail } from "./CardDetail";
 import { EmpathyButtons, empathyEnabled } from "./EmpathyButtons";
 
@@ -63,14 +63,14 @@ export function CardSurface({
   const quotePanel = `${card.id}-quote`;
 
   return (
-    <article id={card.id} className="scroll-mt-6 rounded-xl border border-line bg-surface p-5">
+    <article id={card.id} data-school={philosopher.school} className="scroll-mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <QuoteTypeLabel type={card.quoteType} />
         {card.status !== "approved" && (
           <span className="rounded-full bg-draft-soft px-2 py-0.5 text-xs text-draft">초안 · 검수 전</span>
         )}
       </div>
-      <h3 className="mt-3 text-lg font-semibold leading-snug [text-wrap:balance]">{card.hook}</h3>
+      <h3 className="mt-3 text-lg font-bold leading-snug tracking-tight [text-wrap:balance]">{card.hook}</h3>
       <div className="mt-1">
         <WhyButton panelId={quotePanel} kind="quote_type" card={card.id}>
           이 문장은 누구의 말인가?

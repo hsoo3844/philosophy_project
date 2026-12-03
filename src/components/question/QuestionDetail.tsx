@@ -23,7 +23,7 @@ export function QuestionDetail({ question, cards, people, corrections, as: Headi
   const AxisHeading = Heading === "h1" ? "h2" : "h3";
   return (
     <>
-      <Heading id={`q-${question.id}-title`} className="text-2xl font-semibold leading-snug [text-wrap:balance]">
+      <Heading id={`q-${question.id}-title`} className="text-2xl font-bold leading-snug tracking-tight [text-wrap:balance] sm:text-3xl">
         {question.title}
       </Heading>
 
@@ -40,7 +40,7 @@ export function QuestionDetail({ question, cards, people, corrections, as: Headi
       <div className={`mt-4 grid gap-8 ${question.axes.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {question.axes.map((axis) => (
           <section key={axis.id} aria-labelledby={`axis-${question.id}-${axis.id}`} className="min-w-0">
-            <AxisHeading id={`axis-${question.id}-${axis.id}`} className="border-b border-line pb-2 font-semibold">
+            <AxisHeading id={`axis-${question.id}-${axis.id}`} className="border-b-2 border-ink/80 pb-2 text-lg font-bold">
               {axis.name}
             </AxisHeading>
             <ul className="mt-4 space-y-4">
