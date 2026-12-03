@@ -268,3 +268,40 @@ test.describe("의견 보내기 · 새 질문 제안(#83)", () => {
     expect(sent).toMatchObject({ page: "area:idea", body: "이별한 사람에게 다시 연락해도 될까?" });
   });
 });
+
+test.describe("결과 이미지 저장(스토리 9:16, 결론 카드 구성)", () => {
+  test("데스크톱: 누르면 기기에서 만든 PNG를 내려받고, 오류 안내가 없음(서버로 보내지 않음)", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "휴대폰은 공유 창을 띄움");
+    const requests: { method: string; url: string; body: string }[] = [];
+    await openResult(page);
+    page.on("request", (r) => requests.push({ method: r.method(), url: decodeURIComponent(r.url()), body: r.postData() ?? "" }));
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: /결과 이미지 저장/ }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe(`galimgil-${nameOf(top)}.png`);
+    await expect(page.getByRole("button", { name: "이미지를 저장했어요" })).toBeVisible();
+    await expect(page.getByText("이미지를 만들지 못했어요")).toHaveCount(0);
+    // 닉네임이 담긴 이미지가 바깥으로 나가지 않는다: 보내는 요청(POST 등)도, 닉네임이 담긴 요청도 없음
+    expect(requests.filter((r) => !["GET", "HEAD"].includes(r.method) || r.url.includes("회귀") || r.body.includes("회귀"))).toEqual([]);
+  });
+});
+
+test.describe("응원 한 문장(content/cheer.json)", () => {
+  test("승인된 그 철학자 문장이 있으면 그것 + 인용 수준, 없으면 생각의 결 공통 문장. 근거는 '왜 이 결과?' 안에 한 줄", async ({ page }) => {
+    await openResult(page);
+    const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
+    const cheer = (content.cheers ?? []).find((c) => c.thinker === top && c.status === "approved");
+    const main = schools.find((s) => s.id === style.main)!;
+    await page.getByRole("button", { name: "왜 이 결과?" }).click();
+    if (cheer) {
+      await expect(card).toContainText(cheer.text.replace(/\*\*/g, ""));
+      await expect(page.locator("#why-result")).toContainText(cheer.basis.work);
+    } else {
+      await expect(card).toContainText(main.strength.replace(/\*\*/g, ""));
+      await expect(page.locator("#why-result")).toContainText("결의 공통 설명");
+      // 초안 문장은 배포 화면에 나오지 않음
+      const draft = (content.cheers ?? []).find((c) => c.thinker === top);
+      if (draft) await expect(page.getByText(draft.text)).toHaveCount(0);
+    }
+  });
+});

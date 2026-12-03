@@ -7,7 +7,7 @@ import { SchoolChip } from "@/components/SchoolChip";
 import { QUOTE_LABEL } from "@/components/growth/Growth";
 import { track } from "@/lib/analytics/events";
 import { josa, josaOnly } from "@/lib/ko/josa";
-import type { Philosopher, School, Test } from "@/lib/content/schema";
+import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { tiedWithTop, contrastFor, echoesFor, farthestPerson, sharedHigh, type PersonMatch, closeness } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
@@ -30,7 +30,18 @@ type Props = {
   growth?: ResultGrowth;
   /** 생각 스타일(평균 대비 %p·결론 결). */
   style: ThinkingStyle;
+  /** 가장 닮은 철학자의 응원 한 문장(승인된 것만). 없으면 생각의 결 공통 문장(schools[].strength). */
+  cheer?: Cheer | null;
 };
+
+/** 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다. */
+export function featureLines(main: School, extra: School | null): { key: string; lead?: string; text: string }[] {
+  return [
+    ...main.thinking.map((t) => ({ key: t, text: t })),
+    ...(extra ? [{ key: "extra", lead: `‘${extra.name}’ 한 스푼`, text: extra.thinking[0] }] : []),
+    { key: "watch", lead: "이럴 땐 조심", text: main.watchOut },
+  ];
+}
 
 /** `**구절**`로 표시한 핵심 구절만 굵게(콘텐츠에 표시가 없으면 그대로). 색은 쓰지 않는다(design.md: 파랑은 장식 금지). */
 function Emph({ text }: { text: string }) {
@@ -59,7 +70,7 @@ function Emph({ text }: { text: string }) {
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolById = new Map(schools.map((s) => [s.id, s]));
   const me = nickname ? `${nickname}님` : "나";
@@ -75,7 +86,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   return (
     <div className="space-y-8">
       <Conclusion
-        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch }}
+        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer }}
       />
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />
 
@@ -143,22 +154,18 @@ type ConclusionProps = {
   tied: string[];
   far: Philosopher;
   farMatch: PersonMatch & { tied: number };
+  cheer: Cheer | null;
 };
 
 /** ① 결론 카드. 휴대폰 한 화면(캡처 한 장)에 들어오게 짧게: 수식어(별명) + 이름 → 응원 한 문장 → 특징 줄 → '왜 이 결과?'. */
-function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch }: ConclusionProps) {
+function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
   const contrast = contrastFor(far, test, answers);
-  // 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄)
-  const lines: { key: string; lead?: string; text: string }[] = [
-    ...main.thinking.map((t) => ({ key: t, text: t })),
-    ...(extra ? [{ key: "extra", lead: `‘${extra.name}’ 한 스푼`, text: extra.thinking[0] }] : []),
-    { key: "watch", lead: "이럴 땐 조심", text: main.watchOut },
-  ];
+  const lines = featureLines(main, extra);
 
   return (
     <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface p-5 shadow-sm">
@@ -206,8 +213,10 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
             </>
           )}
         </p>
+        {/* 응원 한 문장: 그 철학자의 승인된 문장이 있으면 그것(인용 수준 라벨은 늘 보임), 없으면 생각의 결 공통 문장 */}
         <p className="mt-3 leading-relaxed">
-          <Emph text={main.strength} />
+          <Emph text={cheer?.text ?? main.strength} />
+          {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
         </p>
         <ul className="mt-3 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
           {lines.map((l) => (
@@ -254,6 +263,11 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           )}
           <p className="mt-2 text-sm leading-relaxed text-muted">
             뿌리: {main.roots}. {main.about}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {cheer
+              ? `응원 문장은 ${top.name}의 『${cheer.basis.work}』 ${cheer.basis.locus}에 기댄 문장이에요(${QUOTE_LABEL[cheer.quoteType]}).`
+              : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
           </p>
         </div>
 

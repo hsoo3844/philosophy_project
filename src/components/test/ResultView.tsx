@@ -6,12 +6,12 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import type { ResultGrowth } from "@/lib/content/data";
-import type { Philosopher, School, Test } from "@/lib/content/schema";
+import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
-import { PeopleBlock, type ResultCardRef } from "./PeopleBlock";
+import { PeopleBlock, featureLines, type ResultCardRef } from "./PeopleBlock";
 import { HomeCta } from "./HomeCta";
 import { ShareButtons } from "./ShareButtons";
 
@@ -47,6 +47,8 @@ type Props = {
   cards: ResultCardRef[];
   /** 성장 콘텐츠(승인 항목만): 오늘 해 볼 것·지금 묻는 질문·건네는 한마디. */
   growth: ResultGrowth;
+  /** 이 주소 철학자의 응원 한 문장(승인된 것만, 없으면 null → 생각의 결 공통 문장). */
+  cheer?: Cheer | null;
   /** 답이 없는 링크에서 보여줄 화면(철학자 소개). */
   fallback: React.ReactNode;
 };
@@ -55,7 +57,7 @@ type Props = {
  * 결과 링크(`#a=`)의 답으로 결과를 다시 계산해 보여준다. 같은 링크면 누가 열어도 같은 사람과 설명이 나온다.
  * 답이 없거나 잘못된 링크면 fallback을 보여준다.
  */
-export function ResultView({ personId, test, schools, philosophers, cards, growth, fallback }: Props) {
+export function ResultView({ personId, test, schools, philosophers, cards, growth, cheer = null, fallback }: Props) {
   const router = useRouter();
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const parsed = useMemo(() => parseResultHash(test, hash), [test, hash]);
@@ -105,6 +107,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           philosophers={philosophers}
           cards={cards}
           growth={growth}
+          cheer={cheer}
           style={style}
           test={test}
           answers={answers}
@@ -119,11 +122,18 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           school={result.top}
           questionCount={total}
           image={{
+            grade: `${closeness(ranking[0].similarity)} · ${ranking[0].similarity}점`,
             persona: mainSchool.persona,
-            styleLines: [`${mainSchool.name} 쪽이 가장 두드러져요`, ...(extraSchool ? [`+ ${extraSchool.name} 한 스푼`] : [])],
-            meta: `${closeness(ranking[0].similarity)} · ${person.years}`,
-            idea: person.ideas[0].text,
-            because: style.because[0]?.optionText ?? null,
+            styleLines: [`‘${mainSchool.name}’ 쪽이 가장 두드러져요`, ...(extraSchool ? [`+ ‘${extraSchool.name}’ 한 스푼`] : [])],
+            cheer: cheer?.text ?? mainSchool.strength,
+            // 이미지는 4줄까지: 생각 방식 2줄 + (한 스푼 또는 3번째 생각) + 조심할 점
+            features: (() => {
+              const all = featureLines(mainSchool, extraSchool);
+              const watch = all[all.length - 1];
+              return [...all.slice(0, extraSchool ? 2 : 3), ...(extraSchool ? [all[3]] : []), watch];
+            })(),
+            mainSchool: mainSchool.id,
+            personSchool: person.school,
           }}
         />
         </HomeCta>
