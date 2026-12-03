@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import portraits from "../content/portraits.json";
 import { portraitPath } from "../src/components/avatar/Avatar";
+import { loadCorrections, validateCorrections } from "../src/lib/content/corrections-data";
 import { visibleQuestionIds } from "../src/lib/content/data";
 import { loadContent, visibleCards } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
@@ -75,6 +76,8 @@ try {
     if (visibleQ.has(q.id) && !has) errors.push(`질문 ${q.id}: 링크 미리보기 이미지 없음(npm run og)`);
     if (!visibleQ.has(q.id) && has) errors.push(`질문 ${q.id}: 공개 카드가 없는데 링크 미리보기 이미지가 있음(public/og/q/${q.id}.jpg 삭제)`);
   }
+  // 정정 기록(content/corrections.json): 대상이 콘텐츠에 있어야 한다.
+  errors.push(...validateCorrections(content, loadCorrections()));
   checkMarketing(content, errors, warnings);
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`);

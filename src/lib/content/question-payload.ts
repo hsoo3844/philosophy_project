@@ -1,4 +1,6 @@
 import type { PersonRef } from "@/components/card/CardSurface";
+import { type CardCorrection, cardCorrections } from "./corrections";
+import { loadCorrections } from "./corrections-data";
 import { findQuestion, publishedCards, visibleTopics } from "./data";
 import type { Card, Content, Question } from "./schema";
 
@@ -7,14 +9,15 @@ import type { Card, Content, Question } from "./schema";
  * 홈 HTML에 질문 전부의 상세를 미리 담지 않으려고 나눴다(외부 감사 2026-12-03: 홈 DOM 3,908개·HTML 750KB).
  * 쟁점 페이지(/q/<id>/)와 같은 QuestionDetail로 그린다.
  */
-export type QuestionPayload = { question: Question; cards: Card[]; people: PersonRef[] };
+/** corrections: 카드 id → 그 카드의 정정 기록(있는 카드만). */
+export type QuestionPayload = { question: Question; cards: Card[]; people: PersonRef[]; corrections: Record<string, CardCorrection[]> };
 
 /** 목록에 보이는 질문(공개 카드가 있는 질문) id. 이 질문들만 JSON을 만든다. */
 export function payloadQuestionIds(content: Content, drafts?: boolean): string[] {
   return visibleTopics(content, drafts).flatMap((t) => t.questions.map((q) => q.id));
 }
 
-export function questionPayload(content: Content, id: string, drafts?: boolean): QuestionPayload | null {
+export function questionPayload(content: Content, id: string, drafts?: boolean, corrections = loadCorrections()): QuestionPayload | null {
   const found = findQuestion(content, id);
   if (!found) return null;
   const { question } = found;
@@ -23,5 +26,5 @@ export function questionPayload(content: Content, id: string, drafts?: boolean):
   const people = content.philosophers
     .filter((p) => ids.has(p.id))
     .map(({ id, name, years }) => ({ id, name, years }));
-  return { question, cards, people };
+  return { question, cards, people, corrections: cardCorrections(corrections, cards.map((c) => c.id)) };
 }

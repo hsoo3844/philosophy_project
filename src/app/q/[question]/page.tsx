@@ -6,6 +6,8 @@ import { TrackQuestionView } from "@/components/TrackView";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
 import { JsonLd } from "@/components/JsonLd";
 import { findQuestion, getContent, philosopherById, publishedCards, visibleQuestionIds, visibleTopics } from "@/lib/content/data";
+import { cardCorrections } from "@/lib/content/corrections";
+import { loadCorrections } from "@/lib/content/corrections-data";
 import { questionLd } from "@/lib/seo/jsonld";
 import { DEFAULT_OG, pageMeta, questionDescription } from "@/lib/seo/meta";
 
@@ -79,7 +81,12 @@ export default async function QuestionPage({ params }: Props) {
       </div>
 
       <div className="mt-6">
-        <QuestionDetail question={question} cards={cards} people={people} />
+        <QuestionDetail
+          question={question}
+          cards={cards}
+          people={people}
+          corrections={cardCorrections(loadCorrections(), cards.map((c) => c.id))}
+        />
       </div>
     </ExplainProvider>
   );

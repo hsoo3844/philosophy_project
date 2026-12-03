@@ -1,6 +1,8 @@
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import { WhyButton } from "@/components/explain/WhyButton";
+import Link from "next/link";
+import { type CardCorrection, CORRECTION_REASONS, kindsLabel } from "@/lib/content/corrections";
 import type { Axis, Card } from "@/lib/content/schema";
 import { SITE_NAME } from "@/lib/site";
 
@@ -31,8 +33,9 @@ const COPYRIGHT_NOTES: Record<Card["copyright"], string> = {
 };
 
 /** 카드 상세: 왜 이 관점인지, 배경, 풀이, 원문 발췌와 위치, 이 요약이 놓친 것. */
-export function CardDetail({ card, axis }: { card: Card; axis: Axis }) {
+export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis: Axis; corrections?: CardCorrection[] }) {
   const axisPanel = `${card.id}-axis`;
+  const correctionPanel = `${card.id}-corrections`;
   const excerptPanel = `${card.id}-excerpt`;
   return (
     <div className="space-y-5">
@@ -77,6 +80,31 @@ export function CardDetail({ card, axis }: { card: Card; axis: Axis }) {
       </section>
 
       <LimitsNote>{card.limits}</LimitsNote>
+
+      {corrections.length > 0 && (
+        // 이 카드를 고친 내역. 기본 접힘, 다른 "왜?"와 함께 한 번에 하나만 열린다.
+        <div>
+          <WhyButton panelId={correctionPanel} kind="correction" card={card.id}>
+            {`고친 기록 ${corrections.length}건`}
+          </WhyButton>
+          <ExplainPanel id={correctionPanel}>
+            <ul className="space-y-2">
+              {corrections.map((x, i) => (
+                <li key={i}>
+                  <span className="text-xs text-muted">
+                    <time dateTime={x.date}>{x.date.replaceAll("-", ".")}</time> · {kindsLabel(x.kinds)} · {CORRECTION_REASONS[x.reason]}
+                  </span>
+                  <br />
+                  {x.summary}
+                </li>
+              ))}
+            </ul>
+            <Link href="/corrections/" className="mt-2 inline-flex min-h-6 items-center text-xs text-accent underline underline-offset-4">
+              모든 정정 기록
+            </Link>
+          </ExplainPanel>
+        </div>
+      )}
 
       {card.status === "approved" && (
         // 굵은 한 줄·인용 수준·원문·출처·놓친 것이 한 장에 함께 저장된다. 이미지 직접 링크라 모바일은 길게 눌러 저장도 된다.

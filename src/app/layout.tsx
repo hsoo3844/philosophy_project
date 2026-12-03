@@ -79,6 +79,7 @@ export default function RootLayout({
                 {[
                   ["/philosophers/", "철학자"],
                   ["/about/", "소개·번역 원칙"],
+                  ["/corrections/", "정정 기록"],
                   ["/privacy/", "개인정보처리방침"],
                 ].map(([href, label]) => (
                   <li key={href}>

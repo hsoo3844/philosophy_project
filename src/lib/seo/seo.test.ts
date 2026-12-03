@@ -60,6 +60,15 @@ describe("사이트맵", () => {
     }
   });
 
+  it("정정 기록: 공개 대상 정정의 가장 늦은 날이 lastmod", () => {
+    const shown = c.cards.find((x) => x.status === "approved")!.question;
+    const withC = sitemapEntries(c, false, [
+      { date: "2026-12-01", target: { type: "question", id: shown }, kinds: ["source"], summary: "s", reason: "report" },
+    ]);
+    expect(withC.find((e) => e.path === "/corrections/")?.lastModified).toBe("2026-12-01");
+    expect(entries.find((e) => e.path === "/corrections/")).toEqual({ path: "/corrections/", lastModified: undefined });
+  });
+
   it("주소가 겹치지 않는다", () => {
     expect(new Set(paths).size).toBe(paths.length);
   });

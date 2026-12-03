@@ -35,7 +35,11 @@ export default function AboutPage() {
           카드 초안과 번역은 AI가 원어에서 직접 만듭니다. 운영자가 읽고 승인한 카드만 사이트에 올라가고, 카드마다 승인한
           날짜가 기록됩니다. 다만 운영자는 철학 전공자가 아니고, 모든 원문을 한 문장씩 대조하지는 못했습니다. 그래서 카드마다
           원문과 책·위치를 함께 적어 누구나 직접 확인할 수 있게 했고, 틀린 곳은 &lsquo;의견 보내기&rsquo;로 알려 주시면
-          고칩니다.
+          고칩니다. 고친 내역은{" "}
+          <Link href="/corrections/" className="underline underline-offset-4">
+            정정 기록
+          </Link>
+          에 모두 공개합니다.
         </p>
         <p>
           카드 맨 위 문장에는 <strong>직접 인용</strong>, <strong>의역</strong>, <strong>해석</strong> 중 하나가 붙습니다.

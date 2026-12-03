@@ -50,7 +50,7 @@ export function LazyQuestionDetail({ questionId, title, href }: { questionId: st
   );
 
   if (current && "data" in current && people) {
-    return <QuestionDetail question={current.data.question} cards={current.data.cards} people={people} as="h2" />;
+    return <QuestionDetail question={current.data.question} cards={current.data.cards} people={people} corrections={current.data.corrections} as="h2" />;
   }
 
   return (
