@@ -142,5 +142,13 @@
     "basis": "PD-old-70-expired: 14세기 회화",
     "died": "14세기",
     "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%84%E9%96%80%E5%8D%81%E5%AD%90%E5%9C%96_%E8%8E%8A%E5%AD%90.jpg"
+  },
+  "thomas-aquinas": {
+    "file": "Saint Thomas Aquinas by Carlo Crivelli.jpg",
+    "artist": "카를로 크리벨리(Carlo Crivelli) '성 토마스 아퀴나스'(데미도프 제단화 일부), 1476 · 런던 내셔널 갤러리 소장",
+    "license": "Public domain",
+    "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 화가 1495년 사망",
+    "died": "1495",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_Thomas_Aquinas_by_Carlo_Crivelli.jpg"
   }
 }

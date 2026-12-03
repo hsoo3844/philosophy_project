@@ -244,7 +244,8 @@
             "id": "love-as-art",
             "name": "사랑은 받기보다 하는 것",
             "philosophers": [
-              "aristotle"
+              "aristotle",
+              "thomas-aquinas"
             ]
           },
           {
@@ -531,7 +532,8 @@
             "id": "right-anger",
             "name": "마땅한 일에는 알맞게 화내라",
             "philosophers": [
-              "aristotle"
+              "aristotle",
+              "thomas-aquinas"
             ]
           }
         ]
@@ -548,7 +550,7 @@
         "keyword": "행복",
         "priority": 170,
         "priorityReason": "15~29세 삶의 만족도 6.5점(OECD 31위) — 청년 삶의 질 2025",
-        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐에서 갈린다.",
+        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐, 이 세상 무엇으로도 다 채워지지 않는 것으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "pleasure",
@@ -562,6 +564,13 @@
             "name": "평생에 걸쳐 잘 사는 것이다",
             "philosophers": [
               "aristotle"
+            ]
+          },
+          {
+            "id": "beyond-this-world",
+            "name": "이 세상 무엇도 다 채우지 못한다",
+            "philosophers": [
+              "thomas-aquinas"
             ]
           }
         ]
