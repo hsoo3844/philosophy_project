@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findQuestion, publishedCards, resultCandidates, showDrafts, visibleTopics } from "./data";
+import { cheerLine, findQuestion, publishedCards, resultCandidates, showDrafts, visibleTopics } from "./data";
 import { loadContent } from "./load";
 
 const content = loadContent();
@@ -65,5 +65,21 @@ describe("resultCandidates", () => {
     expect(resultCandidates(fake, true).map((p) => p.id)).toEqual([c.philosophers[0].id, c.philosophers[1].id]);
     fake.cards[1] = { ...fake.cards[1], status: "approved" as const };
     expect(resultCandidates(fake, false)).toHaveLength(2);
+  });
+});
+
+describe("cheerLine(철학자별 응원 한 문장)", () => {
+  const base = { thinker: content.philosophers[0].id, text: "시험 문장이라고 그는 봤어요.", basis: { work: "책", locus: "1장" }, quoteType: "paraphrase" as const };
+  it("배포 빌드는 approved만, 없으면 null(결 공통 문장으로)", () => {
+    const draftC = { ...content, cheers: [{ ...base, status: "draft" as const, reviewedAt: null }] };
+    const okC = { ...content, cheers: [{ ...base, status: "approved" as const, reviewedAt: "2026-12-03" }] };
+    expect(cheerLine(draftC, base.thinker, false)).toBeNull();
+    expect(cheerLine(draftC, base.thinker, true)?.text).toBe(base.text);
+    expect(cheerLine(okC, base.thinker, false)?.text).toBe(base.text);
+    expect(cheerLine({ ...content, cheers: undefined }, base.thinker, true)).toBeNull();
+  });
+  it("모든 철학자에게 응원 문장이 하나씩 있다", () => {
+    const ids = (content.cheers ?? []).map((x) => x.thinker).sort();
+    expect(ids).toEqual(content.philosophers.map((p) => p.id).sort());
   });
 });

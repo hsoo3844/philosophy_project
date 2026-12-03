@@ -49,6 +49,15 @@ export function visibleQuestionIds(content: Content, drafts = showDrafts()): Set
   return new Set(visibleTopics(content, drafts).flatMap((t) => t.questions.map((q) => q.id)));
 }
 
+/**
+ * 결과 화면 결론 카드의 응원 한 문장: 그 철학자의 문장(content/cheer.json, 배포 빌드는 approved만)이 있으면 그것,
+ * 없으면 null(부르는 쪽이 생각의 결 공통 문장 schools[].strength를 쓴다).
+ */
+export function cheerLine(content: Content, philosopherId: string, drafts = showDrafts()) {
+  const c = content.cheers?.find((x) => x.thinker === philosopherId);
+  return c && (c.status === "approved" || drafts) ? c : null;
+}
+
 export function findQuestion(content: Content, questionId: string) {
   for (const topic of content.topics) {
     const question = topic.questions.find((q) => q.id === questionId);

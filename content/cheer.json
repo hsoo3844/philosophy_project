@@ -1,0 +1,266 @@
+[
+  {
+    "thinker": "schopenhauer",
+    "text": "아름다운 것 앞에서는 욕망이 잠시 쉰다고 그는 봤어요.",
+    "basis": {
+      "work": "의지와 표상으로서의 세계",
+      "locus": "1권 3부 §38"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "aristotle",
+    "text": "좋은 삶은 하루가 아니라 평생에 걸쳐 쌓인다고 그는 봤어요.",
+    "basis": {
+      "work": "니코마코스 윤리학",
+      "locus": "1권 7장 (1098a18)"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "epicurus",
+    "text": "꼭 필요한 것은 생각보다 적고 쉽게 얻는다고 그는 봤어요.",
+    "basis": {
+      "work": "메노이케우스에게 보낸 편지",
+      "locus": "130"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "buddha",
+    "text": "마음을 알아차리면 괴로움을 내려놓을 수 있다고 그는 봤어요.",
+    "basis": {
+      "work": "맛지마 니카야",
+      "locus": "10경 「마음챙김의 확립 경」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "nietzsche",
+    "text": "왜 사는지 아는 사람은 거의 모든 것을 견딘다고 그는 봤어요.",
+    "basis": {
+      "work": "우상의 황혼",
+      "locus": "「잠언과 화살」 12"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "zhuangzi",
+    "text": "쓸모없어 보이는 것에도 쓸모가 있다고 그는 봤어요.",
+    "basis": {
+      "work": "장자",
+      "locus": "내편 「인간세」 끝"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "marx",
+    "text": "일이 나를 잃게 한다면 먼저 볼 것은 조건이라고 그는 봤어요.",
+    "basis": {
+      "work": "1844년 경제학·철학 수고",
+      "locus": "제1수고 「소외된 노동」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "kierkegaard",
+    "text": "불안은 내가 자유롭다는 표시라고 그는 봤어요.",
+    "basis": {
+      "work": "불안의 개념",
+      "locus": "2장 2절 (SKS 4, 365)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "socrates",
+    "text": "스스로 묻고 따지는 삶이 살 만한 삶이라고 그는 봤어요.",
+    "basis": {
+      "work": "플라톤, 소크라테스의 변론",
+      "locus": "38a"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "plato",
+    "text": "영혼은 참된 것 쪽으로 몸을 돌릴 수 있다고 그는 봤어요.",
+    "basis": {
+      "work": "국가",
+      "locus": "7권 518c-d"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "seneca",
+    "text": "시간이 적은 게 아니라 흘려보낸 게 많다고 그는 봤어요.",
+    "basis": {
+      "work": "인생의 짧음에 대하여",
+      "locus": "1장 3절"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "marcus-aurelius",
+    "text": "오늘 할 사람의 일이 있다는 것이 일어날 이유라고 그는 봤어요.",
+    "basis": {
+      "work": "명상록",
+      "locus": "5권 1절"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "montaigne",
+    "text": "평범한 하루를 잘 사는 것이 가장 큰 일이라고 그는 봤어요.",
+    "basis": {
+      "work": "에세",
+      "locus": "3권 13장 「경험에 대하여」"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "rousseau",
+    "text": "스스로 정한 법을 따를 때 자유롭다고 그는 봤어요.",
+    "basis": {
+      "work": "사회계약론",
+      "locus": "1권 8장"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "kant",
+    "text": "누구나 자기 지성을 쓸 용기를 낼 수 있다고 그는 봤어요.",
+    "basis": {
+      "work": "계몽이란 무엇인가에 대한 답변",
+      "locus": "첫 단락 (AA VIII 35)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "sartre",
+    "text": "무엇이 될지는 스스로 만들어 간다고 그는 봤어요.",
+    "basis": {
+      "work": "실존주의는 휴머니즘이다",
+      "locus": "1945년 강연(1946년 Nagel 출판본) 앞부분"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "confucius",
+    "text": "어진 이를 보고 닮기를 바라는 것이 배움이라고 그는 봤어요.",
+    "basis": {
+      "work": "논어",
+      "locus": "「이인」 17"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "laozi",
+    "text": "남이 아니라 자기를 이기는 사람이 강하다고 그는 봤어요.",
+    "basis": {
+      "work": "도덕경",
+      "locus": "33장"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "wonhyo",
+    "text": "모든 것은 결국 마음에서 일어난다고 그는 봤어요.",
+    "basis": {
+      "work": "찬녕, 송고승전",
+      "locus": "권4 「의상전」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "jeong-yakyong",
+    "text": "막힌 것은 길 하나일 뿐 배움의 길은 열려 있다고 그는 봤어요.",
+    "basis": {
+      "work": "여유당전서 1집 21권",
+      "locus": "편지 「寄兩兒」(1803)"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "simone-weil",
+    "text": "고통받는 사람에게 주의를 기울이는 것이 사랑이라고 그는 봤어요.",
+    "basis": {
+      "work": "신을 기다리며",
+      "locus": "「학업의 올바른 사용에 대한 성찰」 (La Colombe판 122쪽)"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "thomas-aquinas",
+    "text": "은총은 본성을 없애지 않고 완성한다고 그는 봤어요.",
+    "basis": {
+      "work": "신학대전",
+      "locus": "1부 1문 8절 이론 2에 대한 답"
+    },
+    "quoteType": "paraphrase",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "sigmund-freud",
+    "text": "끌려가던 무의식의 자리에 내가 설 수 있다고 그는 봤어요.",
+    "basis": {
+      "work": "정신분석 강의 새로운 연속",
+      "locus": "31강 끝"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "thinker": "michel-foucault",
+    "text": "나를 돌보는 일 자체가 하나의 삶의 기술이라고 그는 봤어요.",
+    "basis": {
+      "work": "주체의 해석학",
+      "locus": "1981~82년 콜레주 드 프랑스 강의"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  }
+]

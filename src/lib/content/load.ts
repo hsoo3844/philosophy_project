@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import {
+  cheersSchema,
   askSchema,
   cardSchema,
   crisisSchema,
@@ -58,6 +59,7 @@ export function loadContent(dir: string = CONTENT_DIR): Content {
     practices: growthFiles(dir, "practices").map((f) => readJson(f, practicesSchema)),
     asks: growthFiles(dir, "ask").map((f) => readJson(f, askSchema)),
     crises: growthFiles(dir, "crisis").map((f) => readJson(f, crisisSchema)),
+    cheers: fs.existsSync(path.join(dir, "cheer.json")) ? readJson(path.join(dir, "cheer.json"), cheersSchema) : [],
   };
 }
 
