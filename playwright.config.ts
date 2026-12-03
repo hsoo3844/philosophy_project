@@ -6,7 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  * (공감·의견 API는 테스트가 page.route로 대신 응답한다: e2e/fixtures.ts)
  * - CI는 Playwright가 내려받은 Chromium, 이 컴퓨터는 설치된 Chrome(PW_CHANNEL=chromium이면 내려받은 것).
  */
-const PORT = 4173;
+// 포트는 E2E_PORT로 바꿀 수 있다(여러 팀이 동시에 돌릴 때 겹치지 않게). 기본 4173.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 const CI = !!process.env.CI;
 const channel = process.env.PW_CHANNEL ?? (CI ? undefined : "chrome");
 
@@ -47,7 +48,10 @@ export default defineConfig({
   webServer: {
     command: `node e2e/serve.mjs out ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: !CI,
+    // 이미 떠 있는 서버는 기본으로 다시 쓰지 않는다: 그 포트의 서버가 이 폴더의 out/인지 알 수 없어서
+    // (다른 팀 빌드를 대상으로 돌아 대량 실패한 적 있음, 2026-12-03). 포트가 차 있으면 시작 단계에서 바로 실패한다.
+    // 직접 띄운 서버를 쓰려면 E2E_REUSE=1. CI는 늘 새로 띄운다.
+    reuseExistingServer: !CI && process.env.E2E_REUSE === "1",
     timeout: 20_000,
   },
 });
