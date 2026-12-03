@@ -2,7 +2,7 @@ import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import { WhyButton } from "@/components/explain/WhyButton";
 import Link from "next/link";
-import { type CardCorrection, CORRECTION_REASONS, kindsLabel } from "@/lib/content/corrections";
+import { type CardCorrection, correctionMeta } from "@/lib/content/corrections";
 import type { Axis, Card } from "@/lib/content/schema";
 import { SITE_NAME } from "@/lib/site";
 
@@ -92,7 +92,7 @@ export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis:
               {corrections.map((x, i) => (
                 <li key={i}>
                   <span className="text-xs text-muted">
-                    <time dateTime={x.date}>{x.date.replaceAll("-", ".")}</time> · {kindsLabel(x.kinds)} · {CORRECTION_REASONS[x.reason]}
+                    <time dateTime={x.date}>{x.date.replaceAll("-", ".")}</time> · {correctionMeta(x)}
                   </span>
                   <br />
                   {x.summary}

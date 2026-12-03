@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { subjectParticle } from "@/lib/home-me";
 import { josa, josaOnly } from "./josa";
 
 describe("josa", () => {
@@ -34,5 +35,11 @@ describe("josa", () => {
     expect(josa("나", "과")).toBe("나와");
     expect(josa("나", "은")).toBe("나는");
     expect(josa("하늘님", "과")).toBe("하늘님과");
+  });
+
+  it("닫는 괄호 앞 글자로 본다(감사 3차 12/3: 홈 띠 '정약용(다산)가')", () => {
+    expect(josaOnly("정약용(다산)", "이")).toBe("이");
+    expect(subjectParticle("정약용(다산)")).toBe("이");
+    expect(subjectParticle("칸트")).toBe("가");
   });
 });

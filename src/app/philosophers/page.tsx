@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
-import { getContent, publishedCards } from "@/lib/content/data";
+import { getContent, publishedCards, resultCandidates } from "@/lib/content/data";
 
 export const metadata: Metadata = pageMeta({
   title: "철학자",
@@ -16,13 +16,17 @@ export default function PhilosophersPage() {
   const content = getContent();
   const cards = publishedCards(content);
   const byId = new Map(content.philosophers.map((p) => [p.id, p]));
+  // 결과 후보는 공개 카드가 있는 사람만(resultCandidates). 명단 수와 다르면 그 이유를 한 줄 덧붙인다(감사 3차).
+  const candidates = resultCandidates(content).length;
 
   return (
     <div>
       <h1 className="text-3xl font-semibold">철학자</h1>
       <p className="mt-3 leading-relaxed text-muted">
-        {content.philosophers.length}명을 가장 가까운 사상 계열로 묶었습니다. 성향 테스트 결과는 이 가운데 내 답과 가장
-        닮은 사람으로 나옵니다.
+        {content.philosophers.length}명을 가장 가까운 사상 계열로 묶었습니다. 성향 테스트 결과는{" "}
+        {candidates === content.philosophers.length
+          ? "이 가운데 내 답과 가장 닮은 사람으로 나옵니다."
+          : `카드가 공개된 ${candidates}명 가운데 내 답과 가장 닮은 사람으로 나옵니다.`}
       </p>
       {content.schools.map((s) => (
         <section key={s.id} aria-labelledby={`school-${s.id}`} className="mt-10">

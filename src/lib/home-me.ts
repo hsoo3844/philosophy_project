@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { josaOnly } from "@/lib/ko/josa";
 
 /**
  * 테스트를 마친 사람의 홈(디자인 리뷰 12/3): 결과 화면의 '홈으로'가 `/#me=<철학자id>`로 온다.
@@ -61,8 +62,7 @@ export function clearMe() {
   emit();
 }
 
-/** 받침에 따라 '이/가'(칸트가, 플라톤이). 한글이 아니면 '가'. */
+/** 받침에 따라 '이/가'(칸트가, 플라톤이, 정약용(다산)이). 공용 josa 규칙(닫는 괄호 앞 글자로 판단)을 따른다. */
 export function subjectParticle(name: string): string {
-  const c = name.charCodeAt(name.length - 1) - 0xac00;
-  return c >= 0 && c <= 11171 && c % 28 !== 0 ? "이" : "가";
+  return josaOnly(name, "이");
 }

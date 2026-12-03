@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import { setSessionValue } from "@/lib/home-view";
 
 type Props = { topics: { id: string; name: string }[] };
+
+/** 주소창 경로는 페이지 이동 때 usePathname이 바뀌며 다시 그려지므로 따로 구독하지 않는다. */
+const noSubscribe = () => () => {};
 
 /**
  * 머리글 오른쪽 위 햄버거 메뉴(사용자 요청 2026-12-02). 누르면 드롭다운.
@@ -20,6 +23,11 @@ export function SiteMenu({ topics }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
+  // 의견 보내기의 from: 주소창의 실제 경로(경로만, #·? 뒤는 feedbackHref가 버림).
+  // 404 화면은 서버에서 "/_not-found/"로 그려지고, 하이드레이션은 어긋난 href를 고쳐 쓰지 않는다(감사 3차).
+  // 그래서 서버·하이드레이션 때는 null(=from 없음)로 같게 두고, 하이드레이션 뒤 브라우저 값으로 다시 그린다.
+  const realPath = useSyncExternalStore(noSubscribe, () => window.location.pathname, () => null);
+  const fromPath = realPath ?? undefined;
 
   // 페이지를 옮기면 닫기(렌더 중 비교: effect 안 setState를 피한다)
   if (pathname !== lastPath) {
@@ -126,7 +134,7 @@ export function SiteMenu({ topics }: Props) {
           개인정보처리방침
         </Link>
         {feedbackEnabled && (
-          <Link href={feedbackHref(pathname)} className={item}>
+          <Link href={feedbackHref(fromPath)} className={item}>
             의견 보내기
           </Link>
         )}

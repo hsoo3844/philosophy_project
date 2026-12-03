@@ -38,14 +38,14 @@
     "date": "2026-12-03",
     "target": { "type": "card", "id": "life-death-montaigne" },
     "kinds": ["original"],
-    "summary": "현대 철자로 바꿔 적었던 원문을 대조한 원전(보르도본)의 철자로 되돌렸습니다(예: l'étrangeté → l'estrangeté, la tête → la teste).",
+    "summary": "원문을 오늘날 프랑스어 철자로 옮겨 적었던 것을, 원전(보르도본)에 적힌 옛 철자 그대로 되돌렸습니다(예: l'étrangeté → l'estrangeté, la tête → la teste).",
     "reason": "verification"
   },
   {
     "date": "2026-12-03",
     "target": { "type": "card", "id": "relation-friends-montaigne" },
     "kinds": ["original"],
-    "summary": "현대 철자로 바꿔 적었던 원문을 원전(보르도본)의 철자로 되돌렸습니다(Parce que c'était lui → Par ce que c'estoit luy).",
+    "summary": "원문을 오늘날 프랑스어 철자로 옮겨 적었던 것을, 원전(보르도본)에 적힌 옛 철자 그대로 되돌렸습니다(Parce que c'était lui → Par ce que c'estoit luy).",
     "reason": "verification"
   },
   {
@@ -59,14 +59,14 @@
     "date": "2026-12-03",
     "target": { "type": "philosopher", "id": "kierkegaard" },
     "kinds": ["original", "location"],
-    "summary": "'삶은 뒤돌아볼 때 이해되지만, 앞을 향해 살아야 한다'는 인용의 원문이 흔히 도는 줄인 문장이었습니다. 『일기』 JJ:167의 실제 문장으로 바꾸고 위치를 적었습니다.",
+    "summary": "'삶은 뒤돌아볼 때 이해되지만, 앞을 향해 살아야 한다'는 인용의 원문이 흔히 도는 줄인 문장이었습니다. 『일기』 JJ:167의 실제 문장으로 바꾸고, 페이지의 인용 위치와 '남긴 생각' 출처에 JJ:167을 적었습니다.",
     "reason": "verification"
   },
   {
     "date": "2026-12-03",
     "target": { "type": "philosopher", "id": "montaigne" },
     "kinds": ["original"],
-    "summary": "인용 원문 3곳을 원전(보르도본) 철자로 되돌렸습니다(예: 'Que sais-je ?' → 'Que sçay-je ?').",
+    "summary": "인용 원문 3곳을 원전(보르도본)에 적힌 옛 철자 그대로 되돌렸습니다(예: 'Que sais-je ?' → 'Que sçay-je ?').",
     "reason": "verification"
   },
   {

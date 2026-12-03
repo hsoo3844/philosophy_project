@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getContent } from "@/lib/content/data";
-import { CORRECTION_REASONS, kindsLabel } from "@/lib/content/corrections";
+import { correctionMeta } from "@/lib/content/corrections";
 import { correctionTarget, loadCorrections, visibleCorrections } from "@/lib/content/corrections-data";
 import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 
@@ -46,7 +46,7 @@ export default function CorrectionsPage() {
                   <time dateTime={x.date} className="tabular-nums">
                     {x.date.replaceAll("-", ".")}
                   </time>{" "}
-                  · {kindsLabel(x.kinds)} · {CORRECTION_REASONS[x.reason]}
+                  · {correctionMeta(x)}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed">{x.summary}</p>
                 <Link href={target.href} className="mt-1 inline-flex min-h-6 items-center text-sm text-accent underline underline-offset-4">

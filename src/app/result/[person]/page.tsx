@@ -34,6 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { person } = await params;
   const c = getContent();
   const p = c.philosophers.find((x) => x.id === person);
+  // 결과 후보가 아닌 사람(공개 카드가 없어 결과에 나오지 않음)은 결과처럼 보이지 않게(감사 3차).
+  if (p && !resultCandidates(c).some((x) => x.id === p.id)) {
+    return { ...pageMeta({ title: p.name, description: `${p.intro}.`, path: `/result/${p.id}/`, image: `/og/${p.id}.jpg`, imageAlt: `${p.name} 초상과 남긴 생각` }), robots: { index: false } };
+  }
   if (p) {
     const title = `나와 가장 닮은 철학자: ${p.name}`;
     const description = `${p.intro}. 나는 어떤 철학자와 닮았을까?`;
@@ -60,12 +64,14 @@ export default async function ResultPage({ params }: Props) {
 
   // 답이 없는 링크(공유 미리보기, 자바스크립트 꺼짐)에서 보이는 화면.
   const school = p ? content.schools.find((x) => x.id === p.school) : null;
+  // 공개 카드가 아직 없어 결과 후보가 아닌 사람: 머리 문구를 결과처럼 쓰지 않고 철학자 페이지로 안내한다(감사 3차).
+  const candidate = p ? resultCandidates(content).some((x) => x.id === p.id) : false;
   const intro = p ? (
     <div className="space-y-8">
       <section className="flex items-center gap-4">
         <Avatar id={p.id} name={p.name} size={96} />
         <div>
-          <p className="text-sm text-muted">성향 테스트 결과 · 가장 닮은 철학자</p>
+          <p className="text-sm text-muted">{candidate ? "성향 테스트 결과 · 가장 닮은 철학자" : "철학자 소개 · 아직 테스트 결과에는 나오지 않아요"}</p>
           <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>
           <p className="mt-1 text-sm text-muted">
             {p.years}
@@ -87,8 +93,9 @@ export default async function ResultPage({ params }: Props) {
       </section>
       <section className="rounded-xl border border-line bg-surface p-5">
         <p className="text-sm leading-relaxed">
-          이 링크에는 테스트 답이 담겨 있지 않아 철학자 소개만 보여요. 테스트를 하면 나와 얼마나, 왜 닮았는지와 나의
-          생각 스타일을 볼 수 있어요.
+          {candidate
+            ? "이 링크에는 테스트 답이 담겨 있지 않아 철학자 소개만 보여요. 테스트를 하면 나와 얼마나, 왜 닮았는지와 나의 생각 스타일을 볼 수 있어요."
+            : `${josa(p.name, "은")} 공개된 카드가 아직 없어 성향 테스트 결과로는 나오지 않아요. 철학자 페이지에서 남긴 생각을 볼 수 있어요.`}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <Link href="/test/" className="btn-primary">
