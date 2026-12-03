@@ -57,7 +57,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         <div className="flex items-center gap-4">
           <Avatar id={top.id} name={top.name} size={88} />
           <div>
-        <p className="text-sm text-muted">{me}과 가장 닮은 철학자</p>
+        <p className="text-sm text-muted">{josa(me, "과")} 가장 닮은 철학자</p>
         <h1 id="top-person" className="mt-1 text-3xl font-semibold leading-tight">
           <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
             {top.name}
@@ -177,7 +177,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
                 <p className="mt-1 text-sm text-muted">{p.intro}</p>
                 <div className="mt-2">
                   <WhyButton panelId={`why-${p.id}`} kind="match">
-                    {me}과 비교해 보기
+                    {josa(me, "과")} 비교해 보기
                   </WhyButton>
                   <ExplainPanel id={`why-${p.id}`}>
                     <ProfileBars schools={schools} profile={p.profile} label={p.name} compare={mine} />
@@ -202,8 +202,9 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         </h2>
         {contrast && (
           <p className="mt-2 text-sm leading-relaxed">
-            &lsquo;{contrast.prompt}&rsquo;에서 {me === "나" ? "나는" : `${me}은`} &lsquo;{contrast.chosenText}&rsquo;
-            {josaOnly(contrast.chosenText, "을")} 골랐지만, {far.name}에 가까운 답은 &lsquo;{contrast.altText}&rsquo;였어요.
+            &lsquo;{contrast.prompt}&rsquo;에서 {josa(me, "은")} &lsquo;{contrast.chosenText}&rsquo;
+            {josaOnly(contrast.chosenText, "을")} 골랐지만, {far.name}에 가까운 답은 &lsquo;{contrast.altText}&rsquo;
+            {josaOnly(contrast.altText, "이었")}어요.
           </p>
         )}
         <div className="mt-3">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findQuestion, publishedCards, showDrafts, visibleTopics } from "./data";
+import { findQuestion, publishedCards, resultCandidates, showDrafts, visibleTopics } from "./data";
 import { loadContent } from "./load";
 
 const content = loadContent();
@@ -39,5 +39,31 @@ describe("findQuestion", () => {
   it("쟁점이 속한 대주제를 함께 찾는다", () => {
     expect(findQuestion(content, "anxiety-control")?.topic.id).toBe("anxiety");
     expect(findQuestion(content, "nope")).toBeUndefined();
+  });
+});
+
+describe("resultCandidates", () => {
+  const c = loadContent();
+  it("배포 빌드: 공개 카드가 한 장 이상인 철학자만", () => {
+    const approved = new Set(c.cards.filter((x) => x.status === "approved").map((x) => x.philosopher));
+    const ids = resultCandidates(c, false).map((p) => p.id);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(approved.has(id)).toBe(true);
+    for (const p of c.philosophers) if (approved.has(p.id)) expect(ids).toContain(p.id);
+  });
+
+  it("카드가 승인되면 후보로 돌아오고, 초안 미리보기에서는 초안 카드도 센다", () => {
+    const fake = {
+      ...c,
+      philosophers: [c.philosophers[0], c.philosophers[1]],
+      cards: [
+        { ...c.cards[0], philosopher: c.philosophers[0].id, status: "approved" as const },
+        { ...c.cards[1], philosopher: c.philosophers[1].id, status: "draft" as const },
+      ],
+    };
+    expect(resultCandidates(fake, false).map((p) => p.id)).toEqual([c.philosophers[0].id]);
+    expect(resultCandidates(fake, true).map((p) => p.id)).toEqual([c.philosophers[0].id, c.philosophers[1].id]);
+    fake.cards[1] = { ...fake.cards[1], status: "approved" as const };
+    expect(resultCandidates(fake, false)).toHaveLength(2);
   });
 });

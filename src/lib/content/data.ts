@@ -17,6 +17,16 @@ export function publishedCards(content: Content, drafts = showDrafts()): Card[] 
   return content.cards.filter((card) => card.status === "approved" || drafts);
 }
 
+/**
+ * 테스트 결과 후보: 공개 카드가 한 장 이상인 철학자(외부 감사 2차 12/3, 메인 결정).
+ * 근거 카드가 없는 사람이 결과로 나오면 "왜 이 사람?"을 카드로 보여 줄 수 없어서다(설명 가능성).
+ * 카드가 승인되면 자동으로 후보에 돌아온다. 초안 미리보기(SHOW_DRAFTS)에서는 초안 카드도 세므로 사실상 전원.
+ */
+export function resultCandidates(content: Content, drafts = showDrafts()) {
+  const withCards = new Set(publishedCards(content, drafts).map((c) => c.philosopher));
+  return content.philosophers.filter((p) => withCards.has(p.id));
+}
+
 /** 철학자 페이지 심화: approved만(초안 미리보기에서는 초안도). */
 export function publishedThinker(content: Content, id: string, drafts = showDrafts()) {
   const t = content.thinkers.find((x) => x.id === id);

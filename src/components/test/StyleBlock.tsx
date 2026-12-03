@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useExplain, whyButtonId } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
-import { josaOnly } from "@/lib/ko/josa";
+import { josa, josaOnly } from "@/lib/ko/josa";
 import type { School } from "@/lib/content/schema";
 import type { ThinkingStyle } from "@/lib/scoring/style";
 
@@ -16,7 +16,9 @@ type Props = { style: ThinkingStyle; schools: School[]; me: string; percents: Re
  * 바깥은 흰 면(surface)+선. 연파랑은 "왜?" 근거 상자 전용.
  */
 export function StyleBlock({ style, schools, me, percents }: Props) {
-  const [open, setOpen] = useState(false);
+  // '자세히'도 "왜?" 설명들과 한 번에 하나만 열린다(감사 2차 12/3). Esc로 닫으면 이 버튼으로 포커스가 돌아온다.
+  const { openId, toggle } = useExplain();
+  const open = openId === "style-detail";
   const byId = new Map(schools.map((s) => [s.id, s]));
   const main = byId.get(style.main)!;
   const extra = style.extra ? byId.get(style.extra)! : null;
@@ -40,9 +42,10 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
       <div className="mt-1 flex flex-wrap items-center gap-x-5">
         <button
           type="button"
+          id={whyButtonId("style-detail")}
           aria-expanded={open}
           aria-controls="style-detail"
-          onClick={() => setOpen(!open)}
+          onClick={() => toggle("style-detail")}
           className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent"
         >
           이 스타일 자세히
@@ -56,7 +59,7 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
       </div>
       <ExplainPanel id="why-style">
         <p>
-          평균적인 답은 {main.name} {style.baseline[main.id]}%인데, {me}은 {percents[main.id]}%예요(+{style.gap[main.id]}%p).
+          평균적인 답은 {main.name} {style.baseline[main.id]}%인데, {josa(me, "은")} {percents[main.id]}%예요(+{style.gap[main.id]}%p).
           7개 계열 가운데 평균보다 가장 많이 높아요.
           {extra && ` ${extra.name}도 +${style.gap[extra.id]}%p로 두드러져 '한 스푼'으로 넣었어요.`} 아래 &lsquo;계열별
           비율&rsquo;도 같은 순서예요.
@@ -73,7 +76,13 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
         <p className="mt-2 text-xs text-muted">별명과 설명은 재미로 붙인 것이에요. 사람을 한 단어로 정할 수는 없어요.</p>
       </ExplainPanel>
 
-      <div id="style-detail" hidden={!open} className="mt-3 border-t border-line pt-4">
+      <div
+        id="style-detail"
+        role="region"
+        aria-labelledby={whyButtonId("style-detail")}
+        hidden={!open}
+        className="mt-3 border-t border-line pt-4"
+      >
         <h3 className="text-sm font-semibold">이렇게 생각하는 편이에요</h3>
         <ul className="mt-2 space-y-1.5 leading-relaxed">
           {main.thinking.map((t) => (

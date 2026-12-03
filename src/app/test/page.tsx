@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import { TestFlow } from "@/components/test/TestFlow";
-import { getContent } from "@/lib/content/data";
+import { getContent, resultCandidates } from "@/lib/content/data";
 
 export const metadata: Metadata = pageMeta({
   title: "사유 성향 테스트",
@@ -11,7 +11,10 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function TestPage() {
-  const { test, schools, philosophers } = getContent();
+  const content = getContent();
+  const { test, schools } = content;
+  // 결과 후보는 공개 카드가 있는 철학자만(설명할 카드가 없는 사람은 결과로 내지 않는다)
+  const philosophers = resultCandidates(content);
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="sr-only">사유 성향 테스트</h1>

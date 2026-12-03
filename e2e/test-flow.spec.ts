@@ -1,6 +1,6 @@
 import removed from "../content/_excluded/philosophers.json";
 import { decodeAnswers } from "../src/lib/scoring/answers";
-import { answersBy, findTie, nameOf, quiz, rank, resultUrl } from "./content";
+import { answersBy, findNonCandidateTop, findTie, nameOf, quiz, rank, resultUrl } from "./content";
 import { expect, test, waitHydrated } from "./fixtures";
 
 const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 편) · \d+점/;
@@ -80,6 +80,23 @@ test.describe("성향 테스트", () => {
 
     await page.goto(`/result/${gone}/`);
     await expect(page.getByRole("heading", { name: "철학자 명단이 바뀌었어요" })).toBeVisible();
+  });
+
+  test("공개 카드가 없는 철학자는 결과로 나오지 않는다: 그 사람 주소로 오면 후보 1위로 옮김", async ({ page }) => {
+    const hit = findNonCandidateTop();
+    test.skip(!hit, "공개 카드가 없는 철학자가 1위가 되는 답을 찾지 못함(모두 후보)");
+    await page.goto(resultUrl(hit!.gone, hit!.answers));
+    await expect(page).toHaveURL(new RegExp(`/result/${hit!.expected}/#r=`));
+    await expect(page.locator("#top-person")).toContainText(nameOf(hit!.expected));
+  });
+
+  test("답 코드가 있지만 풀 수 없는 링크 → 다시 계산할 수 없다는 안내, 철학자를 결과처럼 보이지 않음", async ({ page }) => {
+    await page.goto("/result/schopenhauer/#r=2ZZWWRKIOfiDm5");
+    await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: nameOf("schopenhauer") })).toHaveCount(0);
+    await expect(page.getByText("답이 담겨 있지 않아")).toHaveCount(0);
+    await page.getByRole("link", { name: "테스트 다시 하기" }).click();
+    await expect(page).toHaveURL("/test/");
   });
 
   test("답이 없는 결과 링크 → 철학자 소개와 '나도 테스트 하기'", async ({ page }) => {

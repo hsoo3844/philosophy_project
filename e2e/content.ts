@@ -2,6 +2,7 @@
  * 테스트 기댓값을 콘텐츠(content/)와 실제 계산 함수에서 바로 얻는다.
  * 카드·문항·철학자 수가 바뀌어도 테스트를 고칠 필요가 없게 숫자를 하드코딩하지 않는다.
  */
+import { resultCandidates } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
 import { resultHash } from "../src/lib/scoring/answers";
 import { rankPeople } from "../src/lib/scoring/people";
@@ -9,6 +10,10 @@ import { scoreTest, type Answers } from "../src/lib/scoring/score";
 
 export const content = loadContent();
 export const { test: quiz, schools, philosophers } = content;
+/** 결과 후보: 공개 카드가 한 장 이상인 철학자(E2E는 배포 빌드 기준). */
+export const candidates = resultCandidates(content, false);
+/** 공개 카드가 없어 결과 후보에서 빠진 철학자. */
+export const nonCandidates = philosophers.filter((p) => !candidates.includes(p));
 
 /** i번째 문항에 pick(i) 번째 선택지를 고른 답. */
 export function answersBy(pick: (i: number, n: number) => number): Answers {
@@ -17,8 +22,8 @@ export function answersBy(pick: (i: number, n: number) => number): Answers {
   );
 }
 
-export function rank(answers: Answers, prefer?: string) {
-  return rankPeople(scoreTest(quiz, schools, answers), quiz, schools, philosophers, prefer);
+export function rank(answers: Answers, prefer?: string, among = candidates) {
+  return rankPeople(scoreTest(quiz, schools, answers), quiz, schools, among, prefer);
 }
 
 export function resultUrl(person: string, answers: Answers, nickname?: string) {
@@ -36,6 +41,18 @@ function mulberry32(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** 후보에서 빠진 철학자가 전원 기준으로는 1위가 되는 답(그 사람 주소로 들어오면 후보 1위로 옮겨야 한다). 없으면 null. */
+export function findNonCandidateTop(tries = 20000) {
+  if (nonCandidates.length === 0) return null;
+  const rnd = mulberry32(7);
+  for (let k = 0; k < tries; k++) {
+    const answers = answersBy((_, n) => Math.floor(rnd() * n));
+    const top = rank(answers, undefined, philosophers)[0].id;
+    if (nonCandidates.some((p) => p.id === top)) return { answers, gone: top, expected: rank(answers)[0].id };
+  }
+  return null;
 }
 
 /** 1위와 2위의 닮음 점수가 같은 답 묶음을 찾는다. 없으면 null. */

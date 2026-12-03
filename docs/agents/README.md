@@ -42,7 +42,7 @@ src/app/                    화면(Next.js App Router, 정적 내보내기)
   page.tsx                  홈(히어로 + 카드 넘기기/전체보기/철학자 보기)
   q/[question]/             쟁점 페이지      topics/[topic]/  대주제
   test/  result/[person]/   테스트·결과      philosophers/  철학자
-  about/ privacy/ feedback/ 소개·방침·의견   admin/  어드민(ADMIN_SITE=1 빌드만)
+  about/ privacy/ feedback/ 소개·방침·의견   admin/  어드민(page.admin.tsx, ADMIN_SITE=1 빌드만 라우트)
   data/q/[file]/route.ts    홈 팝업용 질문 JSON(/data/q/<id>.json)
   empathy-cards.json/       공감 받을 카드 목록
 src/components/             화면 조각(card/ question/ home/ test/ explain/ feedback/ admin/)

@@ -14,15 +14,22 @@ type Props = {
  * 둘 다 0인 계열은 뺀다(화면을 짧게).
  */
 export function ProfileBars({ schools, profile, label, compare }: Props) {
+  const base = compare?.baseline;
   const rows = schools
-    .map((s) => ({ s, mine: compare?.percents[s.id] ?? 0, theirs: profile[s.id] ?? 0 }))
+    .map((s, i) => ({ s, i, mine: compare?.percents[s.id] ?? 0, theirs: profile[s.id] ?? 0 }))
     .filter((r) => r.mine > 0 || r.theirs > 0)
-    .sort((a, b) => b.theirs + b.mine - (a.theirs + a.mine));
+    // 결과 화면(평균선이 있을 때): '계열별 비율'·생각 스타일과 같은 기준 = 내가 평균보다 두드러진 순, 같으면 계열 순서.
+    // 철학자 페이지 등: 큰 순.
+    .sort((a, b) =>
+      base
+        ? b.mine - (base[b.s.id] ?? 0) - (a.mine - (base[a.s.id] ?? 0)) || a.i - b.i
+        : b.theirs + b.mine - (a.theirs + a.mine),
+    );
 
   return (
     <div>
       {compare && (
-        <p className="flex gap-4 text-xs text-muted" aria-hidden>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden>
           <span className="flex items-center gap-1">
             <span className="inline-block h-2 w-3 rounded-sm bg-accent" /> {compare.label}
           </span>
@@ -34,6 +41,7 @@ export function ProfileBars({ schools, profile, label, compare }: Props) {
               <span className="inline-block h-3 w-0.5 bg-ink" /> 평균적인 답
             </span>
           )}
+          {compare.baseline && <span>· 내가 평균보다 두드러진 순</span>}
         </p>
       )}
       <ul className="mt-2 space-y-2.5">
