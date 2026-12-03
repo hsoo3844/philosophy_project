@@ -74,13 +74,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           </p>
         )}
 
-        <StyleBlock
-          style={style}
-          schools={schools}
-          me={nickname ? `${nickname}님` : "나"}
-          percents={result.percents}
-        />
-
+        {/* 맨 위 결론 = 가장 닮은 철학자, 생각 스타일은 그 아래 근거(외부 디자인 리뷰 2026-12-03) */}
         <PeopleBlock
           result={result}
           ranking={ranking}
@@ -90,9 +84,17 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
           cards={cards}
           test={test}
           answers={answers}
+          styleSlot={
+            <StyleBlock
+              style={style}
+              schools={schools}
+              me={nickname ? `${nickname}님` : "나"}
+              percents={result.percents}
+            />
+          }
         />
 
-        <ResultBars result={result} schools={schools} test={test} />
+        <ResultBars result={result} schools={schools} test={test} style={style} />
 
         <LimitsNote>
           {total}개 질문에 고른 답으로 나눈 비율과, 철학자의 생각을 숫자로 거칠게 줄인 성향을 견준 결과일 뿐이에요. 한
