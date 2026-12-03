@@ -1,0 +1,29 @@
+{
+  "id": "relation-love-thomas-aquinas",
+  "question": "relation-love",
+  "axis": "love-as-art",
+  "philosopher": "thomas-aquinas",
+  "copyright": "expired",
+  "axisReason": "사랑을 상대가 잘되기를 바라며 내가 하는 행위로 보기 때문에, 받기보다 하는 쪽에 선다.",
+  "hook": "사랑받기보다 사랑하기를 바라라",
+  "quoteType": "paraphrase",
+  "tags": [
+    "사랑",
+    "덕",
+    "우정"
+  ],
+  "background": "토마스는 덩치가 크고 말수가 적어 학생 시절 동료들에게 '벙어리 황소'라고 불렸다. 스승 알베르투스는 이 황소가 언젠가 온 세상이 들을 만큼 크게 울 것이라고 말했다고 전한다.",
+  "explanation": "토마스는 아리스토텔레스를 따라 사랑한다는 것을 '누군가에게 좋은 것을 바라는 것'으로 풀었다. 그러면 사랑의 중심은 받는 쪽이 아니라 하는 쪽에 있다. 사랑받는 것은 내 안의 좋음이 인정받는 일이라 기쁘지만, 덕은 언제나 내가 하는 행위에 있다. 그 증거로 그는 두 가지를 든다. 친구는 사랑받아서보다 사랑해서 칭찬받는다. 그리고 가장 많이 사랑하는 어머니들은 돌려받지 못해도 사랑한다. 그래서 사랑하는 사람은 사랑받기보다 사랑하기를 바란다.",
+  "limits": "이 대목은 신과 이웃을 향한 사랑(카리타스)을 다룬다. 연애 감정을 직접 다룬 말은 아니고, 사랑받고 싶은 마음을 나쁘다고 한 것도 아니다.",
+  "source": {
+    "book": "신학대전",
+    "location": "2부 2편 27문 1항 답 2 (II-II q.27 a.1 ad 2)"
+  },
+  "excerpt": {
+    "ko": "그러므로 사랑받기를 바라기보다 사랑하기를 바라는 것이 사랑에 더 어울린다.",
+    "original": "Unde magis pertinet ad caritatem velle amare quam velle amari.",
+    "lang": "la"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
