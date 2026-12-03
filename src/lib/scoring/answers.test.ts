@@ -15,11 +15,32 @@ import {
 const { test } = loadContent();
 const all = Object.fromEntries(test.questions.map((q, i) => [q.id, q.options[(i * 3) % 4].id]));
 
-describe("짧은 결과 링크", () => {
-  it("25문항 답 + 한글 닉네임이 짧은 부호로, 되돌리면 같은 값", () => {
+const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+/** 문항마다 고른 선택지 번호(1부터)를 radix진수로 이어 62진수로(옛 판 링크 만들기용). */
+function packDigits(digits: number[], radix: number) {
+  let n = BigInt(0);
+  for (let i = digits.length - 1; i >= 0; i--) n = n * BigInt(radix) + BigInt(digits[i]);
+  let code = "";
+  while (n > BigInt(0)) {
+    code = B62[Number(n % BigInt(62))] + code;
+    n /= BigInt(62);
+  }
+  return code;
+}
+
+describe("짧은 결과 링크(3판)", () => {
+  it("모든 문항 답 + 한글 닉네임이 짧은 부호로, 되돌리면 같은 값", () => {
     const hash = resultHash(test, all, "민지");
-    expect(hash.length).toBeLessThanOrEqual(26); // 예전 형식은 약 150자
+    expect(hash.startsWith("#r=3")).toBe(true);
+    expect(hash.length).toBeLessThanOrEqual(28); // 예전 형식은 약 150자
     expect(parseResultHash(test, hash)).toEqual({ answers: all, nickname: "민지" });
+  });
+
+  it("선택지 4개 모두(a~d)를 문항마다 되돌린다", () => {
+    for (let k = 0; k < 4; k++) {
+      const answers = Object.fromEntries(test.questions.map((q, i) => [q.id, q.options[(i + k) % 4].id]));
+      expect(parseResultHash(test, resultHash(test, answers))?.answers).toEqual(answers);
+    }
   });
 
   it("일부만 답했거나 닉네임이 없어도 되돌린다", () => {
@@ -27,29 +48,21 @@ describe("짧은 결과 링크", () => {
     expect(parseResultHash(test, resultHash(test, partial))).toEqual({ answers: partial, nickname: null });
   });
 
-  it("예전 형식(#a=…&n=…) 링크도 계속 열린다", () => {
-    const old = `#a=${encodeAnswers(test, all)}&n=${encodeURIComponent("민지")}`;
-    expect(parseResultHash(test, old)).toEqual({ answers: all, nickname: "민지" });
-  });
-
-  it("선택지 4개 시절(1판, 5진수) 짧은 링크도 계속 읽는다", () => {
-    // 1판: 문항마다 0~4를 5진수로. a~d 선택지는 그대로라 같은 답이 나와야 한다.
-    const old = Object.fromEntries(test.questions.map((q, i) => [q.id, q.options[i % 4].id]));
-    let n = BigInt(0);
-    for (let i = test.questions.length - 1; i >= 0; i--) n = n * BigInt(5) + BigInt((i % 4) + 1);
-    const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    let code = "";
-    while (n > BigInt(0)) {
-      code = B62[Number(n % BigInt(62))] + code;
-      n /= BigInt(62);
+  it("옛 문항 세트의 1판(5진수)·2판(6진수) 링크는 다시 계산하지 않는다(null) — 답 코드는 있어서 '다시 계산할 수 없어요' 안내", () => {
+    const digits = test.questions.map((_, i) => (i % 4) + 1);
+    const v1 = `#r=1zz${packDigits(digits, 5)}`;
+    const v2 = `#r=2${encodeCompact(test, all).slice(1, 3)}${packDigits(digits, 6)}`;
+    for (const hash of [v1, v2, "#r=2ZZWWRKIOfiDm5"]) {
+      expect(parseResultHash(test, hash)).toBeNull();
+      expect(hasAnswerCode(hash)).toBe(true);
     }
-    expect(parseResultHash(test, `#r=1zz${code}`)).toEqual({ answers: old, nickname: null });
   });
 
-  it("테스트 문항이 바뀌면 옛 짧은 링크를 엉뚱한 답으로 읽지 않고 거부한다", () => {
+  it("3판이라도 확인값이 다르면(테스트 문항이 바뀜) 거부한다", () => {
     const code = encodeCompact(test, all);
     const changed = { questions: [...test.questions].reverse() };
     expect(decodeCompact(changed, code)).toBeNull();
+    expect(decodeCompact(test, `3${code[1] === "0" ? "1" : "0"}${code.slice(2)}`)).toBeNull();
   });
 
   it("깨진 부호·빈 값은 null", () => {
@@ -57,6 +70,20 @@ describe("짧은 결과 링크", () => {
     expect(parseResultHash(test, "#r=")).toBeNull();
     expect(parseResultHash(test, "#r=9zzzz")).toBeNull();
     expect(parseResultHash(test, `#r=${encodeCompact(test, all)}!`)).toBeNull();
+  });
+});
+
+describe("예전 형식(#a=…&n=…) 링크", () => {
+  it("지금 문항 수만큼 모두 답한 링크는 읽는다", () => {
+    const old = `#a=${encodeAnswers(test, all)}&n=${encodeURIComponent("민지")}`;
+    expect(parseResultHash(test, old)).toEqual({ answers: all, nickname: "민지" });
+  });
+
+  it("문항 수가 다르면(옛 25문항 세트·일부만) 읽지 않는다 — 같은 id가 다른 문항을 가리키므로", () => {
+    expect(parseResultHash(test, "#a=t1a.t2a.t3d&n=x")).toBeNull();
+    const old25 = test.questions.slice(0, 25).map((q) => q.options[0].id).join(".");
+    if (test.questions.length !== 25) expect(parseResultHash(test, `#a=${old25}`)).toBeNull();
+    expect(parseResultHash(test, "#a=t1e")).toBeNull();
   });
 });
 

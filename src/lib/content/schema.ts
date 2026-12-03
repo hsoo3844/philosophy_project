@@ -101,6 +101,9 @@ export const cardSchema = z
     path: ["reviewedAt"],
   });
 
+/** 문항마다 선택지 수(짧은 결과 링크 3판 진법 = 이 값 + 1). */
+export const TEST_OPTION_COUNT = 4;
+
 export const testOptionSchema = z.strictObject({
   id,
   text: z.string().min(1),
@@ -108,17 +111,20 @@ export const testOptionSchema = z.strictObject({
   scores: z.record(id, z.union([z.literal(1), z.literal(2)])),
   /** 이 선택지와 가까운 철학자 문장 카드 id. '닮은 철학자' 설명에 쓴다. */
   echo: id.nullable(),
+  /** 왜 이 계열 점수인지 작가 메모(검수용, 화면에는 쓰지 않는다). */
+  reason: z.string().min(1).optional(),
 });
 
 export const testQuestionSchema = z.strictObject({
   id,
   prompt: z.string().min(1),
   relatedQuestion: id,
-  /** 선택지 5개(사용자 결정 2026-12-02: 4 → 5, 더 정확한 결과). */
-  options: z.array(testOptionSchema).length(5),
+  /** 선택지 4개(사용자 결정 2026-12-03: 지인 피드백 "선지가 너무 많음" → 5 → 4, 일상 언어로 전면 재작성). */
+  options: z.array(testOptionSchema).length(TEST_OPTION_COUNT),
 });
 
 export const testSchema = z.strictObject({
+  /** 문항 수는 고정하지 않는다(24~32는 validate.ts에서 검사). 시작 화면·진행 표시는 이 길이로 계산. */
   questions: z.array(testQuestionSchema).min(1),
 });
 

@@ -13,8 +13,11 @@ export function encodeAnswers(test: Test, answers: Answers): string {
     .join(".");
 }
 
-/** `#a=` 값을 답으로 되돌린다. 모르는 선택지, 한 문항에 두 답, 빈 값이면 null(결과를 만들지 않는다). */
-export function decodeAnswers(test: Test, value: string | null | undefined): Answers | null {
+/**
+ * `#a=` 값을 답으로 되돌린다. 모르는 선택지, 한 문항에 두 답, 빈 값이면 null(결과를 만들지 않는다).
+ * requireAll: 모든 문항에 답이 있어야만 읽는다(옛 링크 판별용, parseResultHash 참고).
+ */
+export function decodeAnswers(test: Test, value: string | null | undefined, requireAll = false): Answers | null {
   if (!value) return null;
   const answers: Answers = {};
   for (const optionId of value.split(".")) {
@@ -22,6 +25,7 @@ export function decodeAnswers(test: Test, value: string | null | undefined): Ans
     if (!q || answers[q.id]) return null;
     answers[q.id] = optionId;
   }
+  if (requireAll && Object.keys(answers).length !== test.questions.length) return null;
   return Object.keys(answers).length > 0 ? answers : null;
 }
 
@@ -41,15 +45,17 @@ export function cleanNickname(value: string | null | undefined): string | null {
 
 // ── 짧은 결과 링크(사용자 요청 2026-12-02: "링크 결과 복사하면 url이 너무 길다") ──
 // 형식: #r=<판>(1자)<테스트 확인용>(2자)<답 부호>[.<닉네임 부호>]
-//  · 답 부호: 문항마다 0(답 안 함)·1~5(고른 선택지 순서)를 6진수로 이어 62진수로 적는다. 25문항이면 약 11자.
-//    (1판은 선택지 4개라 5진수였다. 선택지 a~d는 그대로라 1판 링크도 계속 읽는다.)
+//  · 답 부호: 문항마다 0(답 안 함)·1~4(고른 선택지 순서)를 5진수로 이어 62진수로 적는다. 28문항이면 약 11자.
+//  · 판: 1(25문항 × 선택지 4개)·2(25문항 × 선택지 5개)는 옛 문항 세트다. 3판(2026-12-03, 선지 4개로 전면 재작성)부터
+//    문항이 전부 바뀌어 1·2판 링크는 다시 계산할 수 없다 → 읽지 않는다(결과 화면이 '다시 계산할 수 없어요' 안내).
 //  · 테스트 확인용 2자: 문항·선택지 id로 만든 해시. 나중에 문항이 바뀌면 옛 링크를 엉뚱한 답으로 읽지 않고 거부한다.
 //  · 닉네임 부호: UTF-8을 base64url로(한글 2자 = 8자). 퍼센트 인코딩(%EB%AF%BC…)보다 훨씬 짧다.
 // 해시는 서버·통계로 전송되지 않는다. 닉네임은 링크를 받은 사람에게도 보인다.
 
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const LINK_VERSION = "2";
-const RADIX: Record<string, number> = { "1": 5, "2": 6 };
+const LINK_VERSION = "3";
+/** 지금 읽을 수 있는 판과 진법. 선택지 수 + 1(답 안 함). */
+const RADIX: Record<string, number> = { "3": 5 };
 
 function toB62(n: bigint): string {
   if (n === BigInt(0)) return "0";
@@ -100,6 +106,7 @@ function unb64url(code: string): string | null {
 export function encodeCompact(test: Test, answers: Answers, nickname?: string | null): string {
   let n = BigInt(0);
   const radix = BigInt(RADIX[LINK_VERSION]);
+  if (test.questions.some((q) => q.options.length >= Number(radix))) throw new Error("선택지가 링크 진법보다 많다");
   for (let i = test.questions.length - 1; i >= 0; i--) {
     const q = test.questions[i];
     const idx = q.options.findIndex((o) => o.id === answers[q.id]);
@@ -114,8 +121,7 @@ export function decodeCompact(test: Test, code: string): { answers: Answers; nic
   const [body, nickCode] = code.split(".");
   const version = body?.[0];
   if (!body || !(version in RADIX)) return null;
-  // 2판은 테스트 확인용을 맞춰 본다. 1판은 그때의 확인용을 알 수 없지만, 선택지 a~d가 그대로라 읽을 수 있다.
-  if (version === LINK_VERSION && body.slice(1, 3) !== testSignature(test)) return null;
+  if (body.slice(1, 3) !== testSignature(test)) return null;
   let n = fromB62(body.slice(3));
   if (n === null || body.length < 4) return null;
   const answers: Answers = {};
@@ -134,17 +140,21 @@ export function decodeCompact(test: Test, code: string): { answers: Answers; nic
   return { answers, nickname };
 }
 
-/** 결과 링크 주소의 해시 부분(짧은 형식). resultHash(test, answers, "민지") → "#r=1Ab3x9Kq…" */
+/** 결과 링크 주소의 해시 부분(짧은 형식). resultHash(test, answers, "민지") → "#r=3Ab3x9Kq…" */
 export function resultHash(test: Test, answers: Answers, nickname?: string | null) {
   return `#r=${encodeCompact(test, answers, nickname)}`;
 }
 
-/** location.hash에서 답·닉네임을 꺼낸다. 짧은 형식(#r=)과 예전 형식(#a=…&n=…) 모두 읽는다. */
+/**
+ * location.hash에서 답·닉네임을 꺼낸다. 짧은 형식(#r=)과 예전 형식(#a=…&n=…) 모두 읽는다.
+ * 예전 형식은 문항 id(t1a…)만 담고 테스트 확인값이 없다. 3판에서 같은 id가 다른 문항을 가리키므로,
+ * 지금 문항 수만큼 모두 답한 링크만 읽는다(문항 수가 다르면 옛 세트 → 풀 수 없는 링크).
+ */
 export function parseResultHash(test: Test, hash: string): { answers: Answers; nickname: string | null } | null {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const r = params.get("r");
   if (r) return decodeCompact(test, r);
-  const answers = decodeAnswers(test, params.get("a"));
+  const answers = decodeAnswers(test, params.get("a"), true);
   return answers ? { answers, nickname: cleanNickname(params.get("n")) } : null;
 }
 

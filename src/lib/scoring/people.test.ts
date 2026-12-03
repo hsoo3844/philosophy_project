@@ -60,16 +60,26 @@ describe("결과를 사람으로", () => {
   });
 
   it("이 사람 카드와 이어진 내 답", () => {
-    const answers = { t1: "t1a", t2: "t2a", t3: "t3d" };
-    expect(echoesFor("marcus-aurelius", c.test, c.cards, answers)).toEqual([
-      { questionId: "t2", optionText: "결과는 내 몫이 아니다. 할 만큼 했다", cardId: "anxiety-control-marcus-aurelius" },
-    ]);
-    expect(echoesFor("buddha", c.test, c.cards, answers)).toEqual([]);
+    // 첫 세 문항에서 카드와 이어진 첫 선택지를 고른다 → 그 카드 주인에게만 그 답이 근거로 붙는다
+    const owner = new Map(c.cards.map((x) => [x.id, x.philosopher]));
+    const qs = c.test.questions.slice(0, 3);
+    const picked = qs.map((q) => q.options.find((o) => o.echo)!);
+    const answers = Object.fromEntries(qs.map((q, i) => [q.id, picked[i].id]));
+    const who = owner.get(picked[0].echo!)!;
+    const expected = qs.flatMap((q, i) =>
+      owner.get(picked[i].echo!) === who ? [{ questionId: q.id, optionText: picked[i].text, cardId: picked[i].echo! }] : [],
+    );
+    expect(echoesFor(who, c.test, c.cards, answers)).toEqual(expected);
+    const nobody = c.philosophers.find((p) => !picked.some((o) => owner.get(o.echo!) === p.id))!;
+    expect(echoesFor(nobody.id, c.test, c.cards, answers)).toEqual([]);
   });
 
   it("먼 사람과의 대비: 고르지 않은 답 중 그 사람에게 가장 맞는 것", () => {
     const buddha = c.philosophers.find((p) => p.id === "buddha")!;
-    const contrast = contrastFor(buddha, c.test, { t1: "t1a", t2: "t2a", t3: "t3d" });
+    const noBuddhist = Object.fromEntries(
+      c.test.questions.slice(0, 3).map((q) => [q.id, q.options.find((o) => !o.scores.buddhist)!.id]),
+    );
+    const contrast = contrastFor(buddha, c.test, noBuddhist);
     // 고르지 않은 답 가운데 불교 점수가 가장 큰(+2) 선택지가 대비로 나온다(동점이면 앞 문항)
     const alt = c.test.questions.flatMap((q) => q.options).find((o) => o.text === contrast?.altText);
     expect(alt?.scores.buddhist).toBe(2);

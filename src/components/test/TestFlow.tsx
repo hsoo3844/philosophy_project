@@ -18,7 +18,7 @@ type Props = {
 };
 
 /** 진행 중인 답·닉네임을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
-const PROGRESS_KEY = "test-progress:v2";
+const PROGRESS_KEY = "test-progress:v3"; // 3판(선지 4개 새 문항 세트): 옛 진행 기록은 다른 문항이라 버린다
 
 type Progress = { answers: Answers; step: number; nickname: string };
 

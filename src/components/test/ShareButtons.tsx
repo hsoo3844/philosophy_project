@@ -14,6 +14,8 @@ type Props = {
   personName: string;
   nickname: string | null;
   school: string;
+  /** 테스트 문항 수(test.json에서). */
+  questionCount: number;
   /** 공유 이미지(9:16)에 넣을 내용. */
   personId: string;
   image: { persona: string; styleLine: string; meta: string; idea: string; because: string | null };
@@ -27,7 +29,7 @@ type Kind = "result" | "test";
  * 붙여 넣었을 때 무슨 링크인지 알 수 있게 한 줄 소개를 앞에 붙인다.
  * 휴대폰(손가락 입력)에서는 공유 창을 띄우고, 그 밖에는 클립보드에 복사한다.
  */
-export function ShareButtons({ resultUrl, personName, personId, nickname, school, image }: Props) {
+export function ShareButtons({ resultUrl, personName, personId, nickname, school, questionCount, image }: Props) {
   const [done, setDone] = useState<Kind | "image" | null>(null);
   const [busy, setBusy] = useState(false);
   // 복사가 막힌 경우(권한·오래된 브라우저): 링크를 보여 주고 직접 복사하게 한다.
@@ -84,7 +86,7 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
       const who = nickname ? `${nickname}님과` : "나와";
       return { text: `${who} 가장 닮은 철학자는 ${josa(personName, "이래")}요. 결과 보기 →`, url: resultUrl };
     }
-    return { text: "나와 닮은 철학자는 누구일까? 25문항 사유 성향 테스트 →", url: `${window.location.origin}/test/` };
+    return { text: `나와 닮은 철학자는 누구일까? ${questionCount}문항 사유 성향 테스트 →`, url: `${window.location.origin}/test/` };
   }
 
   async function share(kind: Kind) {

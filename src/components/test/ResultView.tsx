@@ -130,6 +130,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           personId={personId}
           nickname={nickname}
           school={result.top}
+          questionCount={total}
           image={{
             persona: mainSchool.persona,
             styleLine: `${mainSchool.name} 쪽이 가장 두드러져요${extraSchool ? ` · ${extraSchool.name} 한 스푼` : ""}`,

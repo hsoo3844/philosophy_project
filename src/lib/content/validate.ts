@@ -268,7 +268,9 @@ export function validateContent(c: Content): ValidationResult {
   // 계열별 최대 점수 균형: 어느 계열도 평균의 ±15%를 벗어나지 않게 한다.
   // 한 계열만 고를 기회가 많으면, 사람의 성향이 아니라 문항 설계가 결과를 정하게 된다.
   const balance = testBalance(c);
-  if (c.test.questions.length >= TEST_QUESTION_TARGET) {
+  const nq = c.test.questions.length;
+  if (nq > TEST_QUESTION_MAX) errors.push(`테스트 문항 ${nq}개 (최대 ${TEST_QUESTION_MAX}개)`);
+  if (nq >= TEST_QUESTION_TARGET) {
     for (const s of c.schools) {
       const m = balance.max[s.id] ?? 0;
       if (m < balance.low || m > balance.high) {
@@ -279,7 +281,7 @@ export function validateContent(c: Content): ValidationResult {
     }
   } else {
     warnings.push(
-      `테스트 문항 ${c.test.questions.length}/${TEST_QUESTION_TARGET}개`,
+      `테스트 문항 ${nq}개 (${TEST_QUESTION_TARGET}~${TEST_QUESTION_MAX}개여야 균형 검사)`,
     );
   }
 
@@ -289,8 +291,12 @@ export function validateContent(c: Content): ValidationResult {
 /** 한 철학자당 카드 상한(사용자 결정 2026-12-03: 특정 철학자 쏠림 방지). */
 export const MAX_CARDS_PER_PHILOSOPHER = 5;
 
-/** 성향 테스트 문항 수 목표(사용자 결정 2026-11-30: 10 → 25, 변별력). */
-export const TEST_QUESTION_TARGET = 25;
+/**
+ * 성향 테스트 문항 수 범위(사용자 결정 2026-11-30: 10 → 25, 변별력. 2026-12-03 선지 4개 재작성: 약 28, 24~32).
+ * 이 범위 안이면 문항 수와 상관없이 계열별 최대 점수 균형(±15%)을 검사한다.
+ */
+export const TEST_QUESTION_TARGET = 24;
+export const TEST_QUESTION_MAX = 32;
 
 /** 계열별 최대 점수와 허용 범위(평균의 ±15%, 정수로 내림·올림). */
 export function testBalance(c: Content) {
