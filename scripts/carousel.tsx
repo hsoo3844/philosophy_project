@@ -12,12 +12,12 @@ import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
  * npm run carousel — SNS 이미지를 out-marketing/에 그린다.
  * 캐러셀은 1080×1350(인스타그램 세로 4:5), 프로필 이미지는 1080×1080.
  *
- *   npm run carousel                       → 전부(프로필 + 고정 게시물 pin1~3 + 게시물 p1~p18)
+ *   npm run carousel                       → 전부(프로필 + 고정 게시물 pin1~3 + 게시물 p1~p24)
  *   npm run carousel -- p1 pin3 profile    → 고른 것만
  *   npm run carousel -- work-late work-late-laozi work-late-seneca [--cta=test]
  *                                          → 질문 id + 카드 id로 바로 하나(카드 1장만 주면 '원문 한 문장'형 4장)
  *
- * 문구 원본: docs/marketing/launch-kit.md(프로필·고정 게시물), first-two-weeks.md(p1~6), weeks-3-4.md(p7~12), weeks-5-6.md(p13~18).
+ * 문구 원본: docs/marketing/launch-kit.md(프로필·고정 게시물), first-two-weeks.md(p1~6), weeks-3-4.md(p7~12), weeks-5-6.md(p13~18), weeks-7-8.md(p19~24).
  * 철학 내용은 카드 JSON(hook·excerpt·source·quoteType·limits)을 그대로 쓴다. 새 문장을 만들지 않는다.
  * 카드 장마다 인용 수준 라벨과 출처를 반드시 넣는다. og.tsx처럼 이 컴퓨터의 Chrome으로 그린다(CI에서 돌리지 않음).
  */
@@ -47,6 +47,13 @@ const POSTS: Post[] = [
   { id: "p16", question: "anxiety-control", cards: ["anxiety-control-marcus-aurelius", "anxiety-control-nietzsche", "anxiety-control-laozi"], cta: "test" },
   { id: "p17", question: "work-meaning", cards: ["work-meaning-zhuangzi"], cta: "compare" },
   { id: "p18", question: "relation-alone", cards: ["relation-alone-epicurus", "relation-alone-buddha", "relation-alone-schopenhauer"], cta: "compare" },
+  // 7~8주 차(docs/marketing/weeks-7-8.md). 이전 게시물과 카드가 겹치지 않게. p20·p22는 '반대편 답'(p9·p12의 짝).
+  { id: "p19", question: "anxiety-meaning", cards: ["anxiety-meaning-nietzsche", "anxiety-meaning-sartre", "anxiety-meaning-schopenhauer"], cta: "compare" },
+  { id: "p20", question: "anxiety-anger", cards: ["anxiety-anger-aristotle"], cta: "compare" },
+  { id: "p21", question: "work-meaning", cards: ["work-meaning-marx", "work-meaning-epicurus"], cta: "test" },
+  { id: "p22", question: "life-human", cards: ["life-human-rousseau"], cta: "compare" },
+  { id: "p23", question: "work-rest", cards: ["work-rest-montaigne"], cta: "test" },
+  { id: "p24", question: "anxiety-control", cards: ["anxiety-control-zhuangzi"], cta: "compare" },
 ];
 
 /** 사이트 밝은 테마 토큰(globals.css)과 같은 값. 파랑은 라벨·"왜?"·행동 유도에만. */
