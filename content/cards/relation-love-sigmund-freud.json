@@ -1,0 +1,29 @@
+{
+  "id": "relation-love-sigmund-freud",
+  "question": "relation-love",
+  "axis": "love-as-drive",
+  "philosopher": "sigmund-freud",
+  "copyright": "expired",
+  "axisReason": "사랑의 뿌리를 성 충동에서 찾고, 행복을 그 힘에 걸수록 고통 앞에 무방비해진다고 봤기 때문에, 사랑을 나를 휘두르는 힘으로 보는 쪽에 선다.",
+  "hook": "사랑할 때만큼 고통에 무방비한 때는 없다",
+  "quoteType": "direct",
+  "tags": [
+    "사랑",
+    "행복",
+    "상처"
+  ],
+  "background": "일흔셋의 프로이트는 『문명 속의 불만』 2장에서 사람들이 행복을 얻으려고 쓰는 '삶의 기술'을 하나씩 따졌다. 취하게 하는 약물, 충동 누르기, 일과 예술, 홀로 물러나기를 지나 그가 이른 것이 사랑을 삶의 한가운데 두는 길이었다.",
+  "explanation": "프로이트는 사랑을 행복에 가장 가까이 가는 방법일지 모른다고 봤다. 사랑, 특히 성적 사랑은 우리에게 압도적인 쾌감을 처음 맛보게 했고, 그래서 우리는 행복을 처음 만난 그 길에서 계속 찾는다. 사랑을 삶의 중심에 두는 사람은 고통을 피하는 데 만족하지 않고 적극적인 행복을 끝까지 붙든다. 그런데 바로 그 점이 약점이다. 내 행복이 한 사람과 그 사람의 사랑에 달리게 된다. 그래서 사랑할 때 우리는 가장 무방비하고, 그 사람이나 그 사랑을 잃었을 때 가장 무력하다. 그는 이것으로 사랑이라는 삶의 기술이 끝난 것은 아니며 할 말이 훨씬 많다고 덧붙였다.",
+  "limits": "프로이트는 사랑을 피하라고 하지 않았다. 오히려 행복에 가장 가까운 길일지 모른다고 했다. 이 카드는 그 길의 약점을 앞세웠다.",
+  "source": {
+    "book": "문명 속의 불만(Das Unbehagen in der Kultur, 1930)",
+    "location": "2장, GW 14권 441쪽 (1930년 초판 34~35쪽)"
+  },
+  "excerpt": {
+    "ko": "사랑할 때만큼 고통에 무방비한 때는 없다. 사랑하는 이나 그 사랑을 잃을 때만큼 무력하게 불행한 때도 없다.",
+    "original": "Niemals sind wir ungeschützter gegen das Leiden, als wenn wir lieben, niemals hilfloser unglücklich, als wenn wir das geliebte Objekt oder seine Liebe verloren haben.",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

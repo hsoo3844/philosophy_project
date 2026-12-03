@@ -68,7 +68,8 @@
     "summary": "삶의 고통을 직시하고 기대를 줄인다",
     "roots": "쇼펜하우어의 철학(흔히 '염세주의'라 불린다)",
     "philosophers": [
-      "schopenhauer"
+      "schopenhauer",
+      "sigmund-freud"
     ],
     "persona": "기대치 조절 전문가",
     "thinking": [
