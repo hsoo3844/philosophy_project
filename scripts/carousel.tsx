@@ -114,7 +114,7 @@ function renderPost(c: Content, post: Post) {
   // 마지막 장: 행동 유도
   const cta =
     post.cta === "test"
-      ? { head: "나는 누구와 닮았을까?", body: "25문항 성향 테스트로 나와 가장 닮은 철학자를 찾아보세요. 결과마다 '왜 이 사람인지' 근거가 함께 나옵니다.", button: "나와 닮은 철학자 찾기" }
+      ? { head: "나는 누구와 닮았을까?", body: "짧은 성향 테스트로 나와 가장 닮은 철학자를 찾아보세요. 결과마다 '왜 이 사람인지' 근거가 함께 나옵니다.", button: "나와 닮은 철학자 찾기" }
       : { head: "당신은 어느 쪽인가요?", body: "사이트에서 이 질문의 '어디서 갈리나'와 카드마다 원문·위치·이 요약이 놓친 것을 볼 수 있어요.", button: "어디서 갈리나 보기" };
   inners.push(
     `<div style="font-size:34px;color:${T.muted}">${esc(q.title)}</div>
@@ -163,7 +163,7 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
         textInner(
           "지금 둘러보기",
           `질문 ${questions.length}개 · 철학자 ${thinkers.length}명<br>카드 ${published.length}장`,
-          "나와 가장 닮은 철학자를 찾는 25문항 테스트도 있어요. 수익 목적 없는 개인 프로젝트예요.",
+          "나와 가장 닮은 철학자를 찾는 짧은 성향 테스트도 있어요. 수익 목적 없는 개인 프로젝트예요.",
           button("프로필 링크에서 보기"),
         ),
       ];
@@ -179,7 +179,7 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
          .join("")}</div>`,
       textInner(
         "어떻게 하나요",
-        "일상 질문 25개,<br>한 화면에 하나씩",
+        "일상 질문,<br>한 화면에 하나씩",
         "주말에 뭘 하는지, 실수했을 때 어떤 생각이 드는지. 정답은 없고, 가장 가까운 답을 고르면 돼요.",
         stack([box("철학자 " + c.philosophers.length + "명 중에서", "내 답과 성향이 가장 가까운 사람을 찾아요")]),
       ),
