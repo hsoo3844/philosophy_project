@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Avatar } from "@/components/avatar/Avatar";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
+import { DailySentence } from "@/components/home/DailySentence";
 import { HomeBrowser } from "@/components/home/HomeBrowser";
+import { StyleGallery } from "@/components/home/StyleGallery";
 import {
   getContent,
   philosopherById,
@@ -19,7 +20,16 @@ import { SITE_TAGLINE } from "@/lib/site";
 export default function Home() {
   const content = getContent();
   const people = philosopherById(content);
-  const published = new Set(publishedCards(content).map((c) => c.id));
+  const cardsById = new Map(publishedCards(content).map((c) => [c.id, c]));
+  const published = new Set(cardsById.keys());
+  /** 갈래마다 대표 카드 한 장: 그 갈래 철학자 순서대로 첫 공개 카드(홈 카드 '철학자 한 줄'). */
+  const leadCard = (qid: string, pids: string[]) => {
+    for (const pid of pids) {
+      const c = cardsById.get(`${qid}-${pid}`);
+      if (c) return c;
+    }
+    return null;
+  };
   const nq = content.test.questions.length;
   const topics = visibleTopics(content);
 
@@ -49,6 +59,9 @@ export default function Home() {
             <span aria-hidden>→</span>
           </Link>
         </section>
+
+        {/* 오늘의 한 문장(사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게 */}
+        <DailySentence />
 
         <HomeBrowser
           people={content.philosophers.map((p) => ({
@@ -80,83 +93,24 @@ export default function Home() {
               return {
                 id: q.id,
                 topic: topic.id,
+                topicName: topic.name,
+                index: i + 1,
                 href: `/q/${q.id}/`,
                 title: q.title,
-                axes: q.axes.map((a) => ({
-                  name: a.name,
-                  who: a.philosophers
-                    .map((pid) => people.get(pid)!.name)
-                    .join(" · "),
-                })),
-                card: (
-                  <>
-                    <span className="blur-side-soft flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
-                      <span>{topic.name}</span>
-                      <span className="tabular-nums">질문 {i + 1}</span>
-                    </span>
-                    <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
-                      <span className="blur-side-soft text-xl font-semibold leading-snug [text-wrap:pretty]">
-                        {q.title}
-                      </span>
-
-                      {/* 갈림길: 갈래를 왼쪽·오른쪽 칸으로(사용자 요청 2026-12-02), 칸마다 관점 이름과 그 편 철학자 */}
-                      <span
-                        role="list"
-                        aria-label="갈래"
-                        className="mt-5 grid divide-x divide-line rounded-2xl border border-line blur-side"
-                        style={{
-                          gridTemplateColumns: `repeat(${q.axes.length}, minmax(0, 1fr))`,
-                        }}
-                      >
-                        {q.axes.map((axis) => (
-                          <span
-                            role="listitem"
-                            key={axis.id}
-                            className="flex flex-col items-center px-2 py-3 text-center"
-                          >
-                            <span className="text-sm font-semibold leading-snug [text-wrap:balance]">
-                              {axis.name}
-                            </span>
-                            <span
-                              className="mt-2.5 flex -space-x-2"
-                              aria-hidden
-                            >
-                              {axis.philosophers.map((pid) => (
-                                <span
-                                  key={pid}
-                                  className="rounded-full ring-2 ring-surface"
-                                >
-                                  <Avatar
-                                    id={pid}
-                                    name={people.get(pid)!.name}
-                                    size={34}
-                                  />
-                                </span>
-                              ))}
-                            </span>
-                            <span className="mt-1.5 text-xs leading-snug text-muted">
-                              {axis.philosophers
-                                .map((pid) => people.get(pid)!.name)
-                                .join(" · ")}
-                            </span>
-                          </span>
-                        ))}
-                      </span>
-
-                      <span className="blur-side mt-auto flex items-center justify-between pt-5 text-xs text-muted">
-                        {/* 사용자용 문구(외부 감사 2026-12-03: '공개된 카드 n/m장'은 운영 용어) */}
-                        <span className="tabular-nums">
-                          {open < total
-                            ? `철학자 ${total}명 · ${total - open}명은 준비 중`
-                            : `철학자 ${total}명`}
-                        </span>
-                        <span className="font-semibold text-accent">
-                          눌러서 보기 →
-                        </span>
-                      </span>
-                    </span>
-                  </>
-                ),
+                total,
+                open,
+                axes: q.axes.map((a) => {
+                  const lead = leadCard(q.id, a.philosophers);
+                  return {
+                    name: a.name,
+                    people: a.philosophers.map((pid) => ({ id: pid, name: people.get(pid)!.name })),
+                    lead: lead && {
+                      hook: lead.hook,
+                      by: people.get(lead.philosopher)!.name,
+                      quote: lead.quoteType,
+                    },
+                  };
+                }),
               };
             }),
           )}
@@ -167,75 +121,53 @@ export default function Home() {
           관점이 더 옳다는 뜻도 아닙니다.
         </p>
 
-        {/* 테스트와 읽는 법: 카드 아래 */}
-        <section
-          aria-labelledby="test-title"
-          className="rounded-2xl border border-line bg-surface p-5"
-        >
+        {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 계열 페르소나 카드 → 팝업 */}
+        <StyleGallery
+          testQuestions={nq}
+          styles={content.schools.map((s) => ({
+            id: s.id,
+            name: s.name,
+            persona: s.persona,
+            summary: s.summary,
+            thinking: s.thinking,
+            strength: s.strength,
+            watchOut: s.watchOut,
+            people: s.philosophers.flatMap((pid) => {
+              const p = people.get(pid);
+              return p ? [{ id: p.id, name: p.name }] : [];
+            }),
+          }))}
+        />
+
+        {/* 테스트: 시작 버튼은 히어로에 있으니 여기서는 계산 방식 설명 위주 */}
+        <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5">
           <h2 id="test-title" className="font-semibold">
-            나와 닮은 철학자는 누구일까?
+            나와 닮은 철학자는 어떻게 찾나?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            답 {nq}개로 철학자 {content.philosophers.length}명 가운데 가장 닮은
-            사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
+            답 {nq}개로 철학자 {content.philosophers.length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
             <WhyButton panelId="home-method" kind="method">
               어떻게 계산하나?
             </WhyButton>
           </p>
           <ExplainPanel id="home-method">
-            선택지마다 사상 계열(스토아·에피쿠로스·실존 등{" "}
-            {content.schools.length}개) 점수가 정해져 있습니다. 고른 답의 점수를
-            계열별로 더해 내 비율을 만들고, 철학자마다 매긴 성향(계열별 100점)과
-            모양이 가장 비슷한 사람을 고릅니다. 누구나 고르기 쉬운 평균적인 답의
-            몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이 그대로
-            나오고, 답은 서버에 저장하지 않습니다.
+            선택지마다 사상 계열(스토아·에피쿠로스·실존 등 {content.schools.length}개) 점수가 정해져 있습니다. 고른 답의
+            점수를 계열별로 더해 내 비율을 만들고, 철학자마다 매긴 성향(계열별 100점)과 모양이 가장 비슷한 사람을
+            고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이
+            그대로 나오고, 답은 서버에 저장하지 않습니다.
           </ExplainPanel>
-          <p className="mt-4">
-            <Link
-              href="/test/"
-              className="block rounded-xl bg-accent px-5 py-3.5 text-center font-semibold text-surface sm:inline-block sm:rounded-lg sm:py-3 sm:text-sm"
-            >
-              테스트 시작 · {nq}문항
+          <p className="mt-3">
+            <Link href="/test/" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">
+              테스트 시작 · {nq}문항 →
             </Link>
           </p>
         </section>
 
-        <section aria-labelledby="howto-title">
-          <h2
-            id="howto-title"
-            className="text-sm font-semibold tracking-wide text-muted"
-          >
-            읽는 법
-          </h2>
-          <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-            {[
-              ["질문 하나", "일상에서 한 번쯤 해 본 질문"],
-              ["어디서 갈리나", "생각이 갈라지는 지점과 갈래마다 선 철학자"],
-              [
-                "철학자 카드",
-                "한 문장 요약, 직접 인용·의역·해석 표시, 원문 위치",
-              ],
-            ].map(([title, desc], i) => (
-              <li
-                key={title}
-                className="flex gap-2 rounded-lg border border-line bg-surface px-3 py-2"
-              >
-                <span
-                  aria-hidden
-                  className="font-semibold tabular-nums text-accent"
-                >
-                  {i + 1}
-                </span>
-                <span>
-                  <span className="font-semibold">{title}</span>
-                  <span className="block text-xs leading-relaxed text-muted">
-                    {desc}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {/* 읽는 법: 한 줄로 */}
+        <p className="text-xs leading-relaxed text-muted">
+          <span className="font-semibold">읽는 법</span> 질문 하나 → 어디서 갈리나(생각이 갈라지는 지점과 갈래마다 선
+          철학자) → 철학자 카드(한 줄 요약, 직접 인용·의역·해석 표시, 원문과 위치)
+        </p>
       </div>
     </ExplainProvider>
   );

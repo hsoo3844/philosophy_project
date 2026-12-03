@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
+import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
 import { QuestionModal } from "@/components/question/QuestionModal";
+import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
 
 export type BrowserTopic = {
@@ -12,14 +14,10 @@ export type BrowserTopic = {
   count: number;
   sample: string;
 };
-export type BrowserItem = {
+export type BrowserItem = CardFaceData & {
   id: string;
   topic: string;
   href: string;
-  /** 전체보기 목록에 쓰는 질문과 관점(이름 — 철학자). */
-  title: string;
-  axes: { name: string; who: string }[];
-  card: React.ReactNode;
 };
 
 const ALL = "all";
@@ -309,9 +307,17 @@ export function HomeBrowser({
                                     <span aria-hidden className="text-accent">
                                       ┗
                                     </span>
-                                    <span>
+                                    <span className="min-w-0">
                                       <span className="text-ink">{a.name}</span>{" "}
-                                      — {a.who}
+                                      — {a.people.map((p) => p.name).join(" · ")}
+                                      {a.lead && (
+                                        <span className="mt-0.5 block line-clamp-2 text-ink">
+                                          <span className="mr-1.5 whitespace-nowrap rounded-full border border-line px-1.5 text-muted">
+                                            {quoteTypeText(a.lead.quote)}
+                                          </span>
+                                          {a.lead.by} &ldquo;{a.lead.hook}&rdquo;
+                                        </span>
+                                      )}
                                     </span>
                                   </span>
                                 ))}
@@ -398,7 +404,7 @@ export function HomeBrowser({
                     questionId={item.id}
                     href={item.href}
                     triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                    trigger={item.card}
+                    trigger={<QuestionCardFace {...item} />}
                     title={item.title}
                   />
                 </li>
