@@ -187,5 +187,26 @@
     "kinds": ["profile"],
     "summary": "성향 점수에서 스토아를 줄이고(27→14) 공동체·실존을 늘렸습니다. 실학과 상제 앞에서 스스로 선을 택하는 자주권을 강조한 점을 반영했습니다.",
     "reason": "school-review"
+  },
+  {
+    "date": "2026-12-03",
+    "target": { "type": "philosopher", "id": "montaigne" },
+    "kinds": ["intro"],
+    "summary": "몽테뉴를 '에피쿠로스 학파'로 읽지 않도록, 회의주의('나는 무엇을 아는가?')를 바탕으로 여러 학파를 오간 르네상스 수필가라고 소개와 이유 한 줄·생애에 밝혔습니다.",
+    "reason": "audit"
+  },
+  {
+    "date": "2026-12-03",
+    "target": { "type": "philosopher", "id": "nietzsche" },
+    "kinds": ["intro"],
+    "summary": "니체를 실존주의자로 단정하지 않도록, '실존주의의 선구자로 꼽힌다'로 소개와 이유 한 줄을 고쳤습니다.",
+    "reason": "audit"
+  },
+  {
+    "date": "2026-12-03",
+    "target": { "type": "philosopher", "id": "schopenhauer" },
+    "kinds": ["intro"],
+    "summary": "소개가 '염세'로만 끝나지 않도록, 예술과 연민에서 고통을 덜 길을 찾았다는 점을 더했습니다.",
+    "reason": "audit"
   }
 ]

@@ -15,6 +15,7 @@ export const CORRECTION_KINDS = {
   hook: "굵은 한 줄",
   limits: "이 요약이 놓친 것",
   school: "사상 계열",
+  intro: "철학자 소개",
   profile: "성향 점수",
 } as const;
 export const CORRECTION_REASONS = {
