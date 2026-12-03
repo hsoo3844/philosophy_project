@@ -9,15 +9,20 @@ import { cleanNickname, NICKNAME_MAX } from "@/lib/scoring/answers";
 type Props = {
   total: number;
   onStart: (nickname: string) => void;
+  /** '이전'으로 돌아왔을 때 이미 적은 닉네임. */
+  initialNickname?: string;
 };
+
+/** 걸리는 시간(문항당 약 12초, 문항 수가 바뀌면 자동). */
+export const minutesFor = (total: number) => Math.max(1, Math.round((total * 12) / 60));
 
 /**
  * 테스트 시작 화면: 닉네임 + 안내 한 줄(2026-12-02 결정은 동의 체크였으나, 외부 감사 12/3 지적을 사용자가 받아들여
  * 필수 동의를 없앰: 테스트 답은 서버로 가지 않아 동의가 필요한 처리가 없고, 필수 아닌 처리에 동의를 강제하면 안 됨).
  * 흐름을 늘리지 않도록 한 화면에 모으고, 왜 묻는지는 접힌 설명 하나로만 둔다.
  */
-export function TestIntro({ total, onStart }: Props) {
-  const [nickname, setNickname] = useState("");
+export function TestIntro({ total, onStart, initialNickname = "" }: Props) {
+  const [nickname, setNickname] = useState(initialNickname);
   const clean = cleanNickname(nickname);
   const ready = clean !== null;
 
@@ -28,12 +33,16 @@ export function TestIntro({ total, onStart }: Props) {
         if (ready) onStart(clean);
       }}
     >
+      {/* 시작 전 설명(지인 테스트 피드백 12/3 "시작 전에 설명이 필요: 공감·목적·인사이트"). 새 화면 없이 같은 화면에 3줄. */}
       <p className="text-sm text-muted">
-        {total}문항 · 약 {Math.max(1, Math.round((total * 12) / 60))}분
+        {total}문항 · 약 {minutesFor(total)}분 · 정답 없음
       </p>
-      <h2 className="mt-2 text-2xl font-semibold leading-snug">시작하기 전에</h2>
-      <p className="mt-2 leading-relaxed text-muted">
-        일상 질문에 가장 가까운 답을 고르면, 나와 가장 닮은 철학자가 누구인지와 그 이유를 보여드려요.
+      <h2 className="mt-2 text-2xl font-semibold leading-snug">나와 닮은 철학자 찾기</h2>
+      <p className="mt-2 leading-relaxed">
+        정답 없는 고민 앞에서, 같은 고민을 먼저 해 본 철학자들의 시선을 빌려 봐요.
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">
+        끝나면 나와 가장 닮은 철학자와 그 이유, 내 생각의 결, 그 사람이라면 오늘 해 볼 것을 보여 드려요.
       </p>
 
       <label htmlFor="nickname" className="mt-8 block text-sm font-semibold">

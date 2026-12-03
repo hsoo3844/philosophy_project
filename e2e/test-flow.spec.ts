@@ -6,6 +6,27 @@ import { expect, test, waitHydrated } from "./fixtures";
 const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 편) · \d+점/;
 
 test.describe("성향 테스트", () => {
+  test("시작 화면: 얻는 것·문항 수·시간 안내, 첫 문항 '이전' → 시작 화면(닉네임·답 유지), 문항 화면 상단 제목·진행", async ({ page }) => {
+    await page.goto("/test/");
+    await waitHydrated(page);
+    const n = quiz.questions.length;
+    await expect(page.getByText(new RegExp(`^${n}문항 · 약 \\d+분`))).toBeVisible();
+    await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
+    await expect(page.getByText(/가장 닮은 철학자와 그 이유, 내 생각의 결, 그 사람이라면 오늘 해 볼 것/)).toBeVisible();
+    await page.getByLabel("닉네임").fill("이전");
+    await page.getByRole("button", { name: "시작하기" }).click();
+
+    await expect(page.locator("main").getByText("나와 닮은 철학자 찾기")).toBeVisible();
+    await expect(page.getByText(`1 / ${n}`)).toBeVisible();
+    const first = page.locator(`input[type=radio][name="${quiz.questions[0].id}"]`).nth(1);
+    await first.check();
+    await page.getByRole("button", { name: "이전" }).click();
+    await expect(page.getByLabel("닉네임")).toHaveValue("이전");
+    await page.getByRole("button", { name: "시작하기" }).click();
+    await expect(page.locator(`input[type=radio][name="${quiz.questions[0].id}"]`).nth(1)).toBeChecked();
+  });
+
+
   test(`닉네임 → ${quiz.questions.length}문항 → 결과(등급·점수, 설명), 결과 링크 다시 열기`, async ({ page, browser }) => {
     const pick = (i: number, n: number) => (i * 3 + 1) % n;
     const expected = rank(answersBy(pick))[0].id;
@@ -31,6 +52,8 @@ test.describe("성향 테스트", () => {
     await expect(top).toHaveText(GRADE);
     await expect(page.getByText("검사님의 생각 스타일")).toBeVisible();
 
+    // 근거는 '얼마나 닮았나' 섹션에 접혀 있다(지인 테스트 피드백 12/3)
+    await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
     const how = page.getByRole("button", { name: "어떻게 골랐나요?" });
     await how.click();
     await expect(how).toHaveAttribute("aria-expanded", "true");

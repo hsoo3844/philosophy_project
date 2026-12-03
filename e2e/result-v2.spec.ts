@@ -84,9 +84,10 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute("href", `/#me=${top}`);
     await expect(cta).toContainText(nameOf(top));
-    // 결론 블록 아래 작은 텍스트 링크(같은 주소), 그 밖에 '홈으로' 같은 중복 링크 없음
+    // 홈 이동은 첫 화면 안 주요 버튼 하나(12/3 결과 덜어내기로 결론 아래 작은 링크는 정리), '홈으로' 같은 중복 없음
     const homeLinks = page.locator(`main a[href="/#me=${top}"]`);
-    await expect(homeLinks).toHaveCount(2);
+    await expect(homeLinks).toHaveCount(1);
+    expect((await button.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height * 1.6);
     await expect(page.getByRole("link", { name: "홈으로" })).toHaveCount(0);
     // 주요 버튼(채움)은 이것 하나: 공유 버튼은 채움이 아님
     await expect(page.locator("main .btn-primary")).toHaveCount(1);
@@ -106,9 +107,26 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(page).toHaveURL(new RegExp(`/#me=${top}$`));
   });
 
+  test("첫 화면은 결론만: 닮은 철학자·스타일·실천 1개·홈 버튼, 나머지 섹션은 제목·한 줄 요약만 보이고 접힘", async ({ page }) => {
+    await openResult(page);
+    const folds = page.getByRole("button", { name: /^펼치기\s?: / });
+    await expect(folds.first()).toBeVisible();
+    expect(await folds.count()).toBeGreaterThanOrEqual(4);
+    for (const b of await folds.all()) {
+      await expect(b).toHaveAttribute("aria-expanded", "false");
+      const section = page.locator(`[id="${(await b.getAttribute("aria-controls"))!.replace(/-body$/, "-title")}"]`);
+      await expect(section).toBeVisible();
+      await expect(page.locator(`[id="${await b.getAttribute("aria-controls")}"]`)).toBeHidden();
+    }
+    // 펼치면 근거가 나온다(지우지 않고 접기만)
+    await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
+    await expect(page.getByRole("button", { name: "어떻게 골랐나요?" })).toBeVisible();
+  });
+
   test("'계열별 비율' 목록은 없고, '나 vs 닮은 철학자' 막대가 근거를 품음: 1위 = 결론 계열·파란 막대 하나, 줄을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
     await openResult(page);
     await expect(page.getByRole("heading", { name: /^계열별 비율/ })).toHaveCount(0);
+    await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
     const list = page.getByRole("list", { name: new RegExp(`${nameOf(top)}의 계열별 비율`) });
     // 줄 = 목록의 직속 항목(펼친 근거 안의 목록은 빼고)
     const rows = list.locator(":scope > li");
