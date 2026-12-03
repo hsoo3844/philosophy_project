@@ -5,7 +5,7 @@ import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
-import { cardInner, esc, face, getCard, getQuestion, H, mark, person, QUOTE_LABEL, sheet, T, W } from "./card-sheet";
+import { cardInner, esc, getCard, getQuestion, H, mark, person, QUOTE_LABEL, ringFace, sheet, T, W } from "./card-sheet";
 
 /** 인스타그램·스레드 계정(사용자가 만듦, 2026-12-03). 캐러셀 장마다 오른쪽 아래에 쪽 번호와 함께 넣는다. */
 const SNS_HANDLE = "@gal.lim.gil";
@@ -87,7 +87,7 @@ function renderPost(c: Content, post: Post) {
   inners.push(
     `<div style="font-size:34px;color:${T.muted}">오늘의 질문</div>
      <div style="font-size:84px;font-weight:800;color:${T.ink};line-height:1.25;margin-top:28px;letter-spacing:-1px">${esc(q.title)}</div>
-     <div style="margin-top:auto;display:flex;gap:20px">${cards.map((k) => `<div style="border-radius:50%;box-shadow:0 0 0 8px ${T.surface}">${face(k.philosopher, 170)}</div>`).join("")}</div>
+     <div style="margin-top:auto;display:flex;gap:20px">${cards.map((k) => ringFace(k.philosopher, person(c, k.philosopher).school, 170, 6, 4)).join("")}</div>
      <div style="font-size:34px;color:${T.ink};margin-top:40px">${cards.length > 1 ? `철학자 ${cards.length}명의 답이 갈립니다` : "한 철학자는 이렇게 답했습니다"} <span style="color:${T.accent}">→</span></div>`,
   );
 
@@ -175,7 +175,7 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
       `<div style="font-size:34px;color:${T.accent};font-weight:700">성향 테스트</div>
        <div style="font-size:96px;font-weight:800;color:${T.ink};line-height:1.2;margin-top:28px;letter-spacing:-1px">나와 가장 닮은<br>철학자는?</div>
        <div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:20px">${["socrates", "nietzsche", "zhuangzi", "buddha", "seneca", "confucius", "schopenhauer", "epicurus"]
-         .map((id) => `<div style="border-radius:50%;box-shadow:0 0 0 6px ${T.surface}">${face(id, 190)}</div>`)
+         .map((id) => ringFace(id, person(c, id).school, 190, 6, 4))
          .join("")}</div>`,
       textInner(
         "어떻게 하나요",
