@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { TrackQuestionView } from "@/components/TrackView";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
+import { JsonLd } from "@/components/JsonLd";
 import { findQuestion, getContent, philosopherById, publishedCards, visibleTopics } from "@/lib/content/data";
+import { questionLd } from "@/lib/seo/jsonld";
+import { pageMeta, questionDescription } from "@/lib/seo/meta";
 
 type Props = { params: Promise<{ question: string }> };
 
@@ -16,8 +19,18 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { question } = await params;
-  const found = findQuestion(getContent(), question);
-  return found ? { title: found.question.title, description: found.question.divide } : {};
+  const content = getContent();
+  const found = findQuestion(content, question);
+  if (!found) return {};
+  const q = found.question;
+  // 링크 미리보기 이미지: public/og/q/<id>.jpg (npm run og)
+  return pageMeta({
+    title: q.title,
+    description: questionDescription(content, q),
+    path: `/q/${q.id}/`,
+    image: `/og/q/${q.id}.jpg`,
+    imageAlt: `${q.title} — ${q.axes.map((a) => a.name).join(" / ")}`,
+  });
 }
 
 export default async function QuestionPage({ params }: Props) {
@@ -34,6 +47,7 @@ export default async function QuestionPage({ params }: Props) {
   return (
     <ExplainProvider>
       <TrackQuestionView question={question.id} />
+      <JsonLd data={questionLd(content, topic, question, questionDescription(content, question))} />
       <p className="text-sm text-muted">
         <Link href={`/topics/${topic.id}/`} className="hover:text-ink">
           {topic.name}

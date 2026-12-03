@@ -8,6 +8,7 @@ import { ProfileBars } from "@/components/ProfileBars";
 import { ResultView } from "@/components/test/ResultView";
 import { josa } from "@/lib/ko/josa";
 import { getContent, publishedCards } from "@/lib/content/data";
+import { pageMeta } from "@/lib/seo/meta";
 // 명단에서 빠진 철학자(2026-12-02, 61 → 32명). 이미 공유된 결과 링크가 404가 되지 않게 예전 주소로 남긴다.
 import removed from "../../../../content/_excluded/philosophers.json";
 
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (p) {
     const title = `나와 가장 닮은 철학자: ${p.name}`;
     const description = `${p.intro}. 나는 어떤 철학자와 닮았을까?`;
-    return { title, description, openGraph: { title, description, images: [`/og/${p.id}.jpg`] } };
+    return pageMeta({ title, description, path: `/result/${p.id}/`, image: `/og/${p.id}.jpg`, imageAlt: `${p.name} 초상과 남긴 생각` });
   }
   return c.schools.some((s) => s.id === person) || removedIds.includes(person)
     ? { title: "성향 테스트 결과", robots: { index: false } }

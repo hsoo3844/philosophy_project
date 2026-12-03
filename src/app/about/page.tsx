@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import Link from "next/link";
 import portraits from "../../../content/portraits.json";
 import { getContent } from "@/lib/content/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "소개",
-  description: "이 사이트가 카드를 만드는 방식, 번역·출처 원칙, 개인정보 처리",
-};
+  description: "카드를 만드는 방식(AI 초안, 운영자 검수), 원어에서 직접 옮기는 번역 원칙, 출처·인용 수준 표기, 초상 이미지 출처를 설명합니다.",
+  path: "/about/",
+  ...DEFAULT_OG,
+});
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

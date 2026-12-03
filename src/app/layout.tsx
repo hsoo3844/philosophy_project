@@ -5,10 +5,15 @@ import { LogoMark } from "@/components/LogoMark";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
 import { SiteMenu } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { JsonLd } from "@/components/JsonLd";
 import { getContent, visibleTopics } from "@/lib/content/data";
+import { websiteLd } from "@/lib/seo/jsonld";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+
+const content = getContent();
+const SITE_DESCRIPTION = `일·관계·불안·죽음 같은 일상의 질문 ${visibleTopics(content).flatMap((t) => t.questions).length}개에 철학자들이 어떻게 답했는지 원문 출처와 함께 나란히 비교하고, 성향 테스트로 나와 닮은 철학자를 찾아봅니다.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,13 +21,15 @@ export const metadata: Metadata = {
     default: `${SITE_NAME} · ${SITE_TAGLINE}`,
     template: `%s · ${SITE_NAME}`,
   },
-  description: "일상의 질문에 대한 철학자들의 관점을 나란히 비교합니다",
+  description: SITE_DESCRIPTION,
   // 링크 미리보기: 기본은 사이트 카드, 결과·철학자 페이지는 그 사람 카드(public/og/, npm run og로 생성)
   openGraph: {
     type: "website",
     locale: "ko_KR",
     siteName: SITE_NAME,
-    images: ["/og/default.jpg"],
+    title: `${SITE_NAME} · ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/og/default.jpg", width: 1200, height: 630, alt: `${SITE_NAME} · ${SITE_TAGLINE}` }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -38,6 +45,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-dvh antialiased">
         <PencilDefs />
+        <JsonLd data={websiteLd(SITE_DESCRIPTION)} />
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-1.5 sm:py-3">
             <Link href="/" className="flex min-h-11 items-center gap-2">
