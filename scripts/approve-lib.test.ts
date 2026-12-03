@@ -104,9 +104,16 @@ describe("성장 콘텐츠 승인(예시 데이터 content/_examples)", () => {
   it("이미 승인됐거나 없는 대상은 오류", () => {
     const who = ex.practices[0].thinker;
     const approvedItem = ex.practices[0].items.find((i) => i.status === "approved")!;
-    const approvedCrisis = ex.crises.find((c) => c.status === "approved")!;
-    const noOpposite = ex.asks.find((a) => !a.toOpposite)!;
-    const plan = planApproval(ex, [`practices:${who}/${approvedItem.id}`, `crisis:${approvedCrisis.thinker}`, `opposite:${noOpposite.thinker}`, "ask:nope"]);
+    // 실제 content/crisis·ask 파일이 같은 철학자의 예시를 덮어쓰면 '승인된 crisis'나 'toOpposite 없는 ask'가 사라질 수 있다.
+    // 콘텐츠 상태에 기대지 않도록 그런 항목을 하나씩 만든 사본으로 검사한다.
+    const exA = {
+      ...ex,
+      crises: ex.crises.map((c, i) => (i === 0 ? { ...c, status: "approved" as const, reviewedAt: "2026-12-03" } : c)),
+      asks: ex.asks.map((a, i) => (i === 0 ? { ...a, toOpposite: undefined } : a)),
+    };
+    const approvedCrisis = exA.crises[0];
+    const noOpposite = exA.asks[0];
+    const plan = planApproval(exA, [`practices:${who}/${approvedItem.id}`, `crisis:${approvedCrisis.thinker}`, `opposite:${noOpposite.thinker}`, "ask:nope"]);
     expect(plan.errors).toEqual([
       `이미 승인된 항목: ${who}/${approvedItem.id}`,
       `이미 승인된 '흔들렸다': ${approvedCrisis.thinker}`,
