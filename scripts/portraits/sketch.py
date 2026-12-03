@@ -7,6 +7,7 @@
 쓰는 법: python3 sketch.py <원본폴더> <출력폴더>        (원본은 fetch.py로 받는다)
          python3 sketch.py <원본폴더> <출력폴더> --preview  (크롭 위치 확인용 원본 크롭)
 faces.json: {"id": [얼굴 중심 x, 얼굴 중심 y, 얼굴 높이]}  모두 원본 가로·세로에 대한 비율(높이는 세로 기준).
+           원본이 흐리거나 결이 거친 사람만 {"face": [...], "tune": {P의 키: 값}}으로 일부 파라미터를 바꾼다(기본은 공통 P).
 """
 import json
 import sys
@@ -17,7 +18,9 @@ import numpy as np
 from PIL import Image, ImageOps
 
 HERE = Path(__file__).resolve().parent
-FACES = json.loads((HERE / "faces.json").read_text())
+_RAW = json.loads((HERE / "faces.json").read_text())
+FACES = {k: (v["face"] if isinstance(v, dict) else v) for k, v in _RAW.items()}
+TUNE = {k: v.get("tune", {}) for k, v in _RAW.items() if isinstance(v, dict)}
 
 # ── 처리 파라미터(전원 공통) ─────────────────────────────
 P = {
@@ -39,8 +42,11 @@ P = {
     "shade_blur": 2.5,
     "speck": 18,  # 이 면적(px, 작업 해상도)보다 작은 외딴 점은 지운다
     "bg_feather": 6,  # 배경 경계 부드럽게(px)
+    "bust_w": 0.58,  # 흉상 영역 가로 반지름(얼굴 높이 배수). 이 밖은 언제나 배경
     "bg_grow": 7,  # 인물 마스크를 이만큼 넓힘(머리칼 끝이 잘리지 않게)
     "quality": 80,  # webp 품질
+    "invert": 0,  # 탁본(검은 바탕 흰 선)만: 먼저 반전
+    "unsharp": 0.0,  # 흐린 원본만: 소묘 전에 윤곽 선명하게(언샵 마스크 세기)
 }
 PAPER = (246, 243, 236)  # og·공유 이미지 바탕(#F6F3EC)과 같은 종이색
 INK = (50, 50, 54)
@@ -89,7 +95,7 @@ def subject_mask(rgb: np.ndarray) -> np.ndarray:
     fg = cv2.dilate(fg, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (P["bg_grow"] * 2 + 1,) * 2))
     # 흉상 영역 밖(머리 옆 위쪽 모서리)은 언제나 배경: 벽 패널·뒤쪽 두상·종이 더미 같은 남은 조각을 지운다
     bust = np.zeros((n, n), np.uint8)
-    cv2.ellipse(bust, (n // 2, int(fy - fh * 0.05)), (int(fh * 0.58), int(fh * 0.82)), 0, 0, 360, 1, -1)
+    cv2.ellipse(bust, (n // 2, int(fy - fh * 0.05)), (int(fh * P["bust_w"]), int(fh * 0.82)), 0, 0, 360, 1, -1)
     poly = [(n / 2 - fh * 0.5, fy + fh * 0.35), (n / 2 + fh * 0.5, fy + fh * 0.35), (n, fy + fh * 0.9), (n, n), (0, n), (0, fy + fh * 0.9)]
     cv2.fillPoly(bust, [np.array(poly, np.int32)], 1)
     fg = fg & bust
@@ -138,14 +144,29 @@ def to_color(p: np.ndarray) -> Image.Image:
 
 
 def sketch(img: Image.Image, pid: str) -> Image.Image:
+    base = dict(P)
+    P.update(TUNE.get(pid, {}))
+    try:
+        return _sketch(img, pid)
+    finally:
+        P.clear()
+        P.update(base)
+
+
+def _sketch(img: Image.Image, pid: str) -> Image.Image:
     sq = framed(ImageOps.exif_transpose(img).convert("RGB"), pid)
     rgb = np.asarray(sq)
+    if P["invert"]:
+        rgb = 255 - rgb
     mask = subject_mask(rgb)
     h = noise_h(rgb)
     smooth = cv2.fastNlMeansDenoisingColored(rgb, None, h, h, 7, 21)
     smooth = cv2.bilateralFilter(smooth, P["denoise_d"], P["denoise_sigma"], P["denoise_d"])
     gray = cv2.cvtColor(smooth, cv2.COLOR_RGB2GRAY)
     gray = cv2.createCLAHE(clipLimit=P["clahe"], tileGridSize=(8, 8)).apply(gray)
+    if P["unsharp"]:
+        soft = cv2.GaussianBlur(gray, (0, 0), 3)
+        gray = cv2.addWeighted(gray, 1 + P["unsharp"], soft, -P["unsharp"], 0)
     p = shaded(pencil(gray), gray)
     p = (p * mask + 255 * (1 - mask)).astype(np.uint8)
     return to_color(despeckle(p))
