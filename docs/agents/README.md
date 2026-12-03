@@ -71,8 +71,8 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `SHOW_DRAFTS=1 … npm run build` | 초안 포함 미리보기 빌드 |
 | `fnm exec --using=22 npm run build:e2e && fnm exec --using=22 npm run e2e` | 브라우저 E2E(`e2e/`, 모바일·데스크톱). 다른 팀과 동시에 돌리면 `E2E_PORT=4174 …`처럼 포트를 바꾼다. 떠 있는 서버는 다시 쓰지 않음(직접 띄운 것을 쓰려면 `E2E_REUSE=1`) |
 | `fnm exec --using=22 npm run simulate` | 무작위 답 2만 개로 결과 분포(테스트 문항·성향 바꾼 뒤) |
-| `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome) |
-| `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수(check:built가 확인) |
+| `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome). 장부 `public/og/manifest.json`에 HTML 해시를 적음 → 철학자·질문·갈래·카드(얼굴)·초상이 바뀌면 콘텐츠 검사가 '이미지 낡음: og/…'으로 실패 |
+| `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수. 장부 `public/card/manifest.json`에 해시를 적고, 카드 내용·초상이 바뀌었는데 다시 안 그리면 콘텐츠 검사가 '이미지 낡음: <id>'으로 실패 |
 | `fnm exec --using=22 npm run approve -- <카드id…> [thinker:<id>] [--all-drafts] [--dry-run]` | 사용자 검수 통과 반영: status·reviewedAt(KST) → `content/pending-on-approve.json`의 echo 변경 적용 → 새 공개 질문 OG → 승인 카드 이미지 → (echo 바뀌면) simulate → check·배포 빌드·check:built. 먼저 `--dry-run`으로 표 확인, 커밋·PR은 직접. `public/og`·`public/card`에 커밋 안 된 변경이 있으면 시작하자마자 멈추고 목록을 찍음(`--force`로만 진행, 되돌리기는 이번 실행이 바꾼 파일만) |
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |

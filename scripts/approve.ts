@@ -3,7 +3,7 @@
 //  1) status = approved, reviewedAt = 오늘(한국 시간)
 //  2) content/pending-on-approve.json에 그 카드를 기다리던 변경(테스트 echo)을 적용하고 목록에서 지움
 //  3) 새로 공개되는 질문이 있으면 npm run og → 새 질문 이미지만 남기고 나머지 og 이미지는 되돌림
-//  4) npm run card-images -- <승인 카드>(승인 카드 이미지만 그림)
+//  4) npm run card-images -- <승인 카드>(승인 카드 이미지만 그림). og·card-images가 이미지 장부(manifest.json) 해시를 갱신한다
 //  5) echo가 바뀌었으면 npm run simulate(결과 분포 재측정)
 //  6) npm run check → 배포 빌드 → npm run check:built (--skip-checks면 생략)
 // --dry-run: 무엇이 바뀌는지 표만 찍고 아무것도 쓰지 않는다.
@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { loadContent } from "../src/lib/content/load";
 import { applyApproval, formatPlan, pendingSchema, planApproval, todayKst, type Pending } from "./approve-lib";
+import { OG_MANIFEST, readManifest } from "./image-manifest";
 
 const PENDING = "content/pending-on-approve.json";
 const args = process.argv.slice(2);
@@ -79,8 +80,15 @@ if (existsSync(PENDING)) {
 // 3) 새로 공개되는 질문의 OG 이미지. 그 밖의 og 이미지는 바뀌지 않아야 하므로, 이번 실행이 바꾼 것만 되돌린다
 //    (새 질문 이미지와 시작 전부터 바뀌어 있던 파일은 그대로 둔다).
 if (plan.newQuestions.length) {
+  const ogBefore = readManifest(OG_MANIFEST);
   run("npm", ["run", "og"]);
-  const keep = new Set(plan.newQuestions.map((q) => `public/og/q/${q}.jpg`));
+  // 남길 것: 장부 해시가 바뀐(=내용이 바뀐) 이미지, 새 질문 이미지, 장부 자체
+  const ogAfter = readManifest(OG_MANIFEST);
+  const keep = new Set([
+    OG_MANIFEST,
+    ...plan.newQuestions.map((q) => `public/og/q/${q}.jpg`),
+    ...Object.keys(ogAfter).filter((k) => ogBefore[k] !== ogAfter[k]).map((k) => `public/og/${k}.jpg`),
+  ]);
   const revert = execFileSync("git", ["diff", "--name-only", "--", "public/og"], { encoding: "utf8" })
     .split("\n")
     .filter((f) => f && !keep.has(f) && !dirtyBefore.has(f));
