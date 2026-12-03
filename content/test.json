@@ -91,7 +91,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": "anxiety-anxiety-epicurus"
+          "echo": "life-happiness-epicurus"
         }
       ]
     },
@@ -107,7 +107,7 @@
             "community": 1,
             "epicurean": 1
           },
-          "echo": "relation-alone-aristotle"
+          "echo": "relation-alone-epicurus"
         },
         {
           "id": "t3b",
@@ -274,7 +274,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "work-success-aristotle"
+          "echo": "work-success-jeong-yakyong"
         },
         {
           "id": "t6e",
@@ -400,7 +400,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "work-rest-aristotle"
+          "echo": "work-rest-seneca"
         },
         {
           "id": "t9c",
@@ -518,7 +518,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "relation-alone-aristotle"
+          "echo": "relation-alone-epicurus"
         }
       ]
     },
@@ -533,7 +533,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "relation-alone-aristotle"
+          "echo": "relation-friends-aristotle"
         },
         {
           "id": "t12b",
@@ -588,7 +588,7 @@
           "scores": {
             "pessimist": 2
           },
-          "echo": "relation-love-schopenhauer"
+          "echo": "relation-love-buddha"
         },
         {
           "id": "t13c",
@@ -721,7 +721,7 @@
           "scores": {
             "stoic": 2
           },
-          "echo": "relation-gaze-schopenhauer"
+          "echo": "anxiety-control-marcus-aurelius"
         },
         {
           "id": "t16b",
@@ -729,7 +729,7 @@
           "scores": {
             "pessimist": 2
           },
-          "echo": "relation-gaze-schopenhauer"
+          "echo": null
         },
         {
           "id": "t16c",
@@ -745,7 +745,7 @@
           "scores": {
             "community": 2
           },
-          "echo": "relation-gaze-aristotle"
+          "echo": "relation-gaze-confucius"
         },
         {
           "id": "t16e",
@@ -870,7 +870,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": "anxiety-anxiety-epicurus"
+          "echo": "life-happiness-epicurus"
         },
         {
           "id": "t19c",

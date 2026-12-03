@@ -1,0 +1,29 @@
+{
+  "id": "work-meaning-simone-weil",
+  "question": "work-meaning",
+  "axis": "self-realization",
+  "philosopher": "simone-weil",
+  "copyright": "expired",
+  "axisReason": "일을 삶 밖으로 밀어낼 것이 아니라 문명의 중심에 놓을 정신적 활동으로 보기 때문에, 일을 삶의 중심에 둔다.",
+  "hook": "일에도 영혼이 깃들 수 있다",
+  "quoteType": "interpretation",
+  "tags": [
+    "노동",
+    "뿌리",
+    "영성"
+  ],
+  "background": "베유는 1934~35년 파리의 공장들에서 미숙련 노동자로 일하며 일기를 썼다. 속도에 쫓겨 시키는 대로 반복하는 일이 사람의 생각을 어떻게 지우는지 몸으로 겪었다. 이 문장은 그가 죽기 몇 달 전 런던에서 전쟁 뒤 프랑스를 위해 쓴 『뿌리내림』에 있다.",
+  "explanation": "베유는 공장에서 일하며, 생각할 틈 없이 속도와 명령에 쫓기는 노동이 사람을 노예처럼 만든다는 것을 겪었다. 그렇다고 일에서 벗어나라고 하지는 않았다. 오히려 일이 생각과 주의를 쏟는 활동이 될 때 사람은 세계와 가장 단단하게 이어진다고 봤다. 손으로 재료를 다루며 세상의 이치와 맞닿는 일이 사람을 이 세상에 뿌리내리게 한다는 것이다. 그래서 그는 우리 시대의 사명이 '일의 영성'에 바탕을 둔 문명을 세우는 것이라고 했다. 문제는 일 자체가 아니라, 일하는 사람이 생각할 수 없게 만드는 조건이다.",
+  "limits": "베유가 말한 '영성'은 나를 드러내는 자기실현과 다르다. 오히려 자기를 비우고 일과 세계에 주의를 쏟는 쪽에 가깝고, 종교적 색채도 짙다. '일을 사랑하라'는 말로 줄이면 노동 조건을 바꾸자는 요구가 빠진다.",
+  "source": {
+    "book": "뿌리내림(1949)",
+    "location": "2부 2장 「농민의 뿌리 뽑힘」 끝 (Gallimard판 89쪽)"
+  },
+  "excerpt": {
+    "ko": "일의 영성으로 이루어진 문명은 사람이 우주에 가장 깊이 뿌리내린 상태일 것이다.",
+    "original": "Une civilisation constituée par une spiritualité du travail serait le plus haut degré d'enracinement de l'homme dans l'univers",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

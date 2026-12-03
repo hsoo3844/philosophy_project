@@ -144,6 +144,17 @@ export function validateContent(c: Content): ValidationResult {
     }
   }
 
+  // 명단 다양성(사용자 결정 2026-12-03): 한 철학자의 카드는 최대 MAX_CARDS_PER_PHILOSOPHER장(초안 포함)
+  const cardsPer = new Map<string, number>();
+  for (const card of c.cards)
+    cardsPer.set(card.philosopher, (cardsPer.get(card.philosopher) ?? 0) + 1);
+  for (const [pid, n] of cardsPer) {
+    if (n > MAX_CARDS_PER_PHILOSOPHER)
+      errors.push(
+        `철학자 ${pid}: 카드 ${n}장 (최대 ${MAX_CARDS_PER_PHILOSOPHER}장)`,
+      );
+  }
+
   // 철학자 페이지 심화
   for (const t of c.thinkers) {
     const where = `철학자 심화 ${t.id}`;
@@ -224,6 +235,9 @@ export function validateContent(c: Content): ValidationResult {
 
   return { errors, warnings };
 }
+
+/** 한 철학자당 카드 상한(사용자 결정 2026-12-03: 특정 철학자 쏠림 방지). */
+export const MAX_CARDS_PER_PHILOSOPHER = 5;
 
 /** 성향 테스트 문항 수 목표(사용자 결정 2026-11-30: 10 → 25, 변별력). */
 export const TEST_QUESTION_TARGET = 25;

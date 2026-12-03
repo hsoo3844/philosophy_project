@@ -12,7 +12,8 @@
             "id": "self-realization",
             "name": "일은 자기실현",
             "philosophers": [
-              "marx"
+              "marx",
+              "simone-weil"
             ]
           },
           {
@@ -42,7 +43,6 @@
             "id": "excellence-in-community",
             "name": "공동체 속의 탁월성",
             "philosophers": [
-              "aristotle",
               "jeong-yakyong"
             ]
           }
@@ -57,7 +57,6 @@
             "id": "rest-as-end",
             "name": "쉬는 것이 목적",
             "philosophers": [
-              "aristotle",
               "zhuangzi",
               "montaigne",
               "seneca"
@@ -130,7 +129,6 @@
             "id": "relation-core",
             "name": "관계가 행복의 핵심",
             "philosophers": [
-              "aristotle",
               "epicurus"
             ]
           },
@@ -160,7 +158,6 @@
             "id": "love-as-drive",
             "name": "사랑은 충동·집착",
             "philosophers": [
-              "schopenhauer",
               "buddha"
             ]
           },
@@ -182,7 +179,6 @@
             "id": "reputation-not-mine",
             "name": "평판은 내 것이 아니다",
             "philosophers": [
-              "schopenhauer",
               "rousseau",
               "kant"
             ]
@@ -191,7 +187,6 @@
             "id": "gaze-as-growth",
             "name": "남의 시선은 성장의 신호",
             "philosophers": [
-              "aristotle",
               "confucius"
             ]
           }
@@ -214,7 +209,8 @@
             "id": "keep-distance",
             "name": "적당한 거리가 서로를 지킨다",
             "philosophers": [
-              "schopenhauer"
+              "schopenhauer",
+              "simone-weil"
             ]
           }
         ]
@@ -276,7 +272,6 @@
             "id": "calm",
             "name": "불안 없는 평정",
             "philosophers": [
-              "epicurus",
               "buddha",
               "wonhyo"
             ]
