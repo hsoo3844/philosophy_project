@@ -20,6 +20,9 @@ const QUOTE: Record<Practice["quoteType"], { label: string; meaning: string }> =
   interpretation: { label: "해석", meaning: "철학자의 생각을 지금 상황에 옮겨 우리가 정리했어요" },
 };
 
+/** 인용 수준 라벨 글자(결과 카드처럼 칩 없이 한 줄로 쓸 때). */
+export const QUOTE_LABEL = Object.fromEntries(Object.entries(QUOTE).map(([k, v]) => [k, v.label])) as Record<Practice["quoteType"], string>;
+
 function QuoteBadge({ type }: { type: Practice["quoteType"] }) {
   return (
     <span className="whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-xs text-muted">

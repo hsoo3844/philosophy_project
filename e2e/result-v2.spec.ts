@@ -6,7 +6,7 @@ import { expect, test, waitHydrated } from "./fixtures";
 
 /**
  * 회귀 방지:
- * - 결과 화면 위계(#81): 결론 = 가장 닮은 철학자(h1), 생각 스타일 접힘, 비율 줄 전체 버튼
+ * - 결과 화면 위계(#81 → 12/3 4묶음): 결론 = 가장 닮은 철학자(h1) + 생각 스타일 바로, 펼침은 '왜 이 결과?' 하나, 비율 줄 전체 버튼
  * - 색 규칙(#85): 파랑은 링크·버튼·근거에만, 비활성 주요 버튼 대비
  * - 숨은 질문(#84): 공개 카드 없는 질문은 배포 빌드에 없음
  * - 의견 보내기 '새 질문 제안'(#83)
@@ -39,42 +39,38 @@ test.describe("결과 화면 위계(#81)", () => {
     await ctx.close();
   });
 
-  test("생각 스타일은 접혀 있고 '이 스타일 자세히'·'왜 이 스타일?'로 펼침", async ({ page }) => {
+  // 12/3 4묶음 재구성(사용자 요청): 생각 스타일은 제목·토글 없이 결론 카드 안에 바로, 근거는 '왜 이 결과?' 하나에 접음
+  test("생각 스타일은 결론 카드 안에 바로 보이고(별명·한 줄·특징 줄), '이 스타일 자세히'는 없음", async ({ page }) => {
     await openResult(page);
-    const section = page.getByRole("region", { name: schools.find((s) => s.id === style.main)!.persona });
-    await expect(section).toContainText(`${schoolName(style.main)} 쪽이 가장 두드러져요`);
-    const more = section.getByRole("button", { name: /이 스타일 자세히/ });
-    const why = section.getByRole("button", { name: /왜 이 스타일/ });
-    const detail = page.locator("#style-detail");
-    const whyPanel = page.locator(`[id="${await why.getAttribute("aria-controls")}"]`);
-    await expect(detail).toBeHidden();
-    await expect(whyPanel).toBeHidden();
-
-    await more.click();
-    await expect(more).toHaveAttribute("aria-expanded", "true");
-    await expect(detail).toBeVisible();
-    await expect(detail).toContainText("이렇게 생각하는 편이에요");
-    await more.click();
-    await expect(detail).toBeHidden();
-
-    await why.click();
-    await expect(why).toHaveAttribute("aria-expanded", "true");
-    await expect(whyPanel).toContainText("%p");
+    const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
+    const main = schools.find((s) => s.id === style.main)!;
+    await expect(card).toContainText("회귀님의 생각 스타일");
+    await expect(card).toContainText(main.persona);
+    await expect(card).toContainText(`‘${main.name}’ 쪽이 가장 두드러져요`);
+    const lines = card.getByRole("list", { name: "내 생각의 특징" }).getByRole("listitem");
+    expect(await lines.count()).toBeGreaterThanOrEqual(4);
+    expect(await lines.count()).toBeLessThanOrEqual(5);
+    await expect(lines.first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /이 스타일 자세히|왜 이 스타일/ })).toHaveCount(0);
+    await expect(page.locator("#style-detail")).toHaveCount(0);
   });
 
-  // 결정(외부 감사 2차, 2026-12-03): '이 스타일 자세히'도 ExplainProvider에 묶어 "왜?" 설명들과 한 번에 하나만 펼친다
-  // ('설명은 기본 접힘·한 번에 하나' 원칙). Esc로 닫으면 '자세히' 버튼으로 포커스가 돌아온다.
-  test("'이 스타일 자세히'와 '왜 이 스타일?'은 한 번에 하나만 펼침", async ({ page }) => {
+  test("펼침은 '왜 이 결과?' 하나: 스타일 근거(%p)·닮음 막대·고른 방법·가장 먼 사람 이유가 그 안에", async ({ page }) => {
     await openResult(page);
-    const more = page.getByRole("button", { name: /이 스타일 자세히/ });
-    const why = page.getByRole("button", { name: /왜 이 스타일/ });
-    await more.click();
-    await expect(page.locator("#style-detail")).toBeVisible();
+    await expect(page.locator("main button[aria-expanded]:visible")).toHaveCount(1);
+    const why = page.getByRole("button", { name: "왜 이 결과?" });
+    await expect(why).toBeInViewport();
+    const panel = page.locator("#why-result");
+    await expect(panel).toBeHidden();
     await why.click();
     await expect(why).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#style-detail")).toBeHidden();
-    await more.click();
-    await expect(why).toHaveAttribute("aria-expanded", "false");
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("%p");
+    await expect(panel).toContainText("어떻게 골랐나요?");
+    await expect(panel).toContainText("가장 먼 사람");
+    await expect(panel.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) })).toBeVisible();
+    // 다른 묶음(이 사람이 당신에게·비교)은 펼침 없는 링크 카드
+    await expect(page.getByRole("button", { name: /^펼치기|더 보기/ })).toHaveCount(0);
   });
 
   test("다음 행동: 홈 이동 주요 버튼 하나(/#me=철학자) + 결론 아래 작은 링크, 공유는 보조", async ({ page }) => {
@@ -84,10 +80,10 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute("href", `/#me=${top}`);
     await expect(cta).toContainText(nameOf(top));
-    // 홈 이동은 첫 화면 안 주요 버튼 하나(12/3 결과 덜어내기로 결론 아래 작은 링크는 정리), '홈으로' 같은 중복 없음
+    // 홈 이동은 맨 아래 '다음 행동' 묶음의 주요 버튼 하나(12/3 4묶음), 공유도 같은 묶음, '홈으로' 같은 중복 없음
     const homeLinks = page.locator(`main a[href="/#me=${top}"]`);
     await expect(homeLinks).toHaveCount(1);
-    expect((await button.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height * 1.6);
+    await expect(cta.getByRole("button", { name: "결과 공유" })).toBeVisible();
     await expect(page.getByRole("link", { name: "홈으로" })).toHaveCount(0);
     // 주요 버튼(채움)은 이것 하나: 공유 버튼은 채움이 아님
     await expect(page.locator("main .btn-primary")).toHaveCount(1);
@@ -107,26 +103,33 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(page).toHaveURL(new RegExp(`/#me=${top}$`));
   });
 
-  test("첫 화면은 결론만: 닮은 철학자·스타일·실천 1개·홈 버튼, 나머지 섹션은 제목·한 줄 요약만 보이고 접힘", async ({ page }) => {
+  test("4묶음: 결론 카드 → 이 사람이 당신에게 → 다른 철학자와 비교 → 다음 행동, 아래 묶음은 2열 링크 카드", async ({ page }) => {
     await openResult(page);
-    const folds = page.getByRole("button", { name: /^펼치기\s?: / });
-    await expect(folds.first()).toBeVisible();
-    expect(await folds.count()).toBeGreaterThanOrEqual(4);
-    for (const b of await folds.all()) {
-      await expect(b).toHaveAttribute("aria-expanded", "false");
-      const section = page.locator(`[id="${(await b.getAttribute("aria-controls"))!.replace(/-body$/, "-title")}"]`);
-      await expect(section).toBeVisible();
-      await expect(page.locator(`[id="${await b.getAttribute("aria-controls")}"]`)).toBeHidden();
+    const h2 = await page.locator("main h2:visible").allInnerTexts();
+    expect(h2.slice(-2)).toEqual(["다른 철학자와 비교", "다른 철학자들의 생각도 궁금하다면"]);
+    expect(h2.length).toBeLessThanOrEqual(3);
+    // 비교 묶음: 그다음 2명 + 가장 먼 1명, 모두 철학자 페이지로 가는 링크(펼침 아님)
+    const compare = page.getByRole("region", { name: "다른 철학자와 비교" });
+    const tiles = compare.getByRole("link");
+    await expect(tiles).toHaveCount(3);
+    for (const t of await tiles.all()) {
+      await expect(t).toHaveAttribute("href", /^\/philosophers\/[\w-]+\/$/);
+      expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    // 펼치면 근거가 나온다(지우지 않고 접기만)
-    await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
-    await expect(page.getByRole("button", { name: "어떻게 골랐나요?" })).toBeVisible();
+    await expect(compare).toContainText("가장 먼 사람");
+    await expect(compare).toContainText(GRADE);
+    // 모바일에서도 2열: 첫 두 카드가 같은 줄
+    const [a, b] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
+    expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
+    expect(b!.x).toBeGreaterThan(a!.x + a!.width - 1);
+    // 결과 화면에서 '남긴 생각'은 뺌(철학자 페이지에 있음)
+    await expect(page.getByText(/남긴 생각/)).toHaveCount(0);
   });
 
   test("'계열별 비율' 목록은 없고, '나 vs 닮은 철학자' 막대가 근거를 품음: 1위 = 결론 계열·파란 막대 하나, 줄을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
     await openResult(page);
     await expect(page.getByRole("heading", { name: /^계열별 비율/ })).toHaveCount(0);
-    await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
+    await page.getByRole("button", { name: "왜 이 결과?" }).click();
     const list = page.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) });
     // 줄 = 목록의 직속 항목(펼친 근거 안의 목록은 빼고)
     const rows = list.locator(":scope > li");
@@ -150,7 +153,8 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(first).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Escape");
     await expect(second).toHaveAttribute("aria-expanded", "false");
-    await expect(second).toBeFocused();
+    await expect(second).toBeFocused();    // 줄 근거를 여닫아도 '왜 이 결과?' 묶음은 열린 채
+    await expect(page.locator("#why-result")).toBeVisible();
   });
 });
 
