@@ -1,6 +1,7 @@
 /**
  * Cloudflare Pages Function: /api/empathy
  * D1 바인딩 이름은 DB(wrangler.toml). 로직은 src/lib/empathy/handler.ts.
+ * 회선당 하루 상한은 src/lib/ratelimit/limit.ts(IP는 저장하지 않음).
  * 공감을 받을 수 있는 카드 = 빌드 때 내보낸 /empathy-cards.json(검수 통과 카드만).
  */
 import { handleEmpathy, type EmpathyDb } from "../../src/lib/empathy/handler";

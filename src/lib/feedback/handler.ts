@@ -3,29 +3,43 @@
  *
  * POST /api/feedback  { body, page?, website? }  → 201 { ok: true }
  * 저장: 의견 본문, 화면 값(src/lib/feedback/page.ts), 받은 시각. IP·쿠키 등 누군지 알 수 있는 정보는 저장하지 않는다.
- * 남용 방지(식별 정보 없이):
+ * 남용 방지:
+ *  - Origin이 없거나 다른 사이트면 거부(403, 공감 API와 같은 기준). 브라우저의 POST fetch는 늘 Origin을 보낸다.
  *  - 5자 미만이거나 같은 글자만 반복한 글 거부, 1000자 초과 거부
  *  - 최근 7일 안에 같은 본문이 이미 있으면 거부(409)
- *  - 사이트 전체에서 1분에 30건 넘게 들어오면 잠시 거부(429)
+ *  - 한 회선에서 하루 10건 넘으면 거부(429 'too many'). IP는 저장하지 않고 그날 솔트의 해시만 하루 보관
+ *    (src/lib/ratelimit/limit.ts). 한 사람이 보내기를 반복해도 다른 사람은 막히지 않는다.
+ *  - 저장 공간 안전판: 사이트 전체에서 최근 24시간에 300건이 넘으면 잠시 거부(429 'busy').
+ *    회선 300/10 = 30곳 이상에서 몰아 보내야 닿는 수라, 한 사람이 모두를 막지는 못한다.
  *  - 사람 눈에 안 보이는 칸(website)이 채워져 있으면 저장하지 않고 성공처럼 답한다(자동 입력 봇)
  * 보관: 1년 지난 의견은 새 의견을 받을 때 지운다(개인정보처리방침 2번).
  */
+import { overLimit, type LimitDb } from "../ratelimit/limit";
 import { isValidPage } from "./page";
 
 export const FEEDBACK_MIN = 5;
 export const FEEDBACK_MAX = 1000;
 export const RETENTION_DAYS = 365;
 const DUPLICATE_DAYS = 7;
-const RATE_PER_MINUTE = 30;
+export const FEEDBACK_PER_NETWORK_DAY = 10;
+export const FEEDBACK_PER_SITE_DAY = 300;
 
 type Stmt = {
   bind(...values: unknown[]): Stmt;
   all<T>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 };
-export type FeedbackDb = { prepare(sql: string): Stmt };
+export type FeedbackDb = { prepare(sql: string): Stmt } & LimitDb;
 
-export type FeedbackError = "too short" | "too long" | "duplicate" | "busy" | "bad json" | "forbidden" | "too large";
+export type FeedbackError =
+  | "too short"
+  | "too long"
+  | "duplicate"
+  | "busy"
+  | "too many"
+  | "bad json"
+  | "forbidden"
+  | "too large";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -59,9 +73,9 @@ async function count(db: FeedbackDb, sql: string, ...args: unknown[]) {
 export async function handleFeedback(request: Request, db: FeedbackDb, now = new Date()): Promise<Response> {
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
 
-  // 다른 사이트의 페이지가 브라우저로 대신 보내는 것을 막는다.
+  // 다른 사이트의 페이지가 브라우저로 대신 보내는 것, Origin 없는 스크립트 반복 호출을 막는다(외부 감사 2026-12-03).
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return fail("forbidden", 403);
+  if (!origin || origin !== new URL(request.url).origin) return fail("forbidden", 403);
   if (Number(request.headers.get("content-length") ?? 0) > 8000) return fail("too large", 413);
 
   let payload: unknown;
@@ -79,11 +93,12 @@ export async function handleFeedback(request: Request, db: FeedbackDb, now = new
   if (problem) return fail(problem, 400);
   const where = isValidPage(page) ? page : "";
 
-  if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE created_at > ?", ago(now, 60_000))) >= RATE_PER_MINUTE) {
-    return fail("busy", 429);
-  }
   if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE body = ? AND created_at > ?", text, ago(now, DUPLICATE_DAYS * DAY))) > 0) {
     return fail("duplicate", 409);
+  }
+  if (await overLimit(db, request, [{ scope: "feedback", max: FEEDBACK_PER_NETWORK_DAY }], now)) return fail("too many", 429);
+  if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE created_at > ?", ago(now, DAY))) >= FEEDBACK_PER_SITE_DAY) {
+    return fail("busy", 429);
   }
 
   await db.prepare("DELETE FROM feedback WHERE created_at < ?").bind(ago(now, RETENTION_DAYS * DAY)).run();

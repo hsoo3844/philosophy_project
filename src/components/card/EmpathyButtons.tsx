@@ -27,7 +27,7 @@ function readMine(card: string): EmpathyKind | null {
 export function EmpathyButtons({ card }: { card: string }) {
   const [counts, setCounts] = useState<EmpathyCounts | null>(null);
   const [mine, setMine] = useState<EmpathyKind | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<null | "retry" | "limited">(null);
 
   useEffect(() => {
     let alive = true;
@@ -45,20 +45,25 @@ export function EmpathyButtons({ card }: { card: string }) {
   async function press(kind: EmpathyKind) {
     if (mine) return;
     setMine(kind);
-    setError(false);
+    setError(null);
     try {
       const r = await fetch("/api/empathy", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ card, kind }),
       });
+      if (r.status === 429) {
+        setMine(null);
+        setError("limited");
+        return;
+      }
       if (!r.ok) throw new Error(String(r.status));
       setCounts(await r.json());
       localStorage.setItem(storageKey(card), kind);
       track("empathy", { card, kind });
     } catch {
       setMine(null);
-      setError(true);
+      setError("retry");
     }
   }
 
@@ -82,7 +87,9 @@ export function EmpathyButtons({ card }: { card: string }) {
       </div>
       {error && (
         <p role="alert" className="mt-2 text-xs text-draft">
-          저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.
+          {error === "limited"
+            ? "오늘 이 인터넷 연결에서 이 카드에 누른 횟수가 많아 더 셀 수 없어요. 내일 다시 눌러 주세요."
+            : "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요."}
         </p>
       )}
       <div className="mt-2">
@@ -91,8 +98,8 @@ export function EmpathyButtons({ card }: { card: string }) {
         </WhyButton>
         <ExplainPanel id={panelId}>
           이 카드를 읽은 사람들이 &lsquo;{EMPATHY_LABELS.near}&rsquo; 또는 &lsquo;{EMPATHY_LABELS.far}&rsquo;를 누른
-          횟수입니다. 한 브라우저에서 카드 하나에 한 번만 셉니다. 누가 눌렀는지는 저장하지 않고, 카드 순서를 정하는 데도
-          쓰지 않습니다.
+          횟수입니다. 한 브라우저에서 카드 하나에 한 번만 셉니다. 한 인터넷 연결에서는 같은 카드를 하루 5번까지만 셉니다.
+          누가 눌렀는지는 저장하지 않고, 카드 순서를 정하는 데도 쓰지 않습니다.
         </ExplainPanel>
       </div>
     </div>

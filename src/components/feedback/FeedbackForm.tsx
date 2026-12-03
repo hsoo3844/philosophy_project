@@ -20,6 +20,7 @@ const MESSAGES: Partial<Record<FeedbackError, string>> = {
   "too long": `${FEEDBACK_MAX}자까지 보낼 수 있어요.`,
   duplicate: "같은 의견이 이미 도착했어요. 고마워요!",
   busy: "지금 의견이 많이 몰렸어요. 잠시 뒤 다시 보내 주세요.",
+  "too many": "오늘 이 인터넷 연결에서 보낼 수 있는 의견 수(10건)를 넘었어요. 내일 다시 보내 주세요.",
 };
 
 export function FeedbackForm() {

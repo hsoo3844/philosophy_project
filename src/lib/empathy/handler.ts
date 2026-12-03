@@ -5,7 +5,11 @@
  * GET  /api/empathy?card=<id>            → { near, far }
  * POST /api/empathy  { card, kind }      → 1 올리고 { near, far }
  * 누가 눌렀는지는 저장하지 않는다. 브라우저당 한 번 제한은 브라우저(localStorage)에서 한다.
+ * 스크립트로 한쪽 관점을 부풀리지 못하게 서버에서도 회선당 하루 상한을 둔다(src/lib/ratelimit/limit.ts,
+ * IP는 저장하지 않고 그날 솔트의 해시만 하루 보관). 넘으면 429.
  */
+import { overLimit, type LimitDb } from "../ratelimit/limit";
+
 export const EMPATHY_KINDS = ["near", "far"] as const;
 export type EmpathyKind = (typeof EMPATHY_KINDS)[number];
 export type EmpathyCounts = Record<EmpathyKind, number>;
@@ -15,7 +19,15 @@ type Stmt = {
   all<T>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 };
-export type EmpathyDb = { prepare(sql: string): Stmt };
+export type EmpathyDb = { prepare(sql: string): Stmt } & LimitDb;
+
+/**
+ * 한 회선(IPv4 주소 하나 또는 IPv6 /64)에서 하루에 셀 수 있는 횟수.
+ * 같은 카드: 브라우저에서는 한 번만 누를 수 있으니, 집·학교·통신사 공유 IP에서 몇 사람이 같은 카드를 누르는 정도만 허용.
+ * 모든 카드 합: 공개 카드 전부(59장)를 한 번씩 눌러도 남는 수.
+ */
+export const EMPATHY_PER_CARD_DAY = 5;
+export const EMPATHY_PER_NETWORK_DAY = 200;
 
 const CARD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -41,6 +53,7 @@ export async function handleEmpathy(
   request: Request,
   db: EmpathyDb,
   isPublished: (card: string) => Promise<boolean>,
+  now = new Date(),
 ): Promise<Response> {
   const url = new URL(request.url);
 
@@ -69,6 +82,17 @@ export async function handleEmpathy(
       return json({ error: "bad kind" }, 400);
     }
     if (!(await isPublished(card))) return json({ error: "unknown card" }, 404);
+
+    const limited = await overLimit(
+      db,
+      request,
+      [
+        { scope: `empathy-card:${card}`, max: EMPATHY_PER_CARD_DAY },
+        { scope: "empathy", max: EMPATHY_PER_NETWORK_DAY },
+      ],
+      now,
+    );
+    if (limited) return json({ error: "too many" }, 429);
 
     await db
       .prepare(
