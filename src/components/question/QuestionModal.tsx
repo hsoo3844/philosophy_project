@@ -76,6 +76,8 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, tit
         aria-labelledby={`q-${questionId}-title`}
         onCancel={(e) => {
           e.preventDefault(); // Esc: 기록과 함께 닫는다
+          // 팝업 안에 펼친 '왜?' 설명이 있으면 이번 Esc는 설명만 닫는다(ExplainProvider가 처리). QA 12/3
+          if (ref.current?.querySelector("[role=region]:not([hidden])")) return;
           requestClose();
         }}
         onClick={(e) => {

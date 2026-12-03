@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
+import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
 import { QuestionModal } from "@/components/question/QuestionModal";
+import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
 
 export type BrowserTopic = {
@@ -12,14 +14,10 @@ export type BrowserTopic = {
   count: number;
   sample: string;
 };
-export type BrowserItem = {
+export type BrowserItem = CardFaceData & {
   id: string;
   topic: string;
   href: string;
-  /** 전체보기 목록에 쓰는 질문과 관점(이름 — 철학자). */
-  title: string;
-  axes: { name: string; who: string }[];
-  card: React.ReactNode;
 };
 
 const ALL = "all";
@@ -102,6 +100,9 @@ export function HomeBrowser({
       ? { name: "전체", count: items.length }
       : topics.find((t) => t.id === topic)!;
 
+  // 넘기는 중에 또 누르면(키보드 →→, 화살표 버튼 연타) 지금 카드가 아니라 가고 있는 카드에서 한 장 더(QA 12/3).
+  const target = useRef<number | null>(null);
+  const targetTimer = useRef<number | undefined>(undefined);
   // 가운데에 가장 가까운 카드를 '지금 카드'로
   const onScroll = useCallback(() => {
     const el = track.current;
@@ -118,6 +119,7 @@ export function HomeBrowser({
       }
     });
     setActive(best);
+    if (target.current === best) target.current = null; // 목표 카드에 닿음
   }, []);
 
   const go = useCallback((i: number) => {
@@ -130,11 +132,21 @@ export function HomeBrowser({
     });
   }, []);
 
+  const step = (dir: 1 | -1) => {
+    const next = Math.max(0, Math.min(shown.length - 1, (target.current ?? active) + dir));
+    target.current = next;
+    window.clearTimeout(targetTimer.current);
+    // 스크롤이 끊겨(손가락 등) 목표에 못 닿아도 잠시 뒤에는 다시 지금 카드 기준으로
+    targetTimer.current = window.setTimeout(() => (target.current = null), 900);
+    go(next);
+  };
+
   // 마우스로 끌어 넘기기(손가락은 브라우저 기본 스크롤). 놓으면 가장 가까운 카드로 맞춘다.
   const drag = useRef({ down: false, x: 0, left: 0, moved: false, start: 0 });
   const [dragging, setDragging] = useState(false);
   const dragHandlers = {
     onPointerDown: (e: React.PointerEvent<HTMLUListElement>) => {
+      target.current = null;
       if (e.pointerType !== "mouse" || e.button !== 0 || !track.current) return;
       drag.current = {
         down: true,
@@ -188,7 +200,7 @@ export function HomeBrowser({
   return (
     <section aria-label="질문 카드">
       {/* 카테고리: 누르면 팝업에서 고른다 */}
-      <div className="flex flex-col items-center gap-2.5">
+      <div className="flex flex-col items-center gap-2 sm:gap-2.5">
         <div
           role="group"
           aria-label="보기 방식"
@@ -309,9 +321,17 @@ export function HomeBrowser({
                                     <span aria-hidden className="text-accent">
                                       ┗
                                     </span>
-                                    <span>
+                                    <span className="min-w-0">
                                       <span className="text-ink">{a.name}</span>{" "}
-                                      — {a.who}
+                                      — {a.people.map((p) => p.name).join(" · ")}
+                                      {a.lead && (
+                                        <span className="mt-0.5 block line-clamp-2 text-ink">
+                                          <span className="mr-1.5 whitespace-nowrap rounded-full border border-line px-1.5 text-muted">
+                                            {quoteTypeText(a.lead.quote)}
+                                          </span>
+                                          {a.lead.by} &ldquo;{a.lead.hook}&rdquo;
+                                        </span>
+                                      )}
                                     </span>
                                   </span>
                                 ))}
@@ -331,10 +351,10 @@ export function HomeBrowser({
       ) : (
         <>
           {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
-          <div className="relative -mx-4 mt-3 sm:mx-0 sm:mt-4">
+          <div className="relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
             <button
               type="button"
-              onClick={() => go(active - 1)}
+              onClick={() => step(-1)}
               disabled={active === 0}
               aria-label="이전 카드"
               className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%] [@media(pointer:coarse)]:hidden"
@@ -343,7 +363,7 @@ export function HomeBrowser({
             </button>
             <button
               type="button"
-              onClick={() => go(active + 1)}
+              onClick={() => step(1)}
               disabled={active >= shown.length - 1}
               aria-label="다음 카드"
               className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%] [@media(pointer:coarse)]:hidden"
@@ -359,10 +379,10 @@ export function HomeBrowser({
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight") {
                   e.preventDefault();
-                  go(Math.min(active + 1, shown.length - 1));
+                  step(1);
                 } else if (e.key === "ArrowLeft") {
                   e.preventDefault();
-                  go(Math.max(active - 1, 0));
+                  step(-1);
                 }
               }}
               {...dragHandlers}
@@ -398,7 +418,7 @@ export function HomeBrowser({
                     questionId={item.id}
                     href={item.href}
                     triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                    trigger={item.card}
+                    trigger={<QuestionCardFace {...item} />}
                     title={item.title}
                   />
                 </li>
