@@ -17,7 +17,7 @@
 | work-ai-kant | 도덕 형이상학의 기초 놓기 2절 · [korpora.org AA IV 434](https://korpora.org/kant/aa04/434.html) | 확인됨 | 434쪽 32~34행. 한계에 쓴 'Geschicklichkeit und Fleiß im Arbeiten haben einen Marktpreis'는 [435쪽 9행](https://korpora.org/kant/aa04/435.html)에서 확인 |
 | work-exam-confucius | 논어 자한 19 · [Wikisource](https://zh.wikisource.org/wiki/論語/子罕第九) | 확인됨 | 사이트 번호 '九之十九'. 배경의 성문지기 일화('是知其不可而爲之者與')는 [「헌문」](https://zh.wikisource.org/wiki/論語/憲問第十四) 十四之四一(판에 따라 40·41)에서 확인 |
 | work-exam-laozi | 도덕경 44장 · [Wikisource(왕필본)](https://zh.wikisource.org/wiki/道德經_(王弼本)) | 확인됨 | '知足不辱，知止不殆，可以長久。' 해설의 세 물음(名與身孰親? 身與貨孰多? 得與亡孰病?)과 '甚愛必大費，多藏必厚亡'도 같은 장에서 확인 |
-| work-exam-montaigne | 에세 3권 13장 · [Wikisource(보르도본)](https://fr.wikisource.org/wiki/Essais/Livre_III/Chapitre_13) | 확인됨 | 'Quoy, avez vous pas vescu ? C'est non seulement la fondamentale mais la plus illustre de vos occupations.' 원전 철자 그대로. 해설의 두 인용('je n'ay rien faict d'aujourd'huy', 'Si on m'eust mis au propre des grands maniements, j'eusse montré ce que je sçavoy faire')도 바로 앞뒤에 있음. 같은 장의 다른 구절을 `work-rest-montaigne`이 쓰지만 겹치지 않음 |
+| work-exam-montaigne | 에세 3권 13장 · [Wikisource(보르도본)](https://fr.wikisource.org/wiki/Essais/Livre_III/Chapitre_13) | 확인됨(카드는 철학자당 5장 상한으로 `content/_excluded/cards/`에 보관, 2026-12-03) | 'Quoy, avez vous pas vescu ? C'est non seulement la fondamentale mais la plus illustre de vos occupations.' 원전 철자 그대로. 해설의 두 인용('je n'ay rien faict d'aujourd'huy', 'Si on m'eust mis au propre des grands maniements, j'eusse montré ce que je sçavoy faire')도 바로 앞뒤에 있음. 같은 장의 다른 구절을 `work-rest-montaigne`이 쓰지만 겹치지 않음 |
 
 ## 라벨
 
