@@ -157,9 +157,13 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
       <p className="mt-2 text-xs leading-relaxed text-muted">
         결과 공유는 내 결과를, 테스트 공유는 친구가 직접 해 볼 수 있는 링크를 보내요. 이미지는 인스타 스토리 크기(9:16)예요.
       </p>
-      <p className="mt-4">
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
         <Link href="/test/" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
           테스트 다시 하기
+        </Link>
+        {/* 홈이 해시를 읽어 '그 철학자가 답한 질문' 띠를 보여 준다(해시라 서버·통계로 안 감, 저장 안 함) */}
+        <Link href={`/#me=${personId}`} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+          홈으로
         </Link>
       </p>
       <p role="status" className="sr-only">

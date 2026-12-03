@@ -119,12 +119,13 @@ test.describe("질문 페이지", () => {
     await page.goto(`/q/${card.question}/#${card.id}`);
     await waitHydrated(page);
     const article = page.locator(`article[id="${card.id}"]`);
-    await expect(article.getByRole("button", { name: /접기/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(article.getByRole("button", { name: /접기/ }).first()).toHaveAttribute("aria-expanded", "true");
     await expect(article.locator(`[id="${card.id}-detail"]`)).toBeVisible();
     const near = article.getByRole("button", { name: /나랑 비슷해/ });
     await near.click();
     await expect(near).toHaveAttribute("aria-pressed", "true");
-    await article.getByRole("button", { name: /접기/ }).click();
+    // 아래쪽 '접기'(근거 끝, 공감 버튼 위)로도 접힌다
+    await article.getByRole("button", { name: /접기/ }).last().click();
     await expect(article.locator(`[id="${card.id}-detail"]`)).toBeHidden();
   });
 });

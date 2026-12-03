@@ -13,6 +13,8 @@ type Props = {
   triggerClassName: string;
   /** 질문 제목. 내용을 받는 동안 팝업 제목으로 먼저 보인다. */
   title: string;
+  /** 홈 카드 넘기기의 로빙 tabindex(지금 카드만 0, 나머지 -1). 없으면 기본. */
+  tabIndex?: number;
 };
 
 /**
@@ -23,7 +25,7 @@ type Props = {
  * - 내용은 열 때 질문별 JSON으로 받아 그린다(홈 HTML·DOM을 줄이려고, 외부 감사 2026-12-03). 닫으면 내용을 내린다.
  *   카드에 마우스를 올리거나 누르기 시작하면 미리 받아 두어 대개 바로 열린다.
  */
-export function QuestionModal({ questionId, href, trigger, triggerClassName, title }: Props) {
+export function QuestionModal({ questionId, href, trigger, triggerClassName, title, tabIndex }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const pushed = useRef(false);
   const [open, setOpen] = useState(false);
@@ -68,6 +70,7 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, tit
         onPointerEnter={(e) => e.pointerType === "mouse" && void loadQuestion(questionId).catch(() => {})}
         onPointerDown={() => void loadQuestion(questionId).catch(() => {})}
         className={triggerClassName}
+        tabIndex={tabIndex}
       >
         {trigger}
       </a>

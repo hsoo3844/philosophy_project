@@ -7,6 +7,7 @@ import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
 import { QuestionModal } from "@/components/question/QuestionModal";
 import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
+import { setMeFilter, subjectParticle, useMe, useMeFilter } from "@/lib/home-me";
 
 export type BrowserTopic = {
   id: string;
@@ -18,9 +19,13 @@ export type BrowserItem = CardFaceData & {
   id: string;
   topic: string;
   href: string;
+  /** 이 질문에 공개 카드가 있는 철학자(테스트 마친 사람의 '그 철학자가 답한 질문' 거르기). */
+  answered: string[];
 };
 
 const ALL = "all";
+/** 카테고리 팝업의 '그 철학자가 답한 질문'(#me가 있을 때만 보인다). */
+const ME = "me";
 const CARD_KEY = "home-card";
 
 /**
@@ -48,7 +53,8 @@ export function HomeBrowser({
     ALL,
     ...topics.map((t) => t.id),
   ]);
-  const [active, setActive] = useState(0);
+  // 지금 카드: 덱(카테고리·철학자 필터)이 바뀌면 0부터(덱 이름과 함께 기억)
+  const [pos, setPos] = useState({ deck: "", i: 0 });
   // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록
   const [view, setView] = useSessionState("home-view", "cards", [
     "cards",
@@ -57,7 +63,15 @@ export function HomeBrowser({
   ] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
-  const shown = topic === ALL ? items : items.filter((i) => i.topic === topic);
+  // 테스트를 마친 사람(#me=<철학자>): 띠나 카테고리 팝업에서 그 철학자가 답한 질문만 볼 수 있다(디자인 리뷰 12/3)
+  const me = useMe();
+  const mePerson = me ? people.find((p) => p.id === me) : undefined;
+  const meOnly = useMeFilter() && !!mePerson;
+  const meItems = mePerson ? items.filter((i) => i.answered.includes(mePerson.id)) : [];
+  const shown = meOnly ? meItems : topic === ALL ? items : items.filter((i) => i.topic === topic);
+  const deckKey = meOnly ? `me-${me}` : topic;
+  const active = pos.deck === deckKey ? pos.i : 0;
+  const setActive = useCallback((i: number) => setPos({ deck: deckKey, i }), [deckKey]);
 
   // 보던 카드 기억(사용자 제보 2026-12-02: 다른 페이지에 갔다 오면 첫 카드로 돌아감).
   // 카드 목록이 그려질 때 저장된 카드로 바로 스크롤만 한다 → 스크롤 처리(onScroll)가 '지금 카드'를 맞춘다.
@@ -76,7 +90,8 @@ export function HomeBrowser({
     el.scrollTo({ left: li.offsetLeft - (el.clientWidth - li.offsetWidth) / 2, behavior: "instant" });
     // 목록이 새로 그려질 때(보기·카테고리가 바뀔 때)만 되돌린다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, topic]);
+  }, [view, deckKey]);
+
   // 메뉴의 '홈': 이미 홈이면 첫 카드로 되돌린다
   useEffect(() => {
     const onReset = () => {
@@ -85,18 +100,25 @@ export function HomeBrowser({
     };
     window.addEventListener("home-reset", onReset);
     return () => window.removeEventListener("home-reset", onReset);
-  }, []);
+  }, [setActive]);
+  // 로빙 tabindex(외부 감사 2차): Tab은 지금 카드에만 멈춘다. 카드에 포커스가 있을 때 넘기면 포커스도 새 카드로 따라간다.
+  useEffect(() => {
+    const el = track.current;
+    if (!el || !el.contains(document.activeElement) || document.activeElement === el) return;
+    (el.children[active]?.querySelector("a") as HTMLElement | null)?.focus({ preventScroll: true });
+  }, [active]);
   // 지금 카드를 저장(처음 그려질 때 0번이 저장돼도, 위 되돌리기가 먼저 읽는다)
   useEffect(() => {
-    if (view !== "cards" || !shown[active]) return;
+    if (view !== "cards" || meOnly || !shown[active]) return; // 철학자 필터 덱은 기억하지 않음(닫으면 전체 첫 카드부터)
     try {
       sessionStorage.setItem(CARD_KEY, shown[active].id);
     } catch {
       // 저장이 막혀도 무시
     }
-  }, [view, active, shown]);
-  const current =
-    topic === ALL
+  }, [view, active, shown, meOnly]);
+  const current = meOnly
+    ? { name: mePerson!.name, count: meItems.length }
+    : topic === ALL
       ? { name: "전체", count: items.length }
       : topics.find((t) => t.id === topic)!;
 
@@ -120,7 +142,7 @@ export function HomeBrowser({
     });
     setActive(best);
     if (target.current === best) target.current = null; // 목표 카드에 닿음
-  }, []);
+  }, [setActive]);
 
   const go = useCallback((i: number) => {
     const el = track.current;
@@ -187,7 +209,11 @@ export function HomeBrowser({
 
   // 카테고리를 바꾸면 첫 카드로(목록은 key가 바뀌어 새로 그려지므로 스크롤도 처음부터)
   const pick = (id: string) => {
-    setTopic(id);
+    if (id === ME) setMeFilter(true);
+    else {
+      setMeFilter(false);
+      setTopic(id);
+    }
     setActive(0);
     try {
       sessionStorage.removeItem(CARD_KEY); // 새 카테고리는 첫 카드부터
@@ -198,7 +224,7 @@ export function HomeBrowser({
   };
 
   return (
-    <section aria-label="질문 카드">
+    <section id="home-cards" aria-label="질문 카드" className="scroll-mt-20">
       {/* 카테고리: 누르면 팝업에서 고른다 */}
       <div className="flex flex-col items-center gap-2 sm:gap-2.5">
         <div
@@ -291,9 +317,9 @@ export function HomeBrowser({
         </div>
       ) : view === "list" ? (
         <div className="animate-rise mt-5 space-y-7">
-          {(topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
+          {(meOnly || topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
             (t) => {
-              const list = items.filter((i) => i.topic === t.id);
+              const list = shown.filter((i) => i.topic === t.id);
               if (list.length === 0) return null;
               return (
                 <section key={t.id} aria-labelledby={`list-${t.id}`}>
@@ -351,13 +377,14 @@ export function HomeBrowser({
       ) : (
         <>
           {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
-          <div className="relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
+          {/* 카드 폭·여백은 이 틀 너비 기준(cqw): 여백 = (100 - 카드 폭) / 2 라 첫 카드부터 가운데, 양옆이 대칭(디자인 리뷰 12/3) */}
+          <div className="@container relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
             <button
               type="button"
               onClick={() => step(-1)}
               disabled={active === 0}
               aria-label="이전 카드"
-              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[9%] [@media(pointer:coarse)]:hidden"
+              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
             >
               <span aria-hidden>‹</span>
             </button>
@@ -366,12 +393,12 @@ export function HomeBrowser({
               onClick={() => step(1)}
               disabled={active >= shown.length - 1}
               aria-label="다음 카드"
-              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[9%] [@media(pointer:coarse)]:hidden"
+              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
             >
               <span aria-hidden>›</span>
             </button>
             <ul
-              key={topic}
+              key={deckKey}
               ref={track}
               onScroll={onScroll}
               tabIndex={0}
@@ -404,21 +431,23 @@ export function HomeBrowser({
                   go(Number(li.dataset.index));
                 }
               }}
-              className={`animate-rise flex snap-x gap-3 overflow-x-auto px-[7%] pb-2 pt-1 [scrollbar-width:none] sm:px-[20%] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+              className={`animate-rise flex items-start snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
             >
+              {/* 높이: 고정 최소 높이(480px) 없이 카드는 내용만큼(items-start), 줄 높이는 덱에서 가장 긴 카드라 넘겨도 아래가 출렁이지 않는다(디자인 리뷰 12/3) */}
               {shown.map((item, i) => (
                 <li
                   key={item.id}
                   data-index={i}
                   data-active={i === active}
                   aria-current={i === active ? "true" : undefined}
-                  className="w-[86%] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[60%]"
+                  className="w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
                 >
                   <QuestionModal
                     questionId={item.id}
                     href={item.href}
-                    triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                    trigger={<QuestionCardFace {...item} />}
+                    triggerClassName="flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                    trigger={<QuestionCardFace {...item} me={mePerson?.id} />}
+                    tabIndex={i === active ? 0 : -1}
                     title={item.title}
                   />
                 </li>
@@ -426,20 +455,9 @@ export function HomeBrowser({
             </ul>
           </div>
 
-          {/* 위치 점 */}
-          <div
-            className="mt-3 flex items-center justify-center gap-1.5"
-            aria-hidden
-          >
-            {shown.map((item, i) => (
-              <span
-                key={item.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-muted" : "w-1.5 bg-line"}`}
-              />
-            ))}
-          </div>
+          {/* 위치: 점 없이 숫자만(디자인 리뷰 12/3: 점 19개는 너무 작고 숫자와 겹침. 카드 수가 적어도 같은 규칙) */}
           <p
-            className="mt-1 text-center text-xs tabular-nums text-muted"
+            className="mt-2 text-center text-xs tabular-nums text-muted"
             aria-live="polite"
           >
             {active + 1} / {shown.length}
@@ -466,6 +484,16 @@ export function HomeBrowser({
           </h2>
           <ul className="mt-4 space-y-2">
             {[
+              ...(mePerson
+                ? [
+                    {
+                      id: ME,
+                      name: `${mePerson.name}의 답`,
+                      count: meItems.length,
+                      sample: `${mePerson.name}${subjectParticle(mePerson.name)} 답한 질문만 넘겨 보기`,
+                    },
+                  ]
+                : []),
               {
                 id: ALL,
                 name: "전체",
@@ -478,7 +506,7 @@ export function HomeBrowser({
                 <button
                   type="button"
                   onClick={() => pick(t.id)}
-                  aria-pressed={topic === t.id}
+                  aria-pressed={t.id === ME ? meOnly : !meOnly && topic === t.id}
                   className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft"
                 >
                   <span>
