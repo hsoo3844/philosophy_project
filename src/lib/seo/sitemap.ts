@@ -1,4 +1,6 @@
+import { visibleCorrections } from "@/lib/content/corrections-data";
 import { publishedCards, publishedThinker, visibleTopics } from "@/lib/content/data";
+import type { Correction } from "@/lib/content/corrections";
 import type { Content } from "@/lib/content/schema";
 
 export type SitemapEntry = { path: string; lastModified?: string };
@@ -10,7 +12,7 @@ const latest = (dates: (string | null | undefined)[]) =>
 /**
  * 사이트맵에 넣을 주소와 마지막 수정일(lastmod).
  *
- * 넣는 것: 홈, 성향 테스트 시작, 소개, 철학자 목록, 공개 카드가 있는 대주제·질문, 철학자 페이지.
+ * 넣는 것: 홈, 성향 테스트 시작, 소개, 정정 기록(lastmod = 공개 대상 정정의 가장 늦은 날), 철학자 목록, 공개 카드가 있는 대주제·질문, 철학자 페이지.
  * 빼는 것: 결과(/result/, 답이 해시(#a=)에 있어 주소마다 내용이 같다), 어드민, 의견 보내기(noindex),
  *          개인정보처리방침(검색 유입 가치가 없다), 카드가 모두 초안인 질문·대주제.
  *
@@ -19,7 +21,7 @@ const latest = (dates: (string | null | undefined)[]) =>
  * 홈·철학자 목록 = 전체에서 가장 늦은 날. 콘텐츠 날짜가 없는 화면(테스트·소개)은 lastmod를 넣지 않는다
  * (빌드 시각을 넣으면 매번 바뀐 것처럼 보여 오히려 신호가 흐려진다).
  */
-export function sitemapEntries(content: Content, drafts = false): SitemapEntry[] {
+export function sitemapEntries(content: Content, drafts = false, corrections: Correction[] = []): SitemapEntry[] {
   const cards = publishedCards(content, drafts);
   const topics = visibleTopics(content, drafts);
   const questionDate = new Map(
@@ -41,6 +43,7 @@ export function sitemapEntries(content: Content, drafts = false): SitemapEntry[]
     { path: "/", lastModified: all },
     { path: "/test/" },
     { path: "/about/" },
+    { path: "/corrections/", lastModified: latest(visibleCorrections(content, corrections, drafts).map((x) => x.date)) },
     { path: "/philosophers/", lastModified: all },
     ...topics.map((t) => ({ path: `/topics/${t.id}/`, lastModified: latest(t.questions.map((q) => questionDate.get(q.id))) })),
     ...topics.flatMap((t) => t.questions.map((q) => ({ path: `/q/${q.id}/`, lastModified: questionDate.get(q.id) }))),

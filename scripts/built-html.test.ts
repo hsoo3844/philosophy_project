@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { loadCorrections, visibleCorrections } from "../src/lib/content/corrections-data";
 import { loadContent } from "../src/lib/content/load";
 import { SITE_URL } from "../src/lib/site";
 
@@ -94,6 +95,7 @@ describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
       "/",
       "/test/",
       "/about/",
+      "/corrections/",
       "/philosophers/",
       ...visibleQuestions.map((q) => `/q/${q.id}/`),
       ...c.topics.map((t) => `/topics/${t.id}/`),
@@ -109,6 +111,19 @@ describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
     for (const q of visibleQuestions) {
       expect(xml).toMatch(new RegExp(`<loc>${SITE_URL}/q/${q.id}/</loc>\\s*<lastmod>`));
     }
+  });
+
+  it("정정 기록: /corrections/ 페이지가 공개 대상만 보이고, 정정이 있는 카드 상세에 '고친 기록'이 있다", () => {
+    const list = visibleCorrections(c, loadCorrections(), false);
+    const doc = body(html("/corrections/"));
+    for (const x of list) expect(doc).toContain(x.summary);
+    const card = list.find((x) => x.target.type === "card");
+    if (card) {
+      const k = approved.find((x) => x.id === card.target.id)!;
+      expect(body(html(`/q/${k.question}/`))).toMatch(/고친 기록 \d+건/);
+      expect(readFileSync(`${OUT}/data/q/${k.question}.json`, "utf8")).toContain(card.summary);
+    }
+    expect(html("/").includes('href="/corrections/"')).toBe(true);
   });
 
   it("공개 카드마다 '원문 한 장' 이미지가 있고, 카드 상세가 그 파일을 가리킨다(npm run card-images)", () => {

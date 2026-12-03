@@ -8,6 +8,7 @@ import { QuoteTypeLabel, quoteTypeMeaning } from "@/components/explain/QuoteType
 import { WhyButton } from "@/components/explain/WhyButton";
 import { track } from "@/lib/analytics/events";
 import { cardIdFromHash } from "@/lib/explain/state";
+import type { CardCorrection } from "@/lib/content/corrections";
 import type { Axis, Card, Philosopher } from "@/lib/content/schema";
 
 /** 카드에 필요한 철학자 정보만(홈 팝업이 질문별 JSON으로 받을 때 크기를 줄인다). */
@@ -31,7 +32,17 @@ function subscribeHash(onChange: () => void) {
  * `#카드id` 링크로 들어오면 그 카드가 펼쳐진 채로 보인다.
  * 카드 상세는 여러 장을 동시에 펼칠 수 있다(나란히 비교). "왜?" 설명만 하나씩 열린다.
  */
-export function CardSurface({ card, philosopher, axis }: { card: Card; philosopher: PersonRef; axis: Axis }) {
+export function CardSurface({
+  card,
+  philosopher,
+  axis,
+  corrections,
+}: {
+  card: Card;
+  philosopher: PersonRef;
+  axis: Axis;
+  corrections?: CardCorrection[];
+}) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const [toggled, setToggled] = useState<boolean | null>(null);
   const open = toggled ?? cardIdFromHash(hash) === card.id;
@@ -100,7 +111,7 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
       </button>
 
       <div id={detailId} hidden={!open} className="mt-4 border-t border-line pt-5">
-        <CardDetail card={card} axis={axis} />
+        <CardDetail card={card} axis={axis} corrections={corrections} />
         {/* 근거 끝(공감 버튼 위)에서도 접을 수 있게 */}
         <button
           type="button"
