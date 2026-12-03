@@ -23,13 +23,16 @@ type Props = {
   cards: ResultCardRef[];
   test: Test;
   answers: Answers;
+  /** 결론 바로 아래에 둘 근거(생각 스타일 요약). */
+  styleSlot?: React.ReactNode;
 };
 
 /**
- * 결과의 중심: 가장 닮은 철학자. 근거(나 vs 그 사람 비율)는 접지 않고 바로 보여주고,
+ * 결과의 중심이자 화면 맨 위 결론: 가장 닮은 철학자(사용자 결정 12/2, 외부 디자인 리뷰 12/3에 맞춰 h1).
+ * 결론 → 생각 스타일 요약(styleSlot) → 소개·남긴 생각 → 나 vs 그 사람 비율. 근거(비율)는 접지 않고 바로 보여주고,
  * 계산 방법과 이어진 카드만 접어 둔다. 그다음 닮은 2명과 가장 먼 1명은 짧게.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, styleSlot }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const me = nickname ? `${nickname}님` : "나";
@@ -55,14 +58,14 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           <Avatar id={top.id} name={top.name} size={88} />
           <div>
         <p className="text-sm text-muted">{me}과 가장 닮은 철학자</p>
-        <h2 id="top-person" className="mt-1 text-3xl font-semibold">
+        <h1 id="top-person" className="mt-1 text-3xl font-semibold leading-tight">
           <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
             {top.name}
           </Link>{" "}
           <span className="text-lg font-normal tabular-nums text-accent">
             {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
           </span>
-        </h2>
+        </h1>
         {tied.length > 0 && (
           <p className="mt-1 text-xs text-muted">
             {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 닮음{" "}
@@ -74,7 +77,8 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         </p>
           </div>
         </div>
-        <p className="mt-3 leading-relaxed">{top.intro}</p>
+        {styleSlot && <div className="mt-5">{styleSlot}</div>}
+        <p className="mt-5 leading-relaxed">{top.intro}</p>
         <div className="mt-4">
           <p className="text-xs font-semibold text-muted">{josa(top.name, "이")} 남긴 생각</p>
           <IdeaList ideas={top.ideas} className="mt-1.5 space-y-1" />

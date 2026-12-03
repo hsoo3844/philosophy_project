@@ -23,6 +23,7 @@ type Kind = "result" | "test";
 
 /**
  * 공유 버튼 둘(사용자 요청 2026-12-02): 내 결과를 보여주는 '결과 공유'와, 친구가 직접 해 보는 '테스트 공유'.
+ * 모양은 채움 1(결과 공유) + 회색 테두리 2(테스트 공유·이미지 저장)로 무게를 나눈다(디자인 리뷰 12/3).
  * 붙여 넣었을 때 무슨 링크인지 알 수 있게 한 줄 소개를 앞에 붙인다.
  * 휴대폰(손가락 입력)에서는 공유 창을 띄우고, 그 밖에는 클립보드에 복사한다.
  */
@@ -123,7 +124,7 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
         <button
           type="button"
           onClick={() => share("test")}
-          className="rounded-lg border border-accent px-4 py-3 text-sm font-semibold text-accent"
+          className="rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold hover:border-accent"
         >
           {done === "test" ? "복사했어요" : "테스트 공유"}
         </button>
