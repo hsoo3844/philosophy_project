@@ -35,6 +35,19 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const [toggled, setToggled] = useState<boolean | null>(null);
   const open = toggled ?? cardIdFromHash(hash) === card.id;
+  const toggle = () => {
+    if (!open) track("card_open", { card: card.id });
+    setToggled(!open);
+  };
+  // 아래쪽 '접기': 접으면 카드 머리가 화면 위로 사라질 수 있어 카드 위끝으로 데려간다
+  const foldFromBottom = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setToggled(false);
+    const article = e.currentTarget.closest("article");
+    requestAnimationFrame(() => {
+      if (article && article.getBoundingClientRect().top < 0) article.scrollIntoView({ block: "start" });
+      document.getElementById(`${card.id}-toggle`)?.focus({ preventScroll: true });
+    });
+  };
   const detailId = `${card.id}-detail`;
   const quotePanel = `${card.id}-quote`;
 
@@ -70,22 +83,37 @@ export function CardSurface({ card, philosopher, axis }: { card: Card; philosoph
         ))}
       </ul>
 
+      {/* 자세히: 전폭 회색 버튼 대신 텍스트 링크 모양(디자인 리뷰 12/3), 누르는 높이는 44px */}
       <button
         type="button"
+        id={`${card.id}-toggle`}
         aria-expanded={open}
         aria-controls={detailId}
-        onClick={() => {
-          if (!open) track("card_open", { card: card.id });
-          setToggled(!open);
-        }}
-        className="mt-4 w-full rounded-lg border border-line py-2 text-sm text-muted hover:border-accent hover:text-accent"
+        onClick={toggle}
+        className="mt-2 -mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
       >
         {open ? "접기" : "자세히"}
         <span className="sr-only">: {philosopher.name} 카드</span>
+        <span aria-hidden className="text-[0.7em]">
+          {open ? "▲" : "▼"}
+        </span>
       </button>
 
-      <div id={detailId} hidden={!open} className="mt-5 border-t border-line pt-5">
+      <div id={detailId} hidden={!open} className="mt-4 border-t border-line pt-5">
         <CardDetail card={card} axis={axis} />
+        {/* 근거 끝(공감 버튼 위)에서도 접을 수 있게 */}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={detailId}
+          onClick={foldFromBottom}
+          className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+        >
+          접기<span className="sr-only">: {philosopher.name} 카드</span>
+          <span aria-hidden className="text-[0.7em]">
+            ▲
+          </span>
+        </button>
         {open && empathyEnabled && card.status === "approved" && <EmpathyButtons card={card.id} />}
       </div>
     </article>

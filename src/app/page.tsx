@@ -4,6 +4,7 @@ import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { DailySentence } from "@/components/home/DailySentence";
 import { HomeBrowser } from "@/components/home/HomeBrowser";
+import { MeBand } from "@/components/home/MeBand";
 import { StyleGallery } from "@/components/home/StyleGallery";
 import {
   getContent,
@@ -32,6 +33,11 @@ export default function Home() {
   };
   const nq = content.test.questions.length;
   const topics = visibleTopics(content);
+  /** 철학자마다 공개 카드가 있는 (목록에 보이는) 질문 수: 테스트 마친 사람의 띠 '{철학자}가 답한 질문 n개'. */
+  const visibleQ = new Set(topics.flatMap((t) => t.questions.map((q) => q.id)));
+  const answeredCount = new Map<string, number>();
+  for (const c of cardsById.values())
+    if (visibleQ.has(c.question)) answeredCount.set(c.philosopher, (answeredCount.get(c.philosopher) ?? 0) + 1);
 
   return (
     <ExplainProvider>
@@ -39,11 +45,12 @@ export default function Home() {
       <div className="-mt-2 space-y-6 sm:mt-0 sm:space-y-12">
         {/* 히어로: 사이트 이름은 머리글 로고에 있으니 여기선 부제만(외부 감사 2026-12-03: 이름 중복).
             테스트 버튼은 두지 않는다(사용자 결정 2026-12-03: 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션) */}
-        <section>
+        {/* 모바일: 히어로·오늘의 한 문장 아래 간격을 16px로(오늘의 한 문장에 라벨·출처 줄이 늘어도 첫 카드 위끝 396px 이하, 12/3) */}
+        <section className="max-sm:mb-4">
           <h1 className="text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
             {SITE_TAGLINE}
           </h1>
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
+          <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
             질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다.{" "}
             {/* 모바일은 첫 화면에 카드가 더 보이도록 사용법 문장을 줄인다(카드에 '눌러서 보기'가 있다) */}
             <span className="hidden sm:inline">
@@ -53,8 +60,16 @@ export default function Home() {
           </p>
         </section>
 
-        {/* 오늘의 한 문장(사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게 */}
-        <DailySentence />
+        {/* 결과 화면 '홈으로'(#me=철학자)로 온 사람만: 그 철학자가 답한 질문 띠(디자인 리뷰 12/3).
+            오늘의 한 문장(사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게 */}
+        <div className="max-sm:mb-4">
+          <MeBand
+            people={content.philosophers
+              .filter((p) => answeredCount.has(p.id))
+              .map((p) => ({ id: p.id, name: p.name, count: answeredCount.get(p.id)! }))}
+          />
+          <DailySentence />
+        </div>
 
         <HomeBrowser
           people={content.philosophers.map((p) => ({
@@ -90,6 +105,7 @@ export default function Home() {
                 index: i + 1,
                 href: `/q/${q.id}/`,
                 title: q.title,
+                answered: q.axes.flatMap((a) => a.philosophers.filter((pid) => published.has(`${q.id}-${pid}`))),
                 total,
                 open,
                 axes: q.axes.map((a) => {

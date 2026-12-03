@@ -49,7 +49,7 @@ test.describe("오늘의 한 문장", () => {
     await expandDaily(page, isMobile);
     await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
     await expect(daily(page)).toContainText(philosophers.find((p) => p.id === today.philosopher)!.name);
-    await expect(daily(page)).toContainText("원문 그대로 옮김");
+    await expect(daily(page)).toContainText("원문 발췌");
 
     const tomorrow = expectedDaily(NEXT_DAY);
     expect(tomorrow.id, "후보가 2장 이상이면 다음 날은 다른 카드").not.toBe(today.id);
@@ -67,7 +67,7 @@ test.describe("오늘의 한 문장", () => {
     await expect(original).toHaveAttribute("aria-expanded", "true");
     const panel = page.locator(`[id="${await original.getAttribute("aria-controls")}"]`);
     await expect(panel).toContainText(today.excerpt.original);
-    await expect(panel).toContainText("이 요약이 놓친 것");
+    await expect(panel).toContainText("이 카드 요약이 놓친 것");
     // 설명은 한 번에 하나
     const why = daily(page).getByRole("button", { name: "왜 이 문장?" });
     await why.click();
@@ -89,7 +89,7 @@ test.describe("오늘의 한 문장", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("모바일: 처음엔 문장 2줄 + 이름으로 접혀 있고 '더 보기'로 펼치고 접음", async ({ page, isMobile }) => {
+  test("모바일: 처음엔 문장 2줄 + 인용 수준·출처로 접혀 있고 '더 보기'로 펼치고 접음", async ({ page, isMobile }) => {
     const today = expectedDaily(NIGHT);
     const name = philosophers.find((p) => p.id === today.philosopher)!.name;
     await openHomeAt(page, NIGHT);
@@ -102,18 +102,20 @@ test.describe("오늘의 한 문장", () => {
       return;
     }
     await expect(more).toHaveAttribute("aria-expanded", "false");
-    await expect(daily(page).getByRole("heading", { name: /오늘의 한 문장/ })).toContainText(name);
     await expect(ask).toBeHidden();
-    await expect(daily(page).getByText("원문 그대로 옮김")).toBeHidden();
-    // 문장은 2줄로 잘림(높이 고정)
+    // 접혀도 인용 수준 라벨과 '철학자 · 책'은 보인다(설명 가능성 원칙, 디자인 리뷰 12/3)
+    const caption = daily(page).locator("figcaption");
+    await expect(caption.getByText("원문 발췌")).toBeVisible();
+    await expect(caption).toContainText(`${name} · ${today.source.book}`);
+    // 문장은 2줄로 잘림: 문장 칸 + 출처 한 줄
     const h = await daily(page).locator("#daily-body").evaluate((el) => el.getBoundingClientRect().height);
-    expect(h).toBeLessThan(60);
+    expect(h).toBeLessThan(80);
 
     await more.click();
     const fold = daily(page).getByRole("button", { name: /접기/ });
     await expect(fold).toHaveAttribute("aria-expanded", "true");
     await expect(ask).toBeVisible();
-    await expect(daily(page).getByText("원문 그대로 옮김")).toBeVisible();
+    await expect(caption).toContainText(today.source.location);
     // 펼쳐 둔 설명은 접을 때 같이 닫힌다
     const original = daily(page).getByRole("button", { name: /원어로 보기/ });
     await original.click();

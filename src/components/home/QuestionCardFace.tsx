@@ -26,7 +26,18 @@ export type CardFaceData = {
  * - 갈래(왼쪽·오른쪽 칸): 관점 이름 + 그 편 철학자(사용자 요청 2026-12-02)
  * - 철학자 한 줄(사용자 결정 2026-12-03): 갈래마다 대표 카드의 굵은 한 줄 + 인용 수준 라벨. 최대 2줄, 넘치면 말줄임
  */
-export function QuestionCardFace({ topicName, index, title, total, open, axes }: CardFaceData) {
+export function QuestionCardFace({
+  topicName,
+  index,
+  title,
+  total,
+  open,
+  axes,
+  me,
+}: CardFaceData & {
+  /** 테스트를 마친 사람의 닮은 철학자(#me). 그 초상에 파란 테두리(어느 편에 섰는지 찾기 쉽게). */
+  me?: string;
+}) {
   return (
     <>
       <span className="blur-side-soft flex items-center justify-between border-b border-line px-5 py-2.5 text-xs font-semibold text-muted">
@@ -47,12 +58,15 @@ export function QuestionCardFace({ topicName, index, title, total, open, axes }:
               <span className="text-sm font-semibold leading-snug [text-wrap:balance]">{axis.name}</span>
               <span className="mt-2 flex -space-x-2" aria-hidden>
                 {axis.people.map((p) => (
-                  <span key={p.id} className="rounded-full ring-2 ring-surface">
+                  <span key={p.id} className={`rounded-full ring-2 ${p.id === me ? "ring-accent" : "ring-surface"}`}>
                     <Avatar id={p.id} name={p.name} size={30} />
                   </span>
                 ))}
               </span>
-              <span className="mt-1.5 text-xs leading-snug text-muted">{axis.people.map((p) => p.name).join(" · ")}</span>
+              <span className="mt-1.5 text-xs leading-snug text-muted">
+                {axis.people.map((p) => p.name).join(" · ")}
+                {axis.people.some((p) => p.id === me) && <span className="sr-only"> (나와 닮은 철학자 포함)</span>}
+              </span>
             </span>
           ))}
         </span>
@@ -73,7 +87,7 @@ export function QuestionCardFace({ topicName, index, title, total, open, axes }:
           )}
         </span>
 
-        <span className="blur-side mt-auto flex items-center justify-between pt-4 text-xs text-muted">
+        <span className="blur-side flex items-center justify-between pt-4 text-xs text-muted">
           {/* 사용자용 문구(외부 감사 2026-12-03: '공개된 카드 n/m장'은 운영 용어) */}
           <span className="tabular-nums">
             {open < total ? `철학자 ${total}명 · ${total - open}명은 준비 중` : `철학자 ${total}명`}

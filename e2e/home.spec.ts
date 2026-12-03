@@ -302,3 +302,46 @@ test.describe("머리글 메뉴", () => {
     await expect(page).toHaveURL("/test/");
   });
 });
+
+// 로빙 tabindex(외부 감사 2차): Tab은 지금 카드에만 멈추고, ←→로 넘기면 포커스가 새 카드로 따라간다.
+test("카드 넘기기: Tab은 지금 카드 하나에만, ←→로 포커스 이동", async ({ page }) => {
+  await gotoHome(page);
+  const links = track(page).locator("li > a");
+  await expect(track(page).locator('li > a[tabindex="0"]')).toHaveCount(1);
+  expect(await links.count()).toBeGreaterThan(1);
+  await links.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(counter(page)).toHaveText(/^2 \//);
+  await expect(activeCard(page).locator("> a")).toBeFocused();
+  await expect(activeCard(page).locator("> a")).toHaveAttribute("tabindex", "0");
+  await page.keyboard.press("Tab");
+  await expect(track(page).locator("li > a:focus")).toHaveCount(0);
+});
+
+// 결과 화면의 '홈으로'(/#me=<철학자>): 그 철학자가 답한 질문 띠(디자인 리뷰 12/3). 해시가 없으면 띠도 테두리도 없다.
+test.describe("테스트 마친 사람의 홈(#me)", () => {
+  const kant = philosophers.find((p) => p.id === "kant")!;
+
+  test("해시 없으면 띠 없음", async ({ page }) => {
+    await gotoHome(page);
+    await expect(page.getByRole("button", { name: /답한 질문/ })).toBeHidden();
+  });
+
+  test("띠 → 그 철학자 카드만, 닫기 × → 원래대로", async ({ page }) => {
+    await page.goto("/#me=kant");
+    await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
+    await waitHydrated(page);
+    const all = await total(page);
+    const band = page.getByRole("button", { name: new RegExp(`${kant.name}가 답한 질문 \\d+개`) });
+    await expect(band).toBeVisible();
+    const n = Number((await band.innerText()).match(/(\d+)개/)![1]);
+    await band.click();
+    await expect(counter(page)).toHaveText(`1 / ${n}`);
+    await expect(categoryButton(page)).toContainText(kant.name);
+    await expect(activeCard(page)).toContainText(kant.name);
+    await page.getByRole("button", { name: /^닫기: 닮은 철학자/ }).click();
+    await expect(band).toBeHidden();
+    await expect(counter(page)).toHaveText(`1 / ${all}`);
+    expect(new URL(page.url()).hash).toBe("");
+  });
+});

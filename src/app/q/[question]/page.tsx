@@ -57,28 +57,44 @@ export default async function QuestionPage({ params }: Props) {
         ›
       </p>
 
-      {/* 같은 대주제의 쟁점 탭 */}
-      <nav aria-label={`${topic.name}의 질문`} className="-mx-4 mt-3 overflow-x-auto px-4">
-        <ul className="flex gap-2">
+      {/* 같은 대주제의 쟁점 탭: '질문 n' 대신 제목 앞부분(디자인 리뷰 12/3), 오른쪽 끝 페이드로 더 있다는 단서 */}
+      <div className="relative -mx-4 mt-3 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-10 after:bg-gradient-to-l after:from-bg after:to-transparent">
+      <nav aria-label={`${topic.name}의 질문`} className="overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="flex gap-2 pr-6">
           {topic.questions
             .filter((q) => q.id === question.id || visibleIds.has(q.id))
-            .map((q, i) => (
+            .map((q) => (
             <li key={q.id}>
               <Link
                 href={`/q/${q.id}/`}
                 aria-current={q.id === question.id ? "page" : undefined}
                 className="block whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm text-muted aria-[current=page]:border-accent aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent"
               >
-                질문 {i + 1}
+                <ChipTitle title={q.title} />
               </Link>
             </li>
           ))}
         </ul>
       </nav>
+      </div>
 
       <div className="mt-6">
         <QuestionDetail question={question} cards={cards} people={people} />
       </div>
     </ExplainProvider>
+  );
+}
+
+/** 칩에는 제목 앞 9자 + …(나머지는 스크린 리더에만). */
+function ChipTitle({ title }: { title: string }) {
+  const MAX = 9;
+  if (title.length <= MAX + 1) return <>{title}</>;
+  const head = title.slice(0, MAX).trimEnd();
+  return (
+    <>
+      {head}
+      <span aria-hidden>…</span>
+      <span className="sr-only">{title.slice(head.length)}</span>
+    </>
   );
 }

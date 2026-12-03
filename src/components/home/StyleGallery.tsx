@@ -41,12 +41,13 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
       <p className="mt-1 text-sm leading-relaxed text-muted">
         철학자들을 생각하는 방식이 닮은 사람끼리 묶었어요. 눌러서 어떤 스타일인지 보세요.
       </p>
+      {/* 모바일 폭: 두 장 + 세 번째가 약 24px 보이게(넘길 수 있다는 단서, 디자인 리뷰 12/3). 왼쪽 여백은 scroll-padding으로 지킨다 */}
       <ul
         aria-label="생각 스타일, 좌우로 넘기기"
-        className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {styles.map((s) => (
-          <li key={s.id} className="w-[11.5rem] shrink-0 snap-start">
+          <li key={s.id} className="w-[calc((100vw-4rem)/2)] shrink-0 snap-start sm:w-[11.5rem]">
             <button
               type="button"
               aria-haspopup="dialog"

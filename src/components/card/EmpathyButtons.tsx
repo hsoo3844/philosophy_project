@@ -68,6 +68,9 @@ export function EmpathyButtons({ card }: { card: string }) {
   }
 
   const panelId = `${card}-empathy`;
+  // 0이면 숫자를 숨기고 문구만(디자인 리뷰 12/3: '0 · 0'은 빈 서비스처럼 보임). 누른 뒤에는 둘 다 보인다.
+  const showCount = (kind: EmpathyKind) => counts !== null && (mine !== null || counts[kind] > 0);
+  const anyCount = showCount("near") || showCount("far");
   return (
     <div className="mt-5">
       <div className="flex gap-2" role="group" aria-label="이 생각, 나와 비교하면">
@@ -81,7 +84,7 @@ export function EmpathyButtons({ card }: { card: string }) {
             className="flex-1 rounded-lg border border-line px-3 py-2 text-sm aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent disabled:opacity-50"
           >
             {EMPATHY_LABELS[kind]}
-            {counts && <span className="ml-1.5 tabular-nums text-muted">{counts[kind]}</span>}
+            {showCount(kind) && <span className="ml-1.5 tabular-nums text-muted">{counts![kind]}</span>}
           </button>
         ))}
       </div>
@@ -92,7 +95,7 @@ export function EmpathyButtons({ card }: { card: string }) {
             : "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요."}
         </p>
       )}
-      <div className="mt-2">
+      <div className="mt-2" hidden={!anyCount}>
         <WhyButton panelId={panelId} kind="empathy" card={card}>
           이 숫자는?
         </WhyButton>
