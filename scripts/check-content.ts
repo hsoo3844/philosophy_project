@@ -28,6 +28,8 @@ function checkMarketing(content: Content, errors: string[], warnings: string[]) 
 
   const hooks = new Map([...published.values()].map((c) => [c.hook, QUOTE_TEXT[c.quoteType]]));
   const excerpts = new Set([...published.values()].map((c) => c.excerpt.ko));
+  const sources = new Set([...published.values()].map((c) => `『${c.source.book}』 ${c.source.location}`));
+  const limits = new Set([...published.values()].map((c) => c.limits));
   const dir = "docs/marketing";
   for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith(".md")) : []) {
     const text = readFileSync(`${dir}/${f}`, "utf8");
@@ -38,6 +40,12 @@ function checkMarketing(content: Content, errors: string[], warnings: string[]) 
     }
     for (const [, ex] of text.matchAll(/발췌: "(.+)"\s*$/gm)) {
       if (!excerpts.has(ex)) warnings.push(`${f}: 공개 카드에 없는 발췌 "${ex.slice(0, 30)}…"`);
+    }
+    for (const [, s] of text.matchAll(/^ {3}- (?:③ )?출처: (『.+)$/gm)) {
+      if (!sources.has(s)) warnings.push(`${f}: 공개 카드와 다른 출처 ${s.slice(0, 40)}`);
+    }
+    for (const [, l] of text.matchAll(/^ {3}- (?:④ )?이 요약이 놓친 것: (.+)$/gm)) {
+      if (!limits.has(l)) warnings.push(`${f}: 공개 카드와 다른 '이 요약이 놓친 것' ${l.slice(0, 30)}…`);
     }
   }
 }
