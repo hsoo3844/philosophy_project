@@ -52,12 +52,11 @@ test.describe("성향 테스트", () => {
     await expect(top).toHaveText(GRADE);
     await expect(page.getByText("검사님의 생각 스타일")).toBeVisible();
 
-    // 근거는 '얼마나 닮았나' 섹션에 접혀 있다(지인 테스트 피드백 12/3)
-    await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
-    const how = page.getByRole("button", { name: "어떻게 골랐나요?" });
-    await how.click();
-    await expect(how).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator(`[id="${await how.getAttribute("aria-controls")}"]`)).toBeVisible();
+    // 근거는 '왜 이 결과?' 하나에 접혀 있다(12/3 4묶음)
+    const why = page.getByRole("button", { name: "왜 이 결과?" });
+    await why.click();
+    await expect(why).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#why-result")).toContainText("어떻게 골랐나요?");
 
     // 같은 링크를 다른 사람이 열어도 같은 결과
     const url = page.url();

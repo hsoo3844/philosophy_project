@@ -7,7 +7,7 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { ProfileBars } from "@/components/ProfileBars";
 import { ResultView } from "@/components/test/ResultView";
 import { josa } from "@/lib/ko/josa";
-import { getContent, publishedCards, resultCandidates, resultGrowth } from "@/lib/content/data";
+import { cheerLine, getContent, publishedCards, resultCandidates, resultGrowth } from "@/lib/content/data";
 import { pageMeta } from "@/lib/seo/meta";
 // 명단에서 빠진 철학자(2026-12-02, 61 → 32명). 이미 공유된 결과 링크가 404가 되지 않게 예전 주소로 남긴다.
 import removed from "../../../../content/_excluded/philosophers.json";
@@ -75,7 +75,7 @@ export default async function ResultPage({ params }: Props) {
           <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>
           <p className="mt-1 text-sm text-muted">
             {p.years}
-            {school && ` · ${school.name} 계열`}
+            {school && ` · 생각의 결: ${school.name}`}
           </p>
         </div>
       </section>
@@ -131,6 +131,7 @@ export default async function ResultPage({ params }: Props) {
         philosophers={candidates}
         cards={cards}
         growth={resultGrowth(content, candidates.map((x) => x.id))}
+        cheer={p ? cheerLine(content, p.id) : null}
         fallback={intro}
       />
     </Suspense>

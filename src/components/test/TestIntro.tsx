@@ -37,7 +37,7 @@ export function TestIntro({ total, onStart, initialNickname = "" }: Props) {
       <p className="text-sm text-muted">
         {total}문항 · 약 {minutesFor(total)}분 · 정답 없음
       </p>
-      <h2 className="mt-2 text-2xl font-semibold leading-snug">나와 닮은 철학자 찾기</h2>
+      <h2 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">나와 닮은 철학자 찾기</h2>
       <p className="mt-2 leading-relaxed">
         정답 없는 고민 앞에서, 같은 고민을 먼저 해 본 철학자들의 시선을 빌려 봐요.
       </p>

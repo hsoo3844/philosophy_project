@@ -56,7 +56,7 @@ export default function Home() {
             테스트 버튼은 두지 않는다(사용자 결정 2026-12-03: 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션) */}
         {/* 모바일: 히어로·오늘의 한 문장 아래 간격을 16px로(오늘의 한 문장에 라벨·출처 줄이 늘어도 첫 카드 위끝 396px 이하, 12/3) */}
         <section className="max-sm:mb-4">
-          <h1 className="text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
             {SITE_TAGLINE}
           </h1>
           <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
@@ -158,7 +158,7 @@ export default function Home() {
           </p>
         </ExplainPanel>
 
-        {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 계열 페르소나 카드 → 팝업 */}
+        {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 생각의 결 페르소나 카드 → 팝업 */}
         <StyleGallery
           testQuestions={nq}
           styles={content.schools.map((s) => ({
@@ -166,6 +166,7 @@ export default function Home() {
             name: s.name,
             persona: s.persona,
             summary: s.summary,
+            roots: s.roots,
             thinking: s.thinking,
             strength: s.strength,
             watchOut: s.watchOut,
@@ -177,8 +178,8 @@ export default function Home() {
         />
 
         {/* 테스트: 홈에서 테스트로 가는 곳은 여기 하나(사용자 결정 2026-12-03). 계산 방식은 "왜?"로 */}
-        <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5">
-          <h2 id="test-title" className="font-semibold">
+        <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+          <h2 id="test-title" className="text-lg font-bold">
             나와 닮은 철학자는 누구일까?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -188,8 +189,11 @@ export default function Home() {
             </WhyButton>
           </p>
           <ExplainPanel id="home-method">
-            선택지마다 사상 계열(스토아·에피쿠로스·실존 등 {content.schools.length}개) 점수가 정해져 있습니다. 고른 답의
-            점수를 계열별로 더해 내 비율을 만들고, 철학자마다 매긴 성향(계열별 100점)과 모양이 가장 비슷한 사람을
+            선택지마다 생각의 결({content.schools
+              .slice(0, 3)
+              .map((s) => `‘${s.name}’`)
+              .join("·")} 등 {content.schools.length}가지) 점수가 정해져 있습니다. 고른 답의
+            점수를 결마다 더해 내 비율을 만들고, 철학자마다 매긴 성향(결마다 100점)과 모양이 가장 비슷한 사람을
             고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이
             그대로 나오고, 답은 서버에 저장하지 않습니다.
           </ExplainPanel>

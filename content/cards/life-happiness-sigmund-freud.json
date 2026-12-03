@@ -1,0 +1,29 @@
+{
+  "id": "life-happiness-sigmund-freud",
+  "question": "life-happiness",
+  "axis": "brief-happiness",
+  "philosopher": "sigmund-freud",
+  "copyright": "expired",
+  "axisReason": "강한 행복은 쌓인 욕구가 갑자기 채워질 때 잠깐 생길 뿐이고 오래 이어지면 미지근해진다고 봤기 때문에, 행복을 본래 잠깐 스치는 것으로 보는 쪽에 선다.",
+  "hook": "행복은 창조의 계획에 들어 있지 않다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "행복",
+    "쾌락",
+    "현실"
+  ],
+  "background": "프로이트는 1929년 여름, 일흔셋에 이 책을 썼다. 몇 해째 턱의 암으로 수술을 거듭하던 때였다. 2장에서 그는 '삶의 목적은 무엇인가' 대신 '사람들은 실제로 삶에서 무엇을 바라는가'를 물었고, 답은 행복이었다.",
+  "explanation": "사람은 행복을 바라고, 그 바람은 두 갈래다. 고통과 불쾌가 없는 것, 그리고 강한 쾌감을 맛보는 것. 삶의 목적을 정하는 것은 결국 쾌락 원칙이다. 그런데 세상의 모든 장치가 이 계획에 맞선다. 좁은 뜻의 행복은 오래 쌓인 욕구가 갑자기 채워질 때 생기는 것이라 본래 잠깐일 수밖에 없고, 그 상태가 이어지면 미지근한 편안함만 남는다. 우리는 대비만 강하게 즐길 수 있게 생겼다. 반면 불행은 쉽게 온다. 몸, 바깥 세계, 다른 사람과의 관계라는 세 곳에서. 그래도 그는 행복에 다가가려는 노력은 버릴 수 없다고 했다. 다만 모두에게 맞는 처방은 없으니 각자 자기 방식을 찾아야 한다고 덧붙였다.",
+  "limits": "프로이트는 행복을 '강한 쾌감'으로 좁혀 정의했다. 아리스토텔레스처럼 행복을 평생에 걸쳐 잘 사는 활동으로 보면 결론이 달라진다. 그도 '말하고 싶을 정도다'라고 단서를 달았다.",
+  "source": {
+    "book": "문명 속의 불만(Das Unbehagen in der Kultur, 1930)",
+    "location": "2장, GW 14권 434쪽 (1930년 초판 24쪽)"
+  },
+  "excerpt": {
+    "ko": "사람이 '행복'해야 한다는 뜻은 '창조'의 계획에 들어 있지 않다고 말하고 싶을 정도다.",
+    "original": "man möchte sagen, die Absicht, daß der Mensch „glücklich“ sei, ist im Plan der „Schöpfung“ nicht enthalten.",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

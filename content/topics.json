@@ -35,7 +35,7 @@
         "keyword": "성공",
         "priority": 110,
         "priorityReason": "진로 불안 39.1%와 이어짐(간접) — 청년의 삶 실태조사 2024",
-        "divide": "좋은 삶의 기준을 내 안에서 찾느냐, 함께 사는 사람들 속에서 찾느냐에서 갈린다.",
+        "divide": "좋은 삶의 기준을 내 안에서 찾느냐, 함께 사는 사람들 속에서 찾느냐, 그 기준 자체가 어디서 왔는지부터 묻느냐에서 갈린다.",
         "axes": [
           {
             "id": "own-standard",
@@ -50,6 +50,13 @@
             "name": "공동체 속의 탁월성",
             "philosophers": [
               "jeong-yakyong"
+            ]
+          },
+          {
+            "id": "question-the-norm",
+            "name": "그 기준이 어디서 왔는지 묻는다",
+            "philosophers": [
+              "michel-foucault"
             ]
           }
         ]
@@ -256,7 +263,8 @@
             "id": "love-as-drive",
             "name": "사랑은 충동·집착",
             "philosophers": [
-              "buddha"
+              "buddha",
+              "sigmund-freud"
             ]
           },
           {
@@ -274,7 +282,7 @@
         "keyword": "시선·비교",
         "priority": 80,
         "priorityReason": "공정 인식 19~29세 45.8%·외모 규범·인간관계 고민(간접) — 청년 삶의 질 2025·온기우편함",
-        "divide": "남의 평가와 비교를 내 것이 아닌 것으로 내려놓느냐, 사회가 만든 병으로 보느냐, 남을 거울삼아 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐에서 갈린다.",
+        "divide": "남의 평가와 비교를 내 것이 아닌 것으로 내려놓느냐, 사회가 만든 병으로 보느냐, 남을 거울삼아 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐, 이미 내 안에 들어와 나를 길들이는 것으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "reputation-not-mine",
@@ -304,6 +312,13 @@
             "name": "바깥만 보는 시선은 원한이 된다",
             "philosophers": [
               "nietzsche"
+            ]
+          },
+          {
+            "id": "gaze-inside",
+            "name": "시선은 이미 내 안에 있다",
+            "philosophers": [
+              "michel-foucault"
             ]
           }
         ]
@@ -401,7 +416,8 @@
             "id": "grieve-well",
             "name": "슬픔을 피하지 말고 알맞게 겪는다",
             "philosophers": [
-              "seneca"
+              "seneca",
+              "sigmund-freud"
             ]
           },
           {
@@ -496,6 +512,13 @@
             "name": "불안은 자유의 신호",
             "philosophers": [
               "kierkegaard"
+            ]
+          },
+          {
+            "id": "anxiety-as-alarm",
+            "name": "불안은 위험을 알리는 경보",
+            "philosophers": [
+              "sigmund-freud"
             ]
           }
         ]
@@ -601,7 +624,7 @@
         "keyword": "행복",
         "priority": 170,
         "priorityReason": "15~29세 삶의 만족도 6.5점(OECD 31위) — 청년 삶의 질 2025",
-        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐, 이 세상 무엇으로도 다 채워지지 않는 것으로 보느냐에서 갈린다.",
+        "divide": "행복을 고통 없는 즐거움으로 보느냐, 평생에 걸쳐 잘 사는 활동으로 보느냐, 이 세상 무엇으로도 다 채워지지 않는 것으로 보느냐, 본래 잠깐 스치는 것으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "pleasure",
@@ -622,6 +645,13 @@
             "name": "이 세상 무엇도 다 채우지 못한다",
             "philosophers": [
               "thomas-aquinas"
+            ]
+          },
+          {
+            "id": "brief-happiness",
+            "name": "행복은 잠깐 스칠 뿐이다",
+            "philosophers": [
+              "sigmund-freud"
             ]
           }
         ]
@@ -714,7 +744,7 @@
         "keyword": "자유",
         "priority": 220,
         "priorityReason": "개념 질문, 청년 고민 조사와 직접 연결 없음",
-        "divide": "자유를 스스로 정한 법을 따르는 것으로 보느냐, 피할 수 없는 선택의 무게로 보느냐에서 갈린다.",
+        "divide": "자유를 스스로 정한 법을 따르는 것으로 보느냐, 피할 수 없는 선택의 무게로 보느냐, 나를 묶는 틀을 살피며 날마다 연습하는 것으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "self-law",
@@ -728,6 +758,13 @@
             "name": "자유에서 도망칠 수 없다",
             "philosophers": [
               "sartre"
+            ]
+          },
+          {
+            "id": "practice-of-freedom",
+            "name": "자유는 날마다 연습하는 것",
+            "philosophers": [
+              "michel-foucault"
             ]
           }
         ]

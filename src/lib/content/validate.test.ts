@@ -60,7 +60,7 @@ describe("철학자 성향 검사", () => {
 
 describe("테스트 균형 검사", () => {
   it("한 계열만 고를 기회가 많으면 오류", () => {
-    // 모든 문항의 첫 선택지를 스토아 +2로 바꾼다 → 스토아 최대 점수가 평균보다 크게 높아진다.
+    // 모든 문항의 첫 선택지를 stoic(통제와 받아들임) +2로 바꾼다 → 그 결의 최대 점수가 평균보다 크게 높아진다.
     const skewed = {
       ...content,
       test: {
@@ -71,7 +71,7 @@ describe("테스트 균형 검사", () => {
       },
     };
     const { errors } = validateContent(skewed);
-    expect(errors.some((e) => e.startsWith("테스트 균형: 스토아"))).toBe(true);
+    expect(errors.some((e) => e.startsWith("테스트 균형: 통제와 받아들임"))).toBe(true);
   });
 });
 

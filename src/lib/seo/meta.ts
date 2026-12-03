@@ -77,11 +77,11 @@ export function philosopherQuestionCount(content: Content, p: Philosopher, draft
   ).size;
 }
 
-/** 철학자 페이지 설명. 결과 페이지('나와 가장 닮은 철학자')와 겹치지 않게 연대·계열·답한 질문 수를 넣는다. */
+/** 철학자 페이지 설명. 결과 페이지('나와 가장 닮은 철학자')와 겹치지 않게 연대·생각의 결·답한 질문 수를 넣는다. */
 export function philosopherDescription(content: Content, p: Philosopher, drafts?: boolean) {
   const school = content.schools.find((s) => s.id === p.school);
   const n = philosopherQuestionCount(content, p, drafts);
-  const head = `${p.name}(${p.years}${school ? `, ${school.name} 계열` : ""}): ${p.intro}.`;
+  const head = `${p.name}(${p.years}${school ? `, 생각의 결 ${school.name}` : ""}): ${p.intro}.`;
   const tail =
     n > 0 ? ` 일상 질문 ${n}개에 대한 관점과 남긴 생각 3가지를 출처와 함께 봅니다.` : " 남긴 생각 3가지를 출처와 함께 봅니다.";
   return head + tail;

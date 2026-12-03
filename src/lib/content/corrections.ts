@@ -14,7 +14,8 @@ export const CORRECTION_KINDS = {
   label: "인용 수준 라벨",
   hook: "굵은 한 줄",
   limits: "이 요약이 놓친 것",
-  school: "사상 계열",
+  school: "생각의 결",
+  schoolName: "생각의 결 이름",
   intro: "철학자 소개",
   merge: "질문 합침",
   profile: "성향 점수",
@@ -33,7 +34,8 @@ const reasons = Object.keys(CORRECTION_REASONS) as [keyof typeof CORRECTION_REAS
 
 export const correctionSchema = z.strictObject({
   date: z.iso.date(),
-  target: z.strictObject({ type: z.enum(["card", "philosopher", "question"]), id: z.string().min(1) }),
+  /** school: 생각의 결 하나(id) 또는 7가지 모두("all"). */
+  target: z.strictObject({ type: z.enum(["card", "philosopher", "question", "school"]), id: z.string().min(1) }),
   kinds: z.array(z.enum(kinds)).min(1),
   summary: z.string().min(1).max(CORRECTION_SUMMARY_MAX),
   reason: z.enum(reasons),

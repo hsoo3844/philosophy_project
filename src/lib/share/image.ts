@@ -1,30 +1,43 @@
+import { josa } from "@/lib/ko/josa";
+import { schoolColors } from "./school-colors";
+
 /**
- * 공유 이미지(9:16, 1080×1920): 생각 스타일 + 닮은 철학자 소묘 캐릭터 + '주로 이 답 때문'.
- * 화면에 이미 그려진 SVG 캐릭터를 그대로 넣어 SVG 한 장을 만들고, 브라우저에서 PNG로 바꾼다(서버 없음).
+ * 공유 이미지(9:16, 1080×1920) = 결과 화면의 결론 카드와 같은 구성(2026-12-03, 결과 4묶음 후속):
+ * 닮은 철학자(초상·이름·등급·점수) → 생각 스타일(별명·'○○ 쪽이 가장 두드러져요 · △△ 한 스푼') → 응원 한 문장 → 특징 줄 3~4개 → 서비스 이름·주소.
+ * 결 색은 은은하게만: 카드 테두리(내 스타일 결의 중간 색), 별명 글자(진한 색), 초상 고리(그 철학자 결의 중간 색).
+ * 화면에 이미 있는 초상을 넣어 SVG 한 장을 만들고 기기에서 PNG로 바꾼다(서버 없음, 닉네임은 기기 밖으로 나가지 않는다).
  */
 export type ShareImageData = {
   me: string;
-  persona: string;
-  styleLine: string;
   personName: string;
-  meta: string;
-  idea: string;
-  because: string | null;
+  /** '아주 가까움 · 82점'(등급 먼저). */
+  grade: string;
+  persona: string;
+  /** 생각 스타일 한두 줄: '‘○○’ 쪽이 가장 두드러져요', '+ ‘△△’ 한 스푼'. */
+  styleLines: string[];
+  /** 응원 한 문장(생각의 결 '이럴 때 빛나요'). */
+  cheer: string;
+  /** 특징 줄(결론 카드와 같은 줄, lead는 굵게). `**구절**`은 굵게. */
+  features: { lead?: string; text: string }[];
+  /** 내 생각 스타일의 결 id, 닮은 철학자의 결 id(색). */
+  mainSchool: string;
+  personSchool: string;
   siteHost: string;
-  /** 캐릭터 SVG 마크업(화면의 Avatar) + 빗금·필터 정의(PencilDefs). */
+  /** 초상 SVG 마크업 + 연필 필터 정의(PencilDefs). */
   avatarSvg: string;
   defsSvg: string;
 };
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** 한 줄 글자 수로 끊는다(한글 위주라 글자 수 기준이면 충분). */
-function wrap(text: string, max: number, lines = 2): string[] {
+/** 한 줄 글자 수로 끊는다(한글 위주라 글자 수 기준이면 충분). 넘치면 마지막 줄 끝을 '…'로. */
+export function wrap(text: string, max: number, lines = 2): string[] {
   const out: string[] = [];
   let rest = text;
   while (rest && out.length < lines) {
     if (rest.length <= max) {
       out.push(rest);
+      rest = "";
       break;
     }
     let cut = rest.lastIndexOf(" ", max);
@@ -32,48 +45,92 @@ function wrap(text: string, max: number, lines = 2): string[] {
     out.push(rest.slice(0, cut).trim());
     rest = rest.slice(cut).trim();
   }
-  if (rest && out.length === lines && out.join("").length < text.replace(/ /g, "").length) {
-    out[lines - 1] = out[lines - 1].replace(/.$/, "…");
-  }
+  if (rest) out[lines - 1] = out[lines - 1].slice(0, max - 1).replace(/\s+$/, "") + "…";
   return out;
 }
 
-function lines(texts: string[], x: number, y: number, size: number, gap: number, attrs: string) {
-  return texts.map((t, i) => `<text x="${x}" y="${y + i * gap}" font-size="${size}" ${attrs}>${esc(t)}</text>`).join("");
+const FONT = `font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif"`;
+const INK = "#1F1D1A";
+const MUTED = "#5F5A52";
+const LINE = "#E7E1D6";
+const ACCENT = "#3446B8";
+
+/** 굵은 구간(**…**·lead)을 tspan으로. 한 줄 안의 구간만 다룬다. */
+function rich(line: string, boldPrefix = 0) {
+  const parts: string[] = [];
+  // 줄바꿈으로 **…** 짝이 갈라졌으면 표시만 지운다
+  if ((line.match(/\*\*/g)?.length ?? 0) % 2) line = line.replace(/\*\*/g, "");
+  if (boldPrefix > 0) {
+    parts.push(`<tspan font-weight="700">${esc(line.slice(0, boldPrefix))}</tspan>`);
+    line = line.slice(boldPrefix);
+  }
+  line.split(/\*\*(.+?)\*\*/g).forEach((t, i) => parts.push(i % 2 ? `<tspan font-weight="700">${esc(t)}</tspan>` : esc(t)));
+  return parts.join("");
 }
 
+/** 이미지 바닥 글(서비스 주소)이 시작하는 높이. 본문은 이 위에서 멈춘다. */
+export const SHARE_BODY_LIMIT = 1690;
+
 export function buildShareSvg(d: ShareImageData): string {
-  const font = `font-family="Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif"`;
-  const ink = `fill="#2B2A33" ${font}`;
-  const muted = `fill="#6B6A72" ${font}`;
-  const accent = `fill="#3446B8" ${font}`;
-  // 캐릭터 SVG의 크기를 이미지 안 크기로 바꿔 끼운다.
-  const avatar = d.avatarSvg.replace(/<svg[^>]*>/, '<svg x="290" y="560" width="500" height="500" viewBox="0 0 120 120">');
-  const idea = wrap(`“${d.idea}”`, 20, 2);
-  const because = d.because ? wrap(`‘${d.because}’`, 22, 2) : [];
+  const main = schoolColors(d.mainSchool);
+  const person = schoolColors(d.personSchool);
+  const out: string[] = [];
+  const text = (x: number, y: number, size: number, body: string, attrs = "") =>
+    out.push(`<text x="${x}" y="${y}" font-size="${size}" ${FONT} ${attrs}>${body}</text>`);
+
+  // 머리: 서비스 이름
+  text(120, 210, 40, "갈림길", `font-weight="700" fill="${ACCENT}"`);
+  text(262, 210, 30, "같은 질문, 다른 철학자", `fill="${MUTED}"`);
+
+  // 결론: 초상 + 가장 닮은 철학자 · 등급 · 점수
+  const avatar = d.avatarSvg.replace(/<svg[^>]*>/, '<svg x="130" y="290" width="240" height="240" viewBox="0 0 120 120">');
+  out.push(`<circle cx="250" cy="410" r="128" fill="${person.soft}" stroke="${person.line}" stroke-width="8"/>`);
+  out.push(`<clipPath id="share-avatar"><circle cx="250" cy="410" r="120"/></clipPath><g clip-path="url(#share-avatar)">${avatar}</g>`);
+  // 닉네임이 길면 오른쪽 칸(약 19자)을 넘으므로 '가장 닮은 철학자'만(닉네임은 아래 '생각 스타일' 줄에 남는다)
+  const who = `${josa(d.me, "과")} 가장 닮은 철학자`;
+  text(420, 345, 32, esc(who.length > 19 ? "가장 닮은 철학자" : who), `fill="${MUTED}"`);
+  text(420, 440, d.personName.length > 6 ? 64 : 84, esc(d.personName), `font-weight="700" fill="${INK}"`);
+  text(420, 505, 36, esc(d.grade), `fill="${MUTED}"`);
+  out.push(`<line x1="120" y1="590" x2="960" y2="590" stroke="${LINE}" stroke-width="3"/>`);
+
+  // 생각 스타일
+  let y = 670;
+  text(120, y, 32, esc(wrap(`${d.me}의 생각 스타일`, 26, 1)[0]), `fill="${MUTED}"`);
+  y += 100;
+  for (const l of wrap(d.persona, 13, 2)) {
+    text(120, y, 80, esc(l), `font-weight="700" fill="${main.sc}"`);
+    y += 92;
+  }
+  y -= 20;
+  for (const l of d.styleLines.slice(0, 2)) {
+    text(120, y, 36, esc(l), `fill="${INK}"`);
+    y += 52;
+  }
+  y += 40;
+  for (const l of wrap(d.cheer.replace(/\*\*/g, ""), 25, 2)) {
+    text(120, y, 42, esc(l), `fill="${INK}"`);
+    y += 60;
+  }
+
+  // 특징 줄: 결론 카드처럼 위아래 얇은 선, lead는 굵게. 넘치면 거기서 멈춘다.
+  y += 10;
+  out.push(`<line x1="120" y1="${y}" x2="960" y2="${y}" stroke="${LINE}" stroke-width="2"/>`);
+  for (const f of d.features.slice(0, 4)) {
+    const full = (f.lead ? `${f.lead}: ` : "") + f.text;
+    const ls = wrap(full, 29, 2);
+    const h = 30 + ls.length * 52;
+    if (y + h > SHARE_BODY_LIMIT) break;
+    ls.forEach((l, i) => text(120, y + 64 + i * 52, 36, rich(l, i === 0 && f.lead ? f.lead.length + 1 : 0), `fill="${INK}"`));
+    y += h + 14;
+    out.push(`<line x1="120" y1="${y}" x2="960" y2="${y}" stroke="${LINE}" stroke-width="2"/>`);
+  }
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
 ${d.defsSvg.replace(/<svg[^>]*>|<\/svg>/g, "")}
-<rect width="1080" height="1920" fill="#F6F3EC"/>
-<text x="90" y="150" font-size="44" font-weight="700" ${accent}>갈림길</text>
-<text x="250" y="150" font-size="34" ${muted}>같은 질문, 다른 철학자</text>
-<text x="90" y="300" font-size="40" ${muted}>${esc(d.me)}의 생각 스타일</text>
-${lines(wrap(d.persona, 11, 2), 90, 390, 84, 100, `font-weight="700" ${ink}`)}
-<text x="90" y="${d.persona.length > 11 ? 590 : 490}" font-size="38" ${accent}>${esc(d.styleLine)}</text>
-<circle cx="540" cy="810" r="270" fill="#EDE7DA"/>
-<clipPath id="share-avatar"><circle cx="540" cy="810" r="250"/></clipPath>
-<g clip-path="url(#share-avatar)">${avatar}</g>
-<text x="540" y="1180" font-size="38" text-anchor="middle" ${muted}>${esc(d.me)}과 가장 닮은 철학자</text>
-<text x="540" y="1280" font-size="96" font-weight="700" text-anchor="middle" ${ink}>${esc(d.personName)}</text>
-<text x="540" y="1350" font-size="36" text-anchor="middle" ${accent}>${esc(d.meta)}</text>
-${lines(idea, 540, 1450, 42, 60, `text-anchor="middle" ${ink}`)}
-${
-  because.length
-    ? `<rect x="90" y="1560" width="900" height="${because.length === 2 ? 190 : 140}" rx="28" fill="#FFFFFF"/>
-<text x="130" y="1615" font-size="30" font-weight="700" ${accent}>주로 이 답 때문</text>
-${lines(because, 130, 1670, 36, 52, ink)}`
-    : ""
-}
-<text x="540" y="1850" font-size="32" text-anchor="middle" ${muted}>나와 닮은 철학자는? ${esc(d.siteHost)}</text>
+<rect width="1080" height="1920" fill="#F7F4EE"/>
+<rect x="60" y="100" width="960" height="1720" rx="48" fill="#FFFDF9" stroke="${main.line}" stroke-width="4"/>
+${out.join("\n")}
+<text x="540" y="1760" font-size="32" text-anchor="middle" ${FONT} fill="${MUTED}">나와 닮은 철학자는? ${esc(d.siteHost)}</text>
 </svg>`;
 }
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { portraitPath } from "@/components/avatar/Avatar";
 import { track } from "@/lib/analytics/events";
 import { josa } from "@/lib/ko/josa";
-import { buildShareSvg, svgToPng } from "@/lib/share/image";
+import { buildShareSvg, svgToPng, type ShareImageData } from "@/lib/share/image";
 import { tryWebShare } from "@/lib/share/web-share";
 
 type Props = {
@@ -18,7 +18,7 @@ type Props = {
   questionCount: number;
   /** 공유 이미지(9:16)에 넣을 내용. */
   personId: string;
-  image: { persona: string; styleLine: string; meta: string; idea: string; because: string | null };
+  image: Omit<ShareImageData, "me" | "personName" | "siteHost" | "avatarSvg" | "defsSvg">;
 };
 
 type Kind = "result" | "test";

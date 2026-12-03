@@ -6,12 +6,12 @@ import { getContent, publishedCards, resultCandidates } from "@/lib/content/data
 
 export const metadata: Metadata = pageMeta({
   title: "철학자",
-  description: `철학자 ${getContent().philosophers.length}명을 사상 계열 ${getContent().schools.length}개로 묶었습니다. 사람마다 어떤 질문에 답했는지, 남긴 생각을 출처와 함께 봅니다.`,
+  description: `철학자 ${getContent().philosophers.length}명을 생각하는 방식이 닮은 사람끼리 '생각의 결' ${getContent().schools.length}가지로 묶었습니다. 사람마다 어떤 질문에 답했는지, 남긴 생각을 출처와 함께 봅니다.`,
   path: "/philosophers/",
   ...DEFAULT_OG,
 });
 
-/** 철학자 목록: 사상 계열별로. 카드가 있는 사람은 장 수를 함께 보여준다. */
+/** 철학자 목록: 생각의 결마다. 카드가 있는 사람은 장 수를 함께 보여준다. */
 export default function PhilosophersPage() {
   const content = getContent();
   const cards = publishedCards(content);
@@ -23,17 +23,24 @@ export default function PhilosophersPage() {
     <div>
       <h1 className="text-3xl font-semibold">철학자</h1>
       <p className="mt-3 leading-relaxed text-muted">
-        {content.philosophers.length}명을 가장 가까운 사상 계열로 묶었습니다. 성향 테스트 결과는{" "}
+        {content.philosophers.length}명을 생각하는 방식이 가장 가까운 &lsquo;생각의 결&rsquo;로 묶었습니다. 학파 이름이 아니라서, 같은 결에
+        있다고 같은 학파라는 뜻은 아닙니다. 성향 테스트 결과는{" "}
         {candidates === content.philosophers.length
           ? "이 가운데 내 답과 가장 닮은 사람으로 나옵니다."
           : `카드가 공개된 ${candidates}명 가운데 내 답과 가장 닮은 사람으로 나옵니다.`}
       </p>
       {content.schools.map((s) => (
-        <section key={s.id} aria-labelledby={`school-${s.id}`} className="mt-10">
-          <h2 id={`school-${s.id}`} className="font-semibold">
-            {s.name} <span className="text-sm font-normal text-muted">· {s.summary}</span>
+        // data-school: 결 이름 글자·점과 초상 고리를 결 색으로(정체성 표시, 2026-12-03 시각 보강)
+        <section key={s.id} aria-labelledby={`school-${s.id}`} data-school={s.id} className="mt-10">
+          <h2 id={`school-${s.id}`} className="text-lg font-bold">
+            <span className="inline-flex items-center gap-1.5 text-sc">
+              <span aria-hidden className="size-2 rounded-full bg-sc" />
+              {s.name}
+            </span>{" "}
+            <span className="text-sm font-normal text-muted">· {s.summary}</span>
           </h2>
-          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+          <p className="mt-1 text-xs leading-relaxed text-muted">뿌리: {s.roots}</p>
+          <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface shadow-sm">
             {s.philosophers.map((pid) => {
               const p = byId.get(pid)!;
               const n = cards.filter((c) => c.philosopher === pid).length;

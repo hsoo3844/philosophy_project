@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
@@ -49,7 +49,7 @@ export function HomeBrowser({
 }: {
   topics: BrowserTopic[];
   items: BrowserItem[];
-  /** 철학자 보기(사용자 결정 2026-12-02): 계열별 얼굴 격자 → 철학자 페이지. */
+  /** 철학자 보기(사용자 결정 2026-12-02): 생각의 결마다 얼굴 격자 → 철학자 페이지. */
   people: BrowserPerson[];
   schools: { id: string; name: string }[];
 }) {
@@ -71,6 +71,8 @@ export function HomeBrowser({
   // 테스트를 마친 사람(#me=<철학자>): 띠나 카테고리 팝업에서 그 철학자가 답한 질문만 볼 수 있다(디자인 리뷰 12/3)
   const me = useMe();
   const mePerson = me ? people.find((p) => p.id === me) : undefined;
+  // 카드 갈래 초상의 결 색 고리(2026-12-03 시각 보강)
+  const schoolOf = useMemo(() => Object.fromEntries(people.map((p) => [p.id, p.school])), [people]);
   const meOnly = useMeFilter() && !!mePerson;
   const meItems = mePerson ? items.filter((i) => i.answered.includes(mePerson.id)) : [];
   const shown = meOnly ? meItems : topic === ALL ? items : items.filter((i) => i.topic === topic);
@@ -292,15 +294,20 @@ export function HomeBrowser({
 
       {view === "people" ? (
         <div className="animate-rise mt-5 space-y-6">
+          <p className="text-xs leading-relaxed text-muted">
+            생각하는 방식이 닮은 사람끼리 묶었어요. 같은 학파라는 뜻은 아니에요.
+          </p>
           {schools.map((s) => {
             const list = people.filter((p) => p.school === s.id);
             if (list.length === 0) return null;
             return (
-              <section key={s.id} aria-labelledby={`people-${s.id}`}>
+              // 결 색(정체성 표시): 제목 글자·점과 초상 고리. 결 이름 글자가 함께라 색만으로 전하지 않는다
+              <section key={s.id} aria-labelledby={`people-${s.id}`} data-school={s.id}>
                 <h2
                   id={`people-${s.id}`}
-                  className="text-sm font-semibold tracking-wide text-muted"
+                  className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-sc"
                 >
+                  <span aria-hidden className="size-2 rounded-full bg-sc" />
                   {s.name} <span className="tabular-nums">{list.length}</span>
                 </h2>
                 <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -426,22 +433,24 @@ export function HomeBrowser({
                   go(Number(li.dataset.index));
                 }
               }}
-              className={`animate-rise flex items-start snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+              className={`animate-rise flex items-stretch snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
             >
-              {/* 높이: 고정 최소 높이(480px) 없이 카드는 내용만큼(items-start), 줄 높이는 덱에서 가장 긴 카드라 넘겨도 아래가 출렁이지 않는다(디자인 리뷰 12/3) */}
+              {/* 높이: 고정 최소 높이 없이 줄 높이 = 덱에서 가장 긴 카드(넘겨도 아래가 출렁이지 않음, 디자인 리뷰 12/3).
+                  카드는 모두 줄 높이로 늘리고(items-stretch + h-full) 남는 높이는 카드 안, 하단 줄 위로 들어간다.
+                  예전(items-start)에는 짧은 카드 아래에 최대 약 150px 빈칸이 생겼다(메인 담당 12/3) */}
               {shown.map((item, i) => (
                 <li
                   key={item.id}
                   data-index={i}
                   data-active={i === active}
                   aria-current={i === active ? "true" : undefined}
-                  className="w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
+                  className="flex w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
                 >
                   <QuestionModal
                     questionId={item.id}
                     href={item.href}
-                    triggerClassName="flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                    trigger={<QuestionCardFace {...item} me={mePerson?.id} />}
+                    triggerClassName="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                    trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
                     tabIndex={i === active ? 0 : -1}
                     title={item.title}
                   />

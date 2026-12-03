@@ -155,6 +155,14 @@ export function validateContent(c: Content): ValidationResult {
       );
   }
 
+  // 철학자별 응원 한 문장(content/cheer.json)
+  for (const ch of c.cheers ?? []) {
+    if (!philosopherById.has(ch.thinker)) errors.push(`응원 문장 ${ch.thinker}: 명단에 없는 철학자`);
+    if (ch.status === "approved" && !ch.reviewedAt) errors.push(`응원 문장 ${ch.thinker}: approved인데 reviewedAt 없음`);
+  }
+  const cheerIds = (c.cheers ?? []).map((x) => x.thinker);
+  for (const d of duplicates(cheerIds)) errors.push(`응원 문장 중복: ${d}`);
+
   // 철학자 페이지 심화
   for (const t of c.thinkers) {
     const where = `철학자 심화 ${t.id}`;

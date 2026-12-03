@@ -74,7 +74,7 @@ export function DailySentence() {
   // 높이: 자리 표시와 실제 문장이 같은 틀(문장 2줄 칸 + 출처 한 줄 + (640px 이상) 링크 줄)을 써서 바뀔 때 아래가 밀리지 않는다.
   // 문장 칸은 2줄 높이가 최소(한 줄짜리 문장인 날만 한 줄이 빈다), 접힌 출처는 한 줄로 자른다.
   return (
-    <section aria-labelledby="daily-title" className="rounded-2xl border border-line bg-surface px-4 py-2 sm:p-5">
+    <section aria-labelledby="daily-title" className="rounded-2xl border border-line bg-surface px-4 py-2 shadow-sm sm:p-5">
       <div className="flex items-center justify-between gap-x-3">
         <h2 id="daily-title" className="text-xs font-semibold text-muted">
           오늘의 한 문장
@@ -118,7 +118,12 @@ export function DailySentence() {
                 원문 발췌<span className="sr-only">: 카드에 실린 원문 발췌를 우리말로 옮긴 것입니다</span>
               </span>
               <span className={folded ? "min-w-0 truncate sm:whitespace-normal" : "min-w-0"}>
-                {item.philosopher} · {item.source.book}
+                {/* 철학자 이름 앞 결 색 점 + 결 색 이름(정체성 표시, 2026-12-03 시각 보강) */}
+                <span data-school={item.school || undefined} className="font-semibold text-sc">
+                  <span aria-hidden className="mr-1 inline-block size-1.5 rounded-full bg-sc align-middle" />
+                  {item.philosopher}
+                </span>{" "}
+                · {item.source.book}
                 <span className={folded ? "hidden sm:inline" : undefined}>, {item.source.location}</span>
               </span>
             </>

@@ -53,12 +53,12 @@ export function CompareBars({ result, schools, test, style, me, person }: Props)
         </WhyButton>
       </div>
       <ExplainPanel id="result-order">
-        고른 답마다 2점이 가까운 계열에 들어가고, 비율은 전체 {sum}점 중 각 계열 점수예요. 누구나 고르기 쉬운 답 때문에 원래 높게
-        나오는 계열이 있어서, 비율이 아니라 평균적인 답(세로선)보다 얼마나 높은지(%p) 순서로 놓았어요. 맨 위 파란 막대가 생각
-        스타일의 바탕 계열이에요. 줄을 누르면 그 점수를 준 내 답이 나와요.
+        고른 답마다 2점이 가까운 생각의 결에 들어가고, 비율은 전체 {sum}점 중 각 결의 점수예요. 누구나 고르기 쉬운 답 때문에 원래
+        높게 나오는 결이 있어서, 비율이 아니라 평균적인 답(세로선)보다 얼마나 높은지(%p) 순서로 놓았어요. 맨 위 파란 막대가 생각
+        스타일의 바탕이 된 결이에요. 줄을 누르면 그 점수를 준 내 답이 나와요.
       </ExplainPanel>
 
-      <ol className="mt-2 space-y-1" aria-label={`${josa(me, "과")} ${person.name}의 계열별 비율`}>
+      <ol className="mt-2 space-y-1" aria-label={`${josa(me, "과")} ${person.name}의 생각의 결 비율`}>
         {order.map((s) => {
           const id = s.id;
           const pct = result.percents[id] ?? 0;
@@ -104,7 +104,7 @@ export function CompareBars({ result, schools, test, style, me, person }: Props)
               </button>
               <ExplainPanel id={panelId}>
                 {list.length === 0 ? (
-                  <p>{s.name}에 점수를 준 답이 없어요. 평균적인 답이라면 {base}%예요.</p>
+                  <p>&lsquo;{s.name}&rsquo;에 점수를 준 답이 없어요. 평균적인 답이라면 {base}%예요.</p>
                 ) : (
                   <>
                     <p>
