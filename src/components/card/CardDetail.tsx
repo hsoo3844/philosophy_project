@@ -2,6 +2,10 @@ import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import { WhyButton } from "@/components/explain/WhyButton";
 import type { Axis, Card } from "@/lib/content/schema";
+import { SITE_NAME } from "@/lib/site";
+
+/** 공개 카드의 '원문 한 장' 이미지(npm run card-images가 public/card/에 미리 그림). 초안은 이미지가 없다. */
+export const cardImagePath = (id: string) => `/card/${id}.jpg`;
 
 const LANG_NAMES: Record<string, string> = {
   grc: "고대 그리스어",
@@ -73,6 +77,17 @@ export function CardDetail({ card, axis }: { card: Card; axis: Axis }) {
       </section>
 
       <LimitsNote>{card.limits}</LimitsNote>
+
+      {card.status === "approved" && (
+        // 굵은 한 줄·인용 수준·원문·출처·놓친 것이 한 장에 함께 저장된다. 이미지 직접 링크라 모바일은 길게 눌러 저장도 된다.
+        <a
+          href={cardImagePath(card.id)}
+          download={`${SITE_NAME}-${card.id}.jpg`}
+          className="inline-flex min-h-6 items-center text-sm text-accent underline underline-offset-4"
+        >
+          이미지로 저장
+        </a>
+      )}
     </div>
   );
 }
