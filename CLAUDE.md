@@ -49,7 +49,7 @@
 - 언어 TypeScript 하나. Next.js 16(App Router) 정적 내보내기(`output: 'export'`) + Tailwind 4, zod 4, Vitest 5.
 - 콘텐츠는 DB 없이 `content/` JSON(Git). 실시간 DB는 Cloudflare D1(공감 수만, `functions/api/empathy.ts`, `migrations/`). 분석 GA4(M6).
 - Node 22: 전역 Homebrew node는 깨져 있다(icu4c 불일치). 항상 `fnm exec --using=22 npm …` 로 실행(`.nvmrc` = 22).
-- 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기) · `npm run approve -- <카드id…|--all-drafts> [--dry-run]`(검수 통과 반영: status·reviewedAt·OG·카드 이미지·대기 echo `content/pending-on-approve.json`·검사까지)
+- 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기) · `npm run approve -- <카드id…|--all-drafts> [--dry-run]`(검수 통과 반영: status·reviewedAt·OG·카드 이미지·대기 echo `content/pending-on-approve.json`·검사까지) · 이미지 장부: `npm run og`·`card-images`가 `public/{og,card}/manifest.json`에 그림 HTML 해시를 적고, 콘텐츠가 바뀌었는데 다시 안 그리면 `npm run check`가 '이미지 낡음'으로 실패(감사 3차 N8)
 - 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬은 설치된 Chrome, CI는 Chromium. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
 - Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드·E2E) 통과 시 `automerge` 작업이 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
 - 백그라운드(job) 세션은 작업 공간 격리 규칙 때문에 메인 체크아웃에서 git을 못 쓰고 main에 직접 병합·push하지 않는다. 일반 대화 세션에서는 제한 없음.

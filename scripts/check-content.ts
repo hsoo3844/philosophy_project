@@ -4,6 +4,7 @@ import { portraitPath } from "../src/components/avatar/Avatar";
 import { loadCorrections, validateCorrections } from "../src/lib/content/corrections-data";
 import { visibleQuestionIds } from "../src/lib/content/data";
 import { pendingSchema, validatePending } from "./approve-lib";
+import { staleImageErrors } from "./image-manifest";
 import { loadContent, visibleCards } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
 import { validateContent } from "../src/lib/content/validate";
@@ -84,6 +85,8 @@ try {
     const pending = pendingSchema.parse(JSON.parse(readFileSync("content/pending-on-approve.json", "utf8")));
     errors.push(...validatePending(content, pending));
   }
+  // 손으로 그린 이미지(카드 '원문 한 장'·OG)가 지금 콘텐츠와 맞는지(장부 해시 비교)
+  errors.push(...staleImageErrors(content));
   checkMarketing(content, errors, warnings);
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`);
