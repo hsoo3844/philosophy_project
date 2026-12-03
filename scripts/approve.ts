@@ -1,4 +1,4 @@
-// npm run approve -- <카드id...> [thinker:<철학자id>...] [practices:<철학자>[/<항목>]] [ask:<철학자>[/<항목>]] [opposite:<철학자>] [crisis:<철학자>]
+// npm run approve -- <카드id...> [thinker:<철학자id>...] [practices:<철학자>[/<항목>]] [ask:<철학자>[/<항목>]] [opposite:<철학자>] [crisis:<철학자>] [cheer:<철학자>]
 //                     [--all-drafts] [--dry-run] [--skip-checks] [--force]
 // 성장 콘텐츠(docs/content/growth-schema.md)는 practices·askYou는 항목마다, toOpposite(opposite)·crisis는 따로 승인한다.
 // GROWTH_EXAMPLES=1(예시 데이터)로는 --dry-run만 된다(예시 파일은 고치지 않는다).
@@ -42,7 +42,7 @@ const dirtyFiles = (dirs: string[]) =>
 const content = loadContent();
 const pending: Pending = existsSync(PENDING) ? pendingSchema.parse(readJson(PENDING)) : {};
 if (!args.some((a) => !a.startsWith("--") || a === "--all-drafts")) {
-  console.error("승인할 카드 id(또는 thinker:<id>, practices:/ask:/opposite:/crisis:<철학자>, --all-drafts)를 주세요. 예: npm run approve -- work-quit-marx --dry-run");
+  console.error("승인할 카드 id(또는 thinker:<id>, practices:/ask:/opposite:/crisis:/cheer:<철학자>, --all-drafts)를 주세요. 예: npm run approve -- work-quit-marx --dry-run");
   process.exit(1);
 }
 const plan = planApproval(content, args, pending);
@@ -84,6 +84,8 @@ for (const thinker of new Set(plan.growth.filter((g) => g.kind === "ask" || g.ki
   writeJson(`content/ask/${thinker}.json`, next.asks.find((f) => f.thinker === thinker));
 for (const thinker of new Set(plan.growth.filter((g) => g.kind === "crisis").map((g) => g.thinker)))
   writeJson(`content/crisis/${thinker}.json`, next.crises.find((f) => f.thinker === thinker));
+// 응원 문장(파일 하나)
+if (plan.cheers.length) writeJson("content/cheer.json", next.cheers);
 // 2) 테스트 echo + 대기 목록 정리
 const applied = plan.echo.filter((e) => !e.skipped);
 if (applied.length) writeJson("content/test.json", next.test);
@@ -120,4 +122,4 @@ if (!skipChecks) {
   run("npm", ["run", "build"]);
   run("npm", ["run", "check:built"]);
 }
-console.log(`\n승인 완료: 카드 ${plan.cards.length}장, 심화 ${plan.thinkers.length}명, 성장 콘텐츠 ${plan.growth.length}개, echo ${applied.length}개. 커밋·PR은 직접.`);
+console.log(`\n승인 완료: 카드 ${plan.cards.length}장, 심화 ${plan.thinkers.length}명, 성장 콘텐츠 ${plan.growth.length}개, 응원 문장 ${plan.cheers.length}개, echo ${applied.length}개. 커밋·PR은 직접.`);

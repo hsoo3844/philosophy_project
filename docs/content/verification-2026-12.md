@@ -299,6 +299,16 @@
 - 확인 못 함 2개: 사르트르 회고(보호 저작물, 종이책 확인 필요), 마르크스 편지 독일어 원문(MEW 28 종이책 또는 MEGA III/7).
 - 이야기 속 사실 가운데 전기에만 있는 것(쇼펜하우어 수강생 수, 칸트가 대학을 떠난 시기, 원효의 연대, 공자의 주유 기간 등)은 각 파일 uncertain에 적었다.
 
+## 추가 대조: 철학자별 응원 문장 근거 (2026-12-03)
+
+`content/cheer.json`(초안)의 문장 가운데, 기존 카드·심화 인용과 같은 대목이 아닌 3명의 근거를 원전으로 확인했다.
+
+| 철학자 | 원전 · 사이트 | 결과 |
+|---|---|---|
+| 토마스 아퀴나스 | 신학대전 1부 1문 8절 이론 2에 대한 답, "Cum enim gratia non tollat naturam, sed perficiat" · [Corpus Thomisticum](https://www.corpusthomisticum.org/sth1001.html) | 확인됨. 흔히 인용되는 직설법 'non tollit … perficit'가 아니라 원문은 접속법 'tollat … perficiat' |
+| 프로이트 | 정신분석 강의 새로운 연속 31강 끝, "Wo Es war, soll Ich werden." · [Internet Archive, 전집 GW 15권(1940) 86쪽](https://archive.org/details/freud-1940-gw-15) | 확인됨(쪽수 86) |
+| 푸코 | 처음 적은 『주체의 해석학』(1981~82 강의)은 공개 원전으로 내용을 확인할 수 없음(보호 저작물). 확인 가능한 근거로 바꿈: 『성의 역사』 3권 『자기 배려』(Le Souci de soi, 1984), 책 제목과 주제 · [Wikipedia fr 「Histoire de la sexualité」](https://fr.wikipedia.org/wiki/Histoire_de_la_sexualit%C3%A9) | 고침(근거 교체, 원문 인용 없음) |
+
 ## 남은 일
 
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.
