@@ -1,0 +1,29 @@
+{
+  "id": "work-rest-marx",
+  "question": "work-rest",
+  "axis": "rest-as-end",
+  "philosopher": "marx",
+  "copyright": "expired",
+  "axisReason": "필요에 쫓기는 노동 밖의 시간에서야 사람이 자기 능력을 그 자체로 펼칠 수 있다고 보기 때문에, 쉬는 시간이 목적인 쪽에 선다.",
+  "hook": "자유는 일이 끝나는 곳에서 시작된다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "자유 시간",
+    "노동 시간",
+    "자유"
+  ],
+  "background": "마르크스는 『자본』 1권만 직접 펴냈다. 이 구절이 있는 3권은 그가 죽은 뒤 친구 엥겔스가 남은 원고를 정리해 1894년에 냈다. 1권에서 그는 영국 공장의 하루 노동 시간을 줄인 '10시간 법'을 둘러싼 싸움을 길게 다뤘다.",
+  "explanation": "마르크스는 사람이 먹고살려면 어떤 사회에서든 일을 해야 한다고 봤다. 이것이 '필연의 나라'다. 이 일을 함께 합리적으로 조직해 더 적은 힘으로 할 수는 있어도, 필연은 사라지지 않는다. 진짜 자유는 그 너머, 무엇을 위해서가 아니라 그 자체가 목적인 활동에서 시작된다. 공부를 하든 무언가를 만들든 사람의 능력이 그냥 피어나는 시간이다. 그래서 그는 '노동일의 단축이 근본 조건'이라고 못 박았다. 쉬는 시간은 일을 위한 충전이 아니라, 사람이 사람답게 자라는 시간 자체다.",
+  "limits": "마르크스가 말한 자유 시간은 아무것도 안 하는 쉼보다 스스로 정한 활동에 가깝다. 또 그는 일이 자기실현이 될 수 있다고도 봤으니, '일은 피하고 쉬어라'로 읽으면 안 된다.",
+  "source": {
+    "book": "자본 3권(1894)",
+    "location": "7편 48장 「삼위일체 정식」 (MEW 25, 828쪽)"
+  },
+  "excerpt": {
+    "ko": "자유의 나라는 필요와 바깥 목적에 따라 정해진 노동이 멈추는 곳에서야 비로소 시작된다.",
+    "original": "Das Reich der Freiheit beginnt in der Tat erst da, wo das Arbeiten, das durch Not und äußere Zweckmäßigkeit bestimmt ist, aufhört",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

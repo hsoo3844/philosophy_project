@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-meaning-kierkegaard",
+  "question": "anxiety-meaning",
+  "axis": "make-meaning",
+  "philosopher": "kierkegaard",
+  "copyright": "expired",
+  "axisReason": "객관적인 정답보다 내가 그것을 위해 살고 죽을 수 있는 이념을 스스로 찾아야 한다고 보기 때문에, 의미를 직접 만드는 쪽에 선다.",
+  "hook": "나에게 참인 진리를 찾아라",
+  "quoteType": "paraphrase",
+  "tags": [
+    "진리",
+    "결단",
+    "실존"
+  ],
+  "background": "스물두 살 여름, 키르케고르는 코펜하겐 북쪽 바닷가 마을 길렐레에에 머물며 일기를 썼다. 신학 공부를 미루고 방황하던 때였다. 이 대목은 훗날 실존주의의 출발점처럼 자주 인용된다.",
+  "explanation": "젊은 키르케고르는 철학자들의 체계를 다 꿰고 이론을 세울 수 있다 해도 그것이 자기 삶에 무슨 소용이냐고 물었다. 그에게 부족한 것은 무엇을 알아야 하는지가 아니라 무엇을 해야 하는지였다. 그래서 그는 남들이 정해 둔 객관적 진리가 아니라 '나에게 참인 진리', 그것을 위해 살고 죽을 수 있는 이념을 찾아야 한다고 썼다. 삶의 의미는 바깥에서 주어지는 정답이 아니라, 내가 붙잡고 걸어갈 것을 스스로 정할 때 생긴다.",
+  "limits": "같은 일기에서 그는 이것을 '신이 내게 원하는 것'을 깨닫는 일이라고도 말한다. 사르트르처럼 아무것도 없는 데서 의미를 만든다는 뜻이 아니라, 신 앞에서 자기를 찾는 결단에 가깝다.",
+  "source": {
+    "book": "일기(1835)",
+    "location": "AA:12, 길렐레에 일기 (SKS 17, 24)"
+  },
+  "excerpt": {
+    "ko": "중요한 것은 나에게 참인 진리, 내가 위해 살고 죽을 수 있는 이념을 찾는 것이다.",
+    "original": "det gjælder om at finde en Sandhed, som er Sandhed for mig, at finde den Idee, for hvilken jeg vil leve og døe",
+    "lang": "da"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
