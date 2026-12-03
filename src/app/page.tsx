@@ -158,7 +158,7 @@ export default function Home() {
           </p>
         </ExplainPanel>
 
-        {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 계열 페르소나 카드 → 팝업 */}
+        {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 생각의 결 페르소나 카드 → 팝업 */}
         <StyleGallery
           testQuestions={nq}
           styles={content.schools.map((s) => ({
@@ -166,6 +166,7 @@ export default function Home() {
             name: s.name,
             persona: s.persona,
             summary: s.summary,
+            roots: s.roots,
             thinking: s.thinking,
             strength: s.strength,
             watchOut: s.watchOut,
@@ -188,8 +189,11 @@ export default function Home() {
             </WhyButton>
           </p>
           <ExplainPanel id="home-method">
-            선택지마다 사상 계열(스토아·에피쿠로스·실존 등 {content.schools.length}개) 점수가 정해져 있습니다. 고른 답의
-            점수를 계열별로 더해 내 비율을 만들고, 철학자마다 매긴 성향(계열별 100점)과 모양이 가장 비슷한 사람을
+            선택지마다 생각의 결({content.schools
+              .slice(0, 3)
+              .map((s) => `‘${s.name}’`)
+              .join("·")} 등 {content.schools.length}가지) 점수가 정해져 있습니다. 고른 답의
+            점수를 결마다 더해 내 비율을 만들고, 철학자마다 매긴 성향(결마다 100점)과 모양이 가장 비슷한 사람을
             고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이
             그대로 나오고, 답은 서버에 저장하지 않습니다.
           </ExplainPanel>

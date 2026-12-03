@@ -49,7 +49,7 @@ export function HomeBrowser({
 }: {
   topics: BrowserTopic[];
   items: BrowserItem[];
-  /** 철학자 보기(사용자 결정 2026-12-02): 계열별 얼굴 격자 → 철학자 페이지. */
+  /** 철학자 보기(사용자 결정 2026-12-02): 생각의 결마다 얼굴 격자 → 철학자 페이지. */
   people: BrowserPerson[];
   schools: { id: string; name: string }[];
 }) {
@@ -292,6 +292,9 @@ export function HomeBrowser({
 
       {view === "people" ? (
         <div className="animate-rise mt-5 space-y-6">
+          <p className="text-xs leading-relaxed text-muted">
+            생각하는 방식이 닮은 사람끼리 묶었어요. 같은 학파라는 뜻은 아니에요.
+          </p>
           {schools.map((s) => {
             const list = people.filter((p) => p.school === s.id);
             if (list.length === 0) return null;

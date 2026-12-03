@@ -78,7 +78,8 @@ export function ogSections(c: Content): OgSection[] {
        <div style="min-width:0">
          <div style="font-size:30px;color:#6B6A72">나와 닮은 철학자는?</div>
          <div style="font-size:92px;font-weight:700;color:#2B2A33;line-height:1.1;margin-top:8px">${esc(p.name)}</div>
-         <div style="font-size:30px;color:#3446B8;margin-top:12px">${esc(p.years)} · ${school.get(p.school)} 계열</div>
+         <div style="font-size:30px;color:#3446B8;margin-top:12px">${esc(p.years)}</div>
+         <div style="font-size:28px;color:#6B6A72;margin-top:6px">생각의 결 · ${esc(school.get(p.school)!)}</div>
          <div style="font-size:36px;color:#2B2A33;margin-top:28px;line-height:1.4">“${esc(p.ideas[0].text)}”</div>
        </div>${brand}`,
       ),

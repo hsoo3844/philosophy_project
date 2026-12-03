@@ -96,7 +96,6 @@ export function questionLd(content: Content, topic: Topic, question: Question, d
 export function philosopherLd(content: Content, p: Philosopher, description: string, drafts?: boolean): Ld {
   const path = `/philosophers/${p.id}/`;
   const thinker = publishedThinker(content, p.id, drafts);
-  const school = content.schools.find((s) => s.id === p.school);
   const person: Ld = {
     "@type": "Person",
     "@id": `${abs(path)}#person`,
@@ -104,8 +103,8 @@ export function philosopherLd(content: Content, p: Philosopher, description: str
     description: `${p.years}. ${p.intro}`,
     url: abs(path),
     ...(hasPortrait(p.id) ? { image: abs(portraitPath(p.id)) } : {}),
-    // 핵심 개념(화면 '핵심 개념')과 사상 계열(화면 '사상 계열')
-    knowsAbout: [...(school ? [`${school.name} 계열`] : []), ...(thinker ? thinker.concepts.map((c) => c.term) : [])],
+    // 핵심 개념(화면 '핵심 개념'). 생각의 결은 학파가 아니라 성향 묶음이라 넣지 않는다(2026-12-03 이름 변경).
+    ...(thinker ? { knowsAbout: thinker.concepts.map((c) => c.term) } : {}),
   };
   return {
     "@context": "https://schema.org",

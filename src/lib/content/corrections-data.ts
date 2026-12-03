@@ -22,6 +22,7 @@ export function validateCorrections(c: Content, list: Correction[], today = new 
     card: new Set(c.cards.map((x) => x.id)),
     philosopher: new Set(c.philosophers.map((x) => x.id)),
     question: new Set(c.topics.flatMap((t) => t.questions.map((q) => q.id))),
+    school: new Set([...c.schools.map((s) => s.id), "all"]),
   };
   list.forEach((x, i) => {
     const where = `정정 기록 ${i + 1}번(${x.target.type} ${x.target.id})`;
@@ -41,7 +42,9 @@ export function visibleCorrections(c: Content, list: Correction[], drafts?: bool
       ? cards.has(x.target.id)
       : x.target.type === "question"
         ? questions.has(x.target.id)
-        : publishedThinker(c, x.target.id, drafts) !== null;
+        : x.target.type === "school"
+          ? true
+          : publishedThinker(c, x.target.id, drafts) !== null;
   return list
     .map((x, i) => ({ x, i }))
     .filter(({ x }) => visible(x))
@@ -61,6 +64,11 @@ export function correctionTarget(c: Content, x: Correction): { href: string; lab
   if (type === "question") {
     const q = c.topics.flatMap((t) => t.questions).find((qq) => qq.id === id)!;
     return { href: `/q/${id}/`, label: `질문 · ${q.title}` };
+  }
+  if (type === "school") {
+    if (id === "all") return { href: "/philosophers/", label: `생각의 결 ${c.schools.length}가지` };
+    const s = c.schools.find((ss) => ss.id === id)!;
+    return { href: `/philosophers/#school-${id}`, label: `생각의 결 · ${s.name}` };
   }
   const p = c.philosophers.find((pp) => pp.id === id)!;
   return { href: `/philosophers/${id}/`, label: `${p.name} 페이지` };

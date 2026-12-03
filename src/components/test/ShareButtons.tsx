@@ -18,7 +18,7 @@ type Props = {
   questionCount: number;
   /** 공유 이미지(9:16)에 넣을 내용. */
   personId: string;
-  image: { persona: string; styleLine: string; meta: string; idea: string; because: string | null };
+  image: { persona: string; styleLines: string[]; meta: string; idea: string; because: string | null };
 };
 
 type Kind = "result" | "test";

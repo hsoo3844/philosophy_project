@@ -127,7 +127,7 @@ test.describe("결과 화면 위계(#81)", () => {
     await openResult(page);
     await expect(page.getByRole("heading", { name: /^계열별 비율/ })).toHaveCount(0);
     await page.getByRole("button", { name: /^펼치기\s?: .*얼마나 닮았나/ }).click();
-    const list = page.getByRole("list", { name: new RegExp(`${nameOf(top)}의 계열별 비율`) });
+    const list = page.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) });
     // 줄 = 목록의 직속 항목(펼친 근거 안의 목록은 빼고)
     const rows = list.locator(":scope > li");
     await expect(rows).toHaveCount(schools.length);
@@ -172,17 +172,17 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`색 규칙(#85) · ${scheme === "light" ? "밝게" : "어둡게"}`, () => {
     test.use({ colorScheme: scheme });
 
-    test("해시태그 칩·계열 라벨은 파랑이 아님(링크·버튼이 아니라서)", async ({ page }) => {
+    test("해시태그 칩·생각의 결 라벨은 파랑이 아님(링크·버튼이 아니라서)", async ({ page }) => {
       const card = content.cards.find((c) => c.status === "approved")!;
       await page.goto(`/q/${card.question}/`);
       await expect(page.locator('ul[aria-label="키워드"] li').first()).toBeVisible();
       expect(await isAccent(page, 'ul[aria-label="키워드"] li')).not.toContain(true);
 
-      // 홈 생각 스타일 팝업의 '○○ 계열' 라벨
+      // 홈 생각 스타일 팝업의 '생각의 결 · ○○' 라벨
       await page.goto("/");
       await waitHydrated(page);
       await page.getByRole("list", { name: /생각 스타일, 좌우로 넘기기/ }).getByRole("button").first().click();
-      const label = page.getByRole("dialog").getByText(/ 계열$/);
+      const label = page.getByRole("dialog").getByText(/^생각의 결 · /);
       await expect(label).toBeVisible();
       expect(await label.evaluate((el) => el.tagName)).not.toMatch(/^(A|BUTTON)$/);
       expect(await isAccent(page, "dialog[open] p")).not.toContain(true);

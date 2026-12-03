@@ -3,7 +3,7 @@
 import { useExplain, whyButtonId } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
-import { josa, josaOnly } from "@/lib/ko/josa";
+import { josa } from "@/lib/ko/josa";
 import type { School } from "@/lib/content/schema";
 import type { ThinkingStyle } from "@/lib/scoring/style";
 
@@ -12,7 +12,7 @@ type Props = { style: ThinkingStyle; schools: School[]; me: string; percents: Re
 /**
  * '생각 스타일'(재미 요소). 결과의 결론(가장 닮은 철학자) 바로 아래 근거로 둔다(외부 디자인 리뷰 2026-12-03:
  * 결과 정의는 '가장 닮은 철학자'(사용자 결정 12/2)인데 스타일이 맨 위 가장 큰 결론이었다).
- * 보이는 것: 별명 + 한 줄(어느 계열이 두드러지는지) + "왜 이 스타일?". 나머지는 '이 스타일 자세히'에 접는다.
+ * 보이는 것: 별명 + 한 줄(어느 생각의 결이 두드러지는지) + "왜 이 스타일?". 나머지는 '이 스타일 자세히'에 접는다.
  * 바깥은 흰 면(surface)+선. 연파랑은 "왜?" 근거 상자 전용.
  */
 export function StyleBlock({ style, schools, me, percents }: Props) {
@@ -59,9 +59,9 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
       </div>
       <ExplainPanel id="why-style">
         <p>
-          평균적인 답은 {main.name} {style.baseline[main.id]}%인데, {josa(me, "은")} {percents[main.id]}%예요(+{style.gap[main.id]}%p).
-          7개 계열 가운데 평균보다 가장 많이 높아요.
-          {extra && ` ${extra.name}도 +${style.gap[extra.id]}%p로 두드러져 '한 스푼'으로 넣었어요.`} 아래 &lsquo;나와 닮은 철학자&rsquo; 막대도 같은
+          {`‘${main.name}’에서 평균적인 답은 ${style.baseline[main.id]}%인데, ${josa(me, "은")} ${percents[main.id]}%예요(+${style.gap[main.id]}%p).`}{" "}
+          생각의 결 {schools.length}가지 가운데 평균보다 가장 많이 높아요.
+          {extra && ` ‘${extra.name}’도 +${style.gap[extra.id]}%p로 두드러져 '한 스푼'으로 넣었어요.`} 아래 &lsquo;나와 닮은 철학자&rsquo; 막대도 같은
           순서예요.
         </p>
         {style.because.length > 0 && (
@@ -112,11 +112,11 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
           </div>
         </div>
 
-        <p className="mt-4 text-xs font-semibold text-muted">
-          {main.name}
-          {josaOnly(main.name, "은")} 어떤 사상?
-        </p>
+        <p className="mt-4 text-xs font-semibold text-muted">뿌리: {main.roots}</p>
         <p className="mt-1 text-sm leading-relaxed">{main.about}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          생각하는 방식이 닮았다는 뜻이지, 그 학파에 속한다는 뜻은 아니에요.
+        </p>
       </div>
     </section>
   );

@@ -18,7 +18,7 @@ export function ProfileBars({ schools, profile, label, compare }: Props) {
   const rows = schools
     .map((s, i) => ({ s, i, mine: compare?.percents[s.id] ?? 0, theirs: profile[s.id] ?? 0 }))
     .filter((r) => r.mine > 0 || r.theirs > 0)
-    // 결과 화면(평균선이 있을 때): '계열별 비율'·생각 스타일과 같은 기준 = 내가 평균보다 두드러진 순, 같으면 계열 순서.
+    // 결과 화면(평균선이 있을 때): '나 vs 철학자' 막대·생각 스타일과 같은 기준 = 내가 평균보다 두드러진 순, 같으면 계열 순서.
     // 철학자 페이지 등: 큰 순.
     .sort((a, b) =>
       base

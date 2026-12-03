@@ -18,8 +18,15 @@ export const copyrightSchema = z.enum(["expired", "protected", "check"]);
 export const schoolSchema = z.strictObject({
   id,
   code: z.string().regex(/^[A-G]$/),
+  /**
+   * 화면 이름 = 생각하는 방식(성향) 이름, 화면 낱말은 '생각의 결'(사용자 결정 2026-12-03: 학파명을 붙이면
+   * 명단의 철학자가 그 학파 소속처럼 읽힘). 학파는 roots로만 말한다. id는 링크·점수 호환 때문에 그대로.
+   */
   name: z.string().min(1),
   summary: z.string().min(1),
+  /** 이 결의 뿌리(학파·전통) 한 줄. 화면에 "뿌리: …"로 나온다. 명단의 철학자가 그 학파라는 뜻은 아니다. */
+  roots: z.string().min(1),
+  /** 이 결로 생각한 사람들(같은 학파라는 뜻은 아님). */
   philosophers: z.array(id).min(1),
   /** 결과 맨 위 '생각 스타일'(재미 요소): 이 계열이 두드러진 사람의 별명. */
   persona: z.string().min(1),
@@ -27,7 +34,7 @@ export const schoolSchema = z.strictObject({
   thinking: z.array(z.string().min(1)).length(3),
   strength: z.string().min(1),
   watchOut: z.string().min(1),
-  /** 이 계열이 어떤 사상인지 2~3문장. */
+  /** 이 결의 뿌리가 된 사상 2~3문장. */
   about: z.string().min(1),
 });
 
