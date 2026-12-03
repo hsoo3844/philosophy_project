@@ -242,7 +242,7 @@
     {
       "id": "t6",
       "prompt": "입사 동기가 나보다 먼저 승진했다. 나는…",
-      "relatedQuestion": "work-success",
+      "relatedQuestion": "work-late",
       "options": [
         {
           "id": "t6a",
@@ -289,7 +289,7 @@
     {
       "id": "t7",
       "prompt": "부모님이 바라는 진로와 내가 원하는 진로가 다르다면?",
-      "relatedQuestion": "work-success",
+      "relatedQuestion": "relation-family",
       "options": [
         {
           "id": "t7a",
@@ -525,7 +525,7 @@
     {
       "id": "t12",
       "prompt": "친한 친구들과 연락이 뜸해졌다면?",
-      "relatedQuestion": "relation-alone",
+      "relatedQuestion": "relation-friends",
       "options": [
         {
           "id": "t12a",
@@ -760,7 +760,7 @@
     {
       "id": "t17",
       "prompt": "회의에서 내 의견이 공개적으로 반박당했다. 나는…",
-      "relatedQuestion": "relation-gaze",
+      "relatedQuestion": "anxiety-anger",
       "options": [
         {
           "id": "t17a",
@@ -1136,7 +1136,7 @@
     {
       "id": "t25",
       "prompt": "죽음을 떠올리면 나는…",
-      "relatedQuestion": "anxiety-anxiety",
+      "relatedQuestion": "life-death",
       "options": [
         {
           "id": "t25a",
@@ -1160,7 +1160,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": "anxiety-control-zhuangzi"
+          "echo": "life-death-zhuangzi"
         },
         {
           "id": "t25d",
