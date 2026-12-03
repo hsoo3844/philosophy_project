@@ -1,9 +1,12 @@
+import { resultCandidates } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
 import { simulateDistribution } from "../src/lib/scoring/distribution";
 
 // npm run simulate — 무작위 답 2만 개로 '가장 닮은 철학자' 분포를 본다.
 const n = Number(process.argv[2] ?? 20000);
-const { rows, never } = simulateDistribution(loadContent(), n);
+// 배포 빌드와 같게: 결과 후보 = 공개 카드가 한 장 이상인 철학자. 초안 포함으로 보려면 SHOW_DRAFTS=1.
+const content = loadContent();
+const { rows, never } = simulateDistribution(content, n, 1, resultCandidates(content, process.env.SHOW_DRAFTS === "1"));
 const top = rows.filter((r) => r.count > 0);
 console.log(`무작위 답 ${n}개 → 결과로 나온 철학자 ${top.length}/${rows.length}명\n`);
 for (const r of top) {

@@ -147,3 +147,12 @@ export function parseResultHash(test: Test, hash: string): { answers: Answers; n
   const answers = decodeAnswers(test, params.get("a"));
   return answers ? { answers, nickname: cleanNickname(params.get("n")) } : null;
 }
+
+/**
+ * 주소 해시에 답 코드가 들어 있는지(값이 비어 있지 않은 r= 또는 a=).
+ * parseResultHash가 null인데 이것이 true면 '답이 없는 링크'가 아니라 '풀 수 없는 링크'(테스트가 바뀜·잘림)다.
+ */
+export function hasAnswerCode(hash: string): boolean {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  return Boolean(params.get("r") || params.get("a"));
+}

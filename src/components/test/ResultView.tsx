@@ -7,7 +7,7 @@ import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import { LimitsNote } from "@/components/explain/LimitsNote";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
-import { parseResultHash, resultHash } from "@/lib/scoring/answers";
+import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
@@ -19,6 +19,24 @@ import { StyleBlock } from "./StyleBlock";
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
+}
+
+function BrokenLink() {
+  return (
+    <section aria-labelledby="broken-title">
+      <p className="text-sm text-muted">성향 테스트 결과</p>
+      <h1 id="broken-title" className="mt-1 text-2xl font-semibold leading-snug">
+        이 결과 링크는 다시 계산할 수 없어요
+      </h1>
+      <p className="mt-3 leading-relaxed text-muted">
+        링크에 답이 담겨 있지만, 테스트 문항이 바뀌었거나 링크 일부가 잘려서 같은 결과를 다시 만들 수 없어요. 잘못된
+        결과를 보여 주지 않으려고 계산하지 않았어요. 테스트를 다시 하면 지금 기준의 결과와 그 이유를 볼 수 있어요.
+      </p>
+      <Link href="/test/" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface">
+        테스트 다시 하기
+      </Link>
+    </section>
+  );
 }
 
 type Props = {
@@ -56,6 +74,9 @@ export function ResultView({ personId, test, schools, philosophers, cards, fallb
     }
   }, [answers, topId, personId, router, test, nickname]);
 
+  // 주소에 답 코드(#r= 또는 #a=)가 있는데 풀 수 없으면(테스트가 바뀌었거나 링크가 잘림) '답이 없는 링크'와 구분한다.
+  // 이때는 주소의 철학자를 결과처럼 보여 주지 않는다(감사 2차 12/3: 거짓 안내 '답이 담겨 있지 않아').
+  if (!answers && hasAnswerCode(hash)) return <BrokenLink />;
   if (!answers || !result || !ranking) return fallback;
   if (topId !== personId) return null;
   const style = thinkingStyle(result, test, schools);

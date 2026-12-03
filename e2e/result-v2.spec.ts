@@ -62,9 +62,9 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(whyPanel).toContainText("%p");
   });
 
-  // 확인 필요(2026-12-03 QA): '이 스타일 자세히'는 StyleBlock 자체 상태라 '왜 이 스타일?'(ExplainProvider)과 동시에 펼쳐진다.
-  // '설명은 한 번에 하나' 원칙에 '자세히'도 들어가는지 정해지면 fixme를 풀거나 이 테스트를 지운다.
-  test.fixme("'이 스타일 자세히'와 '왜 이 스타일?'은 한 번에 하나만 펼침", async ({ page }) => {
+  // 결정(외부 감사 2차, 2026-12-03): '이 스타일 자세히'도 ExplainProvider에 묶어 "왜?" 설명들과 한 번에 하나만 펼친다
+  // ('설명은 기본 접힘·한 번에 하나' 원칙). Esc로 닫으면 '자세히' 버튼으로 포커스가 돌아온다.
+  test("'이 스타일 자세히'와 '왜 이 스타일?'은 한 번에 하나만 펼침", async ({ page }) => {
     await openResult(page);
     const more = page.getByRole("button", { name: /이 스타일 자세히/ });
     const why = page.getByRole("button", { name: /왜 이 스타일/ });

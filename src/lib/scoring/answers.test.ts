@@ -6,6 +6,7 @@ import {
   decodeCompact,
   encodeAnswers,
   encodeCompact,
+  hasAnswerCode,
   isComplete,
   parseResultHash,
   resultHash,
@@ -86,5 +87,21 @@ describe("답 인코딩(예전 형식)", () => {
     const missingOne = { ...all };
     delete missingOne[test.questions[0].id];
     expect(isComplete(test, missingOne)).toBe(false);
+  });
+});
+
+describe("hasAnswerCode", () => {
+  it("r= 또는 a=가 있으면 true(풀 수 있든 없든), 없으면 false", () => {
+    expect(hasAnswerCode("#r=2ZZWWRKIOfiDm5")).toBe(true);
+    expect(hasAnswerCode("#a=t1a.t2b&n=x")).toBe(true);
+    expect(hasAnswerCode("")).toBe(false);
+    expect(hasAnswerCode("#r=")).toBe(false);
+    expect(hasAnswerCode("#utm_source=x")).toBe(false);
+  });
+
+  it("확인값이 안 맞는 2판 링크는 풀리지 않지만 답 코드는 있다(감사 2차 12/3)", () => {
+    const c = loadContent();
+    expect(parseResultHash(c.test, "#r=2ZZWWRKIOfiDm5")).toBeNull();
+    expect(hasAnswerCode("#r=2ZZWWRKIOfiDm5")).toBe(true);
   });
 });

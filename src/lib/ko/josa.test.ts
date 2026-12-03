@@ -27,4 +27,12 @@ describe("josa", () => {
     expect(josaOnly("가만히 지켜본다’", "을")).toBe("를");
     expect(josaOnly("함께한 시간", "을")).toBe("을");
   });
+
+  it("이었어요/였어요, 닉네임 없을 때 '나'(감사 2차 12/3: '것였어요'·'나과'·'나은')", () => {
+    expect(josaOnly("일단 맛있는 걸 먹는 것", "이었")).toBe("이었");
+    expect(josaOnly("생각을 딴 데로 돌린다", "이었")).toBe("였");
+    expect(josa("나", "과")).toBe("나와");
+    expect(josa("나", "은")).toBe("나는");
+    expect(josa("하늘님", "과")).toBe("하늘님과");
+  });
 });

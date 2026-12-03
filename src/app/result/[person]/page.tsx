@@ -7,7 +7,7 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { ProfileBars } from "@/components/ProfileBars";
 import { ResultView } from "@/components/test/ResultView";
 import { josa } from "@/lib/ko/josa";
-import { getContent, publishedCards } from "@/lib/content/data";
+import { getContent, publishedCards, resultCandidates } from "@/lib/content/data";
 import { pageMeta } from "@/lib/seo/meta";
 // 명단에서 빠진 철학자(2026-12-02, 61 → 32명). 이미 공유된 결과 링크가 404가 되지 않게 예전 주소로 남긴다.
 import removed from "../../../../content/_excluded/philosophers.json";
@@ -120,7 +120,7 @@ export default async function ResultPage({ params }: Props) {
         personId={p?.id ?? legacyId!}
         test={content.test}
         schools={content.schools}
-        philosophers={content.philosophers}
+        philosophers={resultCandidates(content)}
         cards={cards}
         fallback={intro}
       />

@@ -37,6 +37,13 @@ const types = (lds: Ld[]) => lds.flatMap((l) => (l["@graph"] ?? [l]).map((x) => 
 /** script·style을 뺀 본문(화면에 그려지는 HTML). */
 const body = (doc: string) => decode(doc.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, ""));
 
+describe.skipIf(!hasOut || process.env.ADMIN_SITE === "1")("본 빌드에 어드민 없음", () => {
+  it("out/admin/이 만들어지지 않는다(어드민은 ADMIN_SITE=1 빌드에서만)", () => {
+    expect(existsSync(`${OUT}/admin`)).toBe(false);
+    expect(existsSync(`${OUT}/admin.html`)).toBe(false);
+  });
+});
+
 describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
   it("모든 페이지에 WebSite JSON-LD가 하나", () => {
     expect(types(jsonLd(html("/"))).filter((t) => t === "WebSite")).toHaveLength(1);
