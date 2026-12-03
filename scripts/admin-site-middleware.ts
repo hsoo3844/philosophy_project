@@ -5,7 +5,7 @@
  * 왜 루트인가(외부 감사 2026-12-03): /admin 경로에만 거는 미들웨어는 디코딩 전 경로로 판단해서,
  * /%61dmin/ 처럼 인코딩한 경로가 인증 없이 정적 파일로 열렸다. 어드민 프로젝트는 모든 경로를 막는다.
  */
-import { checkBasicAuth, UNAUTHORIZED_HEADERS } from "../src/lib/admin/auth";
+import { checkBasicAuth, SECURITY_HEADERS, UNAUTHORIZED_HEADERS } from "../src/lib/admin/auth";
 
 type Env = { ADMIN_USER?: string; ADMIN_PASSWORD?: string };
 type Context = { request: Request; env: Env; next: () => Promise<Response> };
@@ -17,8 +17,6 @@ export async function onRequest({ request, env, next }: Context): Promise<Respon
   const res = await next();
   const out = new Response(res.body, res);
   out.headers.set("Cache-Control", "no-store");
-  out.headers.set("X-Robots-Tag", "noindex, nofollow");
-  out.headers.set("X-Frame-Options", "DENY");
-  out.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
   return out;
 }

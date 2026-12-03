@@ -74,6 +74,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수(check:built가 확인) |
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
+| `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 main에서) |
 | `npx --no-install wrangler@4 pages dev out` | 함수·로컬 D1까지 띄워 확인(`d1 migrations apply philosophy-empathy --local` 먼저) |
 
 ## PR 규칙
