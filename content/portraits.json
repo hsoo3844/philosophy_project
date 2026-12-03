@@ -1,116 +1,146 @@
 {
   "aristotle": {
     "file": "Aristotle_Altemps_Inv8575.jpg",
-    "artist": "After Lysippos",
+    "artist": "리시포스 원작의 로마 시대 대리석 복제 · 사진 Jastrow(2006)",
     "license": "Public domain",
+    "basis": "조각 PD-old(기원전 4세기 원작) · 사진 PD-self(촬영자가 퍼블릭 도메인으로 공개)",
+    "died": "기원전 4세기(원작)",
     "source": "https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg"
   },
   "buddha": {
-    "file": "Buddha_in_Sarnath_Museum_(Dhammajak_Mutra).jpg",
-    "artist": "พระมหาเทวประภาส วชิรญาณเมธี (ผู้ถ่าย-ปล่อยสัญญาอนุญาตภาพให้นำไปใช้ได้เพื่อการศึกษาโดยอยู่ภา่ยใต้ cc-by-sa-3.0)  ผู้สร้าง",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Buddha_in_Sarnath_Museum_%28Dhammajak_Mutra%29.jpg"
+    "file": "Sarnath standing Buddha 5th century.jpg",
+    "artist": "사르나트 입불상(굽타 시대 5세기) · 사진 Gary Todd(2015)",
+    "license": "CC0",
+    "basis": "조각 PD-old(5세기) · 사진 CC0(촬영자가 권리 포기)",
+    "died": "5세기(조각)",
+    "source": "https://commons.wikimedia.org/wiki/File:Sarnath_standing_Buddha_5th_century.jpg"
   },
   "confucius": {
     "file": "Confucius Tang Dynasty, black print.jpg",
-    "artist": "Wu Daozi (685–758), stone rubbing",
+    "artist": "오도자(吳道子) '선사공자행교상' 탁본",
     "license": "Public domain",
+    "basis": "PD-Art(PD-old-100): 평면 작품의 충실한 복제, 원작자 758년 사망",
+    "died": "758",
     "source": "https://commons.wikimedia.org/wiki/File:Confucius_Tang_Dynasty,_black_print.jpg"
   },
   "epicurus": {
     "file": "Epikouros_BM_1843.jpg",
-    "artist": "Unknown artistUnknown artist",
+    "artist": "작자 미상 로마 시대 대리석 흉상(기원전 3~2세기) · 사진 Marie-Lan Nguyen(2011)",
     "license": "Public domain",
+    "basis": "조각 PD-old · 사진 PD-self(촬영자가 퍼블릭 도메인으로 공개)",
+    "died": "기원전 2세기 이전(조각)",
     "source": "https://commons.wikimedia.org/wiki/File:Epikouros_BM_1843.jpg"
-  },
-  "jeong-yakyong": {
-    "file": "Jeong_Yak-yong.jpg",
-    "artist": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Jeong_Yak-yong.jpg"
   },
   "kant": {
     "file": "Immanuel_Kant_-_Gemaelde_1.jpg",
-    "artist": "Johann Gottlieb Becker (1720-1782)",
+    "artist": "요한 고틀리프 베커(Johann Gottlieb Becker), 1768",
     "license": "Public domain",
+    "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 화가 1782년 사망",
+    "died": "1782",
     "source": "https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg"
   },
   "kierkegaard": {
     "file": "Søren_Kierkegaard_(1813-1855)_-_(cropped).jpg",
-    "artist": "La Biblioteca Real de Dinamarca",
+    "artist": "닐스 크리스티안 키르케고르(Niels Christian Kierkegaard) 소묘, 1840년경 · 덴마크 왕립도서관 소장",
     "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:S%C3%B8ren_Kierkegaard_%281813-1855%29_-_%28cropped%29.jpg"
+    "basis": "PD-Art(PD-old-70-expired): 평면 소묘의 충실한 복제, 화가 1871년 사망",
+    "died": "1871",
+    "source": "https://commons.wikimedia.org/wiki/File:S%C3%B8ren_Kierkegaard_(1813-1855)_-_(cropped).jpg"
   },
   "laozi": {
-    "file": "K.A. Schmidt - Lao tsé - AB18240 - Cultural Heritage Agency of the Netherlands Art Collection.jpg",
-    "artist": "Karel Albert Schmidt",
+    "file": "老子骑牛轴.明.张路画.纸本浅设色.台北故宫博物院藏.tif",
+    "artist": "장로(張路) '노자기우도'(명나라 16세기 초) · 타이베이 고궁박물원 소장",
     "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File%3AK.A._Schmidt_-_Lao_ts%C3%A9_-_AB18240_-_Cultural_Heritage_Agency_of_the_Netherlands_Art_Collection.jpg"
+    "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 화가 1538년경 사망",
+    "died": "1538년경",
+    "source": "https://commons.wikimedia.org/wiki/File:%E8%80%81%E5%AD%90%E9%AA%91%E7%89%9B%E8%BD%B4.%E6%98%8E.%E5%BC%A0%E8%B7%AF%E7%94%BB.%E7%BA%B8%E6%9C%AC%E6%B5%85%E8%AE%BE%E8%89%B2.%E5%8F%B0%E5%8C%97%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F.tif"
   },
   "marcus-aurelius": {
-    "file": "MSR-ra-61-b-1-DM.jpg",
-    "artist": "Daniel Martin",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:MSR-ra-61-b-1-DM.jpg"
+    "file": "Marcus Aurelius, Mantua, Palazzo Ducale.jpg",
+    "artist": "로마 시대 대리석 흉상(2세기) · 만토바 팔라초 두칼레 · 사진 Leeppolis(2024)",
+    "license": "CC0",
+    "basis": "조각 PD-old(2세기) · 사진 CC0(촬영자가 권리 포기)",
+    "died": "2세기(조각)",
+    "source": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius,_Mantua,_Palazzo_Ducale.jpg"
   },
   "marx": {
     "file": "Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png",
-    "artist": "John Jabez Edwin Mayall",
+    "artist": "존 재베즈 에드윈 메이올(John Jabez Edwin Mayall) 사진, 1875",
     "license": "Public domain",
+    "basis": "PD-old(1923년 이전 발행, 사진가 1901년 사망)",
+    "died": "1901",
     "source": "https://commons.wikimedia.org/wiki/File:Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png"
   },
   "montaigne": {
     "file": "Portrait_of_Michel_de_Montaigne,_circa_unknown.jpg",
-    "artist": "Unknown authorUnknown author",
+    "artist": "작자 미상 초상화, 1570년대",
     "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Michel_de_Montaigne%2C_circa_unknown.jpg"
+    "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 16세기 작품",
+    "died": "16세기(작품)",
+    "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Michel_de_Montaigne,_circa_unknown.jpg"
   },
   "nietzsche": {
     "file": "Nietzsche187a.jpg",
-    "artist": "Friedrich Hermann Hartmann",
+    "artist": "프리드리히 하르트만(Friedrich Hartmann) 사진, 1875년경 바젤",
     "license": "Public domain",
+    "basis": "PD-old-100-1923(1923년 이전 발행, 150년 전 사진)",
+    "died": "19세기(사진가)",
     "source": "https://commons.wikimedia.org/wiki/File:Nietzsche187a.jpg"
   },
   "plato": {
-    "file": "Plato_Silanion_Musei_Capitolini_MC1377.png",
-    "artist": "Marie-Lan Nguyen",
+    "file": "Plato Pio-Clemetino Inv305.jpg",
+    "artist": "실라니온 원작의 로마 시대 대리석 복제 · 바티칸 피오클레멘티노 박물관 · 사진 Marie-Lan Nguyen(2006)",
     "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png"
+    "basis": "조각 PD-old(기원전 4세기 원작) · 사진 PD-self(촬영자가 퍼블릭 도메인으로 공개)",
+    "died": "기원전 4세기(원작)",
+    "source": "https://commons.wikimedia.org/wiki/File:Plato_Pio-Clemetino_Inv305.jpg"
   },
   "rousseau": {
     "file": "Maurice_Quentin_de_La_Tour_-_Portrait_of_Jean-Jacques_Rousseau_-_adjusted.jpg",
-    "artist": "Maurice Quentin de La Tour\n\n(Life time: 1788)",
+    "artist": "모리스 캉탱 드 라 투르(Maurice Quentin de La Tour) 파스텔화 · 제네바 미술역사박물관",
     "license": "Public domain",
+    "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 화가 1788년 사망",
+    "died": "1788",
     "source": "https://commons.wikimedia.org/wiki/File:Maurice_Quentin_de_La_Tour_-_Portrait_of_Jean-Jacques_Rousseau_-_adjusted.jpg"
   },
   "sartre": {
-    "file": "Jean_Paul_Sartre_1965.jpg",
-    "artist": "Unknown authorUnknown author",
-    "license": "CC BY-SA 3.0 nl",
-    "source": "https://commons.wikimedia.org/wiki/File:Jean_Paul_Sartre_1965.jpg"
+    "file": "Jean Paul Sartre (kop), Bestanddeelnr 917-9600.jpg",
+    "artist": "Anefo 사진, 1965 · 네덜란드 국립기록원(Nationaal Archief) 소장",
+    "license": "CC0",
+    "basis": "CC0: 저작권자 네덜란드 국립기록원이 권리 포기(같은 사진의 이전 업로드 Jean_Paul_Sartre_1965.jpg는 CC BY-SA 3.0 nl 표기)",
+    "died": "해당 없음(CC0)",
+    "source": "https://commons.wikimedia.org/wiki/File:Jean_Paul_Sartre_(kop),_Bestanddeelnr_917-9600.jpg"
   },
   "schopenhauer": {
     "file": "Arthur_Schopenhauer_by_J_Schäfer,_1859b.jpg",
-    "artist": "Johann Schäfer",
+    "artist": "요한 셰퍼(Johann Schäfer) 사진, 1859 · 프랑크푸르트 대학도서관",
     "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Arthur_Schopenhauer_by_J_Sch%C3%A4fer%2C_1859b.jpg"
+    "basis": "PD-old-100-expired(1859년 사진)",
+    "died": "19세기(사진가)",
+    "source": "https://commons.wikimedia.org/wiki/File:Arthur_Schopenhauer_by_J_Sch%C3%A4fer,_1859b.jpg"
   },
   "seneca": {
-    "file": "Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg",
-    "artist": "Calidius",
-    "license": "CC BY-SA 3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg"
+    "file": "Meyers b18 s0742 b1.png",
+    "artist": "마이어 백과사전(Meyers Konversations-Lexikon) 4판 삽화, 1891년경 · 베를린 '소크라테스·세네카 이중 두상'(SENECA 명문) 판화",
+    "license": "Public domain",
+    "basis": "PD-old(1891년경 발행 삽화, 130년 이상 경과)",
+    "died": "19세기(삽화가 미상)",
+    "source": "https://commons.wikimedia.org/wiki/File:Meyers_b18_s0742_b1.png"
   },
   "socrates": {
-    "file": "Socrates_Louvre.jpg",
-    "artist": "Copy of Lysippos (?)",
+    "file": "Socrates Pio-Clementino Inv314.jpg",
+    "artist": "로마 시대 대리석 흉상 · 바티칸 피오클레멘티노 박물관 · 사진 Jastrow(2006)",
     "license": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Socrates_Louvre.jpg"
+    "basis": "조각 PD-old · 사진 PD-self(촬영자가 퍼블릭 도메인으로 공개)",
+    "died": "고대(조각)",
+    "source": "https://commons.wikimedia.org/wiki/File:Socrates_Pio-Clementino_Inv314.jpg"
   },
   "zhuangzi": {
     "file": "玄門十子圖 莊子.jpg",
-    "artist": "Hua Zuli (Yuan dynasty, 14th century)",
+    "artist": "화조립(華祖立) '현문십자도' 장자(원나라 14세기) · 상하이박물관",
     "license": "Public domain",
+    "basis": "PD-old-70-expired: 14세기 회화",
+    "died": "14세기",
     "source": "https://commons.wikimedia.org/wiki/File:%E7%8E%84%E9%96%80%E5%8D%81%E5%AD%90%E5%9C%96_%E8%8E%8A%E5%AD%90.jpg"
   }
 }

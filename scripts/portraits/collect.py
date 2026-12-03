@@ -1,4 +1,4 @@
-"""61명 초상 모으기: 영어 위키백과 대표 이미지 → 위키미디어 공용 라이선스 확인 → 허용(PD·CC0·CC BY·CC BY-SA)만 내려받기.
+"""61명 초상 모으기: 영어 위키백과 대표 이미지 → 위키미디어 공용 라이선스 확인 → 허용(PD·CC0)만 내려받기.
 결과: portraits/<id>.<ext> 와 manifest.json(파일·작가·라이선스·출처)."""
 import json
 import time
@@ -29,7 +29,7 @@ TITLES = {
     "jeong-yakyong": "Jeong_Yak-yong",
 }
 UA = "philosophy-portraits/0.1 (personal study project)"
-ALLOW = re.compile(r"^(public domain|pd|cc0|cc by(-sa)? [\d.]+|cc by(-sa)?)", re.I)
+ALLOW = re.compile(r"^(public domain|pd|cc0)", re.I)  # 퍼블릭 도메인·CC0만(2026-12-03 감사)
 
 
 def get(url):
