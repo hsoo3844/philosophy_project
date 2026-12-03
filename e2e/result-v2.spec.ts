@@ -171,16 +171,20 @@ test.describe("숨은 질문(#84)", () => {
     .flatMap((t) => t.questions)
     .filter((q) => !content.cards.some((c) => c.question === q.id && c.status === "approved"));
 
-  test("공개 카드가 없는 질문(relation-breakup)은 배포 빌드에서 404, 철학자 페이지에도 안 나옴", async ({ page, errors }) => {
-    expect(hidden.map((q) => q.id)).toContain("relation-breakup");
-    const res = await page.goto("/q/relation-breakup/");
+  // 콘텐츠에서 공개 카드가 없는 질문을 찾아 검사한다(하드코딩하지 않음). 모두 공개면 건너뛴다.
+  // 숨김 규칙 자체는 단위 테스트(src/lib/content/data.test.ts)가 픽스처로, 빌드 결과는 check:built가 지킨다.
+  const q = hidden[0];
+  const person = q?.axes.flatMap((a) => a.philosophers)[0];
+  test("공개 카드가 없는 질문은 배포 빌드에서 404, 철학자 페이지에도 안 나옴", async ({ page, errors }) => {
+    test.skip(!q, "공개 카드가 없는 질문이 지금 없음(모두 승인됨)");
+    const res = await page.goto(`/q/${q!.id}/`);
     expect(res?.status()).toBe(404);
     errors.splice(0, errors.length, ...errors.filter((e) => !/Failed to load resource.*404/.test(e)));
 
-    await page.goto("/philosophers/seneca/");
+    await page.goto(`/philosophers/${person}/`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("main")).not.toContainText("헤어진");
-    await expect(page.locator('a[href^="/q/relation-breakup/"]')).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(q!.title);
+    await expect(page.locator(`a[href^="/q/${q!.id}/"]`)).toHaveCount(0);
   });
 });
 
