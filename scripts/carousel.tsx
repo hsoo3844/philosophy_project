@@ -10,7 +10,7 @@ import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
 /**
  * npm run carousel — SNS 캐러셀 이미지(1080×1350, 인스타그램 세로 4:5)를 out-marketing/에 그린다.
  *
- *   npm run carousel                       → 아래 POSTS 전부(docs/marketing/first-two-weeks.md의 6개)
+ *   npm run carousel                       → 아래 POSTS 전부(first-two-weeks.md p1~p6, weeks-3-4.md p7~p12)
  *   npm run carousel -- p1 p3              → 고른 게시물만
  *   npm run carousel -- work-late work-late-laozi work-late-seneca [--cta=test]
  *                                          → 질문 id + 카드 id로 바로 하나(카드 1장만 주면 '원문 한 문장'형 4장)
@@ -22,7 +22,7 @@ import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
 type Cta = "compare" | "test";
 type Post = { id: string; question: string; cards: string[]; cta: Cta };
 
-/** 첫 2주 게시물. 문구는 docs/marketing/first-two-weeks.md와 맞춘다. */
+/** 게시물 정의. 문구는 docs/marketing/first-two-weeks.md, weeks-3-4.md와 맞춘다. */
 const POSTS: Post[] = [
   { id: "p1", question: "work-late", cards: ["work-late-laozi", "work-late-seneca"], cta: "compare" },
   { id: "p2", question: "relation-gaze", cards: ["relation-gaze-schopenhauer", "relation-gaze-rousseau", "relation-gaze-confucius"], cta: "test" },
@@ -30,6 +30,13 @@ const POSTS: Post[] = [
   { id: "p4", question: "relation-family", cards: ["relation-family-confucius", "relation-family-sartre"], cta: "test" },
   { id: "p5", question: "anxiety-anxiety", cards: ["anxiety-anxiety-epicurus", "anxiety-anxiety-buddha", "anxiety-anxiety-kierkegaard"], cta: "compare" },
   { id: "p6", question: "relation-friends", cards: ["relation-friends-aristotle", "relation-friends-montaigne", "relation-friends-schopenhauer"], cta: "test" },
+  // 3~4주 차(docs/marketing/weeks-3-4.md). 카드 1장짜리는 '원문 한 문장'형.
+  { id: "p7", question: "work-money", cards: ["work-money-epicurus", "work-money-schopenhauer", "work-money-aristotle"], cta: "compare" },
+  { id: "p8", question: "relation-forgive", cards: ["relation-forgive-buddha", "relation-forgive-confucius"], cta: "test" },
+  { id: "p9", question: "anxiety-anger", cards: ["anxiety-anger-seneca"], cta: "compare" },
+  { id: "p10", question: "life-death", cards: ["life-death-epicurus", "life-death-montaigne", "life-death-zhuangzi"], cta: "compare" },
+  { id: "p11", question: "life-happiness", cards: ["life-happiness-epicurus", "life-happiness-aristotle"], cta: "test" },
+  { id: "p12", question: "life-human", cards: ["life-human-kant"], cta: "compare" },
 ];
 
 /** 사이트 밝은 테마 토큰(globals.css)과 같은 값. 파랑은 라벨·"왜?"·행동 유도에만. */
