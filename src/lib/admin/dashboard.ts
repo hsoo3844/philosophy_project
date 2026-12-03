@@ -3,6 +3,7 @@
  * GET /admin/api/feedback → { items: [{ id, created_at, page, body }] }  최신순 100개
  *   ?area=<키>  고른 항목으로 거르기(예: idea = 새 질문 제안). 'area:<키>'로 고른 의견 + 그 영역 경로에서 보낸 의견.
  * GET /admin/api/empathy  → { items: [{ card, near, far }] }              합계 많은 순
+ * GET /admin/api/limits   → { items: [{ day, name, n }] }                  남용 제한 집계(최근 7일, 숫자만). 이름은 src/lib/ratelimit/limit.ts
  * 어드민 배포(scripts/deploy-admin.sh)에 이 파일만 복사하므로 다른 src 파일을 불러오지 않는다.
  */
 type Stmt = { bind(...values: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }> };
@@ -10,6 +11,9 @@ export type ReadOnlyDb = { prepare(sql: string): Stmt };
 
 export type FeedbackItem = { id: number; created_at: string; page: string; body: string };
 export type EmpathyItem = { card: string; near: number; far: number };
+/** name: 'empathy:ok' | 'empathy:<막힌 상한>' | 'feedback:ok' | 'feedback:<막힌 상한>' | 'surge:<카드 id>' */
+export type LimitStatItem = { day: string; name: string; n: number };
+export const LIMIT_STATS_DAYS = 7;
 
 export const FEEDBACK_LIMIT = 100;
 
@@ -39,6 +43,11 @@ const EMPATHY_SQL =
   "SELECT card, SUM(CASE WHEN kind = 'near' THEN count ELSE 0 END) AS near, SUM(CASE WHEN kind = 'far' THEN count ELSE 0 END) AS far " +
   "FROM empathy GROUP BY card ORDER BY (near + far) DESC, near DESC, card LIMIT 1000";
 
+// 날짜는 한국 시간 YYYY-MM-DD 문자열이라 사전순 = 날짜순. 7일 전 날짜는 SQLite가 계산한다(+9시간 = 한국 시간).
+const LIMITS_SQL =
+  `SELECT day, name, n FROM rate_stats WHERE day >= date('now', '+9 hours', '-${LIMIT_STATS_DAYS - 1} days') ` +
+  "ORDER BY day DESC, name LIMIT 2000";
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -66,3 +75,4 @@ export function handleAdminFeedback(request: Request, db: ReadOnlyDb | undefined
   return list(request, db, sql, binds);
 }
 export const handleAdminEmpathy = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, EMPATHY_SQL);
+export const handleAdminLimits = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, LIMITS_SQL);

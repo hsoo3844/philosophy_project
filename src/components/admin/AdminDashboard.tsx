@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { EMPATHY_LABELS } from "@/components/card/EmpathyButtons";
-import type { EmpathyItem, FeedbackItem } from "@/lib/admin/dashboard";
-import { FEEDBACK_LIMIT } from "@/lib/admin/dashboard";
+import type { EmpathyItem, FeedbackItem, LimitStatItem } from "@/lib/admin/dashboard";
+import { FEEDBACK_LIMIT, LIMIT_STATS_DAYS } from "@/lib/admin/dashboard";
 import { FEEDBACK_AREAS, pageLabel } from "@/lib/feedback/page";
 
 type Load<T> = { status: "loading" } | { status: "error"; message: string } | { status: "ok"; items: T[] };
@@ -22,14 +22,57 @@ async function load<T>(url: string): Promise<Load<T>> {
 const when = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Seoul" });
 
+/** 막힌 상한 이름 → 사람이 읽는 말(src/lib/ratelimit/limit.ts의 rule.name, feedback의 site) */
+const LIMIT_LABELS: Record<string, string> = {
+  card: "같은 카드",
+  "card-wide": "같은 카드(/48)",
+  network: "하루 합",
+  "network-wide": "하루 합(/48)",
+  site: "사이트 전체",
+};
+
+type DayRow = { day: string; ok: Record<string, number>; blocked: Record<string, Record<string, number>>; surge: string[] };
+
+/** 날짜별로 묶기: 공감·의견마다 통과 수, 막힌 상한별 수, 급증한 카드 */
+function byDay(items: LimitStatItem[]): DayRow[] {
+  const days = new Map<string, DayRow>();
+  for (const { day, name, n } of items) {
+    const row = days.get(day) ?? { day, ok: {}, blocked: {}, surge: [] };
+    days.set(day, row);
+    const [api, what] = [name.slice(0, name.indexOf(":")), name.slice(name.indexOf(":") + 1)];
+    if (api === "surge") row.surge.push(what);
+    else if (what === "ok") row.ok[api] = n;
+    else (row.blocked[api] ??= {})[what] = n;
+  }
+  return [...days.values()].sort((a, b) => b.day.localeCompare(a.day));
+}
+
+function LimitCell({ row, api }: { row: DayRow; api: "empathy" | "feedback" }) {
+  const ok = row.ok[api] ?? 0;
+  const blocked = row.blocked[api] ?? {};
+  const total = Object.values(blocked).reduce((a, b) => a + b, 0);
+  const rate = ok + total ? Math.round((total / (ok + total)) * 1000) / 10 : 0;
+  return (
+    <td className="px-2 py-2 text-right tabular-nums">
+      {ok} / <span className={total ? "font-semibold text-draft" : ""}>{total}</span>
+      {total > 0 && (
+        <span className="block text-xs text-muted">
+          {rate}% · {Object.entries(blocked).map(([k, v]) => `${LIMIT_LABELS[k] ?? k} ${v}`).join(", ")}
+        </span>
+      )}
+    </td>
+  );
+}
+
 /**
- * 어드민 대시보드: 의견(최신 100개)과 카드별 공감 수(합계 많은 순).
+ * 어드민 대시보드: 의견(최신 100개), 남용 제한 집계(최근 7일), 카드별 공감 수(합계 많은 순).
  * 어드민 페이지는 정적이라 브라우저에서 /admin/api/*(기본 인증 뒤, D1 읽기 전용)를 부른다.
  * cards: 카드 id → "질문 · 철학자" (빌드 때 콘텐츠에서 만든다)
  */
 export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
   const [feedback, setFeedback] = useState<Load<FeedbackItem>>({ status: "loading" });
   const [empathy, setEmpathy] = useState<Load<EmpathyItem>>({ status: "loading" });
+  const [limits, setLimits] = useState<Load<LimitStatItem>>({ status: "loading" });
   // 의견 항목 거르기(""=전체). 서버가 거르므로 오래된 '새 질문 제안'도 100개 안에 들어온다.
   const [area, setArea] = useState("");
 
@@ -42,6 +85,8 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
     loadFeedback(area);
     setEmpathy({ status: "loading" });
     load<EmpathyItem>("/admin/api/empathy").then(setEmpathy);
+    setLimits({ status: "loading" });
+    load<LimitStatItem>("/admin/api/limits").then(setLimits);
   }, [area, loadFeedback]);
 
   useEffect(() => {
@@ -110,6 +155,48 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
                   </li>
                 ))}
               </ol>
+            ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-semibold">
+          남용 제한 <span className="text-sm font-normal text-muted">최근 {LIMIT_STATS_DAYS}일, 통과 / 막힘(429)</span>
+        </h3>
+        <p className="mt-1 text-xs text-muted">
+          막힘이 정상 사용자 때문인지 보려는 표. 막힘 비율이 꾸준히 높으면 상한(src/lib/empathy/handler.ts·feedback/handler.ts)을
+          올린다. 급증 = 사이트 전체에서 같은 카드에 10분 동안 30번 넘게 들어온 경우(막지는 않음).
+        </p>
+        <div className="mt-2" aria-live="polite">
+          {status(limits)}
+          {limits.status === "ok" &&
+            (limits.items.length === 0 ? (
+              <p className="text-sm text-muted">아직 기록이 없다.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[28rem] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-left">
+                      <th scope="col" className="px-2 py-2 font-semibold">날짜</th>
+                      <th scope="col" className="px-2 py-2 text-right font-semibold">공감</th>
+                      <th scope="col" className="px-2 py-2 text-right font-semibold">의견</th>
+                      <th scope="col" className="px-2 py-2 font-semibold">급증 카드</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {byDay(limits.items).map((row) => (
+                      <tr key={row.day} className="border-b border-line align-top">
+                        <th scope="row" className="px-2 py-2 text-left font-normal tabular-nums">{row.day}</th>
+                        <LimitCell row={row} api="empathy" />
+                        <LimitCell row={row} api="feedback" />
+                        <td className="px-2 py-2 text-xs">
+                          {row.surge.length ? row.surge.map((c) => cards[c] ?? c).join(", ") : <span className="text-muted">없음</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ))}
         </div>
       </div>

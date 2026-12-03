@@ -7,14 +7,15 @@
  *  - Origin이 없거나 다른 사이트면 거부(403, 공감 API와 같은 기준). 브라우저의 POST fetch는 늘 Origin을 보낸다.
  *  - 5자 미만이거나 같은 글자만 반복한 글 거부, 1000자 초과 거부
  *  - 최근 7일 안에 같은 본문이 이미 있으면 거부(409)
- *  - 한 회선에서 하루 10건 넘으면 거부(429 'too many'). IP는 저장하지 않고 그날 솔트의 해시만 하루 보관
- *    (src/lib/ratelimit/limit.ts). 한 사람이 보내기를 반복해도 다른 사람은 막히지 않는다.
- *  - 저장 공간 안전판: 사이트 전체에서 최근 24시간에 300건이 넘으면 잠시 거부(429 'busy').
- *    회선 300/10 = 30곳 이상에서 몰아 보내야 닿는 수라, 한 사람이 모두를 막지는 못한다.
+ *  - 주 방어: 한 회선(IPv4 하나·IPv6 /56)에서 하루 10건, IPv6 /48 전체에서 하루 50건 넘으면 거부(429 'too many').
+ *    IP는 저장하지 않고 그날 솔트의 해시만 하루 보관(src/lib/ratelimit/limit.ts). 한 사람이 반복해도 다른 사람은 막히지 않는다.
+ *  - 저장 공간 안전판: 사이트 전체에서 최근 24시간에 1000건이 넘으면 잠시 거부(429 'busy').
+ *    IPv4 100곳 또는 IPv6 /48 20개 이상에서 몰아 보내야 닿는 수라, 한 사람이 창구를 막지 못한다.
+ *    최악에도 1년 보관분이 36.5만 건(약 0.5GB)이라 D1 무료 저장 한도(5GB) 안이다.
  *  - 사람 눈에 안 보이는 칸(website)이 채워져 있으면 저장하지 않고 성공처럼 답한다(자동 입력 봇)
  * 보관: 1년 지난 의견은 새 의견을 받을 때 지운다(개인정보처리방침 2번).
  */
-import { overLimit, type LimitDb } from "../ratelimit/limit";
+import { overLimit, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
 import { isValidPage } from "./page";
 
 export const FEEDBACK_MIN = 5;
@@ -22,7 +23,8 @@ export const FEEDBACK_MAX = 1000;
 export const RETENTION_DAYS = 365;
 const DUPLICATE_DAYS = 7;
 export const FEEDBACK_PER_NETWORK_DAY = 10;
-export const FEEDBACK_PER_SITE_DAY = 300;
+export const FEEDBACK_PER_WIDE_DAY = 50;
+export const FEEDBACK_PER_SITE_DAY = 1000;
 
 type Stmt = {
   bind(...values: unknown[]): Stmt;
@@ -70,7 +72,8 @@ async function count(db: FeedbackDb, sql: string, ...args: unknown[]) {
   return Number(results[0]?.n ?? 0);
 }
 
-export async function handleFeedback(request: Request, db: FeedbackDb, now = new Date()): Promise<Response> {
+export async function handleFeedback(request: Request, db: FeedbackDb, opts: LimitOptions = {}): Promise<Response> {
+  const now = opts.now ?? new Date();
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST" } });
 
   // 다른 사이트의 페이지가 브라우저로 대신 보내는 것, Origin 없는 스크립트 반복 호출을 막는다(외부 감사 2026-12-03).
@@ -96,10 +99,24 @@ export async function handleFeedback(request: Request, db: FeedbackDb, now = new
   if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE body = ? AND created_at > ?", text, ago(now, DUPLICATE_DAYS * DAY))) > 0) {
     return fail("duplicate", 409);
   }
-  if (await overLimit(db, request, [{ scope: "feedback", max: FEEDBACK_PER_NETWORK_DAY }], now)) return fail("too many", 429);
+  const limited = await overLimit(
+    db,
+    request,
+    [
+      { scope: "feedback", name: "network", max: FEEDBACK_PER_NETWORK_DAY },
+      { scope: "feedback-wide", name: "network-wide", max: FEEDBACK_PER_WIDE_DAY, wide: true },
+    ],
+    { ...opts, now },
+  );
+  if (limited) {
+    await recordStat(db, `feedback:${limited}`, now);
+    return fail("too many", 429);
+  }
   if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE created_at > ?", ago(now, DAY))) >= FEEDBACK_PER_SITE_DAY) {
+    await recordStat(db, "feedback:site", now);
     return fail("busy", 429);
   }
+  await recordStat(db, "feedback:ok", now);
 
   await db.prepare("DELETE FROM feedback WHERE created_at < ?").bind(ago(now, RETENTION_DAYS * DAY)).run();
   await db
