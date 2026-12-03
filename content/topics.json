@@ -59,7 +59,8 @@
             "philosophers": [
               "zhuangzi",
               "montaigne",
-              "seneca"
+              "seneca",
+              "marx"
             ]
           },
           {
@@ -87,7 +88,8 @@
             "id": "seize-time",
             "name": "지금 이 시간을 붙잡아라",
             "philosophers": [
-              "seneca"
+              "seneca",
+              "jeong-yakyong"
             ]
           }
         ]
@@ -180,7 +182,8 @@
             "name": "평판은 내 것이 아니다",
             "philosophers": [
               "rousseau",
-              "kant"
+              "kant",
+              "socrates"
             ]
           },
           {
@@ -323,7 +326,8 @@
             "id": "stop-anger",
             "name": "분노는 멈춰야 할 광기다",
             "philosophers": [
-              "seneca"
+              "seneca",
+              "marcus-aurelius"
             ]
           },
           {
@@ -379,7 +383,8 @@
             "name": "의미를 직접 만든다",
             "philosophers": [
               "nietzsche",
-              "sartre"
+              "sartre",
+              "kierkegaard"
             ]
           }
         ]
@@ -400,7 +405,8 @@
             "id": "rehearse-death",
             "name": "죽음을 자주 떠올려라",
             "philosophers": [
-              "montaigne"
+              "montaigne",
+              "plato"
             ]
           },
           {
