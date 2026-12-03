@@ -1,0 +1,29 @@
+{
+  "id": "life-happiness-thomas-aquinas",
+  "question": "life-happiness",
+  "axis": "beyond-this-world",
+  "philosopher": "thomas-aquinas",
+  "copyright": "expired",
+  "axisReason": "행복이 이 세상의 즐거움이나 활동으로는 다 채워지지 않고 신을 보는 데서 완성된다고 보기 때문에, 이 세상 무엇도 다 채우지 못한다는 쪽에 선다.",
+  "hook": "무엇을 가져도 마음은 다 차지 않는다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "행복",
+    "욕망",
+    "신앙"
+  ],
+  "background": "토마스는 이탈리아 귀족 집안의 막내아들로 태어나 다섯 살 무렵 몬테카시노 수도원에 맡겨졌다. 집안은 그가 그 이름난 수도원의 원장이 되기를 바랐지만, 그는 열아홉 살에 가난을 맹세하는 탁발 수도회인 도미니코회에 들어갔다.",
+  "explanation": "토마스는 사람들이 행복을 찾는 곳을 하나씩 따졌다. 돈, 명예, 명성, 권력, 몸의 건강, 즐거움. 어느 것도 답이 아니라고 했다. 행복이라면 더 바랄 것이 남지 않아야 하는데, 사람의 의지는 '이 좋은 것'이 아니라 좋음 그 자체를 바라기 때문이다. 그래서 무엇을 얻어도 곧 다음 것을 바라게 된다. 그는 이 끝없는 바람을 채울 수 있는 것은 신뿐이고, 완전한 행복은 신을 보는 데 있다고 봤다. 이 세상의 행복은 그 일부를 미리 맛보는 것이다.",
+  "limits": "이 결론은 신이 있다는 믿음 위에 서 있다. 또 그는 이 세상의 행복을 버리라고 하지 않았다. 아리스토텔레스를 따라, 덕을 따라 사는 삶에서 불완전하지만 참된 행복을 얻을 수 있다고 인정했다.",
+  "source": {
+    "book": "신학대전",
+    "location": "2부 1편 2문 8항 (I-II q.2 a.8)"
+  },
+  "excerpt": {
+    "ko": "보편적인 좋음 말고는 그 무엇도 사람의 의지를 쉬게 할 수 없다.",
+    "original": "nihil potest quietare voluntatem hominis, nisi bonum universale",
+    "lang": "la"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}

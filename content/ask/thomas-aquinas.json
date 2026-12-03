@@ -1,0 +1,49 @@
+{
+  "thinker": "thomas-aquinas",
+  "askYou": [
+    {
+      "id": "aquinas-a1",
+      "question": "지금 바라는 그것을 얻으면, 정말 더 바랄 게 없어질까요?",
+      "cardId": "life-happiness-thomas-aquinas",
+      "basis": {
+        "work": "『신학대전』",
+        "locus": "2부 1편 2문 8항"
+      },
+      "status": "draft",
+      "reviewedAt": null
+    },
+    {
+      "id": "aquinas-a2",
+      "question": "요즘 사랑받으려 애쓴 것과 사랑한 것, 어느 쪽이 더 많았나요?",
+      "cardId": "relation-love-thomas-aquinas",
+      "basis": {
+        "work": "『신학대전』",
+        "locus": "2부 2편 27문 1항"
+      },
+      "status": "draft",
+      "reviewedAt": null
+    },
+    {
+      "id": "aquinas-a3",
+      "question": "꾹 참은 화가 사실은 바로잡을 일을 알려 준 건 아니었나요?",
+      "cardId": "anxiety-anger-thomas-aquinas",
+      "basis": {
+        "work": "『신학대전』",
+        "locus": "2부 2편 158문 8항"
+      },
+      "status": "draft",
+      "reviewedAt": null
+    }
+  ],
+  "toOpposite": {
+    "text": "흘러가는 대로 두는 것도 좋지만, 그는 누구의 이성에나 선과 악을 가리는 빛이 있다고 봤어요. 오늘 그 빛으로 하나만 골라 보세요.",
+    "why": "토마스는 사람의 이성이 신의 빛을 나눠 받아 무엇이 선이고 악인지 가릴 수 있고, 그 첫 원리가 '선은 행하고 악은 피하라'라고 했다.",
+    "basis": {
+      "work": "『신학대전』",
+      "locus": "2부 1편 91문 2항, 94문 2항"
+    },
+    "quoteType": "interpretation",
+    "status": "draft",
+    "reviewedAt": null
+  }
+}
