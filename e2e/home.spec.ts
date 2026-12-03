@@ -59,16 +59,20 @@ test.describe("홈 카드 넘기기", () => {
     test.skip(!isMobile, "터치 밀기는 모바일에서");
     await gotoHome(page);
     const n = await total(page);
+    // 폰트에 따라 카드가 화면 아래로 밀릴 수 있어(CI 리눅스) 먼저 화면 안으로, 밀 위치도 보이는 부분 안에서
+    await track(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
     const box = (await track(page).boundingBox())!;
+    const vh = page.viewportSize()!.height;
+    const y = Math.max(box.y, 0) + (Math.min(box.y + box.height, vh) - Math.max(box.y, 0)) / 2;
+    // 실제 손가락처럼 터치 시작 → 조금씩 이동 → 뗌(CDP 터치 이벤트)
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Input.synthesizeScrollGesture", {
-      x: Math.round(box.x + box.width * 0.8),
-      y: Math.round(box.y + box.height / 2),
-      xDistance: -Math.round(box.width * 0.6),
-      yDistance: 0,
-      gestureSourceType: "touch",
-      speed: 1500,
-    });
+    const x0 = box.x + box.width * 0.8;
+    const dx = box.width * 0.6;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y }] });
+    for (let i = 1; i <= 12; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 - (dx * i) / 12, y }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await expect(counter(page)).toHaveText(`2 / ${n}`);
     await expect(dialog(page)).toHaveCount(0);
   });
