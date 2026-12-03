@@ -13,6 +13,91 @@ export const metadata: Metadata = { title: "어드민", robots: { index: false, 
 const SITE = "https://philosophy-project.pages.dev";
 const DRAFTS = "https://drafts.philosophy-project.pages.dev";
 
+type Decision = { date: string; text: string; who?: "사용자" | "메인"; why?: string };
+
+/** 결정 기록. 새 결정은 맨 위에. 12/3부터 자율 진행 모드라 누가 정했는지와 이유를 함께 적는다. */
+const DECISIONS: Decision[] = [
+  {
+    date: "2026-12-03",
+    who: "사용자",
+    text: "홈 히어로의 테스트 버튼 제거. 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션.",
+    why: "사용자는 보통 테스트(공유된 결과)를 통해 들어온다. 감사 지적으로 넣었던 버튼보다 사용자 결정이 우선.",
+  },
+  {
+    date: "2026-12-03",
+    who: "사용자",
+    text: "결과 화면 맨 위 = 가장 닮은 철학자(이름 · 등급 · 점수 + 초상). 생각 스타일은 그 아래 근거로.",
+    why: "12/2 결정(결과는 '가장 닮은 철학자' 한 사람)에 화면 위계를 맞춤. 디자인 리뷰 지적.",
+  },
+  {
+    date: "2026-12-03",
+    who: "사용자",
+    text: "시장 조사 P1 진행: 새 질문 3개(이별·퇴사·비교), 카드 이미지 저장, 새 질문 제안, 캐러셀 정리.",
+    why: "사용자 지시.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "모바일 '오늘의 한 문장'은 접힌 형태(문장 2줄 + 이름 + 더 보기). 라벨·출처는 접혀도 보이게 홈 팀이 보완 중.",
+    why: "카드가 홈의 중심. 375×812에서 첫 카드 위끝 656px → 450px 이하가 목표.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "테스트와 연결되지 않은 질문 5개를 위해 테스트 문항을 더하지 않음.",
+    why: "25문항 균형·변별을 흔들고 테스트가 길어진다(단계 늘리지 않기).",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "철학자당 카드 5장 상한, 시몬 베유를 21번째 철학자로.",
+    why: "몇 사람에게 카드가 몰리지 않게 하고, 빈 관점을 채울 사람이 필요.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "시몬 베유·원효 초상은 실루엣.",
+    why: "베유는 저작권이 남은 사진뿐, 원효는 본인 초상인지 불확실.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "카드가 1장뿐인 철학자 보강. 원효는 원문을 확인하지 못해 보류.",
+    why: "원문·위치를 확인할 수 없는 카드는 만들지 않는다(번역·출처 원칙).",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "초안 카드의 철학자 얼굴이 링크 미리보기(OG)에 나오는 것은 그대로 둠.",
+    why: "홈 카드 표면(갈래의 얼굴)과 일관되고, 철학 문장은 공개 카드만 쓴다.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "디자인 리뷰 중 '보기 전환 하나로 합치기'·'메뉴에서 질문 카드 빼기'는 반영하지 않음.",
+    why: "12/2 사용자 결정(홈 보기 방식 카드·전체보기·철학자, 햄버거 메뉴 구성)과 충돌.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "맞대결·인기 투표·이메일 뉴스레터는 하지 않음.",
+    why: "한쪽 관점만 눈에 띄게 하는 순위·투표는 비교 원칙과 충돌, 뉴스레터는 이메일 수집(개인정보 최소)과 충돌.",
+  },
+  {
+    date: "2026-12-03",
+    who: "메인",
+    text: "SNS 계정 이름 @gallimgil 추천, 소개글 2안 준비. 사용자 확인 대기.",
+    why: "서비스 이름 로마자와 같아 찾기 쉽다. 이름은 사용자 몫이라 추천만.",
+  },
+  { date: "2026-12-02", text: "서비스 이름 '갈림길' 확정. 도메인·GA4는 나중에." },
+  { date: "2026-12-02", text: "철학자 20명(유명도 순, 20번째 세네카). 빠진 사람과 카드는 보관." },
+  { date: "2026-12-02", text: "테스트 결과는 계열이 아니라 '가장 닮은 철학자' 한 사람. 선택지 5개, 성향 100점." },
+  { date: "2026-12-02", text: "홈: 카테고리 팝업 + 카드 넘기기, 전체보기·철학자 보기, 햄버거 메뉴. 질문 상세는 팝업." },
+  { date: "2026-12-02", text: "철학자 초상은 저작권이 끝난 그림을 연필 소묘로. 시각 방향은 Claude에 위임(무채색 + 파랑 하나)." },
+  { date: "2026-12-02", text: "카뮈는 국내 저작권 확인 전까지 제외." },
+  { date: "2026-11-30", text: "호스팅 Cloudflare Pages, 공감 수 D1, 공감 문구 '나랑 비슷해 / 나랑 달라'. 테마는 기기 설정 + 선택." },
+];
+
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-10 break-inside-avoid">
@@ -168,19 +253,18 @@ export default function AdminPage() {
       </Section>
 
       <Section id="decisions" title="결정 기록">
-        <ul className="space-y-1.5 text-sm">
-          {[
-            ["2026-12-02", "서비스 이름 '갈림길' 확정. 도메인·GA4는 나중에."],
-            ["2026-12-02", "철학자 20명(유명도 순, 20번째 세네카). 빠진 사람과 카드는 보관."],
-            ["2026-12-02", "테스트 결과는 계열이 아니라 '가장 닮은 철학자' 한 사람. 선택지 5개, 성향 100점."],
-            ["2026-12-02", "홈: 카테고리 팝업 + 카드 넘기기, 전체보기·철학자 보기, 햄버거 메뉴. 질문 상세는 팝업."],
-            ["2026-12-02", "철학자 초상은 저작권이 끝난 그림을 연필 소묘로. 시각 방향은 Claude에 위임(무채색 + 파랑 하나)."],
-            ["2026-12-02", "카뮈는 국내 저작권 확인 전까지 제외."],
-            ["2026-11-30", "호스팅 Cloudflare Pages, 공감 수 D1, 공감 문구 '나랑 비슷해 / 나랑 달라'. 테마는 기기 설정 + 선택."],
-          ].map(([d, t]) => (
-            <li key={t} className="flex gap-3">
-              <span className="shrink-0 tabular-nums text-muted">{d}</span>
-              <span>{t}</span>
+        <p className="text-sm text-muted">누가: 사용자 = 사용자가 직접 정함, 메인 = 자율 진행 중 메인 담당이 원칙(CLAUDE.md·docs)에 따라 정함(사용자가 바꿀 수 있음).</p>
+        <ul className="space-y-2.5 text-sm">
+          {DECISIONS.map(({ date, text, who, why }) => (
+            <li key={date + text} className="flex gap-3">
+              <span className="shrink-0 tabular-nums text-muted">{date}</span>
+              <span>
+                {who && (
+                  <span className="mr-1.5 whitespace-nowrap rounded-full border border-line px-1.5 text-xs text-muted">{who}</span>
+                )}
+                {text}
+                {why && <span className="block text-xs leading-relaxed text-muted">이유: {why}</span>}
+              </span>
             </li>
           ))}
         </ul>
