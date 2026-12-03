@@ -1,0 +1,163 @@
+# 원문·위치 대조 (2026-12-03)
+
+외부 감사(12/3)의 '검수 신뢰도' 지적에 대한 후속 작업이다. 카드 59장의 발췌(excerpt)와 철학자 심화(thinkers) 인용 가운데 원문이 있는 48개를 공개 원전 사이트의 실제 본문과 대조했다.
+
+## 요약
+
+| | 카드 | 심화 | 합계 |
+|---|---|---|---|
+| 확인됨 | 41 | 35 | **76** |
+| 고침 | 14 | 10 | **24** |
+| 확인 못 함 | 4 | 3 | **7** |
+| 합계 | 59 | 48 | 107 |
+
+- **확인 못 함 7개**: 사르트르 6개(보호 저작물이라 공개 원전 없음), 에피쿠로스 『바티칸 금언집』 25 1개(그리스어 원문을 공개 원전 사이트에서 찾지 못함).
+- **의미까지 바뀐 오류는 없었다.** 고친 것은 대부분 (1) 원문 글자가 원전과 달랐던 경우(빠진 낱말, 다른 낱말, 현대 철자로 바꿔 쓴 것), (2) 위치를 더 정확히 적은 경우다. 번역(ko)을 고친 것은 니체 '운명애' 1건이고, 이 때문에 그 카드의 라벨을 '직접 인용'에서 '의역'으로 바꿨다.
+- 고친 뒤 `npm run check` 통과.
+
+## 대조 방법과 기준
+
+- 대조 방식: 사이트 본문을 내려받아 원문(original)을 글자 단위로 찾았다. 같은 문장이 그대로 있으면 '확인됨'으로 했다. 찾을 때 구두점·띄어쓰기 차이는 무시했다(편집본마다 다르다).
+- **편집본 표기 차이로 인정한 것**(고치지 않음): 라틴어 u/v(The Latin Library는 uiris처럼 u로 쓴다), 팔리어 ṃ/ṁ(SuttaCentral은 ṁ), 한문 이체자(無/无, 爲/為), 그리스어 위점(·)과 Perseus의 쌍점(:) 표기.
+- **원전과 다르게 적혀 있어 고친 것**: 빠진 낱말, 바뀐 낱말, 그리고 옛 철자 원전을 현대 철자로 바꿔 적은 것(몽테뉴, 루소). 현대 철자로 바꿔 적으면 사이트에서 같은 글자를 찾을 수 없기 때문에, 대조에 쓴 편집본의 철자를 그대로 따랐다.
+- 사이트 대체: ctext.org는 자동 접속을 막아서 **Wikisource 중문판**(같은 전래본)을, nietzschesource.org는 서버가 응답하지 않아서 **zeno.org**(Schlechta판)를 썼다. Project Gutenberg는 점검 중이라 Internet Archive에 저장된 사본을 썼다. 쇼펜하우어 『소품과 부록』은 zeno.org에 없어서 Gutenberg(1913년판 『삶의 지혜를 위한 아포리즘』)와 de.wikisource(1851년 초판 §396)로 확인했다.
+- 한계: 아리스토텔레스 벡커 번호는 쪽·단(예: 1098a)까지만 확인했다. Perseus 화면에는 행 번호가 표시되지 않아서, 행 번호(예: a16)는 학계에서 관례로 쓰는 인용을 그대로 두었다. 『논어』 장 번호는 Wikisource 기준이다(「위령공」 23 = ctext 24처럼 판마다 하나씩 다를 수 있다).
+
+## 주요 수정
+
+1. **아리스토텔레스(시선, 1095b)**: ἔοικε → **ἐοίκασι**. 원전은 복수형이다.
+2. **플라톤 『향연』 206a(카드·심화)**: 원전에 있는 삽입구 **ἔφη**('그녀가 말했다')가 빠져 있었다.
+3. **『논어』 「이인」 18**: 又敬不違 → **又敬而不違**. 而 자가 빠져 있었다.
+4. **쇼펜하우어 3장**: 원문이 원전 문장이 아니라 재구성한 문장이었다.
+   - 시선 카드: 실제 4장 첫 문장 'Dieses, also unser Dasein in der Meinung anderer, wird, … durchgängig viel zu hoch angeschlagen'으로 바꿨다.
+   - 사랑 카드: 'Was durch sie' → 'Das nämlich, was dadurch'.
+   - 돈 카드: 대조한 1913년판 철자에 맞췄다.
+5. **키르케고르**
+   - 『일기』: 'Livet forstaaes baglænds, men maa leves forlænds'는 흔히 도는 축약형이다. 실제 원문 JJ:167 'Livet maa forstaaes baglænds. Men … det maa leves forlænds'로 바꿨다.
+   - '군중은 비진리다': 원전 표기 '»Mængden« er Usandheden'으로 바꿨다.
+   - 『불안의 개념』: 미확인이던 쪽수를 **SKS 4, 365**로 확정했다.
+6. **몽테뉴 6개, 루소 2개**: 현대 철자로 바꿔 적은 것을 원전 철자(몽테뉴 보르도본, 루소 『사회계약론』 1762년판)로 되돌렸다. 예: 'Que sais-je ?' → 'Que sçay-je ?'
+7. **니체 '운명애'**: 'Amor fati'는 명령문이 아니라 명사('운명에 대한 사랑')다. 번역을 '운명에 대한 사랑, 이것이 이제부터 나의 사랑이기를!'로 고쳤다. 후킹 '운명을 사랑하라'는 원문 그대로가 아니므로 라벨을 '의역'으로 바꿨다.
+
+## 카드 대조표 (59장)
+
+| 카드 id | 원전 · 사이트 | 결과 | 고친 내용 |
+|---|---|---|---|
+| anxiety-anger-aristotle | 니코마코스 윤리학 1125b · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1125b) | 확인됨 | |
+| anxiety-anger-seneca | 분노에 대하여 1.1.2 · [Latin Library](https://www.thelatinlibrary.com/sen/sen.ira1.shtml) | 확인됨 | (사이트는 uiris·breuem으로 u 표기) |
+| anxiety-anxiety-buddha | MN 10 · [SuttaCentral(bilara)](https://suttacentral.net/mn10/pli/ms) | 확인됨 | |
+| anxiety-anxiety-epicurus | 메노이케우스에게 보낸 편지 128(DL 10.128) · [Perseus 그리스어 원문(GitHub)](https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0004/tlg001/tlg0004.tlg001.perseus-grc2.xml) | 확인됨 | |
+| anxiety-anxiety-kierkegaard | 불안의 개념 2장 §2 · [SKS](https://tekster.kb.dk/text/sks-ba-txt-root) | 고침 | 위치에 'SKS 4, 365' 추가(초판 61쪽) |
+| anxiety-anxiety-wonhyo | 송고승전 권4 의상전 · [Wikisource](https://zh.wikisource.org/wiki/宋高僧傳/卷04) | 확인됨 | |
+| anxiety-control-laozi | 도덕경 8장 · [Wikisource(왕필본)](https://zh.wikisource.org/wiki/道德經_(王弼本)) | 확인됨 | |
+| anxiety-control-marcus-aurelius | 명상록 4.3 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=4:chapter=3) | 확인됨 | |
+| anxiety-control-nietzsche | 즐거운 학문 276 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Die+fr%C3%B6hliche+Wissenschaft/Viertes+Buch.+Sanctus+Januarius/276) | 고침 | 원문은 맞음. ko '운명을 사랑하라.' → '운명에 대한 사랑,'. 라벨 직접 인용 → 의역 |
+| anxiety-control-zhuangzi | 장자 양생주 · [Wikisource](https://zh.wikisource.org/wiki/莊子/養生主) | 확인됨 | |
+| anxiety-meaning-nietzsche | 우상의 황혼, 잠언과 화살 12 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/G%C3%B6tzen-D%C3%A4mmerung/Spr%C3%BCche+und+Pfeile/11-20) | 확인됨 | |
+| anxiety-meaning-sartre | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물(공개 원전 없음) |
+| anxiety-meaning-schopenhauer | 의지와 표상으로서의 세계 1권 §56 끝 · [zeno.org](http://www.zeno.org/Philosophie/M/Schopenhauer,+Arthur/Die+Welt+als+Wille+und+Vorstellung/Erster+Band/Viertes+Buch) | 확인됨 | |
+| life-death-epicurus | 주요 가르침 2(DL 10.139) · Perseus 그리스어 원문(위와 같음) | 확인됨 | |
+| life-death-montaigne | 에세 1권 20장 · [Wikisource(보르도본)](https://fr.wikisource.org/wiki/Essais/Livre_I/Chapitre_20) | 고침 | 현대 철자 → 원전 철자 'Ostons luy l'estrangeté, pratiquons le, accoustumons le. N'ayons rien si souvent en la teste que la mort.' |
+| life-death-zhuangzi | 장자 지락 · [Wikisource](https://zh.wikisource.org/wiki/莊子/至樂) | 확인됨 | |
+| life-freedom-rousseau | 사회계약론 1권 8장 · [Wikisource(1762)](https://fr.wikisource.org/wiki/Du_contrat_social/Édition_1762/Livre_I/Chapitre_8) | 고침 | appétit → appetit, et → & (1762년판 표기) |
+| life-freedom-sartre | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
+| life-happiness-aristotle | 니코마코스 윤리학 1098a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1098a) | 확인됨 | |
+| life-happiness-epicurus | 메노이케우스에게 보낸 편지 128 · Perseus 그리스어 원문 | 확인됨 | |
+| life-human-kant | 보편사의 이념, 여섯째 명제(AA VIII 23) · [korpora.org](https://korpora.org/kant/aa08/023.html) | 확인됨 | |
+| life-human-rousseau | 에밀 1권 첫 문장 · [Wikisource](https://fr.wikisource.org/wiki/Émile,_ou_De_l’éducation/Édition_1782/Livre_I) | 확인됨 | |
+| relation-alone-aristotle | 니코마코스 윤리학 1155a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1155a) | 확인됨 | |
+| relation-alone-buddha | 숫타니파타 1.3 · [SuttaCentral](https://suttacentral.net/snp1.3/pli/ms) | 확인됨 | |
+| relation-alone-epicurus | 세네카 편지 19.10 · [Latin Library](https://www.thelatinlibrary.com/sen/seneca.ep2.shtml) | 고침 | 빠진 'inquit' 넣음: 'ante, inquit, circumspiciendum est …' |
+| relation-alone-schopenhauer | 아포리즘 5장 9 · [Gutenberg 47406](https://www.gutenberg.org/ebooks/47406) | 고침 | Jeder → jeder(대조판 표기) |
+| relation-family-confucius | 논어 이인 18 · [Wikisource](https://zh.wikisource.org/wiki/論語/里仁第四) | 고침 | 又敬不違 → 又敬而不違 |
+| relation-family-sartre | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
+| relation-forgive-buddha | 법구경 5 · [SuttaCentral](https://suttacentral.net/dhp1-20/pli/ms) | 확인됨 | |
+| relation-forgive-confucius | 논어 헌문 36 · [Wikisource](https://zh.wikisource.org/wiki/論語/憲問第十四) | 확인됨 | |
+| relation-friends-aristotle | 니코마코스 윤리학 1171a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1171a) | 확인됨 | |
+| relation-friends-montaigne | 에세 1권 28장 · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_I/Chapitre_28) | 고침 | 'Par ce que c'estoit luy ; par ce que c'estoit moy.' |
+| relation-friends-schopenhauer | 소품과 부록 2권 31장 §396 · [de.wikisource(1851)](https://de.wikisource.org/wiki/Die_Stachelschweine) | 확인됨 | |
+| relation-gaze-aristotle | 니코마코스 윤리학 1095b · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1095b) | 고침 | ἔοικε δὲ → ἐοίκασι |
+| relation-gaze-confucius | 논어 이인 17 · [Wikisource](https://zh.wikisource.org/wiki/論語/里仁第四) | 확인됨 | |
+| relation-gaze-kant | 계몽이란 무엇인가(AA VIII 35) · [korpora.org](https://korpora.org/kant/aa08/035.html) | 확인됨 | |
+| relation-gaze-rousseau | 인간 불평등 기원론 2부 · [Wikisource](https://fr.wikisource.org/wiki/Discours_sur_l’origine_et_les_fondements_de_l’inégalité_parmi_les_hommes/Seconde_partie) | 확인됨 | 사이트 'ne fait vivre'는 긴 s(ſ)를 잘못 읽은 것으로 보여 'sait' 유지 |
+| relation-gaze-schopenhauer | 아포리즘 4장 첫머리 · [Gutenberg 47406](https://www.gutenberg.org/ebooks/47406) | 고침 | 원전에 없는 문장 → 'Dieses, also unser Dasein in der Meinung anderer, wird, … durchgängig viel zu hoch angeschlagen' |
+| relation-love-aristotle | 니코마코스 윤리학 1159a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1159a) | 확인됨 | |
+| relation-love-buddha | 법구경 212 · [SuttaCentral](https://suttacentral.net/dhp209-220/pli/ms) | 확인됨 | |
+| relation-love-plato | 향연 206a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0173:text=Sym.:page=206) | 고침 | 빠진 'ἔφη' 넣음 |
+| relation-love-schopenhauer | 의지와 표상 2권 44장 · [zeno.org](http://www.zeno.org/Philosophie/M/Schopenhauer,+Arthur/Die+Welt+als+Wille+und+Vorstellung/Zweiter+Band/Erg%C3%A4nzungen+zum+vierten+Buch/44.+Metaphysik+der+Geschlechtsliebe) | 고침 | 'Was durch sie entschieden wird' → 'Das nämlich, was dadurch entschieden wird' |
+| work-late-laozi | 도덕경 41장 · [Wikisource(왕필본)](https://zh.wikisource.org/wiki/道德經_(王弼本)) | 확인됨 | |
+| work-late-seneca | 루킬리우스에게 보낸 편지 1.1 · [Latin Library](https://www.thelatinlibrary.com/sen/seneca.ep1.shtml) | 확인됨 | |
+| work-meaning-epicurus | 주요 가르침 27(DL 10.148) · Perseus 그리스어 원문 | 확인됨 | |
+| work-meaning-marx | 1844년 수고, 소외된 노동 · [zeno.org](http://www.zeno.org/Philosophie/M/Marx,+Karl/%C3%96konomisch-philosophische+Manuskripte+aus+dem+Jahre+1844/%5B1.+Manuskript%5D/Die+entfremdete+Arbeit) | 확인됨 | |
+| work-meaning-zhuangzi | 장자 인간세 끝 · [Wikisource](https://zh.wikisource.org/wiki/莊子/人間世) | 확인됨 | |
+| work-money-aristotle | 니코마코스 윤리학 1096a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1096a) | 확인됨 | |
+| work-money-epicurus | 바티칸 금언집 25 | 확인 못 함 | Perseus·Wikisource(그리스어)에 그리스어 원문 없음 |
+| work-money-schopenhauer | 아포리즘 3장 · [Gutenberg 47406](https://www.gutenberg.org/ebooks/47406) | 고침 | 'Das Selbe' → '— Dasselbe'(대조판 표기) |
+| work-rest-aristotle | 니코마코스 윤리학 1177b · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1177b) | 확인됨 | |
+| work-rest-montaigne | 에세 3권 13장 · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_III/Chapitre_13) | 고침 | 구두점만(';' → ' ;') |
+| work-rest-schopenhauer | 의지와 표상 1권 §57 · [zeno.org](http://www.zeno.org/Philosophie/M/Schopenhauer,+Arthur/Die+Welt+als+Wille+und+Vorstellung/Erster+Band/Viertes+Buch) | 확인됨 | |
+| work-rest-seneca | 인생의 짧음에 대하여 1.3 · [Latin Library](https://www.thelatinlibrary.com/sen/sen.brevita.shtml) | 확인됨 | |
+| work-rest-zhuangzi | 장자 소요유 끝 · [Wikisource](https://zh.wikisource.org/wiki/莊子/逍遙遊) | 확인됨 | |
+| work-success-aristotle | 니코마코스 윤리학 1098a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1098a) | 확인됨 | |
+| work-success-jeong-yakyong | 목민심서 자서 · [ko.wikisource](https://ko.wikisource.org/wiki/목민심서/서) | 확인됨 | |
+| work-success-nietzsche | 즐거운 학문 270 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Die+fr%C3%B6hliche+Wissenschaft/Drittes+Buch/270.+Was+sagt+dein+Gewissen) | 확인됨 | |
+| work-success-socrates | 소크라테스의 변론 38a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Apol.:page=38) | 확인됨 | |
+
+## 심화 인용 대조표 (원문 있는 48개)
+
+| 심화 id | 원전 · 사이트 | 결과 | 고친 내용 |
+|---|---|---|---|
+| aristotle#1 | 니코마코스 윤리학 1098a · Perseus | 확인됨 | |
+| aristotle#2 | 정치학 1253a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0057:book=1:section=1253a) | 확인됨 | |
+| aristotle#3 | 니코마코스 윤리학 1166a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1166a) | 확인됨 | |
+| buddha#3 | 법구경 5 · SuttaCentral | 확인됨 | |
+| confucius#1 | 논어 학이 1 · [Wikisource](https://zh.wikisource.org/wiki/論語/學而第一) | 확인됨 | |
+| confucius#2 | 논어 위령공 23 · [Wikisource](https://zh.wikisource.org/wiki/論語/衞靈公第十五) | 확인됨 | (ctext 번호로는 24) |
+| confucius#3 | 논어 위정 17 · [Wikisource](https://zh.wikisource.org/wiki/論語/爲政第二) | 확인됨 | |
+| epicurus#1 | 메노이케우스 131 · Perseus 그리스어 원문 | 확인됨 | |
+| epicurus#2 | 주요 가르침 27 · Perseus 그리스어 원문 | 확인됨 | |
+| epicurus#3 | 메노이케우스 127 · Perseus 그리스어 원문 | 확인됨 | |
+| jeong-yakyong#2 | 목민심서 자서 · ko.wikisource | 확인됨 | |
+| kant#1 | 정초 2절(AA IV 421) · [korpora.org](https://korpora.org/kant/aa04/421.html) | 확인됨 | |
+| kant#2 | 정초 2절(AA IV 429) · [korpora.org](https://korpora.org/kant/aa04/429.html) | 확인됨 | |
+| kant#3 | 계몽(AA VIII 35) · korpora.org | 확인됨 | |
+| kierkegaard#1 | 불안의 개념 2장 §2 · SKS | 고침 | 위치에 'SKS 4, 365' 추가 |
+| kierkegaard#2 | 나의 저술 활동에 대한 관점 「단독자」 · [SKS](https://tekster.kb.dk/text/sks-sfv-txt-root) | 고침 | 'Mængden er Usandheden' → '»Mængden« er Usandheden'(원전 표기) |
+| kierkegaard#3 | 일기 JJ:167 · [SKS](https://tekster.kb.dk/text/sks-jj-txt-root) | 고침 | 흔히 도는 축약형 → 'Livet maa forstaaes baglænds. Men … det maa leves forlænds.' 위치에 JJ:167 추가 |
+| laozi#1 | 도덕경 8장 · Wikisource | 확인됨 | |
+| laozi#2 | 도덕경 48장 · Wikisource | 확인됨 | |
+| laozi#3 | 도덕경 33장 · Wikisource | 확인됨 | |
+| marcus-aurelius#2 | 명상록 6.54 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=6:chapter=54) | 확인됨 | |
+| marcus-aurelius#3 | 명상록 2.1 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=2:chapter=1) | 확인됨 | |
+| marx#2 | 포이어바흐 테제 11 · [zeno.org](http://www.zeno.org/Philosophie/M/Marx,+Karl/Thesen+%C3%BCber+Feuerbach/%5BThesen+%C3%BCber+Feuerbach%5D) | 고침 | 'interpretirt, es kömmt drauf an sie' → 'interpretiert, es kömmt drauf an, sie'(MEW 3 기준) |
+| marx#3 | 정치경제학 비판 서문(MEW 13, 9) · [mlwerke.de(보관본)](https://web.archive.org/web/2016/http://www.mlwerke.de/me/me13/me13_007.htm) | 확인됨 | |
+| montaigne#1 | 에세 2권 12장 · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_II/Chapitre_12) | 고침 | 'Que sais-je ?' → 'Que sçay-je ?' |
+| montaigne#2 | 에세 3권 13장 · Wikisource | 고침 | 원전 철자 'de scavoyr jouyr loiallement de son estre' |
+| montaigne#3 | 에세 1권 20장 제목 · Wikisource | 고침 | 쉼표 뺌: 'Que philosopher c'est apprendre à mourir' |
+| nietzsche#1 | 차라투스트라 「세 가지 변화」 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Also+sprach+Zarathustra/Die+Reden+Zarathustras/Von+den+drei+Verwandlungen) | 확인됨 | |
+| nietzsche#2 | 즐거운 학문 276 · zeno.org | 확인됨 | |
+| nietzsche#3 | 우상의 황혼 잠언 12 · zeno.org | 확인됨 | |
+| plato#1 | 국가 7권 514a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=7:page=514) | 확인됨 | |
+| plato#3 | 향연 206a · Perseus | 고침 | 빠진 'ἔφη' 넣음 |
+| rousseau#1 | 사회계약론 1권 1장 · [Wikisource(1762)](https://fr.wikisource.org/wiki/Du_contrat_social/Édition_1762/Livre_I/Chapitre_1) | 고침 | 'et partout' → '& par-tout'(1762년판) |
+| rousseau#2 | 사회계약론 1권 8장 · Wikisource(1762) | 확인됨 | |
+| rousseau#3 | 에밀 1권 첫 문장 · Wikisource | 확인됨 | |
+| sartre#1 | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
+| sartre#2 | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
+| sartre#3 | 닫힌 방 | 확인 못 함 | 보호 저작물 |
+| schopenhauer#1 | 의지와 표상 1권 §57 · zeno.org | 고침 | Langeweile → Langenweile(원전 표기, 카드와 통일) |
+| seneca#1 | 인생의 짧음에 대하여 1장 · Latin Library | 확인됨 | |
+| seneca#2 | 분노에 대하여 1.1 · Latin Library | 확인됨 | |
+| seneca#3 | 편지 1 · Latin Library | 확인됨 | |
+| socrates#1 | 변론 38a · Perseus | 확인됨 | |
+| socrates#2 | 변론 21d · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Apol.:page=21) | 확인됨 | |
+| socrates#3 | 고르기아스 469c · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0177:text=Gorg.:page=469) | 확인됨 | |
+| zhuangzi#1 | 장자 인간세 · Wikisource | 확인됨 | |
+| zhuangzi#2 | 장자 소요유 첫머리 · Wikisource | 확인됨 | |
+| zhuangzi#3 | 장자 제물론 · [Wikisource](https://zh.wikisource.org/wiki/莊子/齊物論) | 확인됨 | |
+
+## 남은 일
+
+- 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.
+- 『바티칸 금언집』 25: Usener 『Epicurea』 같은 인쇄본 스캔으로 확인해야 한다.
+- 아리스토텔레스 행 번호: 필요하면 Bywater판 스캔(OCT)으로 확인한다.
