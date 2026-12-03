@@ -204,24 +204,38 @@
       },
       {
         "id": "relation-gaze",
-        "title": "남의 시선에서 자유로울 수 있을까?",
-        "keyword": "남의 시선",
-        "divide": "남의 평가를 신경 쓰지 않아도 되는 것으로 보느냐, 나를 돌아보게 하는 것으로 보느냐에서 갈린다.",
+        "title": "남의 시선과 비교에서 자유로울 수 있을까?",
+        "keyword": "시선·비교",
+        "divide": "남의 평가와 비교를 내 것이 아닌 것으로 내려놓느냐, 사회가 만든 병으로 보느냐, 남을 거울삼아 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "reputation-not-mine",
             "name": "평판은 내 것이 아니다",
             "philosophers": [
-              "rousseau",
               "kant",
               "socrates"
             ]
           },
           {
-            "id": "gaze-as-growth",
-            "name": "남의 시선은 성장의 신호",
+            "id": "society-made",
+            "name": "시선과 비교는 사회가 만든 병",
             "philosophers": [
-              "confucius"
+              "rousseau"
+            ]
+          },
+          {
+            "id": "mirror-and-overcome",
+            "name": "남은 거울, 이길 상대는 나",
+            "philosophers": [
+              "confucius",
+              "laozi"
+            ]
+          },
+          {
+            "id": "ressentiment",
+            "name": "바깥만 보는 시선은 원한이 된다",
+            "philosophers": [
+              "nietzsche"
             ]
           }
         ]
@@ -319,35 +333,6 @@
             "name": "지나간 사랑이 나를 더 높이 데려간다",
             "philosophers": [
               "plato"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "relation-compare",
-        "title": "남과 비교하는 마음을 멈출 수 있을까?",
-        "keyword": "비교",
-        "divide": "비교를 사회가 만든 병으로 보느냐, 남이 아닌 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐에서 갈린다.",
-        "axes": [
-          {
-            "id": "society-made",
-            "name": "비교는 사회가 만든 병",
-            "philosophers": [
-              "rousseau"
-            ]
-          },
-          {
-            "id": "beat-yourself",
-            "name": "남이 아니라 나를 이긴다",
-            "philosophers": [
-              "laozi"
-            ]
-          },
-          {
-            "id": "ressentiment",
-            "name": "바깥만 보는 시선은 원한이 된다",
-            "philosophers": [
-              "nietzsche"
             ]
           }
         ]

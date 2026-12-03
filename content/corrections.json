@@ -208,5 +208,12 @@
     "kinds": ["intro"],
     "summary": "소개가 '염세'로만 끝나지 않도록, 예술과 연민에서 고통을 덜 길을 찾았다는 점을 더했습니다.",
     "reason": "audit"
+  },
+  {
+    "date": "2026-12-03",
+    "target": { "type": "question", "id": "relation-gaze" },
+    "kinds": ["merge"],
+    "summary": "'남의 시선' 질문과 '남과 비교' 질문을 하나로 합쳤습니다(남의 시선과 비교에서 자유로울 수 있을까?). 루소 카드는 두 장 가운데 하나만 남겼습니다.",
+    "reason": "review"
   }
 ]

@@ -1,9 +1,9 @@
 {
   "id": "relation-gaze-confucius",
   "question": "relation-gaze",
-  "axis": "gaze-as-growth",
+  "axis": "mirror-and-overcome",
   "philosopher": "confucius",
-  "axisReason": "다른 사람을 보며 나를 돌아보는 것을 배움의 길로 보기 때문에, 남의 시선을 성장의 신호로 본다.",
+  "axisReason": "다른 사람을 보며 나를 돌아보는 것을 배움의 길로 보기 때문에, 남을 거울삼아 나를 키우는 쪽에 선다.",
   "hook": "어진 이를 보면 닮기를 생각하라",
   "quoteType": "paraphrase",
   "tags": [
