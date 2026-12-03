@@ -268,6 +268,37 @@
 | simone-weil-p1 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | paraphrase | 확인됨(쪽수 미확인) |
 | simone-weil-p2 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | direct | 확인됨(쪽수 미확인) |
 
+## 흔들림 이야기 대조 (2026-12-03)
+
+`content/crisis/<철학자id>.json` 21편(모두 draft)의 '붙잡은 생각'(heldOnto)과 이야기 속 직접 인용을 공개 원전에서 글자 단위로 찾았다. 번역은 모두 원문에서 새로 했다(번역본 문장 사용 안 함). 이야기의 사실(연도·나이·사건)은 1차 자료에 있는 것만 쓰고, 전기에만 있는 것은 uncertain에 적었다.
+
+| 철학자 | 확인한 원문(찾은 문구) · 사이트 | 결과 |
+|---|---|---|
+| 키르케고르 | 일기 AA:12(1835.8.1 길렐라이에) 'finde en Sandhed, som er Sandhed for mig … for hvilken jeg vil leve og døe', SKS 17, 24 · [tekster.kb.dk SKS](https://tekster.kb.dk/text/sks-aa-txt-root) | 확인됨 |
+| 시몬 베유 | 테브농에게 보낸 셋째 편지 'j'ai reconquis à travers l'esclavage le sentiment de ma dignité d'être humain' · [Wikisource](https://fr.wikisource.org/wiki/La_Condition_ouvri%C3%A8re/02) | 확인됨 |
+| 정약용 | 「寄兩兒」 계해 원일 '廢族唯於科宦有忌耳。以之爲聖人無忌也…' · [한국고전종합DB OpenAPI](https://db.itkc.or.kr/openapi/search?secId=MO_AA&keyword=%E5%BB%A2%E6%97%8F) (ITKC_MO_0597A_0210_010_0140) | 확인됨 |
+| 몽테뉴 | 『에세』 1.28 'Par ce que c'estoit luy ; par ce que c'estoit moy', 'ce n'est que fumée, ce n'est qu'une nuit obscure et ennuyeuse', 'je ne fay que trainer languissant' · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_I/Chapitre_28) | 확인됨 |
+| 마르크스 | 1855.4.6·4.12 편지 'the thought of you and your friendship has always sustained me' · [marxists.org](https://www.marxists.org/archive/marx/works/1855/letters/55_04_12.htm) | 영어판만 확인(독일어 MEW 28 미확인) |
+| 니체 | 『이 사람을 보라』 'niedrigsten Punkt meiner Vitalität … es war 1879', 'Die Krankheit löste mich langsam heraus … Aber das heisst ja denken' · [Gutenberg #7202 사본](https://web.archive.org/web/2024id_/https://www.gutenberg.org/cache/epub/7202/pg7202.txt) | 확인됨 |
+| 마르쿠스 아우렐리우스 | 『명상록』 4.49 'Ἀτυχὴς ἐγώ … οὐμενοῦν ἀλλ' εὐτυχὴς ἐγώ' · [el.wikisource](https://el.wikisource.org/wiki/%CE%A4%CE%B1_%CE%B5%CE%B9%CF%82_%CE%B5%CE%B1%CF%85%CF%84%CF%8C%CE%BD/4) | 확인됨 |
+| 세네카 | 『헬비아 위로』 8.4 'Quidquid optimum homini est … nec dari nec eripi potest', 2.5 'intra uicesimum diem quam filium meum …' · [The Latin Library](https://www.thelatinlibrary.com/sen/sen.consolatione3.shtml) | 확인됨 |
+| 루소 | 말제르브 둘째 편지 'inspiration subite', 'l'homme est bon naturellement, & que c'est par ces institutions seules' · [Wikisource](https://fr.wikisource.org/wiki/Lettres_%C3%A0_Malesherbes) | 확인됨 |
+| 붓다 | DN 16 'Ekūnatiṁso vayasā subhadda, yaṁ pabbajiṁ' · MN 26 'daharova samāno susukāḷakeso … pabbajiṁ' · [SuttaCentral](https://suttacentral.net/mn26/pli/ms) | 확인됨 |
+| 공자 | 「위령공」 1 '在陳絕糧 … 君子固窮，小人窮斯濫矣' · [Wikisource](https://zh.wikisource.org/wiki/論語/衛靈公第十五) | 확인됨 |
+| 노자 | 『사기』 63 '見周之衰，乃遂去', '君子得其時則駕，不得其時則蓬累而行', '世莫知其然否' · [Wikisource](https://zh.wikisource.org/wiki/史記/卷063) | 확인됨 |
+| 장자 | 「지락」 '是其始死也，我獨何能无概然 … 故止也' · [Wikisource](https://zh.wikisource.org/wiki/莊子/至樂) | 확인됨 |
+| 소크라테스 | 『변론』 21b 'πολὺν μὲν χρόνον ἠπόρουν', 21d 'ὥσπερ οὖν οὐκ οἶδα, οὐδὲ οἴομαι' · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Apol.:section=21b) | 확인됨 |
+| 플라톤 | 『일곱째 편지』 324b 'νέος ἐγώ ποτε ὢν', 325e 'τελευτῶντα ἰλιγγιᾶν', 326b 'λήξειν τὰ ἀνθρώπινα γένη' · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0163:letter=7:section=325e) | 확인됨(진위 논란은 uncertain에) |
+| 아리스토텔레스 | 『열전』 5.3 'ἀπῆρε πρὸς Ἑρμίαν', 5.7 'Ἀρετά, πολύμοχθε γένει βροτείῳ' · [el.wikisource](https://el.wikisource.org/wiki/Βίοι_φιλοσόφων/Ε) | 확인됨 |
+| 에피쿠로스 | 『열전』 10.15 '(ἔτη) δύο πρὸς τοῖς ἑβδομήκοντα', 10.22 'ἀντιπαρετάττετο δὲ πᾶσι τούτοις τὸ κατὰ ψυχὴν χαῖρον' · [el.wikisource](https://el.wikisource.org/wiki/Βίοι_φιλοσόφων/Ι) | 확인됨 |
+| 칸트 | 『활력의 참된 측정』 머리말 VII 'Ich habe mir die Bahn schon vorgezeichnet … nichts soll mich hindern ihn fortzusetzen', AA I, 10 · [korpora.org](https://korpora.org/kant/aa01/010.html) | 확인됨 |
+| 사르트르 | 「일흔 살의 자화상」(Situations X) 회고 — 보호 저작물이라 요약만, 공개 원전 없음 | 확인 못 함 |
+| 원효 | 『송고승전』 권4 「의상전」 '心生故種種法生，心滅故龕墳不二。又三界唯心，萬法唯識。心外無法，胡用別求？我不入唐' · [CBETA T50n2061 p0729a](https://cbdata.dila.edu.tw/stable/juans?work=T2061&juan=4) | 확인됨 |
+| 쇼펜하우어 | 『의지와 표상』 2판(1844) 머리말 'Nicht den Zeitgenossen, nicht den Landsgenossen, — der Menschheit übergebe ich …' · [Internet Archive 1844년판](https://archive.org/download/dieweltalswille00unkngoog/dieweltalswille00unkngoog_djvu.txt) | 확인됨(흔히 도는 'Landsleuten'은 원전에서 'Landsgenossen') |
+
+- 확인 못 함 2개: 사르트르 회고(보호 저작물, 종이책 확인 필요), 마르크스 편지 독일어 원문(MEW 28 종이책 또는 MEGA III/7).
+- 이야기 속 사실 가운데 전기에만 있는 것(쇼펜하우어 수강생 수, 칸트가 대학을 떠난 시기, 원효의 연대, 공자의 주유 기간 등)은 각 파일 uncertain에 적었다.
+
 ## 남은 일
 
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.
