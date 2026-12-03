@@ -3,7 +3,7 @@
 ## 지금 바로 할 일 (계정 @gal.lim.gil, 2026-12-03 생성)
 업로드는 사용자가 폰에서 직접 한다(2026-12-03). 게시물별 폴더·캡션 원문은 **`posting-kit.md`(업로드 카드)**에 있다.
 
-이미지를 먼저 만든다: **공개 콘텐츠 승인 PR(`approve-all-1203`)이 병합된 뒤에**(고정 게시물 1의 숫자가 바뀜) 이 컴퓨터에서 `fnm exec --using=22 npm run carousel -- upload profile pin1 pin2 pin3 p1 p2 p3 p4 p5 p6` → `out-marketing/upload/`에 올릴 순서대로 폴더가 생기고 폴더마다 `caption.txt`가 들어간다. 폰으로 옮겨서(에어드롭·구글 드라이브) 아래 순서대로 넣는다.
+이미지를 먼저 만든다(올리기 직전, 최신 콘텐츠·디자인으로): 이 컴퓨터에서 `fnm exec --using=22 npm run carousel -- upload profile pin1 pin2 pin3 p1 p2 p3 p4 p5 p6` → `out-marketing/upload/`에 올릴 순서대로 폴더가 생기고 폴더마다 `caption.txt`가 들어간다. 폰으로 옮겨서(에어드롭·구글 드라이브) 아래 순서대로 넣는다.
 
 1. **프로필 사진**: `out-marketing/upload/00-setup-0-profile/profile.png`(= `out-marketing/profile.png`)(파란 바탕 흰 갈림길 마크, 1080×1080)
 2. **이름(표시 이름)**: `갈림길 | 같은 질문, 다른 철학자`
