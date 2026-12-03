@@ -14,7 +14,7 @@ const QUOTE_TEXT = { direct: "직접 인용", paraphrase: "의역", interpretati
 /**
  * SNS 마케팅 재료 검사(Chrome 없이 정의·문서만 본다).
  * - 오류: scripts/carousel.tsx의 게시물 정의(POSTS)와 설명 카드(GUIDE_CARD)는 공개 카드만, 그 질문의 카드만 가리켜야 한다.
- * - 경고: docs/marketing/*.md의 '후킹 [라벨]'·'발췌'가 공개 카드와 글자 그대로 같아야 한다(카드를 고치면 문서도 고칠 것).
+ * - 경고: docs/marketing/*.md의 후킹·인용 수준·발췌·출처·놓친 것이 카드(초안 포함 — 승인 전 게시물 초안도 대조)와 글자 그대로 같아야 한다.
  */
 function checkMarketing(content: Content, errors: string[], warnings: string[]) {
   const published = new Map(visibleCards(content).map((c) => [c.id, c]));
@@ -32,26 +32,26 @@ function checkMarketing(content: Content, errors: string[], warnings: string[]) 
   const guide = src.match(/const GUIDE_CARD = "([^"]+)"/)?.[1];
   if (guide && !published.has(guide)) errors.push(`캐러셀 고정 게시물: 설명 카드 ${guide}가 공개 카드가 아님`);
 
-  const hooks = new Map([...published.values()].map((c) => [c.hook, QUOTE_TEXT[c.quoteType]]));
-  const excerpts = new Set([...published.values()].map((c) => c.excerpt.ko));
-  const sources = new Set([...published.values()].map((c) => `『${c.source.book}』 ${c.source.location}`));
-  const limits = new Set([...published.values()].map((c) => c.limits));
+  const hooks = new Map(content.cards.map((c) => [c.hook, QUOTE_TEXT[c.quoteType]]));
+  const excerpts = new Set(content.cards.map((c) => c.excerpt.ko));
+  const sources = new Set(content.cards.map((c) => `『${c.source.book}』 ${c.source.location}`));
+  const limits = new Set(content.cards.map((c) => c.limits));
   const dir = "docs/marketing";
   for (const f of existsSync(dir) ? readdirSync(dir).filter((x) => x.endsWith(".md")) : []) {
     const text = readFileSync(`${dir}/${f}`, "utf8");
     for (const [, hook, label] of text.matchAll(/후킹: \*\*(.+?)\*\* (?:\/ ① )?\[(.+?)\]/g)) {
       const want = hooks.get(hook);
-      if (!want) warnings.push(`${f}: 공개 카드에 없는 후킹 '${hook}'`);
+      if (!want) warnings.push(`${f}: 카드에 없는 후킹 '${hook}'`);
       else if (want !== label) warnings.push(`${f}: '${hook}' 인용 수준이 카드(${want})와 다름(${label})`);
     }
     for (const [, ex] of text.matchAll(/발췌: "(.+)"\s*$/gm)) {
-      if (!excerpts.has(ex)) warnings.push(`${f}: 공개 카드에 없는 발췌 "${ex.slice(0, 30)}…"`);
+      if (!excerpts.has(ex)) warnings.push(`${f}: 카드에 없는 발췌 "${ex.slice(0, 30)}…"`);
     }
     for (const [, s] of text.matchAll(/^ {3}- (?:③ )?출처: (『.+)$/gm)) {
-      if (!sources.has(s)) warnings.push(`${f}: 공개 카드와 다른 출처 ${s.slice(0, 40)}`);
+      if (!sources.has(s)) warnings.push(`${f}: 카드와 다른 출처 ${s.slice(0, 40)}`);
     }
     for (const [, l] of text.matchAll(/^ {3}- (?:④ )?이 요약이 놓친 것: (.+)$/gm)) {
-      if (!limits.has(l)) warnings.push(`${f}: 공개 카드와 다른 '이 요약이 놓친 것' ${l.slice(0, 30)}…`);
+      if (!limits.has(l)) warnings.push(`${f}: 카드와 다른 '이 요약이 놓친 것' ${l.slice(0, 30)}…`);
     }
   }
 }
@@ -60,7 +60,6 @@ function checkMarketing(content: Content, errors: string[], warnings: string[]) 
 try {
   const content = loadContent();
   const { errors, warnings } = validateContent(content);
-  for (const w of warnings) console.log(`· ${w}`);
   // 링크 미리보기 이미지(public/og/)가 철학자마다 있어야 한다. 없으면 npm run og로 다시 만든다.
   for (const p of content.philosophers) {
     if (!existsSync(`public/og/${p.id}.jpg`)) errors.push(`철학자 ${p.id}: 링크 미리보기 이미지 없음(npm run og)`);
@@ -92,6 +91,8 @@ try {
   // 손으로 그린 이미지(카드 '원문 한 장'·OG)가 지금 콘텐츠와 맞는지(장부 해시 비교)
   errors.push(...staleImageErrors(content));
   checkMarketing(content, errors, warnings);
+  // 경고는 마케팅 대조까지 모은 뒤 한 번에 찍는다(전에는 마케팅 경고가 찍히기 전에 출력돼 묻혔음).
+  for (const w of warnings) console.log(`· ${w}`);
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`);
     console.error(`\n콘텐츠 오류 ${errors.length}개`);
