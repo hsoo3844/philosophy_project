@@ -46,4 +46,6 @@ export function cardCorrections(list: Correction[], cardIds: string[]): Record<s
 }
 
 /** "원문 · 인용 수준 라벨" */
-export const kindsLabel = (k: Correction["kinds"]) => k.map((x) => CORRECTION_KINDS[x]).join(" · ");
+export const kindsLabel = (k: Correction["kinds"]) => k.map((x) => CORRECTION_KINDS[x]).join(", ");
+/** 머리줄의 이름표: "고친 것: 원문, 위치 · 이유: 원문 대조"(감사 3차: 날짜 뒤 낱말만 늘어놓으면 무엇인지 모름). */
+export const correctionMeta = (x: Pick<Correction, "kinds" | "reason">) => `고친 것: ${kindsLabel(x.kinds)} · 이유: ${CORRECTION_REASONS[x.reason]}`;
