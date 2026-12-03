@@ -1,4 +1,4 @@
-// npm run approve -- <카드id...> [thinker:<철학자id>...] [--all-drafts] [--dry-run] [--skip-checks]
+// npm run approve -- <카드id...> [thinker:<철학자id>...] [--all-drafts] [--dry-run] [--skip-checks] [--force]
 // 사용자가 검수를 통과시킨 카드(와 철학자 심화)를 approved로 바꾸고, 따라오는 일을 한 번에 한다.
 //  1) status = approved, reviewedAt = 오늘(한국 시간)
 //  2) content/pending-on-approve.json에 그 카드를 기다리던 변경(테스트 echo)을 적용하고 목록에서 지움
@@ -7,6 +7,8 @@
 //  5) echo가 바뀌었으면 npm run simulate(결과 분포 재측정)
 //  6) npm run check → 배포 빌드 → npm run check:built (--skip-checks면 생략)
 // --dry-run: 무엇이 바뀌는지 표만 찍고 아무것도 쓰지 않는다.
+// 안전장치: 시작할 때 public/og·public/card에 커밋 안 된 변경이 있으면 중단한다(--force로만 진행).
+//   og 이미지를 되돌릴 때도 이번 실행이 새로 바꾼 파일만 되돌리고, 원래 바뀌어 있던 파일은 건드리지 않는다.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { loadContent } from "../src/lib/content/load";
@@ -16,6 +18,8 @@ const PENDING = "content/pending-on-approve.json";
 const args = process.argv.slice(2);
 const dry = args.includes("--dry-run");
 const skipChecks = args.includes("--skip-checks");
+const force = args.includes("--force");
+const IMAGE_DIRS = ["public/og", "public/card"];
 
 const readJson = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 const writeJson = (f: string, v: unknown) => writeFileSync(f, JSON.stringify(v, null, 2) + "\n");
@@ -23,6 +27,13 @@ const run = (cmd: string, cmdArgs: string[]) => {
   console.log(`\n$ ${cmd} ${cmdArgs.join(" ")}`);
   execFileSync(cmd, cmdArgs, { stdio: "inherit" });
 };
+
+/** 커밋 안 된 변경이 있는 파일(추적 안 되는 새 파일 포함). */
+const dirtyFiles = (dirs: string[]) =>
+  execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--", ...dirs], { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => l.slice(3));
 
 const content = loadContent();
 const pending: Pending = existsSync(PENDING) ? pendingSchema.parse(readJson(PENDING)) : {};
@@ -34,6 +45,15 @@ const plan = planApproval(content, args, pending);
 const date = todayKst();
 console.log(formatPlan(plan, date));
 if (plan.errors.length) process.exit(1);
+const dirtyBefore = new Set(dirtyFiles(IMAGE_DIRS));
+if (dirtyBefore.size) {
+  const list = [...dirtyBefore].map((f) => `  - ${f}`).join("\n");
+  if (dry) console.log(`\n주의: 이미지 폴더에 커밋 안 된 변경 ${dirtyBefore.size}개(실제 실행은 --force 없이는 멈춤)\n${list}`);
+  else if (!force) {
+    console.error(`\n중단: public/og·public/card에 커밋 안 된 변경이 있습니다. 커밋하거나 되돌린 뒤 다시 실행하세요(그대로 진행하려면 --force).\n${list}`);
+    process.exit(1);
+  }
+}
 if (dry) {
   console.log("\n(--dry-run: 아무것도 바꾸지 않았습니다)");
   process.exit(0);
@@ -56,10 +76,15 @@ if (existsSync(PENDING)) {
   const rest = Object.fromEntries(Object.entries(pending).filter(([card]) => !plan.cards.includes(card)));
   writeJson(PENDING, rest);
 }
-// 3) 새로 공개되는 질문의 OG 이미지(그 밖의 og 이미지는 바뀌지 않아야 하므로 되돌린다; 새 파일은 남는다)
+// 3) 새로 공개되는 질문의 OG 이미지. 그 밖의 og 이미지는 바뀌지 않아야 하므로, 이번 실행이 바꾼 것만 되돌린다
+//    (새 질문 이미지와 시작 전부터 바뀌어 있던 파일은 그대로 둔다).
 if (plan.newQuestions.length) {
   run("npm", ["run", "og"]);
-  run("git", ["checkout", "--", "public/og"]);
+  const keep = new Set(plan.newQuestions.map((q) => `public/og/q/${q}.jpg`));
+  const revert = execFileSync("git", ["diff", "--name-only", "--", "public/og"], { encoding: "utf8" })
+    .split("\n")
+    .filter((f) => f && !keep.has(f) && !dirtyBefore.has(f));
+  if (revert.length) run("git", ["checkout", "--", ...revert]);
 }
 // 4) 승인 카드의 '원문 한 장' 이미지
 if (plan.cards.length) run("npm", ["run", "card-images", "--", ...plan.cards]);
