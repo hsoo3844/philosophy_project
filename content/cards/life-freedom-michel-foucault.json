@@ -1,0 +1,29 @@
+{
+  "id": "life-freedom-michel-foucault",
+  "question": "life-freedom",
+  "axis": "practice-of-freedom",
+  "philosopher": "michel-foucault",
+  "copyright": "protected",
+  "axisReason": "자유를 억눌린 참된 나를 풀어 주는 일이나 한 번의 선택으로 보지 않고, 나를 묶는 틀을 살피며 스스로를 빚어 가는 실천으로 보기 때문에 이 쪽에 선다.",
+  "hook": "자유는 풀려나는 게 아니라 연습하는 것",
+  "quoteType": "paraphrase",
+  "tags": [
+    "자유",
+    "자기 배려",
+    "실천"
+  ],
+  "background": "푸코는 1984년 6월 쉰일곱에 세상을 떠났다. 마지막 몇 해 동안 고대 그리스·로마 사람들이 자기를 돌본 방식을 연구했고, 숨지기 직전 그 연구를 담은 『성의 역사』 2·3권을 냈다.",
+  "explanation": "흔히 자유를 사슬을 끊고 억눌린 진짜 나를 되찾는 일로 생각한다. 푸코는 그 그림을 의심했다. 사슬을 끊는 해방도 필요하지만, 풀려난 뒤 어떻게 살지는 해방이 정해 주지 않는다는 것이다. 그래서 그는 해방과 '자유의 실천'을 나눴다. 자유는 한 번 얻으면 끝나는 상태가 아니다. 나를 이끄는 규칙과 습관을 들여다보고, 어디까지 바꿀 수 있는지 시험하며 날마다 나를 빚어 가는 일이다. 그에게 윤리란 바로 그 자유가 스스로를 돌아보며 갖추는 모양이었다.",
+  "limits": "푸코는 억압에 맞선 해방 운동이 필요 없다고 하지 않았다. 또 자유의 실천을 혼자 하는 수양으로만 보지 않고, 권력 관계 속에서 다른 사람들과 함께 하는 일로 봤다.",
+  "source": {
+    "book": "대담 「자유의 실천으로서 자기 배려의 윤리(L'éthique du souci de soi comme pratique de la liberté)」(1984년 1월 20일, 『말과 글(Dits et écrits)』 4권 356번)",
+    "location": "대담 앞부분, 해방과 자유의 실천을 나눈 뒤 '자유는 윤리의 존재론적 조건'이라고 말하는 바로 다음 문장. 『말과 글』 Quarto판 2권 1531쪽으로 인용됨, 보호 저작물이라 원본과 대조하지 못함"
+  },
+  "excerpt": {
+    "ko": "윤리는 자유가 숙고를 거쳐 갖추는 형태다.",
+    "original": "l'éthique est la forme réfléchie que prend la liberté.",
+    "lang": "fr"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
