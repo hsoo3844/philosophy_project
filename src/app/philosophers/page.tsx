@@ -29,11 +29,16 @@ export default function PhilosophersPage() {
           : `카드가 공개된 ${candidates}명 가운데 내 답과 가장 닮은 사람으로 나옵니다.`}
       </p>
       {content.schools.map((s) => (
-        <section key={s.id} aria-labelledby={`school-${s.id}`} className="mt-10">
-          <h2 id={`school-${s.id}`} className="font-semibold">
-            {s.name} <span className="text-sm font-normal text-muted">· {s.summary}</span>
+        // data-school: 결 이름 글자·점과 초상 고리를 결 색으로(정체성 표시, 2026-12-03 시각 보강)
+        <section key={s.id} aria-labelledby={`school-${s.id}`} data-school={s.id} className="mt-10">
+          <h2 id={`school-${s.id}`} className="text-lg font-bold">
+            <span className="inline-flex items-center gap-1.5 text-sc">
+              <span aria-hidden className="size-2 rounded-full bg-sc" />
+              {s.name}
+            </span>{" "}
+            <span className="text-sm font-normal text-muted">· {s.summary}</span>
           </h2>
-          <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+          <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface shadow-sm">
             {s.philosophers.map((pid) => {
               const p = byId.get(pid)!;
               const n = cards.filter((c) => c.philosopher === pid).length;

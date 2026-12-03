@@ -25,6 +25,6 @@ export function questionPayload(content: Content, id: string, drafts?: boolean, 
   const ids = new Set(question.axes.flatMap((a) => a.philosophers));
   const people = content.philosophers
     .filter((p) => ids.has(p.id))
-    .map(({ id, name, years }) => ({ id, name, years }));
+    .map(({ id, name, years, school }) => ({ id, name, years, school }));
   return { question, cards, people, corrections: cardCorrections(corrections, cards.map((c) => c.id)) };
 }

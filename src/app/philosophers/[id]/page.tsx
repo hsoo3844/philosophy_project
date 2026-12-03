@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar/Avatar";
 import { JsonLd } from "@/components/JsonLd";
 import { ProfileBars } from "@/components/ProfileBars";
+import { SchoolChip } from "@/components/SchoolChip";
 import { CrisisStory, PracticeList } from "@/components/growth/Growth";
 import { philosopherLd } from "@/lib/seo/jsonld";
 import { pageMeta, philosopherDescription } from "@/lib/seo/meta";
@@ -91,17 +92,29 @@ export default async function PhilosopherPage({ params }: Props) {
             철학자
           </Link>
         </p>
-        <div className="mt-4">
-          <Avatar id={p.id} name={p.name} size={112} />
-        </div>
-        <h1 className="mt-3 text-3xl font-semibold">{p.name}</h1>
-        <p className="mt-1 text-sm text-muted">{p.years}</p>
+        {/* 머리(2026-12-03 시각 보강): 결 색 옅은 바탕 + 초상 결 색 고리. 결 이름 글자를 함께 둔다(색만으로 전달 금지) */}
+        <header
+          data-school={p.school}
+          className="mt-4 flex items-center gap-4 rounded-3xl border border-sc-line/50 bg-sc-soft p-5 sm:gap-6 sm:p-6"
+        >
+          <Avatar id={p.id} name={p.name} size={96} />
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{p.name}</h1>
+            <p className="mt-1 text-sm text-muted">{p.years}</p>
+            {school && (
+              <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-sc">
+                <span aria-hidden className="size-2 rounded-full bg-sc" />
+                {school.name} 계열
+              </p>
+            )}
+          </div>
+        </header>
         <p className="mt-4 leading-relaxed">{p.intro}</p>
         {/* '이 사람도 흔들렸다'(사용자 승인 2026-12-03): 소개 바로 다음, 주장보다 앞.
             혼란스러운 사람이 먼저 '이 사람도 나처럼 흔들렸구나'를 보고 나서 생각(주장)을 읽는 순서가 자연스럽다. */}
         {crisis && (
           <section aria-labelledby="crisis-title" className="mt-8">
-            <h2 id="crisis-title" className="font-semibold">
+            <h2 id="crisis-title" className="text-lg font-bold">
               이 사람도 흔들렸다
             </h2>
             <div className="mt-3">
@@ -110,7 +123,7 @@ export default async function PhilosopherPage({ params }: Props) {
           </section>
         )}
         <section aria-labelledby="claims-title" className="mt-8">
-          <h2 id="claims-title" className="font-semibold">
+          <h2 id="claims-title" className="text-lg font-bold">
             {p.name}의 주장
             {thinker?.status === "draft" && (
               <span className="ml-2 rounded bg-draft-soft px-1.5 py-0.5 text-xs font-normal text-draft">
@@ -128,7 +141,7 @@ export default async function PhilosopherPage({ params }: Props) {
         </section>
         {school && (
           <p className="mt-3 text-sm">
-            사상 계열: <span className="font-semibold">{school.name}</span>{" "}
+            사상 계열: <SchoolChip id={school.id}>{school.name}</SchoolChip>{" "}
             <span className="text-muted">· {school.summary}</span>
           </p>
         )}
@@ -137,7 +150,7 @@ export default async function PhilosopherPage({ params }: Props) {
         {/* 오늘 해 볼 것(사용자 승인 2026-12-03): 주장을 읽은 다음 바로 실천으로 */}
         {practices.length > 0 && (
           <section aria-labelledby="practice-title" className="mt-10">
-            <h2 id="practice-title" className="font-semibold">
+            <h2 id="practice-title" className="text-lg font-bold">
               오늘 해 볼 것
             </h2>
             <div className="mt-3">
@@ -149,7 +162,7 @@ export default async function PhilosopherPage({ params }: Props) {
         {thinker && (
           <>
             <section aria-labelledby="concepts-title" className="mt-10">
-              <h2 id="concepts-title" className="font-semibold">
+              <h2 id="concepts-title" className="text-lg font-bold">
                 핵심 개념
               </h2>
               <dl className="mt-3 space-y-3">
@@ -167,7 +180,7 @@ export default async function PhilosopherPage({ params }: Props) {
               </dl>
             </section>
             <section aria-labelledby="life-title" className="mt-10">
-              <h2 id="life-title" className="font-semibold">
+              <h2 id="life-title" className="text-lg font-bold">
                 생애 한눈에
               </h2>
               <ol className="mt-3 space-y-3 border-l-2 border-line pl-4">
@@ -190,7 +203,7 @@ export default async function PhilosopherPage({ params }: Props) {
         )}
 
         <section aria-labelledby="profile-title" className="mt-10">
-          <h2 id="profile-title" className="font-semibold">
+          <h2 id="profile-title" className="text-lg font-bold">
             생각의 성향
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
@@ -209,7 +222,7 @@ export default async function PhilosopherPage({ params }: Props) {
           </p>
         </section>
 
-        <h2 className="mt-10 font-semibold">이 철학자가 답한 질문</h2>
+        <h2 className="mt-10 text-lg font-bold">이 철학자가 답한 질문</h2>
         {appearances.length === 0 && (
           <p className="mt-3 text-sm text-muted">
             이 철학자의 카드는 아직 준비 중입니다.

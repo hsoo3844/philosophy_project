@@ -4,6 +4,7 @@ import { IdeaList } from "@/components/IdeaList";
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/avatar/Avatar";
+import { SchoolChip } from "@/components/SchoolChip";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { ProfileBars } from "@/components/ProfileBars";
@@ -70,11 +71,12 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
       {/* ── 첫 화면: 결론만(지인 테스트 피드백 12/3 "결과 해석에 정보가 너무 많음") ──
           가장 닮은 철학자 → 생각 스타일 한 줄 → 오늘 이렇게 1개 → 홈 이동. 나머지는 아래 섹션마다 접어 두고 제목·한 줄 요약은 보인다. */}
       <section aria-labelledby="top-person">
-        <div className="flex items-center gap-4">
+        {/* data-school: 초상에 그 사람 결 색 고리(장식, 2026-12-03 시각 보강) */}
+        <div className="flex items-center gap-4" data-school={top.school}>
           <Avatar id={top.id} name={top.name} size={88} />
           <div>
             <p className="text-sm text-muted">{josa(me, "과")} 가장 닮은 철학자</p>
-            <h1 id="top-person" className="mt-1 text-3xl font-semibold leading-tight">
+            <h1 id="top-person" className="mt-1 text-3xl font-bold leading-tight tracking-tight">
               <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
                 {top.name}
               </Link>{" "}
@@ -88,8 +90,8 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
                 {ranking[0].similarity}점으로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
               </p>
             )}
-            <p className="mt-1 text-sm text-muted">
-              {top.years} · {schoolName.get(top.school)} 계열
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              {top.years} <SchoolChip id={top.school}>{schoolName.get(top.school)} 계열</SchoolChip>
             </p>
           </div>
         </div>
