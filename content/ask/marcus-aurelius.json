@@ -1,0 +1,43 @@
+{
+  "thinker": "marcus-aurelius",
+  "askYou": [
+    {
+      "id": "marcus-aurelius-a1",
+      "question": "나를 괴롭히는 건 그 일 자체일까요, 그 일에 대한 내 생각일까요?",
+      "cardId": "anxiety-control-marcus-aurelius",
+      "basis": {
+        "work": "『명상록』",
+        "locus": "4권 3절"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "marcus-aurelius-a2",
+      "question": "오늘 만날 까다로운 사람을 미리 떠올려 두면, 덜 흔들릴까요?",
+      "basis": {
+        "work": "『명상록』",
+        "locus": "2권 1절"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "marcus-aurelius-a3",
+      "question": "지금 하는 일은 나 말고 누구에게 도움이 되고 있나요?",
+      "basis": {
+        "work": "『명상록』",
+        "locus": "6권 54절"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "편하게 흘러가는 삶도 좋지만, 이불 밖으로 나와 오늘 내 몫을 해내는 데서 오는 단단함도 있어요.",
+    "why": "마르쿠스는 일어나기 싫은 아침, '나는 사람의 일을 하러 일어난다'고 스스로에게 말했다. 사람은 이성을 나눠 가진 공동체의 일부이니 제 몫을 하는 것이 본성에 맞다고 봤다.",
+    "basis": {
+      "work": "『명상록』",
+      "locus": "5권 1절"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

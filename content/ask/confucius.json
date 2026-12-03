@@ -1,0 +1,43 @@
+{
+  "thinker": "confucius",
+  "askYou": [
+    {
+      "id": "confucius-a1",
+      "question": "요즘 배우는 것 중, 몸에 익어서 기뻤던 게 있나요?",
+      "basis": {
+        "work": "『논어』",
+        "locus": "「학이」 1"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "confucius-a2",
+      "question": "내가 듣기 싫은 말을, 최근 누군가에게 하지는 않았나요?",
+      "basis": {
+        "work": "『논어』",
+        "locus": "「위령공」 23"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "confucius-a3",
+      "question": "닮고 싶은 사람을 보면, 부러움 말고 무엇을 느끼나요?",
+      "cardId": "relation-gaze-confucius",
+      "basis": {
+        "work": "『논어』",
+        "locus": "「이인」 17"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "혼자가 편한 마음도 있죠. 그래도 가까운 사람에게 건네는 작은 예의 하나가 하루를 조금 덜 무겁게 해 줄 수 있어요.",
+    "why": "공자는 사람다움을 관계 속에서 찾았다. 평생 지킬 한마디를 묻자 남의 처지에서 헤아리는 서(恕)를 꼽고, 내가 원하지 않는 것을 남에게 하지 말라고 덧붙였다.",
+    "basis": {
+      "work": "『논어』",
+      "locus": "「위령공」 23"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

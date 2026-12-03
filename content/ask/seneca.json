@@ -1,0 +1,44 @@
+{
+  "thinker": "seneca",
+  "askYou": [
+    {
+      "id": "seneca-a1",
+      "question": "지금 걱정하는 일 가운데, 실제로 일어난 것은 몇 개인가요?",
+      "basis": {
+        "work": "『루킬리우스에게 보낸 편지』",
+        "locus": "13번째 편지 4절"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "seneca-a2",
+      "question": "오늘 내 시간을 가장 많이 가져간 건 누구, 또는 무엇인가요?",
+      "cardId": "work-late-seneca",
+      "basis": {
+        "work": "『루킬리우스에게 보낸 편지』",
+        "locus": "1번째 편지 1절"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "seneca-a3",
+      "question": "화가 났을 때, 하루쯤 기다렸다가 말해 본 적 있나요?",
+      "cardId": "anxiety-anger-seneca",
+      "basis": {
+        "work": "『분노에 대하여』",
+        "locus": "2권 29장 1절"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "더 많이 해내려는 마음도 좋지만, 바쁜 것과 잘 사는 것은 달라요. 하루 중 온전히 내 것인 시간을 조금 남겨 두세요.",
+    "why": "세네카는 삶이 짧은 게 아니라 남의 일과 쓸데없는 바쁨에 시간을 잃어버린다고 봤다. 돈은 아끼면서 시간은 흘려보내니, 오늘을 손에 쥐라고 권했다.",
+    "basis": {
+      "work": "『인생의 짧음에 대하여』",
+      "locus": "1장"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

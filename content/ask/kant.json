@@ -1,0 +1,43 @@
+{
+  "thinker": "kant",
+  "askYou": [
+    {
+      "id": "kant-a1",
+      "question": "이번 선택, 모두가 나처럼 해도 괜찮을까요?",
+      "basis": {
+        "work": "『윤리형이상학 정초』",
+        "locus": "2절 (AA IV 421)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "kant-a2",
+      "question": "최근 누군가를 '쓸모'로만 대한 적은 없나요? 나 자신까지 포함해서요.",
+      "basis": {
+        "work": "『윤리형이상학 정초』",
+        "locus": "2절 (AA IV 429)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "kant-a3",
+      "question": "남의 의견 말고 내 머리로 끝까지 생각해 본 문제는 뭔가요?",
+      "cardId": "relation-gaze-kant",
+      "basis": {
+        "work": "「계몽이란 무엇인가에 대한 답변」",
+        "locus": "첫 단락 (AA VIII 35)"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "마음이 끌리는 대로 사는 것도 좋지만, 기분이 바뀌어도 지킬 원칙 하나가 흔들릴 때 당신을 붙잡아 줘요.",
+    "why": "칸트는 기분이나 결과가 아니라 동기로 옳고 그름을 따졌다. 모두가 그렇게 해도 되는지 물어 통과한 원칙을 따를 때, 사람은 스스로 정한 법에 따르는 자유를 얻는다고 봤다.",
+    "basis": {
+      "work": "『윤리형이상학 정초』",
+      "locus": "2절 (AA IV 421)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

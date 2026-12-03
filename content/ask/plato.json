@@ -1,0 +1,43 @@
+{
+  "thinker": "plato",
+  "askYou": [
+    {
+      "id": "plato-a1",
+      "question": "지금 믿는 것 중, 벽에 비친 그림자일 수도 있는 건 뭘까요?",
+      "basis": {
+        "work": "『국가』",
+        "locus": "7권 514a 이하(동굴의 비유)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "plato-a2",
+      "question": "요즘 내 안에서 핸들을 잡은 건 누구인가요? 생각, 화, 아니면 욕심?",
+      "basis": {
+        "work": "『국가』",
+        "locus": "4권 439d~441e(영혼의 세 부분)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "plato-a3",
+      "question": "끌리는 사람이나 일, 그 안에서 바라는 '좋은 것'은 무엇인가요?",
+      "cardId": "relation-love-plato",
+      "basis": {
+        "work": "『향연』",
+        "locus": "206a"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "눈앞의 즐거움도 소중하지만, 한 걸음 물러나 '이게 전부일까?' 묻는 순간 더 넓은 것이 보이기도 해요.",
+    "why": "플라톤은 동굴 속 사람들이 벽의 그림자만 보고 그것이 전부라 믿는다고 했다. 감각에 보이는 것 너머의 참된 것으로 고개를 돌리는 일을 교육이라고 봤다.",
+    "basis": {
+      "work": "『국가』",
+      "locus": "7권 514a 이하(동굴의 비유)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

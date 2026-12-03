@@ -1,0 +1,45 @@
+{
+  "thinker": "epicurus",
+  "askYou": [
+    {
+      "id": "epicurus-a1",
+      "question": "지금 바라는 것 가운데, 없으면 정말 괴로운 건 몇 개인가요?",
+      "cardId": "life-happiness-epicurus",
+      "basis": {
+        "work": "「메노이케우스에게 보낸 편지」",
+        "locus": "127~128"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "epicurus-a2",
+      "question": "이번 주에 누구와 밥을 먹었나요? 그 시간은 즐거웠나요?",
+      "cardId": "relation-alone-epicurus",
+      "basis": {
+        "work": "세네카, 『루킬리우스에게 보낸 편지』(에피쿠로스 인용)",
+        "locus": "19번째 편지 10절"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "epicurus-a3",
+      "question": "아직 오지 않은 끝을 걱정하느라, 오늘을 덜 누리고 있진 않나요?",
+      "cardId": "life-death-epicurus",
+      "basis": {
+        "work": "『주요 가르침』",
+        "locus": "2"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "더 큰 목표를 좇는 것도 좋지만, 아프지 않고 마음이 편한 오늘이 이미 꽤 괜찮은 날일 수 있어요.",
+    "why": "에피쿠로스는 행복을 몸의 고통과 마음의 흔들림이 없는 상태로 봤다. 헛된 욕망은 채울수록 커지니, 꼭 필요한 것을 채우고 친구와 나누는 즐거움이면 충분하다고 했다.",
+    "basis": {
+      "work": "「메노이케우스에게 보낸 편지」",
+      "locus": "131"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

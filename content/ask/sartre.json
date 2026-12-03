@@ -1,0 +1,44 @@
+{
+  "thinker": "sartre",
+  "askYou": [
+    {
+      "id": "sartre-a1",
+      "question": "'원래 이런 사람이라서'라는 말, 요즘 몇 번 했나요?",
+      "cardId": "anxiety-meaning-sartre",
+      "basis": {
+        "work": "『실존주의는 휴머니즘이다』(1946)",
+        "locus": "강연 앞부분(실존주의를 정의하는 대목)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "sartre-a2",
+      "question": "고르지 않고 미뤄 둔 것, 그것도 하나의 선택은 아닐까요?",
+      "cardId": "life-freedom-sartre",
+      "basis": {
+        "work": "『실존주의는 휴머니즘이다』(1946)",
+        "locus": "강연 중반(신이 없다면 사람은 버려졌다는 대목)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "sartre-a3",
+      "question": "남의 눈에 비친 나와 진짜 나, 지금 어느 쪽에 맞춰 살고 있나요?",
+      "basis": {
+        "work": "희곡 『닫힌 방』(1944)",
+        "locus": "마지막 장면"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "흐름에 맡기는 평온도 좋지만, 어떤 길은 내가 고르지 않으면 아무도 대신 골라 주지 않아요.",
+    "why": "사르트르는 사람이 먼저 존재하고 그 뒤 선택과 행동으로 자기를 만든다고 봤다. 선택하지 않는 것도 선택이고 그 결과는 내 몫이니, 자유에서 도망칠 수 없다고 했다.",
+    "basis": {
+      "work": "『실존주의는 휴머니즘이다』(1946)",
+      "locus": "강연 중반(신이 없다면 사람은 버려졌다는 대목)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

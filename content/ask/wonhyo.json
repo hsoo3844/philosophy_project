@@ -1,0 +1,43 @@
+{
+  "thinker": "wonhyo",
+  "askYou": [
+    {
+      "id": "wonhyo-a1",
+      "question": "같은 일이 어제와 오늘 다르게 느껴졌다면, 무엇이 달라진 걸까요?",
+      "cardId": "anxiety-anxiety-wonhyo",
+      "basis": {
+        "work": "찬녕, 『송고승전』",
+        "locus": "권4 「의상전」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "wonhyo-a2",
+      "question": "나와 다른 의견에서, 내가 못 본 면은 무엇일까요?",
+      "basis": {
+        "work": "『십문화쟁론』",
+        "locus": "남은 글 「공유화쟁문」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "wonhyo-a3",
+      "question": "내가 알게 된 좋은 것, 혼자 간직하고만 있진 않나요?",
+      "basis": {
+        "work": "일연, 『삼국유사』",
+        "locus": "권4 의해 「원효불기」"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "나만의 길을 찾는 힘은 귀해요. 다만 나와 부딪히는 생각도 같은 것의 다른 면일 수 있다는 걸 떠올려 보세요.",
+    "why": "원효는 여러 종파가 서로 옳다고 다툴 때, 각 주장은 다른 면을 본 것일 뿐이라며 하나로 어우르는 화쟁의 길을 찾았다. 모든 것이 한마음에서 나온다고 봤기 때문이다.",
+    "basis": {
+      "work": "『십문화쟁론』",
+      "locus": "남은 글 「공유화쟁문」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "thinker": "schopenhauer",
+  "askYou": [
+    {
+      "id": "schopenhauer-a1",
+      "question": "요즘 갖고 싶은 그것, 손에 넣으면 얼마나 오래 기쁠 것 같나요?",
+      "cardId": "work-rest-schopenhauer",
+      "basis": {
+        "work": "『의지와 표상으로서의 세계』",
+        "locus": "1권 §57"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "schopenhauer-a2",
+      "question": "더 가지면 괜찮아질 거라는 생각, 언제부터 하고 있었나요?",
+      "cardId": "work-money-schopenhauer",
+      "basis": {
+        "work": "『소품과 부록』 「삶의 지혜를 위한 아포리즘」",
+        "locus": "3장 「사람이 가진 것에 대하여」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "schopenhauer-a3",
+      "question": "혼자 있는 시간이 편한가요, 아니면 피하고 싶은가요?",
+      "cardId": "relation-alone-schopenhauer",
+      "basis": {
+        "work": "『소품과 부록』 「삶의 지혜를 위한 아포리즘」",
+        "locus": "5장 9"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "다 잘될 거라는 기대가 오히려 당신을 지치게 할 수도 있어요. 기대를 조금 낮추면 실망도 덜 아파요.",
+    "why": "쇼펜하우어는 삶의 바탕을 끝없이 원하는 의지로 봤다. 얻지 못하면 괴롭고 얻으면 곧 권태가 오니, 큰 행복을 기대하기보다 고통을 줄이는 쪽이 현명하다고 했다.",
+    "basis": {
+      "work": "『의지와 표상으로서의 세계』",
+      "locus": "1권 §56~57"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "thinker": "marx",
+  "askYou": [
+    {
+      "id": "marx-a1",
+      "question": "일하는 동안 당신은 당신인가요, 아니면 다른 누구인가요?",
+      "cardId": "work-meaning-marx",
+      "basis": {
+        "work": "『1844년 경제학·철학 수고』",
+        "locus": "제1수고 「소외된 노동」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "marx-a2",
+      "question": "요즘 지친 이유는 내 마음 탓일까요, 내가 놓인 조건 탓일까요?",
+      "basis": {
+        "work": "『정치경제학 비판』",
+        "locus": "서문(1859, MEW 13, 9쪽)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "marx-a3",
+      "question": "생각만 하고 아직 바꾸지 않은 것이 있다면 무엇인가요?",
+      "basis": {
+        "work": "「포이어바흐에 관한 테제」",
+        "locus": "11"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "마음을 다스리는 법도 소중해요. 그런데 힘든 이유가 마음 밖 구조에 있을 때는, 그 조건을 바꾸는 게 답일 수 있어요.",
+    "why": "마르크스는 사람의 생각이 그가 사는 사회의 조건에 크게 영향받는다고 봤다. 그래서 마음만 고치라고 하는 대신, 사람을 힘들게 하는 조건을 함께 보고 바꾸자고 했다.",
+    "basis": {
+      "work": "『정치경제학 비판』",
+      "locus": "서문(1859, MEW 13, 9쪽)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}
