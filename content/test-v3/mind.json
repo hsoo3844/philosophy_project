@@ -1,0 +1,250 @@
+{
+  "area": "mind",
+  "questions": [
+    {
+      "id": "m1",
+      "prompt": "내일 중요한 발표가 있다. 자려고 누웠는데 실수하는 장면만 자꾸 떠오른다. 이럴 때 나는…",
+      "relatedQuestion": "anxiety-anxiety",
+      "options": [
+        {
+          "id": "m1a",
+          "text": "준비한 만큼 했으니, 나머지는 내일의 나에게 맡긴다",
+          "scores": { "stoic": 2 },
+          "echo": "anxiety-control-marcus-aurelius",
+          "reason": "준비(내 몫)와 발표 결과(내 것 아님)를 나눠 결과는 놓는다 — 스토아 '바꿀 수 있는 일과 없는 일부터 나눈다'"
+        },
+        {
+          "id": "m1b",
+          "text": "이만큼 떨리는 건 나한테 중요한 일이라서라고 생각한다",
+          "scores": { "existential": 2 },
+          "echo": "anxiety-anxiety-kierkegaard",
+          "reason": "불안을 없앨 것이 아니라 내가 고르고 책임지는 일 앞의 신호로 읽는다 — 실존"
+        },
+        {
+          "id": "m1c",
+          "text": "떠오르는 장면을 밀어내지 않고, 숨을 고르며 지켜본다",
+          "scores": { "buddhist": 2 },
+          "echo": "anxiety-anxiety-buddha",
+          "reason": "생각에 끌려가지 않고 한 발 물러나 알아차린다 — 불교"
+        },
+        {
+          "id": "m1d",
+          "text": "좋아하는 영상을 틀어 놓고 일단 마음 편한 쪽으로 돌린다",
+          "scores": { "epicurean": 2 },
+          "echo": "life-happiness-epicurus",
+          "reason": "마음의 불안을 덜어 주는 작은 즐거움부터 고른다 — 에피쿠로스"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "prompt": "딱히 큰일도 없는데, 요즘 이유 모를 불안이 계속 따라다닌다. 이럴 때 나는…",
+      "relatedQuestion": "anxiety-anxiety",
+      "options": [
+        {
+          "id": "m2a",
+          "text": "믿을 만한 사람에게 요즘 이렇다고 솔직하게 털어놓는다",
+          "scores": { "community": 2 },
+          "echo": "relation-friends-aristotle",
+          "reason": "고민을 혼자 품지 않고 믿을 만한 사람과 이야기하며 푼다 — 공동체"
+        },
+        {
+          "id": "m2b",
+          "text": "사는 게 원래 좀 불안한 거라 여기고, 안고 지낸다",
+          "scores": { "pessimist": 1, "existential": 1 },
+          "echo": "anxiety-anxiety-kierkegaard",
+          "reason": "불안을 삶의 기본값으로 보고(염세) 없애기보다 품고 산다(실존)"
+        },
+        {
+          "id": "m2c",
+          "text": "억지로 떨치려 하지 않고, 산책하며 몸부터 풀어 준다",
+          "scores": { "epicurean": 1, "taoist": 1 },
+          "echo": "work-rest-zhuangzi",
+          "reason": "몸이 편해야 마음도 편하다(에피쿠로스) + 억지로 밀어붙이지 않는다(도가)"
+        },
+        {
+          "id": "m2d",
+          "text": "이 불안도 내 마음이 만든 거라 보고, 한 발 떨어져 본다",
+          "scores": { "buddhist": 2 },
+          "echo": "anxiety-anxiety-wonhyo",
+          "reason": "괴로움이 마음에서 일어남을 알아차리고 거리를 둔다 — 불교(원효)"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "prompt": "면접을 보고 결과를 기다리는 중이다. 하루에도 몇 번씩 메일함을 열어 본다. 이럴 때 나는…",
+      "relatedQuestion": "anxiety-control",
+      "options": [
+        {
+          "id": "m3a",
+          "text": "이미 내 손을 떠난 일이니, 오늘 할 일에 집중한다",
+          "scores": { "stoic": 2 },
+          "echo": "anxiety-control-marcus-aurelius",
+          "reason": "통제할 수 없는 결과 대신 지금 내 몫에 집중한다 — 스토아"
+        },
+        {
+          "id": "m3b",
+          "text": "붙든 떨어지든 그것까지 내 길로 받아들이려 한다",
+          "scores": { "existential": 2 },
+          "echo": "anxiety-control-nietzsche",
+          "reason": "어떤 결과든 내 삶의 일부로 긍정한다(운명애) — 실존"
+        },
+        {
+          "id": "m3c",
+          "text": "될 일은 되겠지 하고, 신경을 다른 데로 흘려보낸다",
+          "scores": { "taoist": 2 },
+          "echo": "anxiety-control-zhuangzi",
+          "reason": "억지로 붙잡지 않고 흐름에 맡긴다 — 도가"
+        },
+        {
+          "id": "m3d",
+          "text": "괜히 기대했다 실망할까 봐, 안 될 거라 생각해 둔다",
+          "scores": { "pessimist": 2 },
+          "echo": "anxiety-meaning-schopenhauer",
+          "reason": "기대를 줄여 두면 실망도 작다 — 염세"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "prompt": "몇 달을 준비한 시험에서 떨어졌다. 결과를 확인한 그날 밤, 나는…",
+      "relatedQuestion": "anxiety-control",
+      "options": [
+        {
+          "id": "m4a",
+          "text": "맛있는 걸 먹고 푹 자고, 생각은 내일 하기로 한다",
+          "scores": { "epicurean": 2 },
+          "echo": "life-happiness-epicurus",
+          "reason": "몸과 마음의 고통부터 덜고 소박한 즐거움으로 회복한다 — 에피쿠로스"
+        },
+        {
+          "id": "m4b",
+          "text": "먼저 붙은 사람에게 어떻게 준비했는지 물어본다",
+          "scores": { "community": 2 },
+          "echo": "relation-gaze-confucius",
+          "reason": "앞선 사람을 보고 배우며 사람들 속에서 다시 일어선다 — 공동체(공자)"
+        },
+        {
+          "id": "m4c",
+          "text": "이 길이 막혔으면 다른 길이 있을 거라고 생각한다",
+          "scores": { "taoist": 2 },
+          "echo": "work-late-laozi",
+          "reason": "계획이 틀어져도 새 흐름을 찾는다, 늦게 이루는 그릇도 있다 — 도가"
+        },
+        {
+          "id": "m4d",
+          "text": "열심히 해도 안 되는 게 세상이구나 싶어 허탈해진다",
+          "scores": { "pessimist": 2 },
+          "echo": null,
+          "reason": "노력이 늘 보답받지는 않는다는 불편한 현실을 먼저 본다 — 염세"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "prompt": "약속에 30분 늦은 친구가 사과도 대충 하고 넘어가려 한다. 속이 부글부글 끓는다. 이럴 때 나는…",
+      "relatedQuestion": "anxiety-anger",
+      "options": [
+        {
+          "id": "m5a",
+          "text": "그냥 넘기지 않고, 서운했다고 차분하게 말한다",
+          "scores": { "community": 2 },
+          "echo": "anxiety-anger-aristotle",
+          "reason": "마땅한 일에 알맞게 화를 표현해 관계를 바로잡는다 — 공동체(아리스토텔레스)"
+        },
+        {
+          "id": "m5b",
+          "text": "화내 봤자 내 기분만 상하니, 숨부터 크게 돌린다",
+          "scores": { "stoic": 2 },
+          "echo": "anxiety-anger-seneca",
+          "reason": "분노가 커지기 전에 멈춘다(분노는 짧은 광기) — 스토아"
+        },
+        {
+          "id": "m5c",
+          "text": "화난 내 마음을 들여다보며 가라앉을 때까지 기다린다",
+          "scores": { "buddhist": 2 },
+          "echo": "relation-forgive-buddha",
+          "reason": "'내가 화가 났구나' 알아차리고 지나가게 둔다 — 불교"
+        },
+        {
+          "id": "m5d",
+          "text": "사람이 다 그렇지 하고, 마음에 담아 두지 않고 흘려보낸다",
+          "scores": { "pessimist": 1, "taoist": 1 },
+          "echo": "anxiety-control-laozi",
+          "reason": "사람에게 큰 기대를 걸지 않고(염세) 물처럼 흘려보낸다(도가)"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "prompt": "팀장이 회의에서 사람들 앞에 내 실수를 크게 짚었다. 얼굴이 화끈거리고 화가 난다. 이럴 때 나는…",
+      "relatedQuestion": "anxiety-anger",
+      "options": [
+        {
+          "id": "m6a",
+          "text": "그 자리에선 참고, 나중에 따로 찾아가 내 입장을 말한다",
+          "scores": { "community": 2 },
+          "echo": "anxiety-anger-aristotle",
+          "reason": "알맞은 때와 방식으로 말해 관계 속에서 푼다 — 공동체(아리스토텔레스)"
+        },
+        {
+          "id": "m6b",
+          "text": "말투는 내가 어쩔 수 없으니, 지적한 내용만 챙긴다",
+          "scores": { "stoic": 2 },
+          "echo": "anxiety-anger-marcus-aurelius",
+          "reason": "남의 태도는 내 것이 아니고 내 반응만 내 몫이다 — 스토아"
+        },
+        {
+          "id": "m6c",
+          "text": "남의 한마디에 휘둘리지 않고, 내 기준으로 내 일을 본다",
+          "scores": { "existential": 2 },
+          "echo": "work-success-nietzsche",
+          "reason": "남의 평가보다 스스로 세운 기준을 믿는다 — 실존"
+        },
+        {
+          "id": "m6d",
+          "text": "퇴근길에 혼자 걸으며 마음이 가라앉길 기다린다",
+          "scores": { "epicurean": 1, "buddhist": 1 },
+          "echo": null,
+          "reason": "몸을 편하게 하고(에피쿠로스) 감정이 지나가는 걸 지켜본다(불교)"
+        }
+      ]
+    },
+    {
+      "id": "m7",
+      "prompt": "SNS를 넘기다 또래의 이직·여행 소식을 연달아 봤다. 괜히 내가 초라하게 느껴진다. 이럴 때 나는…",
+      "relatedQuestion": "relation-compare",
+      "options": [
+        {
+          "id": "m7a",
+          "text": "남 말고 어제의 나보다 나아졌는지만 보기로 한다",
+          "scores": { "taoist": 2 },
+          "echo": "relation-compare-laozi",
+          "reason": "남을 이기기보다 자기를 이긴다 — 도가(노자)"
+        },
+        {
+          "id": "m7b",
+          "text": "앱을 끄고, 오늘 내 하루의 소소한 즐거움으로 돌아온다",
+          "scores": { "epicurean": 2 },
+          "echo": null,
+          "reason": "남의 화려함 대신 내 곁의 소박한 즐거움을 고른다 — 에피쿠로스"
+        },
+        {
+          "id": "m7c",
+          "text": "부러운 게 뭔지 보고, 내가 진짜 원하는 걸 다시 묻는다",
+          "scores": { "existential": 1, "buddhist": 1 },
+          "echo": "anxiety-meaning-kierkegaard",
+          "reason": "부러움을 알아차리고(불교) 나에게 참인 답을 스스로 찾는다(실존)"
+        },
+        {
+          "id": "m7d",
+          "text": "다들 좋은 것만 올리지, 사는 건 다 비슷하다고 생각한다",
+          "scores": { "pessimist": 2 },
+          "echo": null,
+          "reason": "보이는 행복 뒤의 고통을 먼저 본다 — 염세"
+        }
+      ]
+    }
+  ]
+}
