@@ -10,6 +10,7 @@ import {
   getContent,
   philosopherById,
   publishedCards,
+  resultCandidates,
   visibleTopics,
 } from "@/lib/content/data";
 import { SITE_TAGLINE } from "@/lib/site";
@@ -154,7 +155,7 @@ export default function Home() {
             나와 닮은 철학자는 누구일까?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            답 {nq}개로 철학자 {content.philosophers.length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
+            답 {nq}개로 철학자 {resultCandidates(content).length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
             <WhyButton panelId="home-method" kind="method">
               어떻게 계산하나?
             </WhyButton>
