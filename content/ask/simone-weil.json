@@ -1,0 +1,42 @@
+{
+  "thinker": "simone-weil",
+  "askYou": [
+    {
+      "id": "simone-weil-a1",
+      "question": "최근 누군가의 말을, 내 생각을 비우고 끝까지 들어 본 적 있나요?",
+      "basis": {
+        "work": "『신을 기다리며』",
+        "locus": "「학업의 올바른 사용에 대한 성찰」 (La Colombe판 122쪽)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "simone-weil-a2",
+      "question": "당신이 뿌리내리고 있다고 느끼는 곳은 어디인가요?",
+      "basis": {
+        "work": "『뿌리내림』",
+        "locus": "2부 첫머리 (Gallimard판 45쪽)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "simone-weil-a3",
+      "question": "반복되는 일 속에서도 생각을 놓지 않으려 하나요?",
+      "basis": {
+        "work": "『노동자의 조건』",
+        "locus": "「공장 일기」(1934~35) (Gallimard판 51쪽)"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "나를 잘 돌보는 것도 중요해요. 그래도 가끔은 내 생각을 내려놓고, 한 사람에게 온전히 주의를 기울여 보세요.",
+    "why": "베유는 주의를 내 생각을 잠시 비우고 대상을 있는 그대로 받아들이는 일로 봤다. 불행한 사람에게 이 세상에서 필요한 것은 주의를 기울일 줄 아는 사람뿐이라고 썼다.",
+    "basis": {
+      "work": "『신을 기다리며』",
+      "locus": "「학업의 올바른 사용에 대한 성찰」 (La Colombe판 122쪽)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

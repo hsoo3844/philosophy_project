@@ -1,0 +1,43 @@
+{
+  "thinker": "laozi",
+  "askYou": [
+    {
+      "id": "laozi-a1",
+      "question": "더하려고만 하다가, 덜어 내면 좋을 것은 없나요?",
+      "basis": {
+        "work": "『도덕경』",
+        "locus": "48장"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "laozi-a2",
+      "question": "남을 이기려는 마음과 나를 알려는 마음, 요즘 어느 쪽이 더 큰가요?",
+      "basis": {
+        "work": "『도덕경』",
+        "locus": "33장"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "laozi-a3",
+      "question": "남보다 늦은 것 같아 조급한 그 일, 정말 늦은 걸까요?",
+      "cardId": "work-late-laozi",
+      "basis": {
+        "work": "『도덕경』",
+        "locus": "41장"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "애쓰고 책임지는 힘은 당신의 장점이에요. 다만 억지로 밀어붙이던 걸 잠시 내려놓을 때 일이 더 잘 풀리기도 해요.",
+    "why": "노자는 배움은 날마다 더하지만 도는 날마다 덜어 내는 것이라 했다. 억지로 꾸미는 마음을 덜면 일이 자연스럽게 이루어진다는 무위는, 아무것도 하지 말라는 뜻이 아니다.",
+    "basis": {
+      "work": "『도덕경』",
+      "locus": "48장"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

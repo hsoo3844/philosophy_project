@@ -1,0 +1,43 @@
+{
+  "thinker": "wonhyo",
+  "askYou": [
+    {
+      "id": "wonhyo-a1",
+      "question": "같은 일이 어제와 오늘 다르게 느껴졌다면, 무엇이 달라진 걸까요?",
+      "cardId": "anxiety-anxiety-wonhyo",
+      "basis": {
+        "work": "찬녕, 『송고승전』",
+        "locus": "권4 「의상전」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "wonhyo-a2",
+      "question": "나와 다른 의견에서, 내가 못 본 면은 무엇일까요?",
+      "basis": {
+        "work": "『열반종요』(대정신수대장경 38권 No. 1769)",
+        "locus": "242c('두 주장 중 무엇이 맞나'에 답하는 대목)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "wonhyo-a3",
+      "question": "내가 알게 된 좋은 것, 혼자 간직하고만 있진 않나요?",
+      "basis": {
+        "work": "일연, 『삼국유사』",
+        "locus": "권4 의해 「원효불기」"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "나만의 길을 찾는 힘은 귀해요. 다만 나와 부딪히는 생각도 같은 것의 다른 면일 수 있다는 걸 떠올려 보세요.",
+    "why": "두 주장 중 무엇이 맞느냐는 물음에 원효는, 말 그대로 붙들면 둘 다 틀리고 한쪽에 고집하지 않으면 둘 다 맞다고 답했다. 다툼을 넘어 어우르는 이 태도를 화쟁이라 한다.",
+    "basis": {
+      "work": "『열반종요』(대정신수대장경 38권 No. 1769)",
+      "locus": "242c('두 주장 중 무엇이 맞나'에 답하는 대목)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

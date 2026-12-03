@@ -1,0 +1,45 @@
+{
+  "thinker": "aristotle",
+  "askYou": [
+    {
+      "id": "aristotle-a1",
+      "question": "오늘 하루, 내가 잘하는 걸 제대로 써 본 순간이 있었나요?",
+      "cardId": "life-happiness-aristotle",
+      "basis": {
+        "work": "『니코마코스 윤리학』",
+        "locus": "1권 7장 (1098a)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "aristotle-a2",
+      "question": "최근에 화를 냈다면, 그 크기는 그 일에 알맞았나요?",
+      "cardId": "anxiety-anger-aristotle",
+      "basis": {
+        "work": "『니코마코스 윤리학』",
+        "locus": "4권 5장 (1125b)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "aristotle-a3",
+      "question": "정말 깊이 마음 쓰는 친구는 몇 명인가요?",
+      "cardId": "relation-friends-aristotle",
+      "basis": {
+        "work": "『니코마코스 윤리학』",
+        "locus": "9권 10장 (1171a)"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "혼자 버티는 힘도 크지만, 좋은 삶은 사람들 사이에서 완성된다고 그는 봤어요. 함께할 한 사람을 떠올려 보세요.",
+    "why": "아리스토텔레스는 사람이 본래 폴리스를 이루는 동물이라 혼자서는 자급할 수 없다고 봤다. 친구와 공동체 속에서 탁월함을 발휘할 때 행복이 온다는 것이다.",
+    "basis": {
+      "work": "『정치학』",
+      "locus": "1권 2장 (1253a)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "thinker": "socrates",
+  "askYou": [
+    {
+      "id": "socrates-a1",
+      "question": "요즘 쫓는 성공, 정말 좋은 삶인지 따져 본 적 있나요?",
+      "cardId": "work-success-socrates",
+      "basis": {
+        "work": "플라톤, 『소크라테스의 변론』",
+        "locus": "38a"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "socrates-a2",
+      "question": "확실히 안다고 여기는 것 중, 사실 잘 모르는 건 없을까요?",
+      "basis": {
+        "work": "플라톤, 『소크라테스의 변론』",
+        "locus": "21d"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "socrates-a3",
+      "question": "손해를 피하려고 마음에 걸리는 선택을 한 적 있나요?",
+      "basis": {
+        "work": "플라톤, 『고르기아스』",
+        "locus": "469c"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "흐름에 맡기는 것도 지혜지만, 가끔은 '그게 정말 맞아?' 하고 끝까지 물어보는 일이 나를 지켜 줘요.",
+    "why": "소크라테스는 사형을 피하려면 철학을 그만두라는 제안도 거절했다. 날마다 덕과 삶을 따져 묻는 것이 사람에게 가장 좋은 일이고, 캐묻지 않는 삶은 살 가치가 없다고 봤다.",
+    "basis": {
+      "work": "플라톤, 『소크라테스의 변론』",
+      "locus": "38a"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

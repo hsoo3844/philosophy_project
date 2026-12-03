@@ -178,6 +178,32 @@
 | relation-compare-laozi | 도덕경 33장 · [Wikisource(왕필본)](https://zh.wikisource.org/wiki/道德經_(王弼本)) | 확인됨 |
 | relation-compare-nietzsche | 도덕의 계보 1논문 10절 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Zur+Genealogie+der+Moral/Erste+Abhandlung%3A+%C2%BBGut+und+B%C3%B6se%C2%AB,+%C2%BBGut+und+Schlecht%C2%AB/1-10) | 확인됨 |
 
+## 묻는 질문·한마디 대조 (2026-12-03)
+
+`content/ask/<철학자id>.json`(21명 × 질문 3개 + '가장 먼 사람에게 건네는 한마디' 1개 = 84개, 모두 draft)의 근거 위치(basis)를 대조했다.
+
+- **문장 성격**: 질문과 한마디는 모두 철학자의 주장을 바탕으로 우리가 새로 쓴 문장이다. 원문을 옮긴 것이 아니므로 한마디의 quoteType은 21개 모두 `interpretation`(해석)이다. 철학자가 직접 한 말처럼 보이지 않게 '~라고 그는 봤어요' 같은 전달 구도를 썼다.
+- **대조 방식**: 근거 위치 84개 가운데 대부분은 이미 위 표에서 원전과 맞춰 본 카드·심화 인용의 위치를 그대로 썼다(아래 '기존 대조 재사용'). 새로 쓴 위치만 공개 원전 본문을 내려받아 해당 대목이 그 위치에 있는지 확인했다.
+
+### 새로 확인한 위치
+
+| 철학자 | 근거 위치 | 원전 · 사이트 | 결과 | 확인한 대목 |
+|---|---|---|---|---|
+| seneca (질문 1) | 루킬리우스에게 보낸 편지 13.4 | [Latin Library(2권 = 13~21번째 편지)](https://www.thelatinlibrary.com/sen/seneca.ep2.shtml) | 확인됨 | 'Plura sunt, Lucili, quae nos terrent quam quae premunt, et saepius opinione quam re laboramus.' 이어서 '…fortasse numquam ventura sint, certe non venerint' |
+| seneca (질문 3) | 분노에 대하여 2.29.1 | [Latin Library](https://www.thelatinlibrary.com/sen/sen.ira2.shtml) | 확인됨 | 'Maximum remedium irae mora est.'(3.12.4에도 'maximum remedium irae dilatio est'가 있다) |
+| buddha (한마디) | 상윳따 니카야 56:11 초전법륜경, 둘째 진리 | [SuttaCentral](https://suttacentral.net/sn56.11/pli/ms) | 확인됨 | sn56.11:4.4 'yāyaṁ taṇhā ponobbhavikā …', 4.5 'kāmataṇhā, bhavataṇhā, vibhavataṇhā' |
+| plato (질문 2) | 국가 4권 439d~441e | [Perseus 439](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=4:page=439) · [441](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=4:page=441) | 확인됨 | 439d λογιστικόν·ἐπιθυμητικόν, 441 θυμοειδές(영혼의 세 부분) |
+| wonhyo (질문 3) | 삼국유사 권4 의해 「원효불기」 | [Wikisource](https://zh.wikisource.org/wiki/三國遺事/卷第四) | 확인됨 | '千村萬落且歌且舞。化詠而歸。使桑樞瓮牖玃猴之輩。皆識佛陀之號' |
+| wonhyo (질문 2·한마디) | 열반종요(T38, No. 1769) 242c | [CBETA XML(GitHub)](https://github.com/cbeta-org/xml-p5/blob/master/T/T38/T38n1769.xml) · [CBETA Online](https://cbetaonline.dila.edu.tw/zh/T1769_001) | 확인됨 | 0242c06 '問：如是二說，何得何失？答：若如言取，二說皆失，互相異諍失佛意故。若非定執，二說俱得，法門無礙不相妨故。' 같은 취지가 245b·248b·255b에도 되풀이되고, 서문 239a26에 '和百家之異諍'. 처음 쓴 『십문화쟁론』 「공유화쟁문」은 공개 원전이 없어 이 위치로 바꿨다 |
+
+### 기존 대조 재사용
+
+위 '카드 대조표'·'심화 인용 대조표'·'새 질문 카드'·`cards-depth.md`·`roster-balance.md`에서 이미 확인한 위치를 그대로 썼다.
+
+- 카드 위치: schopenhauer(§57·아포리즘 3장·5장 9), aristotle(1098a·1125b·1171a), epicurus(DL 10.128·세네카 편지 19.10·주요 가르침 2), buddha(법구경 212·MN 10·법구경 5), nietzsche(즐거운 학문 270·276·잠언과 화살 12), zhuangzi(인간세 끝·소요유), marx(소외된 노동), kierkegaard(SKS 4, 365), socrates(변론 38a), plato(향연 206a), seneca(편지 1.1, 인생의 짧음 1장), marcus-aurelius(4.3·5.1), montaigne(1권 20장·3권 13장), rousseau(불평등 기원론 2부 끝·1권 8장·에밀), kant(AA VIII 35), confucius(이인 17), laozi(41장), wonhyo(송고승전 권4 의상전), jeong-yakyong(목민심서 자서·寄兩兒), simone-weil(공장 일기 51쪽)
+- 심화 인용 위치: aristotle(1253a), epicurus(127·131), schopenhauer(§56은 카드 anxiety-meaning-schopenhauer), nietzsche(세 가지 변화), zhuangzi(제물론), marx(테제 11·MEW 13, 9), kierkegaard(단독자·JJ:167), socrates(21d·469c), plato(514a), marcus-aurelius(2.1·6.54), montaigne(2권 12장), rousseau(1권 1장), kant(AA IV 421·429), confucius(학이 1·위령공 23), laozi(33·48장), simone-weil(신을 기다리며 122쪽·뿌리내림 45쪽, 초판 스캔으로 확인 — `roster-balance.md`)
+- 사르트르 4개(실존주의는 휴머니즘이다 2곳, 닫힌 방): 보호 저작물이라 위의 사르트르 항목과 같이 '확인 못 함'. 원문을 인용하지 않고 생각만 요약했다.
+
 ## 남은 일
 
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.

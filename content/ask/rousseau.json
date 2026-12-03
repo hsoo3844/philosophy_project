@@ -1,0 +1,44 @@
+{
+  "thinker": "rousseau",
+  "askYou": [
+    {
+      "id": "rousseau-a1",
+      "question": "남과 비교하지 않는다면, 지금 나는 무엇을 원할까요?",
+      "cardId": "relation-gaze-rousseau",
+      "basis": {
+        "work": "『인간 불평등 기원론』",
+        "locus": "2부 끝부분"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "rousseau-a2",
+      "question": "나를 묶은 사슬 가운데, 내가 동의한 것은 어떤 건가요?",
+      "basis": {
+        "work": "『사회계약론』",
+        "locus": "1권 1장"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "rousseau-a3",
+      "question": "충동대로 한 선택과 원칙대로 한 선택, 어느 쪽이 더 자유로웠나요?",
+      "cardId": "life-freedom-rousseau",
+      "basis": {
+        "work": "『사회계약론』",
+        "locus": "1권 8장"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "사람에게 기대를 접고 싶을 때, 그 사람을 그렇게 만든 환경도 함께 봐 주세요. 본성은 생각보다 선할 수 있어요.",
+    "why": "루소는 사람이 본래 선하게 태어나는데, 남과 비교하고 앞서려는 사회의 경쟁이 허영과 질투를 키운다고 봤다. 그래서 사람을 탓하기 전에 그를 바꾼 조건을 물었다.",
+    "basis": {
+      "work": "『에밀』",
+      "locus": "1권 첫 문장"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

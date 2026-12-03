@@ -1,0 +1,43 @@
+{
+  "thinker": "kierkegaard",
+  "askYou": [
+    {
+      "id": "kierkegaard-a1",
+      "question": "'다들 그러니까'로 미뤄 둔 결정이 있나요?",
+      "basis": {
+        "work": "『나의 저술 활동에 대한 관점』",
+        "locus": "「단독자」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "kierkegaard-a2",
+      "question": "지금의 불안, 무엇이든 될 수 있어서 생긴 건 아닐까요?",
+      "cardId": "anxiety-anxiety-kierkegaard",
+      "basis": {
+        "work": "『불안의 개념』",
+        "locus": "2장 2절 (SKS 4, 365)"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "kierkegaard-a3",
+      "question": "확신이 올 때까지 기다리느라 멈춰 선 일은 무엇인가요?",
+      "basis": {
+        "work": "『일기』",
+        "locus": "JJ:167 (1843)"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "편안함을 지키는 지혜도 크지만, 언젠가는 남이 대신해 줄 수 없는 선택 앞에 혼자 서야 할 때가 와요.",
+    "why": "키르케고르는 군중 속에서 사람은 책임을 나눠 갖고 결정을 미룬다고 봤다. 진리는 한 사람이 스스로 선택하고 책임질 때 드러나니, 불안해도 단독자로 서라고 했다.",
+    "basis": {
+      "work": "『나의 저술 활동에 대한 관점』",
+      "locus": "「단독자」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "thinker": "buddha",
+  "askYou": [
+    {
+      "id": "buddha-a1",
+      "question": "요즘 가장 붙잡고 놓기 싫은 것은 무엇인가요?",
+      "cardId": "relation-love-buddha",
+      "basis": {
+        "work": "『법구경』",
+        "locus": "16장 「사랑」 212게"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "buddha-a2",
+      "question": "불안할 때, 지금 내 숨이 어떤지 한 번 느껴 본 적 있나요?",
+      "cardId": "anxiety-anxiety-buddha",
+      "basis": {
+        "work": "『맛지마 니카야』",
+        "locus": "10경 「마음챙김의 확립 경」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "buddha-a3",
+      "question": "아직 미운 사람이 있다면, 그 미움을 들고 다니는 건 누구인가요?",
+      "cardId": "relation-forgive-buddha",
+      "basis": {
+        "work": "『법구경』",
+        "locus": "1장 5게"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "바깥을 바꾸려는 힘도 소중해요. 다만 내 마음이 지금 무엇을 꽉 붙잡고 있는지 한 번 지켜보는 것도 길이에요.",
+    "why": "붓다는 괴로움의 뿌리를 목마른 듯 붙잡으려는 갈애에서 찾았다. 바깥 조건이 바뀌어도 붙잡는 마음이 그대로면 괴로움은 다시 생긴다고 보고, 알아차림을 길로 내놓았다.",
+    "basis": {
+      "work": "『상윳따 니카야』 56:11 「초전법륜경」",
+      "locus": "둘째 진리(괴로움의 원인)"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

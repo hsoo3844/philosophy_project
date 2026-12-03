@@ -1,0 +1,44 @@
+{
+  "thinker": "zhuangzi",
+  "askYou": [
+    {
+      "id": "zhuangzi-a1",
+      "question": "쓸모 있어 보이려고 애쓰다 지친 적은 없나요?",
+      "cardId": "work-meaning-zhuangzi",
+      "basis": {
+        "work": "『장자』",
+        "locus": "「인간세」 끝"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "zhuangzi-a2",
+      "question": "지금 나를 재는 그 잣대, 누가 정한 크기인가요?",
+      "cardId": "work-rest-zhuangzi",
+      "basis": {
+        "work": "『장자』",
+        "locus": "「소요유」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "zhuangzi-a3",
+      "question": "내가 옳다고 확신하는 일, 저쪽 자리에서 보면 어떻게 보일까요?",
+      "basis": {
+        "work": "『장자』",
+        "locus": "「제물론」"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "책임을 다하려는 마음은 귀해요. 다만 쓸모를 증명하지 않아도 되는 시간이 당신을 더 오래 가게 할 수 있어요.",
+    "why": "장자는 너무 커서 목수가 지나친 나무가 바로 그 쓸모없음 덕에 베이지 않고 오래 살았다는 이야기를 했다. 세상의 쓸모에 맞추느라 자기를 깎는 삶을 경계한 것이다.",
+    "basis": {
+      "work": "『장자』",
+      "locus": "「인간세」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}

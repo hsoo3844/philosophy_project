@@ -1,0 +1,44 @@
+{
+  "thinker": "montaigne",
+  "askYou": [
+    {
+      "id": "montaigne-a1",
+      "question": "확신하며 말한 의견 중, 다시 보면 흔들리는 건 없나요?",
+      "basis": {
+        "work": "『에세』",
+        "locus": "2권 12장"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "montaigne-a2",
+      "question": "오늘 밥 먹을 때, 밥만 먹었나요?",
+      "cardId": "work-rest-montaigne",
+      "basis": {
+        "work": "『에세』",
+        "locus": "3권 13장 「경험에 대하여」"
+      },
+      "status": "draft"
+    },
+    {
+      "id": "montaigne-a3",
+      "question": "끝을 떠올려 보면, 지금 무엇이 덜 중요해 보이나요?",
+      "cardId": "life-death-montaigne",
+      "basis": {
+        "work": "『에세』",
+        "locus": "1권 20장"
+      },
+      "status": "draft"
+    }
+  ],
+  "toOpposite": {
+    "text": "남을 위해 애쓰는 마음은 귀해요. 그래도 당신의 평범한 하루를 즐기는 건 게으름이 아니라 지혜일 수 있어요.",
+    "why": "몽테뉴는 『에세』 마지막 장에서 거창한 업적보다 먹고 자고 걷는 일상을 잘 누리는 것이 큰 지혜라고 썼다. 자기 존재를 성실히 누리는 것을 신에 가까운 완전함이라 했다.",
+    "basis": {
+      "work": "『에세』",
+      "locus": "3권 13장 「경험에 대하여」"
+    },
+    "quoteType": "interpretation",
+    "status": "draft"
+  }
+}
