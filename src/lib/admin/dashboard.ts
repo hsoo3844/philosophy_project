@@ -1,10 +1,11 @@
 /**
  * 어드민 대시보드 API(읽기 전용). 기본 인증을 통과한 요청만 여기에 온다(어드민 프로젝트: 루트 미들웨어 scripts/admin-site-middleware.ts).
  * GET /admin/api/feedback → { items: [{ id, created_at, page, body }] }  최신순 100개
+ *   ?area=<키>  고른 항목으로 거르기(예: idea = 새 질문 제안). 'area:<키>'로 고른 의견 + 그 영역 경로에서 보낸 의견.
  * GET /admin/api/empathy  → { items: [{ card, near, far }] }              합계 많은 순
  * 어드민 배포(scripts/deploy-admin.sh)에 이 파일만 복사하므로 다른 src 파일을 불러오지 않는다.
  */
-type Stmt = { all<T>(): Promise<{ results: T[] }> };
+type Stmt = { bind(...values: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }> };
 export type ReadOnlyDb = { prepare(sql: string): Stmt };
 
 export type FeedbackItem = { id: number; created_at: string; page: string; body: string };
@@ -12,7 +13,28 @@ export type EmpathyItem = { card: string; near: number; far: number };
 
 export const FEEDBACK_LIMIT = 100;
 
-const FEEDBACK_SQL = `SELECT id, created_at, page, body FROM feedback ORDER BY id DESC LIMIT ${FEEDBACK_LIMIT}`;
+const FEEDBACK_SELECT = "SELECT id, created_at, page, body FROM feedback";
+const FEEDBACK_ORDER = `ORDER BY id DESC LIMIT ${FEEDBACK_LIMIT}`;
+
+/**
+ * 영역 키 → 그 영역 경로(LIKE 패턴). src/lib/feedback/page.ts의 areaOfPath와 같은 규칙(테스트로 맞춤).
+ * 이 파일은 다른 src 파일을 불러오지 않으므로 여기 따로 둔다. 'etc'(나머지 경로)는 경로로 거르지 않는다.
+ */
+export const AREA_PATH_PATTERNS: Record<string, string[]> = {
+  home: ["/"],
+  question: ["/q/%", "/topics/%"],
+  test: ["/test%"],
+  result: ["/result/%"],
+  philosopher: ["/philosophers%"],
+};
+const AREA_KEY = /^[a-z]{1,20}$/;
+
+function feedbackQuery(area: string | null): { sql: string; binds: string[] } {
+  if (!area) return { sql: `${FEEDBACK_SELECT} ${FEEDBACK_ORDER}`, binds: [] };
+  const paths = Object.hasOwn(AREA_PATH_PATTERNS, area) ? AREA_PATH_PATTERNS[area] : [];
+  const where = ["page = ?", ...paths.map(() => "page LIKE ?")].join(" OR ");
+  return { sql: `${FEEDBACK_SELECT} WHERE ${where} ${FEEDBACK_ORDER}`, binds: [`area:${area}`, ...paths] };
+}
 const EMPATHY_SQL =
   "SELECT card, SUM(CASE WHEN kind = 'near' THEN count ELSE 0 END) AS near, SUM(CASE WHEN kind = 'far' THEN count ELSE 0 END) AS far " +
   "FROM empathy GROUP BY card ORDER BY (near + far) DESC, near DESC, card LIMIT 1000";
@@ -24,11 +46,12 @@ function json(body: unknown, status = 200) {
   });
 }
 
-async function list(request: Request, db: ReadOnlyDb | undefined, sql: string) {
+async function list(request: Request, db: ReadOnlyDb | undefined, sql: string, binds: string[] = []) {
   if (request.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET" } });
   if (!db) return json({ error: "no db" }, 503);
   try {
-    const { results } = await db.prepare(sql).all();
+    const stmt = db.prepare(sql);
+    const { results } = await (binds.length ? stmt.bind(...binds) : stmt).all();
     return json({ items: results });
   } catch {
     // 테이블이 아직 없을 때(마이그레이션 전) 등
@@ -36,5 +59,10 @@ async function list(request: Request, db: ReadOnlyDb | undefined, sql: string) {
   }
 }
 
-export const handleAdminFeedback = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, FEEDBACK_SQL);
+export function handleAdminFeedback(request: Request, db: ReadOnlyDb | undefined) {
+  const area = new URL(request.url).searchParams.get("area");
+  if (area !== null && !AREA_KEY.test(area)) return Promise.resolve(json({ error: "bad area" }, 400));
+  const { sql, binds } = feedbackQuery(area);
+  return list(request, db, sql, binds);
+}
 export const handleAdminEmpathy = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, EMPATHY_SQL);

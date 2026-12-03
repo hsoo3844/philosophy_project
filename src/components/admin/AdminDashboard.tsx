@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { EMPATHY_LABELS } from "@/components/card/EmpathyButtons";
 import type { EmpathyItem, FeedbackItem } from "@/lib/admin/dashboard";
 import { FEEDBACK_LIMIT } from "@/lib/admin/dashboard";
-import { pageLabel } from "@/lib/feedback/page";
+import { FEEDBACK_AREAS, pageLabel } from "@/lib/feedback/page";
 
 type Load<T> = { status: "loading" } | { status: "error"; message: string } | { status: "ok"; items: T[] };
 
@@ -30,17 +30,25 @@ const when = (iso: string) =>
 export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
   const [feedback, setFeedback] = useState<Load<FeedbackItem>>({ status: "loading" });
   const [empathy, setEmpathy] = useState<Load<EmpathyItem>>({ status: "loading" });
+  // 의견 항목 거르기(""=전체). 서버가 거르므로 오래된 '새 질문 제안'도 100개 안에 들어온다.
+  const [area, setArea] = useState("");
+
+  const loadFeedback = useCallback((key: string) => {
+    setFeedback({ status: "loading" });
+    load<FeedbackItem>(`/admin/api/feedback${key ? `?area=${encodeURIComponent(key)}` : ""}`).then(setFeedback);
+  }, []);
 
   const refresh = useCallback(() => {
-    setFeedback({ status: "loading" });
+    loadFeedback(area);
     setEmpathy({ status: "loading" });
-    load<FeedbackItem>("/admin/api/feedback").then(setFeedback);
     load<EmpathyItem>("/admin/api/empathy").then(setEmpathy);
-  }, []);
+  }, [area, loadFeedback]);
 
   useEffect(() => {
     queueMicrotask(refresh);
-  }, [refresh]);
+    // 처음 한 번만. 거르기를 바꿀 때는 의견만 다시 부른다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const status = (s: Load<unknown>) =>
     s.status === "loading" ? (
@@ -65,6 +73,24 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
         <h3 className="font-semibold">
           의견 <span className="text-sm font-normal text-muted">최신순, 최근 {FEEDBACK_LIMIT}개</span>
         </h3>
+        <label className="mt-2 flex items-center gap-2 text-sm print:hidden">
+          항목
+          <select
+            value={area}
+            onChange={(e) => {
+              setArea(e.target.value);
+              loadFeedback(e.target.value);
+            }}
+            className="rounded-lg border border-line bg-surface px-2 py-1.5 text-ink"
+          >
+            <option value="">전체</option>
+            {Object.entries(FEEDBACK_AREAS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="mt-2" aria-live="polite">
           {status(feedback)}
           {feedback.status === "ok" &&

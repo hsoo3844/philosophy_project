@@ -65,6 +65,14 @@ describe("의견 API", () => {
     expect(rows.map((r) => r.page)).toEqual(["", "area:test"]);
   });
 
+  it("'새 질문 제안'은 같은 칸에 그대로 저장하고, 모르는 항목은 비운다", async () => {
+    const { db, rows } = fakeDb();
+    await handleFeedback(post({ body: "이별한 뒤 다시 연락해도 될까?", page: "area:idea" }), db, NOW);
+    await handleFeedback(post({ body: "모르는 항목으로 보냅니다", page: "area:secret" }), db, NOW);
+    expect(rows.map((r) => r.page)).toEqual(["area:idea", ""]);
+    expect(Object.keys(rows[0]).sort()).toEqual(["body", "created_at", "id", "page"]);
+  });
+
   it("너무 짧거나 같은 글자 반복, 1000자 초과는 거부한다", async () => {
     const { db, rows } = fakeDb();
     expect((await handleFeedback(post({ body: "좋아요" }), db, NOW)).status).toBe(400);

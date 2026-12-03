@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidPage, normalizePath, pageLabel } from "./page";
+import { areaOfPath, bodyPrompt, isValidPage, normalizePath, pageLabel } from "./page";
 
 describe("의견 화면 값", () => {
   it("경로만 남기고 #·? 뒤(테스트 답·닉네임)는 버린다", () => {
@@ -18,6 +18,7 @@ describe("의견 화면 값", () => {
   it("고르지 않음·영역·경로만 유효하다", () => {
     expect(isValidPage("")).toBe(true);
     expect(isValidPage("area:test")).toBe(true);
+    expect(isValidPage("area:idea")).toBe(true);
     expect(isValidPage("area:nope")).toBe(false);
     expect(isValidPage("area:toString")).toBe(false);
     expect(isValidPage("/test/")).toBe(true);
@@ -28,7 +29,17 @@ describe("의견 화면 값", () => {
   it("사람이 읽는 이름", () => {
     expect(pageLabel("")).toBe("고르지 않음");
     expect(pageLabel("area:result")).toBe("테스트 결과");
+    expect(pageLabel("area:idea")).toBe("새 질문 제안");
     expect(pageLabel("/result/seneca/")).toBe("테스트 결과 (/result/seneca/)");
     expect(pageLabel("/")).toBe("홈 (/)");
+  });
+
+  it("'새 질문 제안'을 고르면 글 상자 안내만 바뀐다", () => {
+    expect(bodyPrompt("area:idea")).toBe("어떤 고민을 철학자들에게 묻고 싶나요?");
+    expect(bodyPrompt("")).toBeNull();
+    expect(bodyPrompt("area:test")).toBeNull();
+    expect(bodyPrompt("area:toString")).toBeNull();
+    // 경로에서 들어온 값은 '새 질문 제안'이 되지 않는다
+    expect(areaOfPath("/feedback/")).toBe("etc");
   });
 });

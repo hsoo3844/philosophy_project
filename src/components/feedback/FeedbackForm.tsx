@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { FEEDBACK_MAX, FEEDBACK_MIN, type FeedbackError } from "@/lib/feedback/handler";
-import { FEEDBACK_AREAS, areaOfPath, normalizePath } from "@/lib/feedback/page";
+import { FEEDBACK_AREAS, areaOfPath, bodyPrompt, normalizePath } from "@/lib/feedback/page";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 /** 의견 보내기를 켤지. D1에 feedback 테이블을 만든 배포에서만 NEXT_PUBLIC_FEEDBACK=1로 빌드한다(공감과 같은 방식). */
@@ -104,6 +104,8 @@ export function FeedbackForm() {
     setState("idle");
   }
 
+  // '새 질문 제안'을 고르면 글 상자 안내만 바뀐다(입력 칸은 그대로).
+  const prompt = bodyPrompt(page);
   const field = "mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink focus:border-accent";
   return (
     <form onSubmit={submit} className="mt-6 space-y-5" noValidate>
@@ -120,11 +122,11 @@ export function FeedbackForm() {
           required
           aria-describedby={`${ids.hint} ${ids.count}`}
           aria-invalid={error === MESSAGES["too short"] || undefined}
-          placeholder="예: 이 카드의 해설이 어려웠어요 / 이런 질문도 있으면 좋겠어요"
+          placeholder={prompt ? "예: 이별한 사람에게 다시 연락해도 될까?" : "예: 이 카드의 해설이 어려웠어요 / 이런 질문도 있으면 좋겠어요"}
           className={`${field} resize-y leading-relaxed`}
         />
         <div className="mt-1 flex justify-between gap-3 text-xs text-muted">
-          <span id={ids.hint}>불편한 점, 틀린 내용, 바라는 점 무엇이든요.</span>
+          <span id={ids.hint}>{prompt ?? "불편한 점, 틀린 내용, 바라는 점 무엇이든요."}</span>
           <span id={ids.count} className="shrink-0 tabular-nums">
             {body.length} / {FEEDBACK_MAX}자
           </span>
