@@ -160,6 +160,8 @@
         "id": "work-ai",
         "title": "AI가 내 일을 대신하게 되면, 나는 무엇으로 살까?",
         "keyword": "AI와 일",
+        "priority": 35,
+        "priorityReason": "5년 안에 내 직무가 AI로 대체·축소될 가능성 53.9% — 한경협 청년 일자리 인식 2026",
         "divide": "기계를 누가 어떻게 쓰느냐를 묻느냐, 일의 쓸모와 상관없는 내 가치를 묻느냐에서 갈린다.",
         "axes": [
           {
@@ -182,6 +184,8 @@
         "id": "work-exam",
         "title": "시험에 계속 떨어지면 그만둬야 할까?",
         "keyword": "시험",
+        "priority": 85,
+        "priorityReason": "평균 구직 6.5개월, 고립 이유 1위 취업 어려움 32.8% — 실태조사 2024",
         "divide": "멈추는 것도 내 몫이니 한 걸음 더 가느냐, 멈출 때를 아는 것을 지혜로 보느냐에서 갈린다.",
         "axes": [
           {
@@ -265,26 +269,40 @@
       },
       {
         "id": "relation-gaze",
-        "title": "남의 시선에서 자유로울 수 있을까?",
-        "keyword": "남의 시선",
-        "priority": 150,
-        "priorityReason": "외모 규범·인간관계 고민(간접) — 온기우편함 분석",
-        "divide": "남의 평가를 신경 쓰지 않아도 되는 것으로 보느냐, 나를 돌아보게 하는 것으로 보느냐에서 갈린다.",
+        "title": "남의 시선과 비교에서 자유로울 수 있을까?",
+        "keyword": "시선·비교",
+        "priority": 80,
+        "priorityReason": "공정 인식 19~29세 45.8%·외모 규범·인간관계 고민(간접) — 청년 삶의 질 2025·온기우편함",
+        "divide": "남의 평가와 비교를 내 것이 아닌 것으로 내려놓느냐, 사회가 만든 병으로 보느냐, 남을 거울삼아 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐에서 갈린다.",
         "axes": [
           {
             "id": "reputation-not-mine",
             "name": "평판은 내 것이 아니다",
             "philosophers": [
-              "rousseau",
               "kant",
               "socrates"
             ]
           },
           {
-            "id": "gaze-as-growth",
-            "name": "남의 시선은 성장의 신호",
+            "id": "society-made",
+            "name": "시선과 비교는 사회가 만든 병",
             "philosophers": [
-              "confucius"
+              "rousseau"
+            ]
+          },
+          {
+            "id": "mirror-and-overcome",
+            "name": "남은 거울, 이길 상대는 나",
+            "philosophers": [
+              "confucius",
+              "laozi"
+            ]
+          },
+          {
+            "id": "ressentiment",
+            "name": "바깥만 보는 시선은 원한이 된다",
+            "philosophers": [
+              "nietzsche"
             ]
           }
         ]
@@ -395,40 +413,11 @@
         ]
       },
       {
-        "id": "relation-compare",
-        "title": "남과 비교하는 마음을 멈출 수 있을까?",
-        "keyword": "비교",
-        "priority": 80,
-        "priorityReason": "우리 사회가 공정하다 19~29세 45.8%(간접) — 청년 삶의 질 2025",
-        "divide": "비교를 사회가 만든 병으로 보느냐, 남이 아닌 나를 이기는 데로 돌리느냐, 나를 긍정하지 못한 원한으로 보느냐에서 갈린다.",
-        "axes": [
-          {
-            "id": "society-made",
-            "name": "비교는 사회가 만든 병",
-            "philosophers": [
-              "rousseau"
-            ]
-          },
-          {
-            "id": "beat-yourself",
-            "name": "남이 아니라 나를 이긴다",
-            "philosophers": [
-              "laozi"
-            ]
-          },
-          {
-            "id": "ressentiment",
-            "name": "바깥만 보는 시선은 원한이 된다",
-            "philosophers": [
-              "nietzsche"
-            ]
-          }
-        ]
-      },
-      {
         "id": "relation-lean",
         "title": "힘들 때 남에게 기대도 될까?",
         "keyword": "기대기",
+        "priority": 95,
+        "priorityReason": "고립·은둔 5.2%, 우울 증상 8.8%, 위로와 응원 편지 7.7% — 실태조사 2024·온기우편함",
         "divide": "기대는 일을 서로를 위한 일로 보느냐, 짐은 되도록 스스로 지고 기댈 곳은 믿어 두는 것으로 보느냐에서 갈린다.",
         "axes": [
           {

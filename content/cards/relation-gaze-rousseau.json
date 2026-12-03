@@ -1,9 +1,9 @@
 {
   "id": "relation-gaze-rousseau",
   "question": "relation-gaze",
-  "axis": "reputation-not-mine",
+  "axis": "society-made",
   "philosopher": "rousseau",
-  "axisReason": "남의 시선 속에서만 사는 것이 사회가 만든 불행이라고 보기 때문에, 평판을 내 것이 아니라고 본다.",
+  "axisReason": "자연 속 사람과 달리 사회 속 사람은 늘 자기 밖에서 남의 생각으로만 산다고 보기 때문에, 시선과 비교는 사회가 만든 병이라는 쪽에 선다.",
   "hook": "남의 생각 속에서만 사는 사람",
   "quoteType": "paraphrase",
   "tags": [
