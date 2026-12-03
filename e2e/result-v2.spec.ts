@@ -77,24 +77,62 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(why).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("비율 목록: 1위 = 결론 계열, 파란 막대 하나, 줄 버튼을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
+  test("다음 행동: 홈 이동 주요 버튼 하나(/#me=철학자) + 결론 아래 작은 링크, 공유는 보조", async ({ page }) => {
     await openResult(page);
-    const bars = page.getByRole("region", { name: /계열별 비율/ }).getByRole("listitem");
-    await expect(bars).toHaveCount(schools.length);
-    const first = bars.first().getByRole("button");
+    const cta = page.getByRole("region", { name: "다른 철학자들의 생각도 궁금하다면" });
+    const button = cta.getByRole("link", { name: "질문 카드 둘러보기 →" });
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute("href", `/#me=${top}`);
+    await expect(cta).toContainText(nameOf(top));
+    // 결론 블록 아래 작은 텍스트 링크(같은 주소), 그 밖에 '홈으로' 같은 중복 링크 없음
+    const homeLinks = page.locator(`main a[href="/#me=${top}"]`);
+    await expect(homeLinks).toHaveCount(2);
+    await expect(page.getByRole("link", { name: "홈으로" })).toHaveCount(0);
+    // 주요 버튼(채움)은 이것 하나: 공유 버튼은 채움이 아님
+    await expect(page.locator("main .btn-primary")).toHaveCount(1);
+    for (const name of ["결과 공유", "테스트 공유"]) {
+      const bg = await page.getByRole("button", { name }).evaluate((el) => getComputedStyle(el).backgroundColor);
+      const accent = await page.evaluate(() => {
+        const probe = document.createElement("span");
+        probe.style.backgroundColor = "var(--accent)";
+        document.body.append(probe);
+        const c = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return c;
+      });
+      expect(bg).not.toBe(accent);
+    }
+    await button.click();
+    await expect(page).toHaveURL(new RegExp(`/#me=${top}$`));
+  });
+
+  test("'계열별 비율' 목록은 없고, '나 vs 닮은 철학자' 막대가 근거를 품음: 1위 = 결론 계열·파란 막대 하나, 줄을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
+    await openResult(page);
+    await expect(page.getByRole("heading", { name: /^계열별 비율/ })).toHaveCount(0);
+    const list = page.getByRole("list", { name: new RegExp(`${nameOf(top)}의 계열별 비율`) });
+    // 줄 = 목록의 직속 항목(펼친 근거 안의 목록은 빼고)
+    const rows = list.locator(":scope > li");
+    await expect(rows).toHaveCount(schools.length);
+    const first = rows.first().getByRole("button");
     await expect(first).toContainText(schoolName(style.main));
+    await expect(first).toContainText(/[+−±]\d+%p/);
     await expect(first).toHaveAccessibleName(new RegExp(`${schoolName(style.main)}.*왜 \\d+%인지 점수를 준 내 답 보기`));
-    await expect(page.getByRole("region", { name: /계열별 비율/ }).locator("ol .bg-accent")).toHaveCount(1);
-    await expect(bars.first().locator(".bg-accent")).toHaveCount(1);
+    await expect(list.locator(".bg-accent")).toHaveCount(1);
+    await expect(rows.first().locator(".bg-accent")).toHaveCount(1);
+    expect((await first.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
     await first.click();
     await expect(first).toHaveAttribute("aria-expanded", "true");
     const panel = page.locator(`[id="${await first.getAttribute("aria-controls")}"]`);
     await expect(panel).toBeVisible();
-    await expect(panel).toContainText("이 점수를 준 내 답");
-    await page.keyboard.press("Escape");
+    await expect(panel).toContainText(/이 점수를 준 내 답|점수를 준 답이 없어요/);
+    // 한 번에 하나: 다른 줄을 열면 앞 줄은 닫힘
+    const second = rows.nth(1).getByRole("button");
+    await second.click();
     await expect(first).toHaveAttribute("aria-expanded", "false");
-    await expect(first).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(second).toHaveAttribute("aria-expanded", "false");
+    await expect(second).toBeFocused();
   });
 });
 

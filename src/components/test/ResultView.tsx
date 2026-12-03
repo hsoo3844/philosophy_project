@@ -14,8 +14,8 @@ import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
 import { PeopleBlock, type ResultCardRef } from "./PeopleBlock";
 import { ShareButtons } from "./ShareButtons";
-import { ResultBars } from "./ResultBars";
 import { StyleBlock } from "./StyleBlock";
+import { HomeCta } from "./HomeCta";
 
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -107,6 +107,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           philosophers={philosophers}
           cards={cards}
           growth={growth}
+          style={style}
           test={test}
           answers={answers}
           styleSlot={
@@ -119,12 +120,12 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           }
         />
 
-        <ResultBars result={result} schools={schools} test={test} style={style} />
-
         <LimitsNote>
           {total}개 질문에 고른 답으로 나눈 비율과, 철학자의 생각을 숫자로 거칠게 줄인 성향을 견준 결과일 뿐이에요. 한
           사람의 생각을 단정하지 않고, 닮은 철학자도 &lsquo;이 사람의 책을 읽어 보면 반가울 것&rsquo; 정도의 뜻이에요.
         </LimitsNote>
+
+        <HomeCta personId={personId} name={person.name} />
 
         <ShareButtons
           resultUrl={`${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`}

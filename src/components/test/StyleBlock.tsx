@@ -61,8 +61,8 @@ export function StyleBlock({ style, schools, me, percents }: Props) {
         <p>
           평균적인 답은 {main.name} {style.baseline[main.id]}%인데, {josa(me, "은")} {percents[main.id]}%예요(+{style.gap[main.id]}%p).
           7개 계열 가운데 평균보다 가장 많이 높아요.
-          {extra && ` ${extra.name}도 +${style.gap[extra.id]}%p로 두드러져 '한 스푼'으로 넣었어요.`} 아래 &lsquo;계열별
-          비율&rsquo;도 같은 순서예요.
+          {extra && ` ${extra.name}도 +${style.gap[extra.id]}%p로 두드러져 '한 스푼'으로 넣었어요.`} 아래 &lsquo;나와 닮은 철학자&rsquo; 막대도 같은
+          순서예요.
         </p>
         {style.because.length > 0 && (
           <ul className="mt-2 space-y-1">

@@ -23,7 +23,7 @@ type Kind = "result" | "test";
 
 /**
  * 공유 버튼 둘(사용자 요청 2026-12-02): 내 결과를 보여주는 '결과 공유'와, 친구가 직접 해 보는 '테스트 공유'.
- * 모양은 채움 1(결과 공유) + 회색 테두리 2(테스트 공유·이미지 저장)로 무게를 나눈다(디자인 리뷰 12/3).
+ * 모양은 모두 회색 테두리(보조). 결과 화면의 주요 버튼(채움)은 '질문 카드 둘러보기' 하나다(사용자 요청 12/3, design.md '주요 버튼은 화면당 하나').
  * 붙여 넣었을 때 무슨 링크인지 알 수 있게 한 줄 소개를 앞에 붙인다.
  * 휴대폰(손가락 입력)에서는 공유 창을 띄우고, 그 밖에는 클립보드에 복사한다.
  */
@@ -114,7 +114,7 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
         <button
           type="button"
           onClick={() => share("result")}
-          className="rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-surface"
+          className="rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold hover:border-accent"
         >
           {done === "result" ? "복사했어요" : "결과 공유"}
         </button>
@@ -157,13 +157,9 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
       <p className="mt-2 text-xs leading-relaxed text-muted">
         결과 공유는 내 결과를, 테스트 공유는 친구가 직접 해 볼 수 있는 링크를 보내요. 이미지는 인스타 스토리 크기(9:16)예요.
       </p>
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-        <Link href="/test/" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+      <p className="mt-4">
+        <Link href="/test/" className="inline-flex min-h-6 items-center text-sm text-muted underline underline-offset-4 hover:text-ink">
           테스트 다시 하기
-        </Link>
-        {/* 홈이 해시를 읽어 '그 철학자가 답한 질문' 띠를 보여 준다(해시라 서버·통계로 안 감, 저장 안 함) */}
-        <Link href={`/#me=${personId}`} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
-          홈으로
         </Link>
       </p>
       <p role="status" className="sr-only">

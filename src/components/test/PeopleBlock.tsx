@@ -12,6 +12,9 @@ import { tiedWithTop, contrastFor, echoesFor, expectedPercents, farthestPerson, 
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
 import { AskList, OppositeWord, PracticeList } from "@/components/growth/Growth";
+import { homeHref } from "./HomeCta";
+import { CompareBars } from "./CompareBars";
+import type { ThinkingStyle } from "@/lib/scoring/style";
 
 /** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
 export type ResultCardRef = { id: string; philosopher: string; question: string; hook: string | null };
@@ -29,6 +32,8 @@ type Props = {
   styleSlot?: React.ReactNode;
   /** 성장 콘텐츠(승인 항목만, 철학자 id → 항목). 없으면 그 블록을 그리지 않는다. */
   growth?: ResultGrowth;
+  /** 생각 스타일(평균 대비 %p·결론 계열). '나 vs 그 사람' 막대의 순서·파란 줄·근거에 쓴다. */
+  style: ThinkingStyle;
 };
 
 /**
@@ -36,7 +41,7 @@ type Props = {
  * 결론 → 생각 스타일 요약(styleSlot) → 소개·남긴 생각 → 나 vs 그 사람 비율. 근거(비율)는 접지 않고 바로 보여주고,
  * 계산 방법과 이어진 카드만 접어 둔다. 그다음 닮은 2명과 가장 먼 1명은 짧게.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, styleSlot, growth = {} }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, styleSlot, growth = {}, style }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const me = nickname ? `${nickname}님` : "나";
@@ -82,6 +87,12 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
           </div>
         </div>
         {styleSlot && <div className="mt-5">{styleSlot}</div>}
+        {/* 위쪽에서도 다음 행동을 찾게(사용자 요청 12/3). 주요 버튼은 아래 '질문 카드 둘러보기' 하나, 여기는 작은 링크 */}
+        <p className="mt-3 text-sm">
+          <Link href={homeHref(top.id)} className="inline-flex min-h-6 items-center text-accent underline underline-offset-4">
+            다른 철학자들의 질문 카드 둘러보기 →
+          </Link>
+        </p>
         <p className="mt-5 leading-relaxed">{top.intro}</p>
         <div className="mt-4">
           <p className="text-xs font-semibold text-muted">{josa(top.name, "이")} 남긴 생각</p>
@@ -122,7 +133,8 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             <span className="text-muted">{top.profileNote}</span>
           </p>
           <div className="mt-4">
-            <ProfileBars schools={schools} profile={top.profile} label={top.name} compare={mine} />
+            {/* 아래 '계열별 비율' 목록을 없애고 여기에 합침(사용자 요청 12/3): 줄을 누르면 점수 준 내 답 */}
+            <CompareBars result={result} schools={schools} test={test} style={style} me={me} person={top} />
           </div>
           <div className="mt-4">
             <WhyButton panelId="why-person" kind="match">
