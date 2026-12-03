@@ -30,8 +30,17 @@ export function checkBasicAuth(header: string | null, user: string | undefined, 
   return okUser && okPass;
 }
 
+/** 어드민 응답 공통 보안 헤더(틀 넣기 금지·MIME 추측 금지·리퍼러 안 보냄). 401에도 붙인다(12/3: 401에는 빠져 있었다). */
+export const SECURITY_HEADERS = {
+  "X-Frame-Options": "DENY",
+  "Content-Security-Policy": "frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Robots-Tag": "noindex, nofollow",
+} as const;
+
 export const UNAUTHORIZED_HEADERS = {
   "WWW-Authenticate": 'Basic realm="galimgil-admin", charset="UTF-8"',
   "Cache-Control": "no-store",
-  "X-Robots-Tag": "noindex, nofollow",
+  ...SECURITY_HEADERS,
 };
