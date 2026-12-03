@@ -10,9 +10,19 @@ export const FEEDBACK_AREAS = {
   test: "성향 테스트",
   result: "테스트 결과",
   philosopher: "철학자 페이지",
+  idea: "새 질문 제안",
   etc: "기타",
 } as const;
 export type FeedbackArea = keyof typeof FEEDBACK_AREAS;
+
+/** 고른 항목에 따라 글 상자 안내를 바꿀 때의 문구. 없으면 null(기본 안내). 입력 칸은 늘리지 않는다. */
+const BODY_PROMPTS: Partial<Record<FeedbackArea, string>> = {
+  idea: "어떤 고민을 철학자들에게 묻고 싶나요?",
+};
+export function bodyPrompt(page: string): string | null {
+  const key = page.startsWith("area:") ? page.slice(5) : "";
+  return Object.hasOwn(BODY_PROMPTS, key) ? BODY_PROMPTS[key as FeedbackArea]! : null;
+}
 
 export const PAGE_MAX = 200;
 const PATH = /^\/(?!\/)[A-Za-z0-9\-._~/%]*$/;
