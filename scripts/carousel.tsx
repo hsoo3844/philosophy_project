@@ -1,11 +1,14 @@
-import { mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
-import { cardInner, esc, face, frame, getCard, getQuestion, H, mark, person, QUOTE_LABEL, T, W } from "./card-sheet";
+import { cardInner, esc, face, getCard, getQuestion, H, mark, person, QUOTE_LABEL, sheet, T, W } from "./card-sheet";
+
+/** 인스타그램·스레드 계정(사용자가 만듦, 2026-12-03). 캐러셀 장마다 오른쪽 아래에 쪽 번호와 함께 넣는다. */
+const SNS_HANDLE = "@gal.lim.gil";
 
 /**
  * npm run carousel — SNS 이미지를 out-marketing/에 그린다.
@@ -13,6 +16,8 @@ import { cardInner, esc, face, frame, getCard, getQuestion, H, mark, person, QUO
  *
  *   npm run carousel                       → 전부(프로필 + 고정 게시물 pin1~3 + 게시물 p1~p24)
  *   npm run carousel -- p1 pin3 profile    → 고른 것만
+ *   npm run carousel -- upload [p1 p2 …]   → 그린 뒤 out-marketing/upload/에 올릴 순서대로 폴더를 모으고 caption.txt를 함께 넣는다
+ *                                            (폰으로 폴더째 보내 바로 올리기용. 문구는 docs/marketing/posting-kit.md)
  *   npm run carousel -- work-late work-late-laozi work-late-seneca [--cta=test]
  *                                          → 질문 id + 카드 id로 바로 하나(카드 1장만 주면 '원문 한 문장'형 4장)
  *
@@ -127,7 +132,10 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
   {
     id: "pin1",
     build: (c) => {
-      const questions = c.topics.flatMap((t) => t.questions);
+      // 숫자는 사이트에 실제로 보이는 것만: 공개 카드가 있는 질문·철학자, 공개 카드.
+      const published = c.cards.filter((k) => k.status === "approved");
+      const questions = c.topics.flatMap((t) => t.questions).filter((q) => published.some((k) => k.question === q.id));
+      const thinkers = c.philosophers.filter((p) => published.some((k) => k.philosopher === p.id));
       const death = getQuestion(c, "life-death");
       const names = (ids: string[]) => ids.map((id) => person(c, id).name).join(" · ");
       return [
@@ -154,7 +162,7 @@ const PINNED: { id: string; build: (c: Content) => string[] }[] = [
         ),
         textInner(
           "지금 둘러보기",
-          `질문 ${questions.length}개 · 철학자 ${c.philosophers.length}명<br>카드 ${c.cards.filter((k) => k.status === "approved").length}장`,
+          `질문 ${questions.length}개 · 철학자 ${thinkers.length}명<br>카드 ${published.length}장`,
           "나와 가장 닮은 철학자를 찾는 25문항 테스트도 있어요. 수익 목적 없는 개인 프로젝트예요.",
           button("프로필 링크에서 보기"),
         ),
@@ -236,9 +244,61 @@ const profileHtml = `<section id="profile" style="width:1080px;height:1080px;bac
 
 type Job = { id: string; label: string; inners: string[] };
 
+/** 올리는 날(게시 시간은 저녁 8~9시, docs/marketing/posting-kit.md). 고정 게시물은 계정 세팅일에 pin3 → pin2 → pin1 순서. */
+const UPLOAD_ORDER: Record<string, string> = {
+  pin3: "00-setup-1-pin3", pin2: "00-setup-2-pin2", pin1: "00-setup-3-pin1",
+  p1: "2027-02-15-p1", p2: "2027-02-17-p2", p3: "2027-02-19-p3", p4: "2027-02-22-p4", p5: "2027-02-24-p5", p6: "2027-02-26-p6",
+  p7: "2027-03-01-p7", p8: "2027-03-03-p8", p9: "2027-03-05-p9", p10: "2027-03-08-p10", p11: "2027-03-10-p11", p12: "2027-03-12-p12",
+  p13: "2027-03-15-p13", p14: "2027-03-17-p14", p15: "2027-03-19-p15", p16: "2027-03-22-p16", p17: "2027-03-24-p17", p18: "2027-03-26-p18",
+  p19: "2027-03-29-p19", p20: "2027-03-31-p20", p21: "2027-04-02-p21", p22: "2027-04-05-p22", p23: "2027-04-07-p23", p24: "2027-04-09-p24",
+};
+const PIN_TAGS = "#갈림길 #같은질문다른철학자 #철학 #인문학 #철학자";
+
+/** docs/marketing/*.md에서 게시물 캡션(``` 블록)과 해시태그를 꺼낸다. 문서가 원본이고, 여기서는 옮기기만 한다. */
+function captionOf(id: string): string | null {
+  const dir = "docs/marketing";
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
+    const text = readFileSync(`${dir}/${f}`, "utf8");
+    const head = text.search(new RegExp(`^#{2,3} ${id}\\.`, "m"));
+    if (head < 0) continue;
+    const rest = text.slice(text.indexOf("\n", head) + 1); // 제목 줄 다음부터
+    const next = rest.search(/^#{2,3} /m);
+    const sec = next < 0 ? rest : rest.slice(0, next);
+    const cap = sec.match(/```\n([\s\S]*?)```/)?.[1]?.trim();
+    if (!cap) continue;
+    const tags = sec.match(/\*\*해시태그\*\*: (.+)/)?.[1]?.trim() ?? (id.startsWith("pin") ? PIN_TAGS : "");
+    return `${cap}\n\n${tags}\n`;
+  }
+  return null;
+}
+
+/** 그린 이미지를 out-marketing/upload/<순서>/에 모으고 caption.txt를 쓴다. */
+function collectUploads(list: Job[], profile: boolean) {
+  const root = `${OUT}/upload`;
+  mkdirSync(root, { recursive: true });
+  if (profile) {
+    mkdirSync(`${root}/00-setup-0-profile`, { recursive: true });
+    copyFileSync(`${OUT}/profile.png`, `${root}/00-setup-0-profile/profile.png`);
+  }
+  for (const j of list) {
+    const name = UPLOAD_ORDER[j.id];
+    if (!name) continue;
+    const dir = `${root}/${name}`;
+    mkdirSync(dir, { recursive: true });
+    for (let n = 1; n <= j.inners.length; n++) {
+      const file = `${String(n).padStart(2, "0")}.png`;
+      copyFileSync(`${OUT}/${j.id}/${file}`, `${dir}/${file}`);
+    }
+    const cap = captionOf(j.id);
+    if (cap) writeFileSync(`${dir}/caption.txt`, cap);
+    else console.warn(`주의: ${j.id} 캡션을 문서에서 찾지 못함(caption.txt 없음)`);
+  }
+  console.log(`올릴 폴더 → ${root}/ (${existsSync(root) ? readdirSync(root).length : 0}개)`);
+}
+
 function jobs(c: Content, args: string[]): { list: Job[]; profile: boolean } {
   const cta: Cta = args.includes("--cta=test") ? "test" : "compare";
-  const rest = args.filter((a) => !a.startsWith("--"));
+  const rest = args.filter((a) => !a.startsWith("--") && a !== "upload");
   const known = new Set(["profile", ...PINNED.map((p) => p.id), ...POSTS.map((p) => p.id)]);
   const pick = (id: string) => rest.length === 0 || rest.includes(id);
   if (rest.length > 0 && !rest.every((a) => known.has(a))) {
@@ -257,8 +317,9 @@ function jobs(c: Content, args: string[]): { list: Job[]; profile: boolean } {
 
 async function main() {
   const c = loadContent();
-  const { list, profile } = jobs(c, process.argv.slice(2));
-  const sections = list.flatMap((j) => j.inners.map((inner, i) => frame(j.id, i + 1, j.inners.length, inner)));
+  const args = process.argv.slice(2);
+  const { list, profile } = jobs(c, args);
+  const sections = list.flatMap((j) => j.inners.map((inner, i) => sheet(`${j.id}-${i + 1}`, inner, `${SNS_HANDLE} · ${i + 1} / ${j.inners.length}`)));
   const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${profile ? profileHtml : ""}${sections.join("")}`;
 
   const browser = await chromium.launch({ channel: "chrome" });
@@ -281,6 +342,7 @@ async function main() {
     console.log(`${j.id} (${j.label}) ${j.inners.length}장 → ${dir}/`);
   }
   await browser.close();
+  if (args.includes("upload")) collectUploads(list, profile);
 }
 
 main().catch((e) => {

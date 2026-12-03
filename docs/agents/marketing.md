@@ -3,7 +3,7 @@
 먼저 [README.md](README.md)를 읽는다. `CLAUDE.md`는 자동으로 주어진다. 계획 원본은 `docs/marketing/sns-plan.md`(채널·주기·형식), `docs/marketing/first-two-weeks.md`(첫 2주 게시물 6개와 캡션).
 
 ## 한 줄 포지셔닝
-명언 한 줄이 아니라 **같은 질문에 철학자들이 어디서 갈리는지**를 출처와 함께 보여 주는 계정. 공개 2027-02-15(월), 주 3회(월·수·금). 주력 인스타그램 캐러셀, 보조 스레드, 쇼츠는 3/15 지표 점검 뒤 판단.
+명언 한 줄이 아니라 **같은 질문에 철학자들이 어디서 갈리는지**를 출처와 함께 보여 주는 계정. 공개 2027-02-15(월), 주 3회(월·수·금). 주력 인스타그램 캐러셀(계정 `@gal.lim.gil`, https://www.instagram.com/gal.lim.gil/ ), 보조 스레드(같은 이름), 쇼츠는 3/15 지표 점검 뒤 판단. 계정 준비 순서는 `docs/marketing/launch-kit.md` 맨 위.
 
 ## 재료는 카드뿐
 - 철학 내용은 `content/cards/<질문id>-<철학자id>.json`의 `hook`(굵은 한 줄)·`excerpt.ko`(원문 발췌 번역)·`source`(책·위치)·`quoteType`(인용 수준)·`limits`(이 요약이 놓친 것)를 **그대로** 쓴다. 질문과 '어디서 갈리나'는 `content/topics.json`의 `title`·`divide`.
