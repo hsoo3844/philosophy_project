@@ -1,0 +1,30 @@
+import { findQuestion } from "./data";
+import { dailyCandidates } from "./daily";
+import type { Card, Content } from "./schema";
+
+/** '오늘의 한 문장' 후보 하나(/data/daily.json). 홈 HTML에 59장을 다 담지 않으려고 따로 내보낸다. */
+export type DailyItem = {
+  id: string;
+  question: string;
+  questionTitle: string;
+  philosopher: string;
+  excerpt: Card["excerpt"];
+  source: Card["source"];
+  copyright: Card["copyright"];
+  limits: string;
+};
+
+/** 후보 목록. 순서가 곧 고르는 순서다(dailyCandidates: 공개 카드만, id 순). */
+export function dailyPayload(content: Content): DailyItem[] {
+  const names = new Map(content.philosophers.map((p) => [p.id, p.name]));
+  return dailyCandidates(content.cards).map((c) => ({
+    id: c.id,
+    question: c.question,
+    questionTitle: findQuestion(content, c.question)?.question.title ?? "",
+    philosopher: names.get(c.philosopher) ?? c.philosopher,
+    excerpt: c.excerpt,
+    source: c.source,
+    copyright: c.copyright,
+    limits: c.limits,
+  }));
+}

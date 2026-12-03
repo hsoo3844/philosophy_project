@@ -16,7 +16,8 @@ export type ExplainKind =
   | "consent"
   | "method"
   | "claim"
-  | "style";
+  | "style"
+  | "daily";
 
 export type AnalyticsEvent = {
   /** 쟁점 화면을 봤다. */

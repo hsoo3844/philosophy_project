@@ -1,0 +1,86 @@
+import { Avatar } from "@/components/avatar/Avatar";
+import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
+import type { Card } from "@/lib/content/schema";
+
+export type CardAxis = {
+  name: string;
+  people: { id: string; name: string }[];
+  /** 갈래의 대표 카드(그 갈래 철학자 순서대로 첫 공개 카드). 공개 카드가 없으면 null. */
+  lead: { hook: string; by: string; quote: Card["quoteType"] } | null;
+};
+
+export type CardFaceData = {
+  topicName: string;
+  /** 대주제 안에서 몇 번째 질문인지(1부터). */
+  index: number;
+  title: string;
+  /** 갈래에 선 철학자 수, 그중 공개 카드가 있는 수. */
+  total: number;
+  open: number;
+  axes: CardAxis[];
+};
+
+/**
+ * 홈 질문 카드의 겉면. 서버에서 JSX를 만들어 넘기면 같은 내용이 HTML과 RSC 데이터에 두 번 실려,
+ * 데이터만 넘기고 여기(브라우저 컴포넌트 트리)에서 그린다(홈 HTML 절약, 2026-12-03).
+ * - 갈래(왼쪽·오른쪽 칸): 관점 이름 + 그 편 철학자(사용자 요청 2026-12-02)
+ * - 철학자 한 줄(사용자 결정 2026-12-03): 갈래마다 대표 카드의 굵은 한 줄 + 인용 수준 라벨. 최대 2줄, 넘치면 말줄임
+ */
+export function QuestionCardFace({ topicName, index, title, total, open, axes }: CardFaceData) {
+  return (
+    <>
+      <span className="blur-side-soft flex items-center justify-between bg-accent-soft px-5 py-2.5 text-xs font-semibold text-accent">
+        <span>{topicName}</span>
+        <span className="tabular-nums">질문 {index}</span>
+      </span>
+      <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <span className="blur-side-soft text-xl font-semibold leading-snug [text-wrap:pretty]">{title}</span>
+
+        <span
+          role="list"
+          aria-label="갈래"
+          className="blur-side mt-4 grid divide-x divide-line rounded-2xl border border-line"
+          style={{ gridTemplateColumns: `repeat(${axes.length}, minmax(0, 1fr))` }}
+        >
+          {axes.map((axis) => (
+            <span role="listitem" key={axis.name} className="flex flex-col items-center px-2 py-3 text-center">
+              <span className="text-sm font-semibold leading-snug [text-wrap:balance]">{axis.name}</span>
+              <span className="mt-2 flex -space-x-2" aria-hidden>
+                {axis.people.map((p) => (
+                  <span key={p.id} className="rounded-full ring-2 ring-surface">
+                    <Avatar id={p.id} name={p.name} size={30} />
+                  </span>
+                ))}
+              </span>
+              <span className="mt-1.5 text-xs leading-snug text-muted">{axis.people.map((p) => p.name).join(" · ")}</span>
+            </span>
+          ))}
+        </span>
+
+        <span role="list" aria-label="철학자 한 줄" className="blur-side mt-3 space-y-1.5">
+          {axes.map(
+            (axis) =>
+              axis.lead && (
+                <span key={axis.name} role="listitem" className="flex items-start gap-2 text-sm leading-snug">
+                  <span className="mt-px shrink-0">
+                    <QuoteTypeLabel type={axis.lead.quote} short />
+                  </span>
+                  <span className="line-clamp-2 min-w-0">
+                    <span className="text-muted">{axis.lead.by}</span> &ldquo;{axis.lead.hook}&rdquo;
+                  </span>
+                </span>
+              ),
+          )}
+        </span>
+
+        <span className="blur-side mt-auto flex items-center justify-between pt-4 text-xs text-muted">
+          {/* 사용자용 문구(외부 감사 2026-12-03: '공개된 카드 n/m장'은 운영 용어) */}
+          <span className="tabular-nums">
+            {open < total ? `철학자 ${total}명 · ${total - open}명은 준비 중` : `철학자 ${total}명`}
+          </span>
+          <span className="font-semibold text-accent">눌러서 보기 →</span>
+        </span>
+      </span>
+    </>
+  );
+}
