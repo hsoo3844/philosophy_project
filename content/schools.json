@@ -65,7 +65,8 @@
     "name": "염세",
     "summary": "삶의 고통을 직시하고 기대를 줄인다",
     "philosophers": [
-      "schopenhauer"
+      "schopenhauer",
+      "sigmund-freud"
     ],
     "persona": "기대치 조절 전문가",
     "thinking": [
