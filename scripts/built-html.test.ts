@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadCorrections, visibleCorrections } from "../src/lib/content/corrections-data";
 import { loadContent } from "../src/lib/content/load";
-import { SITE_URL } from "../src/lib/site";
+import { INSTAGRAM, SITE_URL } from "../src/lib/site";
 
 /**
  * 빌드 결과(out/) 검사: 링크 미리보기 meta와 구조화 데이터(JSON-LD)가 실제 HTML에 들어갔는지.
@@ -50,6 +50,17 @@ describe.skipIf(!hasOut || process.env.ADMIN_SITE === "1")("본 빌드에 어드
 describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
   it("모든 페이지에 WebSite JSON-LD가 하나", () => {
     expect(types(jsonLd(html("/"))).filter((t) => t === "WebSite")).toHaveLength(1);
+  });
+
+  it("WebSite sameAs에 인스타그램, 꼬리말·소개에 새 탭 텍스트 링크(추적 스크립트 없음)", () => {
+    const site = jsonLd(html("/")).flatMap((l) => l["@graph"] ?? [l]).find((x) => x["@type"] === "WebSite")!;
+    expect(site.sameAs).toEqual([INSTAGRAM.url]);
+    for (const page of ["/", "/about/"]) {
+      const doc = html(page);
+      expect(doc).toMatch(new RegExp(`<a[^>]*href="${INSTAGRAM.url}"[^>]*target="_blank"[^>]*rel="noopener"`));
+      expect(doc).not.toContain("instagram.com/embed");
+      expect(doc).not.toMatch(/<script[^>]*instagram/);
+    }
   });
 
   it.each(visibleQuestions.map((q) => [q.id, q] as const))("질문 %s: 제목·설명·OG·트위터·정식 주소·JSON-LD", (id, q) => {
