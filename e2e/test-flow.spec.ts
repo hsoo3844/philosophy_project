@@ -1,0 +1,91 @@
+import removed from "../content/_excluded/philosophers.json";
+import { decodeAnswers } from "../src/lib/scoring/answers";
+import { answersBy, findTie, nameOf, quiz, rank, resultUrl } from "./content";
+import { expect, test, waitHydrated } from "./fixtures";
+
+const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 편) · \d+점/;
+
+test.describe("성향 테스트", () => {
+  test(`닉네임 → ${quiz.questions.length}문항 → 결과(등급·점수, 설명), 결과 링크 다시 열기`, async ({ page, browser }) => {
+    const pick = (i: number, n: number) => (i * 3 + 1) % n;
+    const expected = rank(answersBy(pick))[0].id;
+
+    await page.goto("/test/");
+    await waitHydrated(page);
+    const start = page.getByRole("button", { name: "시작하기" });
+    await expect(start).toBeDisabled();
+    await page.getByLabel("닉네임").fill("검사");
+    await expect(start).toBeEnabled();
+    await start.click();
+
+    for (const [i, q] of quiz.questions.entries()) {
+      const radios = page.locator(`input[type=radio][name="${q.id}"]`);
+      await radios.nth(pick(i, q.options.length)).check();
+      const last = i === quiz.questions.length - 1;
+      await page.getByRole("button", { name: last ? "결과 보기" : "다음" }).click();
+    }
+
+    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=`));
+    const top = page.locator("#top-person");
+    await expect(top).toContainText(nameOf(expected));
+    await expect(top).toHaveText(GRADE);
+    await expect(page.getByText("검사님의 생각 스타일")).toBeVisible();
+
+    const how = page.getByRole("button", { name: "어떻게 골랐나요?" });
+    await how.click();
+    await expect(how).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(`[id="${await how.getAttribute("aria-controls")}"]`)).toBeVisible();
+
+    // 같은 링크를 다른 사람이 열어도 같은 결과
+    const url = page.url();
+    const topText = await top.innerText();
+    const other = await browser.newContext();
+    const p2 = await other.newPage();
+    await p2.goto(url);
+    await expect(p2.locator("#top-person")).toHaveText(topText);
+    await expect(p2.getByText("검사님의 생각 스타일")).toBeVisible();
+    await other.close();
+  });
+
+  test("동률: 링크에 담긴 사람을 먼저, 동률 아닌 사람 주소는 1위로 옮김", async ({ page }) => {
+    const tie = findTie();
+    test.skip(!tie, "지금 콘텐츠로는 동률이 나오는 답을 찾지 못함");
+    const { answers, first, second, other } = tie!;
+    await page.goto(resultUrl(second, answers));
+    await expect(page.locator("#top-person")).toContainText(nameOf(second));
+    await expect(page).toHaveURL(new RegExp(`/result/${second}/#`));
+    await expect(page.getByText(/로 같아요/)).toContainText(nameOf(first));
+
+    await page.goto(resultUrl(other, answers));
+    await expect(page).toHaveURL(new RegExp(`/result/${first}/#`));
+    await expect(page.locator("#top-person")).toContainText(nameOf(first));
+  });
+
+  test("예전 학파 결과 링크(#a=…&n=…) → 닮은 사람 결과로 옮김, 닉네임 유지", async ({ page }) => {
+    const answers = decodeAnswers(quiz, "t1a.t2a.t3d")!;
+    const expected = rank(answers)[0].id;
+    await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
+    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=`));
+    await expect(page.getByText("민지님의 생각 스타일")).toBeVisible();
+    await expect(page.getByText(`${quiz.questions.length}문항 중 3문항`)).toBeVisible();
+  });
+
+  test("명단에서 빠진 철학자 링크 → 지금 명단의 닮은 사람으로, 답 없으면 안내", async ({ page }) => {
+    const gone = (removed as { id: string }[])[0].id;
+    const answers = answersBy((i, n) => i % n);
+    const expected = rank(answers)[0].id;
+    await page.goto(resultUrl(gone, answers));
+    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=`));
+    await expect(page.locator("#top-person")).toContainText(nameOf(expected));
+
+    await page.goto(`/result/${gone}/`);
+    await expect(page.getByRole("heading", { name: "철학자 명단이 바뀌었어요" })).toBeVisible();
+  });
+
+  test("답이 없는 결과 링크 → 철학자 소개와 '나도 테스트 하기'", async ({ page }) => {
+    await page.goto("/result/kant/");
+    await expect(page.getByRole("heading", { level: 1, name: nameOf("kant") })).toBeVisible();
+    await page.getByRole("link", { name: "나도 테스트 하기" }).click();
+    await expect(page).toHaveURL("/test/");
+  });
+});

@@ -8,7 +8,7 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-11-30)
-- 완료: M0 세팅, M1 콘텐츠 파이프라인, M2 결과 계산, M3 탐색 화면(홈·대주제·쟁점·카드 표면), CI + 자동 병합, M4 카드 상세 + 설명 구성요소("왜?" 한 번에 하나, Esc·키보드, `#카드id` 딥링크), M5 테스트·결과 화면(`/test` 시작 화면 닉네임 + 안내 한 줄(필수 동의는 12/3 감사 반영으로 없앰) → 25문항 → `/result/[철학자]/#a=…&n=…`. 결과는 가장 닮은 철학자(사용자 결정 12/2): 내 계열 점수와 철학자 성향의 코사인 유사도, `src/lib/scoring/people.ts`. 나 vs 그 사람 비교 막대, 그다음 2명, 가장 먼 1명, 근거로 계열 비율), M7 일부(철학자 페이지 12개, 소개 페이지. 공유 이미지는 시각 방향 결정 뒤), M8 일부(개인정보처리방침 초안, 404·sitemap·robots, 접근성 1차 점검, `docs/launch-checklist.md`)
+- 완료: M0 세팅, M1 콘텐츠 파이프라인, M2 결과 계산, M3 탐색 화면(홈·대주제·쟁점·카드 표면), CI + 자동 병합(+ 브라우저 E2E 테스트 2026-12-03, `e2e/`), M4 카드 상세 + 설명 구성요소("왜?" 한 번에 하나, Esc·키보드, `#카드id` 딥링크), M5 테스트·결과 화면(`/test` 시작 화면 닉네임 + 안내 한 줄(필수 동의는 12/3 감사 반영으로 없앰) → 25문항 → `/result/[철학자]/#a=…&n=…`. 결과는 가장 닮은 철학자(사용자 결정 12/2): 내 계열 점수와 철학자 성향의 코사인 유사도, `src/lib/scoring/people.ts`. 나 vs 그 사람 비교 막대, 그다음 2명, 가장 먼 1명, 근거로 계열 비율), M7 일부(철학자 페이지 12개, 소개 페이지. 공유 이미지는 시각 방향 결정 뒤), M8 일부(개인정보처리방침 초안, 404·sitemap·robots, 접근성 1차 점검, `docs/launch-checklist.md`)
 - 홈 콘텐츠 보강(2026-12-03, PR `home-content`, 사용자 결정): 배치 히어로(부제만, 테스트 버튼은 12/3 사용자 결정으로 뺌: 홈은 테스트를 이미 한 사람이 들어오는 곳, 테스트 진입은 아래쪽 섹션) → **오늘의 한 문장**(`DailySentence`: 한국 날짜로 공개 카드 원문 발췌 하나, 모두에게 같게. 모바일(640px 미만)은 접힘(문장 2줄 + 이름 + 더 보기)이라 375×812에서 첫 카드 위끝 448px(히어로 버튼을 뺀 뒤 더 위로). 순수 함수 `src/lib/content/daily.ts`, 후보 `/data/daily.json`, 높이 고정으로 흔들림 없음) → 카드 넘기기(갈래마다 **대표 카드 한 줄** + 인용 수준, `QuestionCardFace`) → **생각 스타일 7가지**(`StyleGallery`, 누르면 팝업) → 테스트(홈의 유일한 테스트 진입점, 시작 버튼 + 계산 방식 "왜?") → 읽는 법 한 줄. 공감 수는 홈에 안 보임. 홈 DOM 1,128개·HTML 144KB.
 - 결과 화면 위계(2026-12-03, PR `result-hierarchy`, 외부 디자인 리뷰): 맨 위 h1 = '{닉네임}과 가장 닮은 철학자: 이름 · 등급 · 점수' + 초상, 그 아래 생각 스타일 요약(흰 면, '이 스타일 자세히'·'왜 이 스타일?'). 계열별 비율은 결론과 같은 기준(평균 대비 %p 순, 파란 막대는 결론 계열 하나, 줄마다 +n%p와 평균 세로선), 줄 전체가 '왜?' 버튼. 공유 버튼은 채움 1 + 회색 테두리 2.
 - UX·성능(2026-12-03, PR `ux-perf`, 외부 감사 남은 지적): 운영 용어('공개된 카드 n/m장' → '철학자 n명'), 홈 제목 위 이름 중복 제거, 공유 창 취소(AbortError) 시 몰래 복사하던 버그·복사 실패 알림(`src/lib/share/web-share.ts`), 꼬리말 링크 24px, 보안 헤더(`public/_headers`: X-Frame-Options·frame-ancestors·Referrer-Policy·nosniff), 홈 팝업 지연 로딩. 팀 브리핑 `docs/agents/`(README·implementation·marketing·audit): 새 에이전트는 이것부터.
@@ -41,7 +41,8 @@
 - 콘텐츠는 DB 없이 `content/` JSON(Git). 실시간 DB는 Cloudflare D1(공감 수만, `functions/api/empathy.ts`, `migrations/`). 분석 GA4(M6).
 - Node 22: 전역 Homebrew node는 깨져 있다(icu4c 불일치). 항상 `fnm exec --using=22 npm …` 로 실행(`.nvmrc` = 22).
 - 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기)
-- Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드) 통과 시 `automerge` 작업이 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
+- 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬은 설치된 Chrome, CI는 Chromium. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
+- Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드·E2E) 통과 시 `automerge` 작업이 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
 - 백그라운드(job) 세션은 작업 공간 격리 규칙 때문에 메인 체크아웃에서 git을 못 쓰고 main에 직접 병합·push하지 않는다. 일반 대화 세션에서는 제한 없음.
 
 ## 코드 규칙
