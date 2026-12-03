@@ -1,0 +1,35 @@
+{
+  "thinker": "rousseau",
+  "items": [
+    {
+      "id": "rousseau-p1",
+      "title": "혼자 걸으며 떠올리기",
+      "how": "오늘 이어폰 없이 혼자 20분 걷는다. 목적지를 정하지 않고, 걷는 동안 떠오른 생각 하나를 돌아와서 적는다.",
+      "why": "루소는 혼자 걸을 때만큼 많이 생각하고 살아 있다고 느낀 적이 없다며, 걷기가 생각을 일깨우고 몸이 움직여야 정신도 움직인다고 고백했다.",
+      "source": {
+        "work": "고백록",
+        "locus": "4권"
+      },
+      "original": "La marche a quelque chose qui anime et avive mes idées",
+      "ko": "걷기에는 내 생각을 일깨우고 생생하게 하는 무언가가 있다.",
+      "quoteType": "paraphrase",
+      "limits": "그가 남에게 걷기를 권한 것은 아니고 자기 경험을 고백한 것이다. 밤길이나 혼자 걷기가 안전하지 않은 곳이라면 낮에, 익숙한 길에서 하는 게 좋다.",
+      "status": "draft"
+    },
+    {
+      "id": "rousseau-p2",
+      "title": "비교가 시작된 순간 적기",
+      "how": "오늘 남과 나를 비교한 순간(SNS, 동기, 친구 소식)을 하나 적고, '그 사람에게 보이고 싶었던 나'와 '내가 정말 원하는 것'을 나눠 한 줄씩 쓴다.",
+      "why": "루소는 사람들이 모여 서로를 보고 또 보이기를 원하기 시작하면서 남의 평가가 값을 갖게 되었고, 거기서 허영과 질투가 생겼다고 봤다.",
+      "source": {
+        "work": "인간 불평등 기원론",
+        "locus": "2부"
+      },
+      "original": "Chacun commença à regarder les autres et à vouloir être regardé soi-même",
+      "ko": "저마다 남을 바라보고 자신도 남의 눈에 띄기를 바라기 시작했다.",
+      "quoteType": "interpretation",
+      "limits": "루소는 이를 사회가 만든 문제로 봤고, 개인이 혼자 비교를 끊을 수 있다고 하지 않았다. 비교 자체를 없애려 하기보다 알아차리는 데 목표를 둔 해석이다.",
+      "status": "draft"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "thinker": "kant",
+  "items": [
+    {
+      "id": "kant-p1",
+      "title": "'모두가 이러면?' 시험",
+      "how": "오늘 '이 정도는 괜찮겠지' 싶은 행동(작은 거짓말, 새치기, 무단 퇴장)이 떠오르면 '모든 사람이 늘 이렇게 해도 될까?'를 묻고, 답을 한 줄 적는다.",
+      "why": "칸트는 내 행동의 원칙이 모든 사람의 보편 법칙이 되어도 좋을지 물어보라고 했다. 나만 예외로 두어야 성립하는 행동이라면 옳지 않다고 봤다.",
+      "source": {
+        "work": "도덕형이상학 정초",
+        "locus": "2장 (학술원판 4권 421쪽)"
+      },
+      "original": "handle nur nach derjenigen Maxime, durch die du zugleich wollen kannst, daß sie ein allgemeines Gesetz werde.",
+      "ko": "그 준칙이 보편 법칙이 되기를 네가 동시에 바랄 수 있는 준칙에 따라서만 행위하라.",
+      "quoteType": "direct",
+      "limits": "이 시험은 날마다 모든 일에 쓰라고 만든 계산기가 아니다. 상황에 따라 판단이 갈리는 일도 많고, 칸트 자신도 다른 정식(사람을 목적으로 대하기)을 함께 제시했다.",
+      "status": "draft"
+    },
+    {
+      "id": "kant-p2",
+      "title": "사람을 수단으로만 대하지 않기",
+      "how": "오늘 만나는 사람(배달 기사, 편의점 직원, 동료) 가운데 한 명에게 '용건' 말고 사람으로서 한마디(감사, 이름 부르기, 안부)를 건넨다.",
+      "why": "그는 나와 남의 인격을 언제나 목적으로 대하고 결코 수단으로만 대하지 말라고 했다. 일로 만나는 관계에서도 상대는 존엄한 사람이다.",
+      "source": {
+        "work": "도덕형이상학 정초",
+        "locus": "2장 (학술원판 4권 429쪽)"
+      },
+      "original": "Handle so, daß du die Menschheit sowohl in deiner Person, als in der Person eines jeden andern jederzeit zugleich als Zweck, niemals bloß als Mittel brauchst.",
+      "ko": "너 자신과 다른 모든 사람의 인격 속 인간성을 언제나 동시에 목적으로 대하고, 결코 수단으로만 대하지 않도록 행위하라.",
+      "quoteType": "paraphrase",
+      "limits": "'수단으로만'이 핵심이다. 남의 도움을 받는 것 자체는 잘못이 아니다. 또 이 원칙은 나 자신에게도 해당하니, 나를 소모품처럼 몰아붙이는 것도 그의 기준에 어긋난다.",
+      "status": "draft"
+    },
+    {
+      "id": "kant-p3",
+      "title": "검색 전에 내 생각 먼저",
+      "how": "오늘 궁금하거나 판단할 일이 생기면 검색·AI에 묻기 전에 3분 동안 내 생각을 세 줄로 먼저 적는다. 그다음에 찾아보고 무엇이 달랐는지 비교한다.",
+      "why": "칸트는 계몽이란 남의 지도 없이 자기 지성을 쓸 용기를 내는 것이라며 '감히 알려고 하라'를 구호로 내걸었다. 게으름과 두려움이 우리를 미성년에 머물게 한다고 봤다.",
+      "source": {
+        "work": "계몽이란 무엇인가에 대한 답변",
+        "locus": "첫 문단 (학술원판 8권 35쪽)"
+      },
+      "original": "sapere aude! habe Muth dich deines eigenen Verstandes zu bedienen!",
+      "ko": "감히 알려고 하라! 너 자신의 지성을 쓸 용기를 가져라!",
+      "quoteType": "paraphrase",
+      "limits": "남의 지식을 무시하라는 뜻은 아니다. 칸트는 스스로 판단하되 공개적으로 이성을 써서 서로 검토하는 것을 중시했다. 검색 결과와 비교하는 단계가 그래서 필요하다.",
+      "status": "draft"
+    }
+  ]
+}
