@@ -204,8 +204,73 @@
 - 심화 인용 위치: aristotle(1253a), epicurus(127·131), schopenhauer(§56은 카드 anxiety-meaning-schopenhauer), nietzsche(세 가지 변화), zhuangzi(제물론), marx(테제 11·MEW 13, 9), kierkegaard(단독자·JJ:167), socrates(21d·469c), plato(514a), marcus-aurelius(2.1·6.54), montaigne(2권 12장), rousseau(1권 1장), kant(AA IV 421·429), confucius(학이 1·위령공 23), laozi(33·48장), simone-weil(신을 기다리며 122쪽·뿌리내림 45쪽, 초판 스캔으로 확인 — `roster-balance.md`)
 - 사르트르 4개(실존주의는 휴머니즘이다 2곳, 닫힌 방): 보호 저작물이라 위의 사르트르 항목과 같이 '확인 못 함'. 원문을 인용하지 않고 생각만 요약했다.
 
+## 실천(practices) 대조 (2026-12-03)
+
+철학자 21명의 '오늘 해 볼 것' 53개(`content/practices/<철학자id>.json`, 모두 draft)의 원문(original)을 위와 같은 방식으로 대조했다. 원전 페이지를 내려받아 태그를 지운 뒤, 구두점·띄어쓰기·대소문자를 무시하고 원문 글자열을 그대로 찾았다(스크립트로 53개 일괄 확인).
+
+- 인용 수준(quoteType)은 카드와 달리 **실천과 원전의 관계**를 뜻한다. `direct` = 그 사람이 이 행동을 거의 그대로 권했거나 스스로 했고 ko가 원문 직역, `paraphrase` = 권한 내용을 오늘 상황에 맞게 바꿔 씀, `interpretation` = 원전의 생각을 우리가 행동으로 옮긴 것(원래 맥락은 limits에 적음).
+- ko는 모두 원어에서 직접 번역했다(번역본 문장 사용 안 함).
+- 해석으로 둔 것과 줄인 것은 PR 설명에 정리했다.
+
+| 실천 id | 출처·확인 링크 | 인용 수준 | 결과 |
+|---|---|---|---|
+| marcus-aurelius-p1 | 명상록 2권 1장 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=2:chapter=1) | paraphrase | 확인됨 |
+| marcus-aurelius-p2 | 명상록 5권 1장 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=5:chapter=1) | direct | 확인됨 |
+| marcus-aurelius-p3 | 명상록 4권 7장 · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0641:book=4:chapter=7) | paraphrase | 확인됨 |
+| seneca-p1 | 분노에 대하여 3권 36장 1~3절 · [The Latin Library](https://www.thelatinlibrary.com/sen/sen.ira3.shtml) | paraphrase | 확인됨(The Latin Library는 Vtor처럼 u/v 표기, 인용 구절에는 차이 없음) |
+| seneca-p2 | 루킬리우스에게 보낸 편지 18번째 편지 5절 · [The Latin Library](https://www.thelatinlibrary.com/sen/seneca.ep2.shtml) | paraphrase | 확인됨 |
+| seneca-p3 | 루킬리우스에게 보낸 편지 1번째 편지 4절 · [The Latin Library](https://www.thelatinlibrary.com/sen/seneca.ep1.shtml) | interpretation | 확인됨 |
+| epicurus-p1 | 메노이케우스에게 보낸 편지 디오게네스 라에르티오스 『철학자 열전』 10권 127절 · [Perseus](https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0004/tlg001/tlg0004.tlg001.perseus-grc2.xml) | paraphrase | 확인됨(10권 127절) |
+| epicurus-p2 | 메노이케우스에게 보낸 편지 디오게네스 라에르티오스 『철학자 열전』 10권 130절 · [Perseus](https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0004/tlg001/tlg0004.tlg001.perseus-grc2.xml) | paraphrase | 확인됨(10권 130절) |
+| epicurus-p3 | 주요 교설 27번, 디오게네스 라에르티오스 『철학자 열전』 10권 148절 · [Perseus](https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0004/tlg001/tlg0004.tlg001.perseus-grc2.xml) | paraphrase | 확인됨(10권 148절) |
+| buddha-p1 | 들숨날숨 마음챙김 경(맛지마 니카야 118) MN 118, 18절 · [SuttaCentral](https://suttacentral.net/api/bilarasuttas/mn118/sujato?lang=en) | direct | 확인됨 |
+| buddha-p2 | 앙굿타라 니카야 AN 5.198 「말 경」 · [SuttaCentral](https://suttacentral.net/api/bilarasuttas/an5.198/sujato?lang=en) | paraphrase | 확인됨 |
+| buddha-p3 | 숫타니파타 1장 8경 「자애 경(멧타 숫타)」 3게 · [SuttaCentral](https://suttacentral.net/api/bilarasuttas/snp1.8/mills?lang=en) | paraphrase | 확인됨(3.3·3.4 두 구절로 나뉘어 있어 각각 확인) |
+| confucius-p1 | 논어 「학이」 4장 · [Wikisource](https://zh.wikisource.org/wiki/論語/學而第一) | paraphrase | 확인됨 |
+| confucius-p2 | 논어 「이인」 17장 · [Wikisource](https://zh.wikisource.org/wiki/論語/里仁第四) | direct | 확인됨 |
+| confucius-p3 | 논어 「위령공」 23장(판본에 따라 24장) · [Wikisource](https://zh.wikisource.org/wiki/論語/衞靈公第十五) | direct | 확인됨 |
+| laozi-p1 | 도덕경 33장 · [Wikisource](https://zh.wikisource.org/wiki/道德經_%28王弼本%29) | paraphrase | 확인됨 |
+| laozi-p2 | 도덕경 48장 · [Wikisource](https://zh.wikisource.org/wiki/道德經_%28王弼本%29) | interpretation | 확인됨(사이에 왕필 주가 끼어 있어 두 구절 각각 확인) |
+| laozi-p3 | 도덕경 63장 · [Wikisource](https://zh.wikisource.org/wiki/道德經_%28王弼本%29) | paraphrase | 확인됨 |
+| zhuangzi-p1 | 장자 「인간세」 · [Wikisource](https://zh.wikisource.org/wiki/莊子/人間世) | interpretation | 확인됨 |
+| zhuangzi-p2 | 장자 「인간세」 끝부분 · [Wikisource](https://zh.wikisource.org/wiki/莊子/人間世) | interpretation | 확인됨 |
+| zhuangzi-p3 | 장자 「양생주」 · [Wikisource](https://zh.wikisource.org/wiki/莊子/養生主) | interpretation | 확인됨 |
+| socrates-p1 | 소크라테스의 변론(플라톤) 38a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Apol.:page=38) | paraphrase | 확인됨 |
+| socrates-p2 | 소크라테스의 변론(플라톤) 21d · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Apol.:page=21) | paraphrase | 확인됨 |
+| plato-p1 | 테아이테토스 189e~190a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0171:text=Theaet.:page=189) | paraphrase | 확인됨 |
+| plato-p2 | 국가 4권 439d · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=4:page=439) | interpretation | 확인됨 |
+| aristotle-p1 | 니코마코스 윤리학 2권 1장 (1103b) · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1103b) | direct | 확인됨 |
+| aristotle-p2 | 니코마코스 윤리학 2권 9장 (1109b) · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1109b) | direct | 확인됨 |
+| aristotle-p3 | 니코마코스 윤리학 8권 3장 (1156b) · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1156b) | interpretation | 확인됨 |
+| montaigne-p1 | 에세 「독자에게」 (1580) · [Wikisource](https://fr.wikisource.org/wiki/Essais/Au_lecteur) | paraphrase | 확인됨(보르도본. 긴 s ſ를 s로 바꿔 적음) |
+| montaigne-p2 | 에세 2권 12장 「레몽 스봉을 위한 변호」 · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_II/Chapitre_12) | paraphrase | 확인됨 |
+| montaigne-p3 | 에세 1권 39장 「고독에 대하여」 · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_I/Chapitre_39) | paraphrase | 확인됨 |
+| kant-p1 | 도덕형이상학 정초 2장 (학술원판 4권 421쪽) · [korpora.org(학술원판)](https://korpora.org/kant/aa04/421.html) | direct | 확인됨(행 번호 무시) |
+| kant-p2 | 도덕형이상학 정초 2장 (학술원판 4권 429쪽) · [korpora.org(학술원판)](https://korpora.org/kant/aa04/429.html) | paraphrase | 확인됨(행 번호 무시) |
+| kant-p3 | 계몽이란 무엇인가에 대한 답변 첫 문단 (학술원판 8권 35쪽) · [korpora.org(학술원판)](https://korpora.org/kant/aa08/035.html) | paraphrase | 확인됨(학술원판은 소문자 'sapere aude! habe'로 시작, 그대로 따름) |
+| kierkegaard-p1 | 일기 JJ:167 (1843) | paraphrase | 이미 확인(위 '심화 인용 대조표', SKS JJ:167) |
+| kierkegaard-p2 | 나의 저술 활동에 대한 관점 부록 「단독자」 | interpretation | 이미 확인(위 '심화 인용 대조표', SKS 「단독자」) |
+| nietzsche-p1 | 즐거운 학문 4권 341절 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Die+fr%C3%B6hliche+Wissenschaft/Viertes+Buch.+Sanctus+Januarius/341) | paraphrase | 확인됨 |
+| nietzsche-p2 | 우상의 황혼 「잠언과 화살」 34 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/G%C3%B6tzen-D%C3%A4mmerung/Spr%C3%BCche+und+Pfeile/31-40) | paraphrase | 확인됨 |
+| nietzsche-p3 | 반시대적 고찰 3편: 교육자로서의 쇼펜하우어 1절 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Unzeitgem%C3%A4%C3%9Fe+Betrachtungen/3.+Schopenhauer+als+Erzieher) | paraphrase | 확인됨(1절, 2절 시작 앞) |
+| schopenhauer-p1 | 삶의 지혜를 위한 아포리즘(소품과 부록 1권) 5장 「훈계와 격언」 14 · [Internet Archive(Gutenberg 사본)](https://web.archive.org/web/2024/https://www.gutenberg.org/ebooks/47406) | direct | 확인됨 |
+| schopenhauer-p2 | 삶의 지혜를 위한 아포리즘(소품과 부록 1권) 4장 「사람이 남에게 보이는 것에 대하여」 첫머리 | interpretation | 원문 싣지 않음(위치만, 4장 첫머리는 시선 카드에서 확인됨) |
+| marx-p1 | 1844년 경제학·철학 수고 1수고 「소외된 노동」 (MEW 40권 510~523쪽 가운데) · [zeno.org](http://www.zeno.org/Philosophie/M/Marx,+Karl/%C3%96konomisch-philosophische+Manuskripte+aus+dem+Jahre+1844/%5B1.+Manuskript%5D/Die+entfremdete+Arbeit) | interpretation | 확인됨 |
+| marx-p2 | 독일 이데올로기(엥겔스와 함께) 1권 1장 「포이어바흐」 (MEW 3권 33쪽) · [Internet Archive(Gutenberg 사본)](https://web.archive.org/web/2016/http://www.mlwerke.de/me/me03/me03_017.htm) | interpretation | 확인됨(MEW 쪽 표시 <33> 뒤) |
+| rousseau-p1 | 고백록 4권 · [Wikisource](https://fr.wikisource.org/wiki/Les_Confessions_%28Rousseau%29/Livre_IV) | paraphrase | 확인됨 |
+| rousseau-p2 | 인간 불평등 기원론 2부 · [Wikisource](https://fr.wikisource.org/wiki/Discours_sur_l’origine_et_les_fondements_de_l’inégalité_parmi_les_hommes/Seconde_partie) | interpretation | 확인됨 |
+| sartre-p1 | 존재와 무 1부 2장 「자기기만」 | interpretation | 원문 싣지 않음(보호 저작물, 쪽수 미확인) |
+| sartre-p2 | 실존주의는 휴머니즘이다 1945년 강연(1946년 출간) | interpretation | 원문 싣지 않음(보호 저작물, 쪽수 미확인) |
+| jeong-yakyong-p1 | 여유당전서 1집 18권 「다시 두 아들에게 보이는 가훈(又示二子家誡)」 · [Wikisource](https://zh.wikisource.org/wiki/與猶堂全書/第一集/第十八卷) | direct | 확인됨 |
+| jeong-yakyong-p2 | 여유당전서 1집 21권 「유에게 보냄(寄游兒)」 · [Wikisource](https://zh.wikisource.org/wiki/與猶堂全書/第一集/第二十一卷) | paraphrase | 확인됨 |
+| wonhyo-p1 | 송고승전 4권 「의상전」 · [Wikisource](https://zh.wikisource.org/wiki/宋高僧傳/卷04) | paraphrase | 확인됨 |
+| wonhyo-p2 | 삼국유사 4권 의해(義解) 「원효불기(元曉不羈)」 · [Wikisource](https://zh.wikisource.org/wiki/三國遺事/卷第四) | interpretation | 확인됨 |
+| simone-weil-p1 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | paraphrase | 확인됨(쪽수 미확인) |
+| simone-weil-p2 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | direct | 확인됨(쪽수 미확인) |
+
 ## 남은 일
 
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.
 - 『바티칸 금언집』 25: Usener 『Epicurea』 같은 인쇄본 스캔으로 확인해야 한다.
+- 실천: 사르트르 2개는 원문 없이 위치만, 시몬 베유 2개는 쪽수 미확인(La Colombe판 스캔으로 확인 필요).
 - 아리스토텔레스 행 번호: 필요하면 Bywater판 스캔(OCT)으로 확인한다.

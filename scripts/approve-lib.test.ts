@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { loadContent } from "../src/lib/content/load";
-import type { Content } from "../src/lib/content/schema";
+import { askSchema, crisisSchema, practicesSchema, type Content } from "../src/lib/content/schema";
 import { applyApproval, draftGrowth, pendingSchema, planApproval, todayKst, validatePending } from "./approve-lib";
 
 const real = loadContent();
@@ -68,9 +69,22 @@ describe("content/pending-on-approve.json", () => {
 describe("성장 콘텐츠 승인(예시 데이터 content/_examples)", () => {
   const prev = process.env.GROWTH_EXAMPLES;
   process.env.GROWTH_EXAMPLES = "1";
-  const ex = loadContent();
+  const loaded = loadContent();
   if (prev === undefined) delete process.env.GROWTH_EXAMPLES;
   else process.env.GROWTH_EXAMPLES = prev;
+  // 같은 철학자의 실제 파일(content/practices 등)이 예시를 덮어쓰므로, 예시 데이터만 따로 읽어 실제 콘텐츠와 무관하게 시험한다.
+  const exampleDir = path.join(process.cwd(), "content", "_examples");
+  const examples = <T,>(kind: string, schema: { parse: (x: unknown) => T }): T[] =>
+    readdirSync(path.join(exampleDir, kind))
+      .filter((f) => f.endsWith(".json"))
+      .sort()
+      .map((f) => schema.parse(JSON.parse(readFileSync(path.join(exampleDir, kind, f), "utf8"))));
+  const ex: Content = {
+    ...loaded,
+    practices: examples("practices", practicesSchema),
+    asks: examples("ask", askSchema),
+    crises: examples("crisis", crisisSchema),
+  };
 
   it("--all-drafts는 초안 항목만 고른다(practices·askYou 항목, toOpposite, crisis 파일)", () => {
     const g = planApproval(ex, ["--all-drafts"]).growth;

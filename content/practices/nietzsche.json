@@ -1,0 +1,50 @@
+{
+  "thinker": "nietzsche",
+  "items": [
+    {
+      "id": "nietzsche-p1",
+      "title": "'이 하루를 또 산다면?'",
+      "how": "잠들기 전 '오늘 하루를 똑같이 무한히 되풀이해야 한다면 기꺼이 그러겠나?'를 묻고, 내일 하나만 바꾼다면 무엇을 바꿀지 한 줄 적는다.",
+      "why": "니체는 악마가 찾아와 지금 삶을 똑같이 영원히 반복해야 한다고 말하는 장면을 상상하게 한다. 그 말을 축복으로 들을 만큼 삶을 긍정할 수 있는지 묻는 시험이다.",
+      "source": {
+        "work": "즐거운 학문",
+        "locus": "4권 341절"
+      },
+      "original": "Wie, wenn dir eines Tages oder Nachts ein Dämon in deine einsamste Einsamkeit nachschliche",
+      "ko": "어느 날 낮이든 밤이든 악마가 너의 가장 외로운 고독 속으로 슬며시 다가온다면 어떨까.",
+      "quoteType": "paraphrase",
+      "limits": "힘든 날에 '이걸 또 원하지 않는 나는 약하다'고 자책하라는 말이 아니다. 니체는 고통까지 끌어안는 긍정을 말했지만, 지금 고통이 너무 크다면 도움을 구하는 것이 먼저다.",
+      "status": "draft"
+    },
+    {
+      "id": "nietzsche-p2",
+      "title": "고민은 걸으면서",
+      "how": "오늘 머리가 복잡한 고민 하나를 들고 20분 걷는다. 걷는 동안 떠오른 생각을 걷고 나서 세 줄로 적는다.",
+      "why": "니체는 '앉아서만 생각하고 쓸 수 있다'는 플로베르의 말에 반대하며, 걸으면서 얻은 생각만이 가치 있다고 했다. 그 자신도 오래 걸으며 책을 구상했다.",
+      "source": {
+        "work": "우상의 황혼",
+        "locus": "「잠언과 화살」 34"
+      },
+      "original": "Nur die ergangenen Gedanken haben Wert.",
+      "ko": "걸으면서 얻은 생각만이 가치가 있다.",
+      "quoteType": "paraphrase",
+      "limits": "반쯤은 농담처럼 쓴 날카로운 잠언이다. 걷기 어려운 몸 상태라면 자리를 옮기거나 창밖을 보는 것도 같은 '몸을 움직여 생각을 바꾸기'로 볼 수 있다.",
+      "status": "draft"
+    },
+    {
+      "id": "nietzsche-p3",
+      "title": "내가 사랑해 온 것 늘어놓기",
+      "how": "지금까지 진심으로 좋아했던 것(사람, 책, 일, 순간) 다섯 가지를 시간 순서대로 적고, 그것들에 공통으로 흐르는 것 하나를 찾아 적는다.",
+      "why": "그는 젊은이에게 '지금까지 무엇을 진정으로 사랑했는가'를 묻고, 사랑해 온 것들을 줄 세워 보면 너 자신의 근본 법칙이 드러날 수 있다고 했다.",
+      "source": {
+        "work": "반시대적 고찰 3편: 교육자로서의 쇼펜하우어",
+        "locus": "1절"
+      },
+      "original": "Die junge Seele sehe auf das Leben zurück mit der Frage: was hast du bis jetzt wahrhaft geliebt",
+      "ko": "젊은 영혼은 이렇게 물으며 삶을 돌아보라. 너는 지금까지 무엇을 진정으로 사랑했는가.",
+      "quoteType": "paraphrase",
+      "limits": "니체는 이것이 '참된 자기'로 가는 한 방법일 뿐이고, 자기는 파헤쳐 찾는 게 아니라 우리 위에 높이 있다고 덧붙인다. 목록이 정답을 주지는 않는다.",
+      "status": "draft"
+    }
+  ]
+}
