@@ -132,3 +132,31 @@ describe("성장 콘텐츠 승인(예시 데이터 content/_examples)", () => {
     expect(next.practices[0].items.find((i) => i.id === before.id)!.reviewedAt).toBe(before.reviewedAt);
   });
 });
+
+describe("응원 문장 승인(content/cheer.json)", () => {
+  const ch = (thinker: string, status: "draft" | "approved") => ({
+    thinker,
+    text: "시험이라고 그는 봤어요.",
+    basis: { work: "책", locus: "1장" },
+    quoteType: "paraphrase" as const,
+    status,
+    reviewedAt: status === "approved" ? "2026-12-01" : null,
+  });
+  const [a, b] = real.philosophers.map((p) => p.id);
+  const c: Content = { ...real, cheers: [ch(a, "draft"), ch(b, "approved")] };
+
+  it("cheer:<id>와 --all-drafts가 초안 응원 문장을 고른다", () => {
+    expect(planApproval(c, [`cheer:${a}`]).cheers).toEqual([a]);
+    expect(planApproval(c, ["--all-drafts"]).cheers).toEqual([a]);
+  });
+
+  it("이미 승인됐거나 없는 응원 문장은 오류", () => {
+    expect(planApproval(c, [`cheer:${b}`, "cheer:nobody"]).errors).toEqual([`이미 승인된 응원 문장: ${b}`, "없는 응원 문장: nobody"]);
+  });
+
+  it("승인하면 approved + 날짜, 다른 문장은 그대로", () => {
+    const next = applyApproval(c, planApproval(c, ["--all-drafts"]), "2026-12-04");
+    expect(next.cheers!.find((x) => x.thinker === a)).toMatchObject({ status: "approved", reviewedAt: "2026-12-04" });
+    expect(next.cheers!.find((x) => x.thinker === b)!.reviewedAt).toBe("2026-12-01");
+  });
+});
