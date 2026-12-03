@@ -6,6 +6,7 @@ import { hasPortrait, portraitPath, Silhouette } from "@/components/avatar/Avata
 import { track } from "@/lib/analytics/events";
 import { josa } from "@/lib/ko/josa";
 import { buildShareSvg, svgToPng } from "@/lib/share/image";
+import { tryWebShare } from "@/lib/share/web-share";
 
 type Props = {
   /** 이 결과를 다시 열 수 있는 링크(짧은 형식). */
@@ -28,11 +29,15 @@ type Kind = "result" | "test";
 export function ShareButtons({ resultUrl, personName, personId, nickname, school, image }: Props) {
   const [done, setDone] = useState<Kind | "image" | null>(null);
   const [busy, setBusy] = useState(false);
+  // 복사가 막힌 경우(권한·오래된 브라우저): 링크를 보여 주고 직접 복사하게 한다.
+  const [copyFailed, setCopyFailed] = useState<{ text: string; url: string } | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
   const avatarRef = useRef<HTMLDivElement>(null);
 
   /** 9:16 결과 이미지. 휴대폰은 공유 창(인스타 스토리 등), 그 밖에는 PNG 내려받기. */
   async function saveImage() {
     setBusy(true);
+    setImageFailed(false);
     try {
       const defs = document.getElementById("pencil-dark")?.closest("svg")?.outerHTML ?? "";
       let avatarSvg = avatarRef.current?.innerHTML ?? "";
@@ -57,13 +62,10 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
       const file = new File([blob], `galimgil-${personName}.png`, { type: "image/png" });
       const touch = window.matchMedia("(pointer: coarse)").matches;
       if (touch && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file] });
-          track("share", { method: "image", target: "result", school });
-          return;
-        } catch {
-          // 공유 창을 닫으면 내려받기로 넘어간다.
-        }
+        const r = await tryWebShare(() => navigator.share({ files: [file] }));
+        if (r === "shared") track("share", { method: "image", target: "result", school });
+        // 공유 창을 그냥 닫았으면 끝(내려받기로 넘어가지 않는다). 공유가 막혔을 때만 내려받기.
+        if (r !== "unavailable") return;
       }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -72,6 +74,8 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
       URL.revokeObjectURL(a.href);
       track("share", { method: "image", target: "result", school });
       setDone("image");
+    } catch {
+      setImageFailed(true);
     } finally {
       setBusy(false);
     }
@@ -88,16 +92,20 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
   async function share(kind: Kind) {
     const { text, url } = message(kind);
     const touch = window.matchMedia("(pointer: coarse)").matches;
+    setCopyFailed(null);
     if (touch && navigator.share) {
-      try {
-        await navigator.share({ text, url });
-        track("share", { method: "web_share", target: kind, school });
-        return;
-      } catch {
-        // 공유 창을 닫았거나 막힌 경우 복사로 넘어간다.
-      }
+      const r = await tryWebShare(() => navigator.share({ text, url }));
+      if (r === "shared") track("share", { method: "web_share", target: kind, school });
+      // 공유 창을 그냥 닫았으면 아무것도 하지 않는다(외부 감사 2026-12-03: 몰래 복사되던 문제). 막혔을 때만 복사로.
+      if (r !== "unavailable") return;
     }
-    await navigator.clipboard.writeText(`${text} ${url}`);
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+    } catch {
+      setDone(null);
+      setCopyFailed({ text, url });
+      return;
+    }
     track("share", { method: "link_copy", target: kind, school });
     setDone(kind);
   }
@@ -128,6 +136,26 @@ export function ShareButtons({ resultUrl, personName, personId, nickname, school
       >
         {busy ? "이미지를 만드는 중…" : done === "image" ? "이미지를 저장했어요" : "결과 이미지 저장(스토리용)"}
       </button>
+      {copyFailed && (
+        <div role="alert" className="mt-3 rounded-lg border border-draft bg-draft-soft p-3 text-sm">
+          <p className="text-ink">복사하지 못했어요. 아래 링크를 길게 눌러(또는 선택해) 직접 복사해 주세요.</p>
+          <label className="sr-only" htmlFor="share-fallback">
+            공유할 링크
+          </label>
+          <input
+            id="share-fallback"
+            readOnly
+            value={`${copyFailed.text} ${copyFailed.url}`}
+            onFocus={(e) => e.currentTarget.select()}
+            className="mt-2 w-full rounded border border-line bg-surface px-2 py-1.5 text-xs text-ink"
+          />
+        </div>
+      )}
+      {imageFailed && (
+        <p role="alert" className="mt-2 text-sm text-draft">
+          이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.
+        </p>
+      )}
       <div ref={avatarRef} hidden>
         <Silhouette size={120} />
       </div>

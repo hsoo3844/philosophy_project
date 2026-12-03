@@ -1,19 +1,19 @@
-import { CardSurface } from "@/components/card/CardSurface";
+import { CardSurface, type PersonRef } from "@/components/card/CardSurface";
 import { SortNote } from "@/components/explain/SortNote";
-import type { Card, Philosopher, Question } from "@/lib/content/schema";
+import type { Card, Question } from "@/lib/content/schema";
 
 type Props = {
   question: Question;
   /** 이 질문의 공개 카드. */
   cards: Card[];
-  people: Map<string, Philosopher>;
+  people: Map<string, PersonRef>;
   /** 쟁점 페이지는 h1, 홈 팝업은 h2. */
   as?: "h1" | "h2";
 };
 
 /**
  * 질문 하나의 본문: 질문 → 어디서 갈리나 → 갈래별 철학자 카드.
- * 쟁점 페이지(/q/[id]/)와 홈 팝업이 같이 쓴다. 한 화면에 여러 개가 있어도 id가 겹치지 않게 질문 id를 붙인다.
+ * 쟁점 페이지(/q/[id]/)와 홈 팝업(LazyQuestionDetail, 열 때 질문별 JSON을 받아 브라우저에서 그림)이 같이 쓴다. 한 화면에 여러 개가 있어도 id가 겹치지 않게 질문 id를 붙인다.
  */
 export function QuestionDetail({ question, cards, people, as: Heading = "h1" }: Props) {
   // 제목 순서를 건너뛰지 않게: 질문이 h1이면 관점은 h2, h2면 h3

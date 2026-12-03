@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TrackQuestionView } from "@/components/TrackView";
+import { LazyQuestionDetail, loadQuestion } from "./LazyQuestionDetail";
 
 type Props = {
   questionId: string;
@@ -10,8 +11,8 @@ type Props = {
   /** 홈의 질문 카드(누르는 곳). */
   trigger: React.ReactNode;
   triggerClassName: string;
-  /** 팝업 안 내용(QuestionDetail). 미리 그려 두고 열 때만 보인다. */
-  children: React.ReactNode;
+  /** 질문 제목. 내용을 받는 동안 팝업 제목으로 먼저 보인다. */
+  title: string;
 };
 
 /**
@@ -19,8 +20,10 @@ type Props = {
  * - 주소는 /q/[id]/로 바꿔 둔다: 그대로 복사해 공유하면 받은 사람은 쟁점 페이지가 열린다.
  * - 뒤로 가기·Esc·바깥 누르기·닫기 버튼으로 닫힌다. 포커스 가두기는 <dialog>가 한다.
  * - Ctrl/⌘/가운데 클릭은 그대로 새 탭으로.
+ * - 내용은 열 때 질문별 JSON으로 받아 그린다(홈 HTML·DOM을 줄이려고, 외부 감사 2026-12-03). 닫으면 내용을 내린다.
+ *   카드에 마우스를 올리거나 누르기 시작하면 미리 받아 두어 대개 바로 열린다.
  */
-export function QuestionModal({ questionId, href, trigger, triggerClassName, children }: Props) {
+export function QuestionModal({ questionId, href, trigger, triggerClassName, title }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const pushed = useRef(false);
   const [open, setOpen] = useState(false);
@@ -59,7 +62,13 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, chi
 
   return (
     <>
-      <a href={href} onClick={onClick} className={triggerClassName}>
+      <a
+        href={href}
+        onClick={onClick}
+        onPointerEnter={(e) => e.pointerType === "mouse" && void loadQuestion(questionId).catch(() => {})}
+        onPointerDown={() => void loadQuestion(questionId).catch(() => {})}
+        className={triggerClassName}
+      >
         {trigger}
       </a>
       <dialog
@@ -86,7 +95,14 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, chi
             닫기 <span aria-hidden>✕</span>
           </button>
         </div>
-        <div className="px-4 pb-10 pt-5 sm:px-6">{open && <TrackQuestionView question={questionId} />}{children}</div>
+        <div className="px-4 pb-10 pt-5 sm:px-6">
+          {open && (
+            <>
+              <TrackQuestionView question={questionId} />
+              <LazyQuestionDetail questionId={questionId} title={title} href={href} />
+            </>
+          )}
+        </div>
       </dialog>
     </>
   );

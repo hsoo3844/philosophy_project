@@ -41,7 +41,8 @@ database_id = "$DB_ID"
 TOML
 printf '/ /admin/ 302\n' > "$STAGE/out/_redirects"
 printf 'User-agent: *\nDisallow: /\n' > "$STAGE/out/robots.txt"
-printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$STAGE/out/_headers"
+# 본 사이트 public/_headers 대신 어드민 헤더(검색 제외 + 틀 넣기 금지 등 기본 보안 헤더)
+printf '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Content-Security-Policy: frame-ancestors '"'"'none'"'"'\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n' > "$STAGE/out/_headers"
 
 cd "$STAGE"
 npx --yes wrangler@4 pages deploy out --project-name philosophy-admin --branch main --commit-dirty=true

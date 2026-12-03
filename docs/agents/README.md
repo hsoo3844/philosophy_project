@@ -1,0 +1,95 @@
+# 팀 브리핑 (에이전트용)
+
+새로 투입된 에이전트가 **저장소 전체를 뒤지지 않고** 이 폴더만 읽고 일을 시작하기 위한 문서다.
+`CLAUDE.md`(규칙·현재 상태)는 대화에 **자동으로 주어지므로** 여기서 되풀이하지 않는다. 겹치면 `CLAUDE.md`가 맞다.
+
+| 문서 | 누가 읽나 |
+| --- | --- |
+| 이 파일 | 모두(프로젝트·역할·파일 지도·명령·PR 규칙·지난 결정) |
+| [implementation.md](implementation.md) | 구현 담당(코드·화면·API·배포) |
+| [marketing.md](marketing.md) | 마케팅 담당(SNS·캐러셀) |
+| [audit.md](audit.md) | 감사 담당(접근성·보안·콘텐츠 정합성·성능 점검) |
+
+## 프로젝트 한 단락
+'갈림길'(부제 "같은 질문, 다른 철학자")은 2030이 일상 질문 하나("야근을 거절해도 될까?")를 두고 철학자들이 **어디서 갈리는지** 나란히 보는 정적 웹사이트다. 질문마다 관점 2~3갈래와 그 편 철학자 카드(굵은 한 줄 → 인용 수준 라벨 → 해설 → 원문 발췌·위치 → '이 요약이 놓친 것')가 있고, 25문항 성향 테스트로 '나와 가장 닮은 철학자'와 그 근거(점수를 준 내 답)를 보여 준다. 차별점은 **설명 가능성**: 모든 결론 옆에 "왜?"가 있다. 혼자 하는 비영리 개인 프로젝트, 2027-02-15 공개 목표. 사이트 https://philosophy-project.pages.dev
+
+## 팀 역할
+| 역할 | 하는 일 | 하지 말 것 |
+| --- | --- | --- |
+| 사용자(운영자) | 방향 결정, 콘텐츠 검수(카드 승인) | — |
+| 메인 담당(코디네이터) | 작업 배분, PR 검토·병합, 배포·원격 D1·외부 계정 실행 | — |
+| 구현 담당 | 코드·화면·API·테스트, 초안 PR | 배포·원격 D1 마이그레이션·외부 계정 생성, 콘텐츠 문장 새로 지어내기 |
+| 마케팅 담당 | SNS 계획·캡션·캐러셀 이미지 | 카드에 없는 철학 문장 만들기, 출처·라벨 빼기, 공감 수·개인 결과 노출 |
+| 감사 담당 | 점검·지적 목록(재현 방법·근거 포함) | 직접 고쳐서 병합하기(지적만, 고치는 건 구현 담당) |
+
+모두 공통으로 하지 말 것:
+- **도메인·GA4는 꺼내지 않는다**(사용자가 먼저 말할 때까지, 남은 일 목록에도 넣지 않음).
+- 사용자 몫 결정(이름·디자인 방향·콘텐츠 승인)은 확정하지 말고 후보만 낸다.
+- 사용자 개인정보(이메일 등)를 외부 요청에 넣지 않는다. 비밀값(Cloudflare 토큰, 어드민 비밀번호)은 저장소에 두지 않는다.
+- 사용자에게 보이는 글은 한국어로만.
+
+## 핵심 파일 지도
+```
+content/                    콘텐츠(JSON, Git이 곧 DB)
+  topics.json               대주제 → 질문(id·title·divide=어디서 갈리나·axes=갈래와 철학자)
+  cards/<질문id>-<철학자id>.json   철학자 카드(hook·quoteType·excerpt·source·limits·status·reviewedAt)
+  philosophers.json         철학자 20명(성향 profile 7계열 100점, intro, ideas 3개)
+  thinkers/<id>.json        철학자 페이지 심화(주장·근거·반론·개념·생애)
+  schools.json              사상 계열 7개(persona·생각 방식·강점·조심할 점)
+  test.json                 테스트 25문항 × 선택지 5개(점수·echo=이어진 카드)
+  portraits.json            초상 출처      _excluded/  명단에서 뺀 철학자·카드(카뮈 등)
+src/app/                    화면(Next.js App Router, 정적 내보내기)
+  page.tsx                  홈(히어로 + 카드 넘기기/전체보기/철학자 보기)
+  q/[question]/             쟁점 페이지      topics/[topic]/  대주제
+  test/  result/[person]/   테스트·결과      philosophers/  철학자
+  about/ privacy/ feedback/ 소개·방침·의견   admin/  어드민(ADMIN_SITE=1 빌드만)
+  data/q/[file]/route.ts    홈 팝업용 질문 JSON(/data/q/<id>.json)
+  empathy-cards.json/       공감 받을 카드 목록
+src/components/             화면 조각(card/ question/ home/ test/ explain/ feedback/ admin/)
+src/lib/
+  content/                  load·schema(zod)·validate(콘텐츠 검사)·data(publishedCards·visibleTopics)
+  scoring/                  테스트 점수(score)·닮은 사람(people)·생각 스타일(style)·짧은 링크(answers)
+  empathy/ feedback/        공감·의견 API 로직(테스트 포함)
+  admin/                    기본 인증·대시보드 API     share/  공유 이미지·공유 창
+functions/                  Cloudflare Pages Functions(api/empathy, api/feedback, admin/…)
+migrations/                 D1 스키마(병합 시 CI가 원격에 적용)
+scripts/                    check-content·simulate·og·carousel·deploy-admin·portraits/
+public/                     초상·OG 이미지·_headers(보안 헤더)
+docs/                       blueprint(기획)·dev-plan(마일스톤)·design(시각 방향)·launch-checklist·marketing/
+.github/workflows/check.yml PR 검사·빌드 → 자동 병합 → D1 마이그레이션 → 배포
+```
+
+## 자주 쓰는 명령
+전역 node가 깨져 있다. **항상 `fnm exec --using=22` 를 앞에 붙인다.**
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `fnm exec --using=22 npm ci` | 의존성 설치(새 워크트리에서 먼저) |
+| `fnm exec --using=22 npm run dev` | 개발 서버(초안 카드 포함) |
+| `fnm exec --using=22 npm run check` | 타입·린트·단위 테스트·콘텐츠 검사. PR 전 필수 |
+| `fnm exec --using=22 npm run build` | `out/`(공개 카드만). 공감·의견까지 보려면 `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1` |
+| `SHOW_DRAFTS=1 … npm run build` | 초안 포함 미리보기 빌드 |
+| `fnm exec --using=22 npm run simulate` | 무작위 답 2만 개로 결과 분포(테스트 문항·성향 바꾼 뒤) |
+| `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome) |
+| `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
+| `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
+| `npx --no-install wrangler@4 pages dev out` | 함수·로컬 D1까지 띄워 확인(`d1 migrations apply philosophy-empathy --local` 먼저) |
+
+## PR 규칙
+- 브랜치: `git fetch && git switch -c <작업명> origin/main`. 커밋 메시지는 한국어.
+- **반드시 초안 PR**: `gh pr create --draft …`. 초안이 아니면 CI 통과 즉시 자동 병합 → 원격 D1 마이그레이션 → 본 사이트 배포까지 간다. 자동 병합을 막는 다른 방법은 `hold` 라벨.
+- 커밋 끝 트레일러(코디네이터가 준 값 그대로):
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_…
+  ```
+  PR 본문 끝: `🤖 Generated with [Claude Code](https://claude.com/claude-code)` + 빈 줄 + 세션 주소.
+- 작업을 끝내면 `CLAUDE.md`의 "현재 상태"를 같은 PR에서 갱신한다.
+- 보고: 바꾼 파일, 무엇을 어떻게 확인했는지(못 한 것 포함), 메인 담당이 실행할 명령, PR 번호, 남은 위험.
+- 워크트리(격리) 세션은 메인 체크아웃에서 git을 쓰지 않고 main에 직접 push하지 않는다. `git stash` 대신 임시 커밋.
+
+## 지난 주요 결정(요약, 자세한 건 CLAUDE.md·어드민 '결정 기록')
+- 11/30 호스팅 Cloudflare Pages + 공감 수 D1, 공감 문구 '나랑 비슷해 / 나랑 달라'. 테마는 기기 설정 + 선택. 테스트 10 → 25문항.
+- 12/2 이름 '갈림길' 확정. 철학자 20명(유명도 순). 결과는 계열이 아니라 '가장 닮은 철학자' 한 사람, 선택지 5개, 성향 100점. 홈은 카테고리 팝업 + 카드 넘기기, 질문 상세는 팝업(주소 /q/<id>/). 초상은 저작권 끝난 그림을 연필 소묘로. 카뮈는 저작권 확인 전 제외. 시각 방향은 Claude 위임(무채색 + 파랑 하나).
+- 12/3 외부 감사 반영: 테스트 필수 동의 제거, 인용 라벨 정합성(`isDirectQuote`), 닮음은 '아주 가까움 · 82점'(%) 아님, 어드민 루트 미들웨어(인코딩 경로 우회 수정), 의견 보내기 + 어드민 대시보드, 테스트 선택지 어감 다듬기, 홈 팝업 지연 로딩·보안 헤더·공유 취소 버그.
+- 홈에 공감 수를 노출하거나 공감 수로 정렬하지 않는다(한쪽 관점만 눈에 띄지 않게).
