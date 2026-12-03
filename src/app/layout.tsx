@@ -68,30 +68,28 @@ export default function RootLayout({
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">{children}</main>
         <footer className="border-t border-line">
-          <p className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
-            카드는 AI가 원어에서 옮기고 초안을 쓰며, 운영자가 읽고 승인합니다. 원문과 책·위치를 함께 적어 누구나
-            확인할 수 있게 했습니다.{" "}
-            <Link
-              href="/philosophers/"
-              className="underline underline-offset-4 hover:text-ink"
-            >
-              철학자
-            </Link>{" "}
-            ·{" "}
-            <Link
-              href="/about/"
-              className="underline underline-offset-4 hover:text-ink"
-            >
-              소개·번역 원칙
-            </Link>{" "}
-            ·{" "}
-            <Link
-              href="/privacy/"
-              className="underline underline-offset-4 hover:text-ink"
-            >
-              개인정보처리방침
-            </Link>
-          </p>
+          <div className="mx-auto max-w-3xl px-4 py-6 text-xs leading-relaxed text-muted">
+            <p>
+              카드는 AI가 원어에서 옮기고 초안을 쓰며, 운영자가 읽고 승인합니다. 원문과 책·위치를 함께 적어 누구나
+              확인할 수 있게 했습니다.
+            </p>
+            {/* 링크 터치 영역은 최소 24px(WCAG 2.5.8, 외부 감사 2026-12-03) */}
+            <nav aria-label="꼬리말" className="mt-2">
+              <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                {[
+                  ["/philosophers/", "철학자"],
+                  ["/about/", "소개·번역 원칙"],
+                  ["/privacy/", "개인정보처리방침"],
+                ].map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-ink">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
         </footer>
         <Analytics />
       </body>

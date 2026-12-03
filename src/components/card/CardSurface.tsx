@@ -9,6 +9,9 @@ import { WhyButton } from "@/components/explain/WhyButton";
 import { track } from "@/lib/analytics/events";
 import { cardIdFromHash } from "@/lib/explain/state";
 import type { Axis, Card, Philosopher } from "@/lib/content/schema";
+
+/** 카드에 필요한 철학자 정보만(홈 팝업이 질문별 JSON으로 받을 때 크기를 줄인다). */
+export type PersonRef = Pick<Philosopher, "id" | "name" | "years">;
 import { CardDetail } from "./CardDetail";
 import { EmpathyButtons, empathyEnabled } from "./EmpathyButtons";
 
@@ -28,7 +31,7 @@ function subscribeHash(onChange: () => void) {
  * `#카드id` 링크로 들어오면 그 카드가 펼쳐진 채로 보인다.
  * 카드 상세는 여러 장을 동시에 펼칠 수 있다(나란히 비교). "왜?" 설명만 하나씩 열린다.
  */
-export function CardSurface({ card, philosopher, axis }: { card: Card; philosopher: Philosopher; axis: Axis }) {
+export function CardSurface({ card, philosopher, axis }: { card: Card; philosopher: PersonRef; axis: Axis }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const [toggled, setToggled] = useState<boolean | null>(null);
   const open = toggled ?? cardIdFromHash(hash) === card.id;

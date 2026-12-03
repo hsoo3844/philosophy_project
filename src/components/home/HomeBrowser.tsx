@@ -20,7 +20,6 @@ export type BrowserItem = {
   title: string;
   axes: { name: string; who: string }[];
   card: React.ReactNode;
-  detail: React.ReactNode;
 };
 
 const ALL = "all";
@@ -319,9 +318,8 @@ export function HomeBrowser({
                               </span>
                             </>
                           }
-                        >
-                          {item.detail}
-                        </QuestionModal>
+                          title={item.title}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -401,9 +399,8 @@ export function HomeBrowser({
                     href={item.href}
                     triggerClassName="flex h-full min-h-[min(58svh,30rem)] flex-col overflow-hidden rounded-3xl sm:min-h-[22rem] border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
                     trigger={item.card}
-                  >
-                    {item.detail}
-                  </QuestionModal>
+                    title={item.title}
+                  />
                 </li>
               ))}
             </ul>

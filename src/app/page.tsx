@@ -4,14 +4,13 @@ import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { HomeBrowser } from "@/components/home/HomeBrowser";
-import { QuestionDetail } from "@/components/question/QuestionDetail";
 import {
   getContent,
   philosopherById,
   publishedCards,
   visibleTopics,
 } from "@/lib/content/data";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_TAGLINE } from "@/lib/site";
 
 /**
  * 홈(사용자 요청 2026-12-02): 카테고리는 팝업에서 고르고, 그 질문 카드를 한 장씩 옆으로 넘긴다. 테스트는 아래.
@@ -19,25 +18,36 @@ import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
  */
 export default function Home() {
   const content = getContent();
-  const cards = publishedCards(content);
   const people = philosopherById(content);
-  const published = new Set(cards.map((c) => c.id));
+  const published = new Set(publishedCards(content).map((c) => c.id));
   const nq = content.test.questions.length;
   const topics = visibleTopics(content);
 
   return (
     <ExplainProvider>
       <div className="space-y-8 sm:space-y-12">
+        {/* 히어로: 사이트 이름은 머리글 로고에 있으니 여기선 부제만(외부 감사 2026-12-03: 이름 중복) */}
         <section>
-          <p className="text-sm font-semibold text-accent">{SITE_NAME}</p>
-          <h1 className="mt-1 text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
+          <h1 className="text-2xl font-semibold leading-tight [text-wrap:balance] sm:text-3xl">
             {SITE_TAGLINE}
           </h1>
           <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
-            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다.
-            카테고리를 고르고 카드를 옆으로 넘겨 보세요. 누르면 철학자별 카드와
-            원문 근거가 열려요.
+            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다.{" "}
+            {/* 모바일은 첫 화면에 카드가 더 보이도록 사용법 문장을 줄인다(카드에 '눌러서 보기'가 있다) */}
+            <span className="hidden sm:inline">
+              카테고리를 고르고 카드를 옆으로 넘겨 보세요. 누르면 철학자별 카드와
+              원문 근거가 열려요.
+            </span>
           </p>
+          {/* 첫 화면 테스트 진입점(외부 감사 2026-12-03). 카드가 첫 화면에서 밀리지 않게 한 줄짜리 작은 버튼. */}
+          <Link
+            href="/test/"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-surface sm:mt-4"
+          >
+            나와 닮은 철학자 찾기
+            <span className="font-normal">· {nq}문항</span>
+            <span aria-hidden>→</span>
+          </Link>
         </section>
 
         <HomeBrowser
@@ -134,10 +144,11 @@ export default function Home() {
                       </span>
 
                       <span className="blur-side mt-auto flex items-center justify-between pt-5 text-xs text-muted">
+                        {/* 사용자용 문구(외부 감사 2026-12-03: '공개된 카드 n/m장'은 운영 용어) */}
                         <span className="tabular-nums">
-                          {open > 0
-                            ? `공개된 철학자 카드 ${open}/${total}장`
-                            : "철학자 카드 준비 중"}
+                          {open < total
+                            ? `철학자 ${total}명 · ${total - open}명은 준비 중`
+                            : `철학자 ${total}명`}
                         </span>
                         <span className="font-semibold text-accent">
                           눌러서 보기 →
@@ -145,14 +156,6 @@ export default function Home() {
                       </span>
                     </span>
                   </>
-                ),
-                detail: (
-                  <QuestionDetail
-                    question={q}
-                    cards={cards.filter((c) => c.question === q.id)}
-                    people={people}
-                    as="h2"
-                  />
                 ),
               };
             }),

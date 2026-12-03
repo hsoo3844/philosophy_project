@@ -1,0 +1,11 @@
+# Cloudflare Pages 응답 헤더(외부 감사 2026-12-03). 빌드 때 out/_headers로 복사된다.
+# - 다른 사이트가 이 사이트를 틀(iframe) 안에 넣지 못하게(클릭재킹 방지): X-Frame-Options + CSP frame-ancestors
+# - CSP는 스크립트 제한을 넣지 않는다: 테마 초기화 인라인 스크립트·Next 인라인 데이터·GA4가 깨지지 않게.
+#   지금은 틀 넣기·<base>·플러그인·폼 전송 대상만 막는다.
+# - 어드민(scripts/deploy-admin.sh)은 이 파일을 덮어쓰고 자기 헤더를 쓴다.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
