@@ -41,17 +41,16 @@ function BrokenLink() {
 }
 
 /**
- * 공유받은 결과의 결론 카드 공유 줄 자리: 남의 결과를 다시 공유하는 대신 바로 내 테스트로(계획서 C4).
- * 같은 자리·같은 높이라 375×812 첫 화면 안에 들어간다.
+ * 공유받은 결과(이 탭에서 끝낸 내 결과가 아님)에 더하는 한 줄: 바로 내 테스트로(계획서 C4).
+ * 공유 버튼은 늘 그대로 둔다(내 결과를 새 탭·다른 기기에서 다시 열어도 저장·공유할 수 있게, 12/4 사용자 지적).
  */
 function TryItYourself() {
   return (
-    <Link
-      href="/test/"
-      className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold whitespace-nowrap text-surface hover:opacity-90"
-    >
-      나도 테스트 해 보기 →
-    </Link>
+    <p className="mt-2 border-t border-line pt-2 text-sm">
+      <Link href="/test/" className="inline-flex min-h-6 items-center font-semibold text-accent underline underline-offset-4">
+        나도 테스트 해 보기 →
+      </Link>
+    </p>
   );
 }
 
@@ -92,7 +91,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const path = `/result/${personId}/`;
   const restorable = useSyncExternalStore(noSubscribe, () => (hasAnswerCode(hash) ? null : lastResultHash(path)), () => null);
   const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
-  // 내 결과(이 탭에서 테스트를 끝냄)가 아니면 공유받은 링크로 보고 공유 줄 대신 '나도 해 보기'(계획서 C4, 12/4).
+  // 내 결과(이 탭에서 테스트를 끝냄)가 아니면 공유받은 링크로 보고 공유 줄 아래에 '나도 테스트 해 보기'를 더한다(계획서 C4, 12/4).
   const own = useSyncExternalStore(subscribeHash, () => isOwnResult(path, window.location.hash), () => true);
 
   useEffect(() => {
@@ -160,7 +159,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           test={test}
           answers={answers}
           others={!own}
-          share={own ? <ShareButtons part="result" {...shareProps} /> : <TryItYourself />}
+          share={<ShareButtons part="result" {...shareProps} />}
+          afterShare={own ? null : <TryItYourself />}
         />
 
         <HomeCta personId={personId} name={person.name}>

@@ -37,6 +37,8 @@ type Props = {
   share?: React.ReactNode;
   /** 이 기기에서 방금 한 내 결과가 아님(공유받은 링크 등). 닉네임이 없으면 '나' 대신 '이 사람'으로 쓴다(계획서 C4). */
   others?: boolean;
+  /** 결론 카드 공유 줄 바로 아래 작은 줄(공유받은 결과의 '나도 테스트 해 보기', 지난 결과 비교 등). */
+  afterShare?: React.ReactNode;
 };
 
 /** 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다. */
@@ -75,7 +77,7 @@ function Emph({ text }: { text: string }) {
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share, others = false }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share, others = false, afterShare }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolById = new Map(schools.map((s) => [s.id, s]));
   const me = nickname ? `${nickname}님` : others ? "이 사람" : "나";
@@ -91,7 +93,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   return (
     <div className="space-y-8">
       <Conclusion
-        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share }}
+        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share, afterShare }}
       />
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />
 
@@ -162,10 +164,11 @@ type ConclusionProps = {
   cheer: Cheer | null;
   /** 결론 카드 안 '왜 이 결과?' 아래 [이미지 저장][결과 공유](ShareButtons part="result"). */
   share?: React.ReactNode;
+  afterShare?: React.ReactNode;
 };
 
 /** ① 결론 카드. 휴대폰 한 화면(캡처 한 장)에 들어오게 짧게: 수식어(별명) + 이름 → 응원 한 문장 → 특징 줄 → '왜 이 결과?'. */
-function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share }: ConclusionProps) {
+function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share, afterShare }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
   const whyButton = useRef<HTMLButtonElement>(null);
@@ -273,6 +276,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </button>
         {share}
       </div>
+      {afterShare}
       <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
         <div>
           <h2 className="text-sm font-semibold">왜 이 생각 스타일?</h2>
