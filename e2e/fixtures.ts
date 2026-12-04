@@ -22,6 +22,9 @@ export const test = base.extend<{ errors: string[] }>({
       await page.route("**/api/feedback", (route) =>
         route.fulfill({ status: 201, json: { ok: true } }),
       );
+      await page.route("**/api/verify", (route) =>
+        route.fulfill({ status: 201, json: { ok: true } }),
+      );
       await use(errors);
       expect(errors, "콘솔 에러 없음").toEqual([]);
     },

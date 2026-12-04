@@ -56,6 +56,14 @@ describe.skipIf(!hasOut || process.env.ADMIN_SITE === "1")("본 빌드에 어드
   });
 });
 
+describe.skipIf(!hasOut)("지인 검증 참여 화면(링크를 받은 사람만)", () => {
+  it("검색 제외, 사이트맵·홈 링크에 없음", () => {
+    for (const page of ["/verify/", "/verify/survey/"]) expect(meta(html(page), "robots")[0]).toContain("noindex");
+    expect(readFileSync(`${OUT}/sitemap.xml`, "utf8")).not.toContain("/verify/");
+    expect(html("/")).not.toContain('href="/verify/');
+  });
+});
+
 describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
   it("모든 페이지에 WebSite JSON-LD가 하나", () => {
     expect(types(jsonLd(html("/"))).filter((t) => t === "WebSite")).toHaveLength(1);
