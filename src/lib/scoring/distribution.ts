@@ -8,6 +8,8 @@ import { scoreTest, type Answers } from "./score";
  * 같은 seed면 같은 결과(재현 가능한 의사난수).
  */
 /** candidates: 결과 후보(기본: 전원). 배포와 같게 보려면 resultCandidates(content, false)를 넘긴다. */
+const sortedIds = (q: Content["test"]["questions"][number]) => q.options.map((o) => o.id).sort();
+
 export function simulateDistribution(c: Content, n = 20000, seed = 1, candidates = c.philosophers) {
   let s = seed >>> 0;
   const rand = () => {
@@ -21,7 +23,8 @@ export function simulateDistribution(c: Content, n = 20000, seed = 1, candidates
   const counts: Record<string, number> = Object.fromEntries(candidates.map((p) => [p.id, 0]));
   for (let i = 0; i < n; i++) {
     const answers: Answers = {};
-    for (const q of c.test.questions) answers[q.id] = q.options[Math.floor(rand() * q.options.length)].id;
+    // 선지 id 순서로 뽑는다(화면 순서를 섞어도 같은 seed면 같은 분포, 2026-12-04 선지 순서 섞기)
+    for (const q of c.test.questions) answers[q.id] = sortedIds(q)[Math.floor(rand() * q.options.length)];
     const top = rankPeople(scoreTest(c.test, c.schools, answers), c.test, c.schools, candidates)[0].id;
     counts[top] += 1;
   }
