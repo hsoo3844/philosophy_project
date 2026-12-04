@@ -1,6 +1,7 @@
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
+import { watchShort } from "../src/lib/scoring/watch";
 import { josaOnly } from "../src/lib/ko/josa";
 import { quiz, rank, resultUrl, schools } from "./content";
 import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
@@ -44,6 +45,10 @@ test("한 결 쪽으로만 답하면 흔들리는 지점 없음: 특징 줄은 '
   const features = page.getByRole("list", { name: "내 생각의 특징" });
   await expect(features).toContainText("이럴 땐 조심");
   await expect(features).not.toContainText("흔들리는 지점");
+  // 결론 카드엔 조심할 점 앞문장만, 다독이는 뒷문장까지는 '왜 이 결과?' 안
+  const main = schools.find((s) => s.id === thinkingStyle(scoreTest(quiz, schools, single), quiz, schools).main)!;
+  await expect(features).toContainText(`이럴 땐 조심: ${watchShort(main.watchOut)}`);
   await page.getByRole("button", { name: "왜 이 결과?" }).click();
+  if (watchShort(main.watchOut) !== main.watchOut) await expect(page.getByRole("region", { name: "왜 이 결과?" })).toContainText(main.watchOut);
   await expect(page.getByRole("heading", { name: "왜 흔들리는 지점?" })).toHaveCount(0);
 });
