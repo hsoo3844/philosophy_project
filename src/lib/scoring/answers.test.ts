@@ -43,9 +43,36 @@ describe("짧은 결과 링크(3판)", () => {
     }
   });
 
-  it("일부만 답했거나 닉네임이 없어도 되돌린다", () => {
+  it("일부만 답한 3판 부호는 읽지 않는다(정상 링크는 늘 모든 문항에 답함)", () => {
     const partial = { t1: "t1a", t3: "t3d" };
-    expect(parseResultHash(test, resultHash(test, partial))).toEqual({ answers: partial, nickname: null });
+    const hash = resultHash(test, partial);
+    expect(parseResultHash(test, hash)).toBeNull();
+    expect(hasAnswerCode(hash)).toBe(true); // → '다시 계산할 수 없어요'
+    const allButLast = Object.fromEntries(Object.entries(all).slice(0, -1));
+    expect(parseResultHash(test, resultHash(test, allButLast))).toBeNull();
+  });
+
+  it("잘린 링크는 길이와 상관없이 모두 거부한다(감사 4차: '#r=3F1fgKR'이 8문항 결과를 냈다)", () => {
+    for (const nick of [null, "관세음"]) {
+      for (const answers of [all, Object.fromEntries(test.questions.map((q) => [q.id, q.options[3].id])), Object.fromEntries(test.questions.map((q) => [q.id, q.options[0].id]))]) {
+        const full = resultHash(test, answers, nick);
+        const body = full.split(".")[0];
+        // '#r=' 뒤를 한 글자씩 잘라 본다: 판만, 확인값 일부, 답 부호 일부
+        for (let cut = 4; cut < body.length; cut++) {
+          const hash = body.slice(0, cut);
+          expect(parseResultHash(test, hash), hash).toBeNull();
+          expect(hasAnswerCode(hash)).toBe(true);
+        }
+        expect(parseResultHash(test, full)?.answers).toEqual(answers);
+      }
+    }
+    expect(parseResultHash(test, "#r=3F1fgKR")).toBeNull();
+  });
+
+  it("답 부호가 길면(덧붙은 글자) 거부한다", () => {
+    const body = resultHash(test, all).slice(3);
+    expect(decodeCompact(test, `${body}0`)).toBeNull();
+    expect(decodeCompact(test, `${body}00`)).toBeNull();
   });
 
   it("옛 문항 세트의 1판(5진수)·2판(6진수) 링크는 다시 계산하지 않는다(null) — 답 코드는 있어서 '다시 계산할 수 없어요' 안내", () => {

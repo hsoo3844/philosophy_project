@@ -222,5 +222,12 @@
     "kinds": ["schoolName"],
     "summary": "철학자 묶음 이름을 학파명(스토아·에피쿠로스·실존·염세·도가·불교·공동체)에서 생각하는 방식 이름으로 바꿨습니다. 학파 소속처럼 읽혀서입니다. 학파는 '뿌리'로만 적습니다.",
     "reason": "school-review"
+  },
+  {
+    "date": "2026-12-04",
+    "target": { "type": "card", "id": "life-freedom-michel-foucault" },
+    "kinds": ["label"],
+    "summary": "굵은 한 줄 '자유는 풀려나는 게 아니라 연습하는 것'은 발췌 문장을 넘어선 요약이라, 인용 수준 라벨을 '의역'에서 '해석'으로 바꿨습니다.",
+    "reason": "audit"
   }
 ]

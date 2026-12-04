@@ -309,6 +309,13 @@
 | 프로이트 | 정신분석 강의 새로운 연속 31강 끝, "Wo Es war, soll Ich werden." · [Internet Archive, 전집 GW 15권(1940) 86쪽](https://archive.org/details/freud-1940-gw-15) | 확인됨(쪽수 86) |
 | 푸코 | 처음 적은 『주체의 해석학』(1981~82 강의)은 공개 원전으로 내용을 확인할 수 없음(보호 저작물). 확인 가능한 근거로 바꿈: 『성의 역사』 3권 『자기 배려』(Le Souci de soi, 1984), 책 제목과 주제 · [Wikipedia fr 「Histoire de la sexualité」](https://fr.wikipedia.org/wiki/Histoire_de_la_sexualit%C3%A9) | 고침(근거 교체, 원문 인용 없음) |
 
+## 추가 대조: 외부 감사 4차 (2026-12-04)
+
+| 카드 | 원전 · 사이트 | 결과 |
+|---|---|---|
+| anxiety-empty-kierkegaard | 『죽음에 이르는 병』 1편 C, A, a), α) 「무한성의 절망」 끝 · [SKS(tekster.kb.dk)](https://tekster.kb.dk/text/sks-sd-txt-root), SKS 11권 148쪽(다음 줄 'β) Endelighedens Fortvivlelse'부터 149쪽) | 확인됨. 원문 "Den største Fare, den at tabe sig selv, kan i Verden gaae saa stille af som var det Ingenting."가 SKS 본문과 글자 단위로 같음(감사에서 추정한 '…som var det Intet'형은 SKS 본문이 아님). 위치도 맞음 |
+| life-freedom-michel-foucault | 대담 「자유의 실천으로서 자기 배려의 윤리」(1984) · 보호 저작물이라 원본 대조 못 함. 2차 자료: 파리8대학 박사논문(theses.fr 2017PA080137)이 같은 문장을 『말과 글』 2권 1531쪽으로 인용, 스페인어 번역본([Nombres, UNC](https://revistas.unc.edu.ar/index.php/NOMBRES/article/download/2276/1217))에서 '자유는 윤리의 존재론적 조건, 윤리는 자유가 취하는 숙고된 형태'로 같은 자리 확인 | 대조 못 함(보호 저작물), 2차 자료 2건과 일치. 라벨은 '의역' → '해석'으로 고침(정정 기록) |
+
 ## 남은 일
 
 - 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.

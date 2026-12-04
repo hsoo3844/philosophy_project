@@ -44,7 +44,9 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
     for (const it of items) await expect(region).toContainText(it.title);
     for (const t of await practiceTiles.all()) {
       await expect(t).toHaveAttribute("href", `/philosophers/${withGrowth}/#practice-title`);
-      await expect(t).toContainText(/직접 인용|의역|해석/);
+      // 인용 수준 라벨은 원문 발췌 옆에만(감사 4차 #2): 실천 카드에는 근거 출처만
+      await expect(t).toContainText("근거: 『");
+      await expect(t).not.toContainText(/직접 인용|의역|해석/);
     }
     for (const it of drafts(content.practices.find((p) => p.thinker === withGrowth)!.items)) await expect(page.getByText(it.title)).toHaveCount(0);
 
@@ -78,6 +80,13 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
     const panel = page.locator(`[id="${await practiceWhy.getAttribute("aria-controls")}"]`);
     await expect(panel).toContainText("이 실천이 놓친 것");
     await expect(panel).toContainText("출처:");
+    // 실천 제목 옆에는 인용 수준 칩이 없고, 원문 발췌가 있으면 그 옆에만
+    const item = practiceWhy.locator("xpath=ancestor::li[1]");
+    await expect(item.locator("h3")).not.toContainText(/직접 인용|의역|해석/);
+    const quote = panel.locator("figure");
+    if (await quote.count()) await expect(quote).toContainText(/직접 인용|의역|해석/);
+    else await expect(panel).not.toContainText(/직접 인용|의역|해석/);
+    await expect(item.getByText(/^근거: 『/)).toBeVisible();
   });
 });
 

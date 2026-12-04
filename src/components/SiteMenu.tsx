@@ -6,7 +6,11 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import { setSessionValue } from "@/lib/home-view";
 
-type Props = { topics: { id: string; name: string }[] };
+type Props = {
+  topics: { id: string; name: string }[];
+  /** 초안 화면 '물어보기(준비 중)' 항목(미리보기 빌드에서만, 2026-12-04). */
+  showChat?: boolean;
+};
 
 /** 주소창 경로는 페이지 이동 때 usePathname이 바뀌며 다시 그려지므로 따로 구독하지 않는다. */
 const noSubscribe = () => () => {};
@@ -16,7 +20,7 @@ const noSubscribe = () => () => {};
  * 바깥 누르기·Esc·페이지 이동으로 닫히고, Esc면 포커스가 ☰ 버튼으로 돌아간다.
  * '질문 카드·전체보기·철학자'는 홈의 그 보기로 바로 연다(홈 보기 기억과 같은 값).
  */
-export function SiteMenu({ topics }: Props) {
+export function SiteMenu({ topics, showChat = false }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -126,6 +130,11 @@ export function SiteMenu({ topics }: Props) {
         <Link href="/test/" className={`${item} font-semibold text-accent`}>
           나와 닮은 철학자 찾기
         </Link>
+        {showChat && (
+          <Link href="/chat/" className={item}>
+            물어보기(준비 중)
+          </Link>
+        )}
         <p className={label}>기타</p>
         <Link href="/about/" className={item}>
           소개·번역 원칙
