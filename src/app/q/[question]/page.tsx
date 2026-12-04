@@ -61,7 +61,8 @@ export default async function QuestionPage({ params }: Props) {
 
       {/* 같은 대주제의 쟁점 탭: '질문 n' 대신 제목 앞부분(디자인 리뷰 12/3), 오른쪽 끝 페이드로 더 있다는 단서 */}
       <div className="relative -mx-4 mt-3 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-10 after:bg-gradient-to-l after:from-bg after:to-transparent">
-      <nav aria-label={`${topic.name}의 질문`} className="overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* relative: 칩 안 sr-only(absolute)가 이 스크롤 상자 밖으로 빠져 페이지가 가로로 넘치지 않게(12/4) */}
+      <nav aria-label={`${topic.name}의 질문`} className="relative overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <ul className="flex gap-2 pr-6">
           {topic.questions
             .filter((q) => q.id === question.id || visibleIds.has(q.id))

@@ -119,6 +119,14 @@ test.describe("질문 페이지", () => {
     await expect(page.locator("article").first()).toBeVisible();
   });
 
+  // 12/4: 쟁점 칩 안 sr-only(absolute)가 스크롤 상자 밖으로 빠져 휴대폰에서 페이지가 가로로 넘쳤다(CI에서 공감 버튼 클릭이 어긋남)
+  test("질문 페이지는 가로로 넘치지 않는다(쟁점 칩 줄 포함)", async ({ page }) => {
+    await page.goto(`/q/${approved[0].question}/`);
+    await waitHydrated(page);
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw).toBeLessThanOrEqual(cw);
+  });
+
   test("#카드id 딥링크로 열면 그 카드가 펼쳐져 있고, 공감 버튼이 동작", async ({ page }) => {
     const card = approved[0];
     await page.goto(`/q/${card.question}/#${card.id}`);
