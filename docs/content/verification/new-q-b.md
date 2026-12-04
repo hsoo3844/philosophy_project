@@ -32,4 +32,4 @@
 ## 확인 못 한 것
 
 - 배경의 전기 사실(공자의 주유, 몽테뉴의 시장 두 차례, 칸트 『순수이성비판』 1781년)은 일반 전기 사실로 원전 대조 대상이 아니다.
-- 마르크스 MEW 쪽수는 zeno.org의 쪽 표시로 판단했다(종이책 대조는 못 함).
+- ~~마르크스 MEW 쪽수는 zeno.org의 쪽 표시로 판단했다(종이책 대조는 못 함).~~ → 12/4 [MEW 23(Dietz) 스캔, Internet Archive](https://archive.org/details/Marx_Engels_Werke_MEW)(`mew_band23`) 452쪽에서 'Es bedarf Zeit und Erfahrung, bevor der Arbeiter die Maschinerie von ihrer kapitalistischen Anwendung unterscheiden … übertragen lernt.'(주석 195 앞)를 화면으로 확인. zeno.org 쪽 표시와 같다. (MEW 인쇄본의 주석 번호는 195, 기존 기록의 598은 zeno.org 표기)
