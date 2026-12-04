@@ -74,6 +74,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome). 장부 `public/og/manifest.json`에 HTML 해시를 적음 → 철학자·질문·갈래·카드(얼굴)·초상이 바뀌면 콘텐츠 검사가 '이미지 낡음: og/…'으로 실패 |
 | `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수. 장부 `public/card/manifest.json`에 해시를 적고, 카드 내용·초상이 바뀌었는데 다시 안 그리면 콘텐츠 검사가 '이미지 낡음: <id>'으로 실패 |
 | `fnm exec --using=22 npm run approve -- <카드id…> [thinker:<id>] [practices:<철학자>[/<항목>]] [ask:<철학자>[/<항목>]] [opposite:<철학자>] [crisis:<철학자>] [--all-drafts] [--dry-run]` | 사용자 검수 통과 반영: status·reviewedAt(KST) → `content/pending-on-approve.json`의 echo 변경 적용 → 새 공개 질문 OG → 승인 카드 이미지 → (echo 바뀌면) simulate → check·배포 빌드·check:built. 먼저 `--dry-run`으로 표 확인, 커밋·PR은 직접. `public/og`·`public/card`에 커밋 안 된 변경이 있으면 시작하자마자 멈추고 목록을 찍음(`--force`로만 진행, 되돌리기는 이번 실행이 바꾼 파일만) |
+| `fnm exec --using=22 npm run ai:export` | AI 서버용 학습·검색 자료(`out-ai/`, approved만). 명세 `docs/ai/integration.md` |
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
 | `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 main에서) |

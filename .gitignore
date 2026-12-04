@@ -20,6 +20,7 @@ npm-debug.log*
 
 # SNS 캐러셀 이미지(npm run carousel)
 /out-marketing/
+/out-ai/
 
 # Playwright E2E 결과
 /playwright-report/
