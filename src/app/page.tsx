@@ -18,6 +18,7 @@ import { SITE_TAGLINE } from "@/lib/site";
 import { orderQuestions } from "@/lib/content/question-order";
 import { loadQuestionViews } from "@/lib/content/question-views";
 import seedOrder from "@/lib/content/seed-order.json";
+import { builtDaily } from "@/lib/content/daily-payload";
 
 /**
  * 홈(사용자 요청 2026-12-02): 카테고리는 팝업에서 고르고, 그 질문 카드를 한 장씩 옆으로 넘긴다. 테스트는 아래.
@@ -125,7 +126,8 @@ export default function Home() {
               .filter((p) => answeredCount.has(p.id))
               .map((p) => ({ id: p.id, name: p.name, count: answeredCount.get(p.id)! }))}
           />
-          <DailySentence />
+          {/* 빌드한 날(KST)의 문장을 HTML에 미리 그린다(LCP). 매일 00:05 KST 예약 배포(daily-order.yml) */}
+          <DailySentence built={builtDaily(content, new Date())} />
         </div>
 
         <HomeBrowser

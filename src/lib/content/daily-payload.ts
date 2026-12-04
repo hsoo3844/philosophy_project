@@ -1,5 +1,5 @@
 import { findQuestion } from "./data";
-import { dailyCandidates } from "./daily";
+import { dailyCandidates, dailyIndex, kstDateKey } from "./daily";
 import type { Card, Content } from "./schema";
 
 /** '오늘의 한 문장' 후보 하나(/data/daily.json). 홈 HTML에 59장을 다 담지 않으려고 따로 내보낸다. */
@@ -31,4 +31,13 @@ export function dailyPayload(content: Content): DailyItem[] {
     copyright: c.copyright,
     limits: c.limits,
   }));
+}
+
+/** 홈 HTML에 미리 그리는 빌드한 날(KST)의 문장. 방문 날짜가 다르면 브라우저가 목록에서 다시 고른다. */
+export type BuiltDaily = { day: string; item: DailyItem | null; count: number };
+
+export function builtDaily(content: Content, now: Date): BuiltDaily {
+  const list = dailyPayload(content);
+  const day = kstDateKey(now);
+  return { day, item: list[dailyIndex(list.length, day)] ?? null, count: list.length };
 }

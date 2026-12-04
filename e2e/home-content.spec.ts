@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { content, philosophers, schools } from "./content";
-import { expect, expectNoAxeViolations, gotoHome, test, track } from "./fixtures";
+import { counter, expect, expectNoAxeViolations, gotoHome, test, track, waitHydrated } from "./fixtures";
 
 /** 홈 콘텐츠(PR #77): 오늘의 한 문장 · 카드 한 줄 · 생각 스타일 7가지. */
 
@@ -13,11 +13,12 @@ const candidates = content.cards
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
 }
+const kstDay = (instant: Date) => new Date(instant.getTime() + KST).toISOString().slice(0, 10);
 function expectedDaily(instant: Date) {
   const n = candidates.length;
   let stride = 7;
   while (n > 1 && gcd(stride, n) !== 1) stride++;
-  const key = new Date(instant.getTime() + KST).toISOString().slice(0, 10);
+  const key = kstDay(instant);
   const d = Math.floor(Date.parse(`${key}T00:00:00Z`) / DAY);
   return candidates[(((d * stride) % n) + n) % n];
 }
@@ -31,7 +32,8 @@ const daily = (page: Page) => page.getByRole("region", { name: "오늘의 한 �
 async function openHomeAt(page: Page, when: Date) {
   await page.clock.setFixedTime(when);
   await gotoHome(page);
-  await expect(daily(page).locator("blockquote")).toBeVisible();
+  // HTML에는 빌드한 날의 문장이 미리 있다: 그 시각의 날짜 문장으로 바뀔 때까지
+  await expect(daily(page)).toHaveAttribute("data-day", kstDay(when));
 }
 
 /** 모바일(640px 미만)은 접혀 있어 출처·원어·'이 질문 보기'가 숨어 있다: '더 보기'로 펼친다. */
@@ -123,6 +125,89 @@ test.describe("오늘의 한 문장", () => {
     await fold.click();
     await expect(more).toHaveAttribute("aria-expanded", "false");
     await expect(ask).toBeHidden();
+  });
+});
+
+/** 빌드한 날(KST): 배포 HTML의 data-day. 그날 정오를 '방문 시각'으로 쓴다. */
+async function builtNoon(request: APIRequestContext, addDays = 0) {
+  const html = await (await request.get("/")).text();
+  const day = /data-day="(\d{4}-\d{2}-\d{2})"/.exec(html)![1];
+  return { html, when: new Date(Date.parse(`${day}T12:00:00+09:00`) + addDays * DAY) };
+}
+
+/** /data/daily.json 응답을 풀어 줄 때까지 잡아 둔다. */
+async function holdDailyList(page: Page) {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route("**/data/daily.json", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  return release;
+}
+
+test.describe("오늘의 한 문장: HTML에 미리 그리기", () => {
+  test("빌드한 날 문장이 HTML에 있고, 그날 방문하면 목록 없이도 그대로", async ({ page, request }) => {
+    const { html, when } = await builtNoon(request);
+    const built = expectedDaily(when);
+    const shown = html.replace(/<script[\s\S]*?<\/script>/g, "");
+    expect(shown).toContain(built.excerpt.ko.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;"));
+    await holdDailyList(page);
+    await openHomeAt(page, when);
+    await expect(daily(page).locator("blockquote")).toContainText(built.excerpt.ko);
+  });
+
+  // 예약 배포가 늦거나 실패해 옛 HTML이 남은 경우(하루·여러 날)
+  for (const days of [1, 5]) {
+    test(`${days}일 지난 HTML: 하이드레이션 뒤 그날 문장으로 바뀜, 레이아웃 흔들림 작음`, async ({ page, request, isMobile }) => {
+      const { when: builtWhen } = await builtNoon(request);
+      const { when } = await builtNoon(request, days);
+      const old = expectedDaily(builtWhen);
+      const today = expectedDaily(when);
+      expect(today.id).not.toBe(old.id);
+      const release = await holdDailyList(page);
+      await page.addInitScript(() => {
+        const w = window as unknown as { shift: number };
+        w.shift = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as unknown as { value: number }[]) w.shift += e.value;
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await page.clock.setFixedTime(when);
+      // 목록을 잡아 둔 동안은 load 이벤트가 오지 않을 수 있어(preload) gotoHome 대신 직접 기다린다
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await waitHydrated(page);
+      await expect(daily(page).locator("blockquote")).toContainText(old.excerpt.ko);
+      await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
+      const below = () => counter(page).evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+      const y0 = await below();
+      release();
+      await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
+      await expect(daily(page)).toHaveAttribute("data-day", kstDay(when));
+      await expect(daily(page)).toContainText(philosophers.find((p) => p.id === today.philosopher)!.name);
+      // 모바일은 접힌 형태라 어느 날 문장이든 높이가 같다. 640px 이상은 출처가 두 줄인 날이 있어 몇 줄만큼 움직일 수 있다
+      // (빌드 날짜에 따라 문장이 달라지므로 데스크톱은 위치 대신 CLS 값만 본다)
+      if (isMobile) expect(await below()).toBe(y0);
+      // 바뀐 화면이 그려진 뒤의 레이아웃 흔들림
+      const shift = await page.evaluate(
+        () => new Promise<number>((r) => requestAnimationFrame(() => setTimeout(() => r((window as unknown as { shift: number }).shift), 100))),
+      );
+      expect(shift, "CLS").toBeLessThan(isMobile ? 0.01 : 0.05);
+    });
+  }
+
+  test("다른 날인데 목록을 못 받으면 옛 문장을 두지 않고 접음, 빌드한 날이면 그대로", async ({ page, request }) => {
+    await page.route("**/data/daily.json", (route) => route.fulfill({ contentType: "application/json", body: "x" }));
+    const { when: later } = await builtNoon(request, 1);
+    await page.clock.setFixedTime(later);
+    await gotoHome(page);
+    await expect(daily(page)).toHaveCount(0);
+
+    const { when } = await builtNoon(request);
+    await page.clock.setFixedTime(when);
+    await page.reload();
+    await waitHydrated(page);
+    await expect(daily(page).locator("blockquote")).toContainText(expectedDaily(when).excerpt.ko);
   });
 });
 

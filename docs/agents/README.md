@@ -61,7 +61,7 @@ scripts/                    check-content·simulate·og·carousel·deploy-admin�
 public/                     초상·OG 이미지·_headers(보안 헤더)
 docs/                       blueprint(기획)·dev-plan(마일스톤)·design(시각 방향)·launch-checklist·marketing/
 .github/workflows/check.yml PR 검사·빌드·E2E → 자동 병합 → (같은 실행) D1 마이그레이션 → 열람 수 읽기 → 빌드 → 배포 → verify:deploy
-.github/workflows/daily-order.yml 매일 03:00(KST) 예약 배포(홈 질문 순서 = 최근 14일 열람 수)
+.github/workflows/daily-order.yml 매일 00:05(KST) 예약 배포(홈 질문 순서 = 최근 14일 열람 수, 오늘의 한 문장을 그날 HTML에 미리 그림)
 ```
 
 ## 자주 쓰는 명령
