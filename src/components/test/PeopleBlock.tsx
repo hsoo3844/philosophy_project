@@ -194,53 +194,55 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         <Avatar id={top.id} name={top.name} size={72} />
         <div className="min-w-0">
           <p className="text-sm text-muted">{josa(me, "과")} 가장 닮은 철학자</p>
-          <h1 id="top-person" className="mt-0.5 text-3xl font-bold leading-tight tracking-tight">
-            {top.name}{" "}
+          {/* 첫 화면 안에 '왜 이 결과?'까지(375×812, 결과 전원): 이름은 길이에 따라 한 줄에 들어오는 크기로 */}
+          <h1
+            id="top-person"
+            className={`mt-0.5 font-bold leading-tight tracking-tight ${top.name.length > 8 ? "text-xl" : top.name.length > 5 ? "text-2xl" : "text-3xl"}`}
+          >
+            <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
+              {top.name}
+            </Link>{" "}
             <span className="mt-1 block text-base font-normal tabular-nums text-muted">
               {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
             </span>
           </h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-            {top.years} · 생각의 결 <SchoolChip id={top.school}>{schoolName.get(top.school)}</SchoolChip>
+            생각의 결 <SchoolChip id={top.school}>{schoolName.get(top.school)}</SchoolChip>
           </p>
         </div>
       </div>
       {tied.length > 0 && (
-        <p className="mt-2 text-xs text-muted">
-          {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 닮음 {ranking[0].similarity}점으로
-          같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
+        <p className="mt-2 truncate text-xs text-muted">
+          {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 {ranking[0].similarity}점으로 같아요
         </p>
       )}
-      <p className="mt-3 text-sm leading-relaxed text-muted">
-        {top.intro}.{" "}
-        <Link href={`/philosophers/${top.id}/`} className="inline-flex min-h-6 items-center font-semibold text-accent underline underline-offset-4">
-          {top.name} 더 알아보기
+      <p className="mt-2.5 flex items-end gap-2 text-sm leading-relaxed text-muted">
+        <span className="line-clamp-2" title={`${top.years} · ${top.intro}`}>
+          {top.years} · {top.intro}.
+        </span>
+        <Link href={`/philosophers/${top.id}/`} className="inline-flex min-h-6 shrink-0 items-center font-semibold text-accent underline underline-offset-4">
+          더 알아보기<span className="sr-only">: {top.name}</span>
         </Link>
       </p>
 
       {/* 생각 스타일: 제목 없이 바로(사용자 요청 12/3 '이 스타일 자세히' 제목 제거). 수식어 → 이름 → 응원 → 특징 줄 */}
-      <div className="mt-4 border-t border-line pt-4">
+      <div className="mt-3 border-t border-line pt-3">
         <p className="text-sm text-muted">{me}의 생각 스타일</p>
         <p className="mt-1">
           <span className="school-chip text-2xl font-bold leading-snug tracking-tight text-sc">{main.persona}</span>
         </p>
         <p className="mt-1 text-sm">
           <strong className="font-semibold">&lsquo;{main.name}&rsquo;</strong> 쪽이 가장 두드러져요
-          {extra && (
-            <>
-              {" "}
-              · <strong className="font-semibold">&lsquo;{extra.name}&rsquo;</strong> 한 스푼
-            </>
-          )}
+          {/* '한 스푼'은 아래 특징 줄('‘△△’ 한 스푼: …')에 있다 */}
         </p>
         {/* 응원 한 문장: 그 철학자의 승인된 문장이 있으면 그것(인용 수준 라벨은 늘 보임), 없으면 생각의 결 공통 문장 */}
-        <p className="mt-3 leading-relaxed">
+        <p className="mt-2 line-clamp-2 leading-relaxed">
           <Emph text={cheer?.text ?? main.strength} />
           {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
         </p>
-        <ul className="mt-3 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
+        <ul className="mt-2.5 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
           {lines.map((l) => (
-            <li key={l.key} className="py-1.5 text-[0.9375rem] leading-relaxed">
+            <li key={l.key} className="line-clamp-2 py-1 text-sm leading-relaxed">
               {l.lead && <strong className="font-semibold">{l.lead}: </strong>}
               <Emph text={l.text} />
             </li>
@@ -254,7 +256,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         aria-controls="why-result"
         ref={whyButton}
         onClick={toggleWhy}
-        className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent"
+        className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent"
       >
         왜 이 결과?
         <span aria-hidden className="text-[0.7em]">
@@ -305,6 +307,11 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
 
         <div>
           <h2 className="text-sm font-semibold">어떻게 골랐나요?</h2>
+          {tied.length > 0 && (
+            <p className="mt-1 text-sm leading-relaxed">
+              {tied.join(", ")}도 닮음 {ranking[0].similarity}점으로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
+            </p>
+          )}
           <p className="mt-1 text-sm leading-relaxed">
             누구나 답하면 생각의 결 {schools.length}가지에 점수가 고루 퍼져요. 그래서 내 답의 모양을 그대로 쓰되, 평균적인 답(막대의 세로선)을 일부 덜어 내
             내가 어느 쪽으로 두드러지는지가 더 잘 보이게 했어요. 철학자 {philosophers.length}명의 성향도 같은 방식으로 견줘, 모양이 가장
