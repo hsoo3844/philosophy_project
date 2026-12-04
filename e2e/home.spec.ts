@@ -55,6 +55,17 @@ test.describe("홈 카드 넘기기", () => {
     await expect(counter(page)).toHaveText(`2 / ${n}`);
   });
 
+  test("키보드 End·Home으로 마지막·첫 카드", async ({ page }) => {
+    await gotoHome(page);
+    const n = await total(page);
+    await track(page).focus();
+    await page.keyboard.press("End");
+    await expect(counter(page)).toHaveText(`${n} / ${n}`);
+    await waitCardSettled(page);
+    await page.keyboard.press("Home");
+    await expect(counter(page)).toHaveText(`1 / ${n}`);
+  });
+
   test("키보드 연타: →를 빠르게 두 번 누르면 두 장 넘어감", async ({ page }) => {
     await gotoHome(page);
     const n = await total(page);
