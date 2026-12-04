@@ -69,13 +69,7 @@ export function CardSurface({
         </Link>{" "}
         <span className="text-muted">· {philosopher.years}</span>
       </p>
-      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="키워드">
-        {card.tags.map((tag) => (
-          <li key={tag} className="rounded border border-line px-1.5 py-0.5 text-xs text-muted">
-            #{tag}
-          </li>
-        ))}
-      </ul>
+      {/* 해시태그(card.tags)는 표면에 보이지 않음(12/4 사용자 결정: 누를 수 없는 장식이라 덜어냄). 데이터는 유지 */}
 
       {/* 자세히: 전폭 회색 버튼 대신 텍스트 링크 모양(디자인 리뷰 12/3), 누르는 높이는 44px */}
       <button

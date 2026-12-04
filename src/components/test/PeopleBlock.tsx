@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useExplain } from "@/components/explain/ExplainContext";
 import { Avatar } from "@/components/avatar/Avatar";
-import { SchoolChip } from "@/components/SchoolChip";
 import { QUOTE_LABEL } from "@/components/growth/Growth";
 import { track } from "@/lib/analytics/events";
 import { josa, josaOnly } from "@/lib/ko/josa";
@@ -207,7 +206,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
 
   return (
     <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-5 pb-5 pt-4 shadow-sm">
-      {/* 초상 고리·생각의 결 칩은 그 철학자의 결 색(가까운 data-school이 이긴다), 카드 테두리·별명은 내 생각 스타일의 결 색 */}
+      {/* 초상 고리는 그 철학자의 결 색(가까운 data-school이 이긴다), 카드 테두리·별명은 내 생각 스타일의 결 색 */}
       <div className="flex items-center gap-4" data-school={top.school}>
         <Avatar id={top.id} name={top.name} size={72} />
         <div className="min-w-0">
@@ -224,9 +223,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
             </span>
           </h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-            생각의 결 <SchoolChip id={top.school}>{schoolName.get(top.school)}</SchoolChip>
-          </p>
         </div>
       </div>
       {tied.length > 0 && (

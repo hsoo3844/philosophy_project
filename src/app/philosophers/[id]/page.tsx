@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar/Avatar";
 import { JsonLd } from "@/components/JsonLd";
 import { ProfileBars } from "@/components/ProfileBars";
-import { SchoolChip } from "@/components/SchoolChip";
 import { CrisisStory, PracticeList } from "@/components/growth/Growth";
 import { philosopherLd } from "@/lib/seo/jsonld";
 import { pageMeta, philosopherDescription } from "@/lib/seo/meta";
@@ -139,15 +138,6 @@ export default async function PhilosopherPage({ params }: Props) {
             )}
           </div>
         </section>
-        {school && (
-          <p className="mt-3 text-sm">
-            생각의 결: <SchoolChip id={school.id}>{school.name}</SchoolChip>{" "}
-            <span className="text-muted">· {school.summary}</span>
-            <span className="mt-0.5 block text-xs text-muted">
-              뿌리는 {school.roots}. 생각하는 방식이 닮았다는 뜻이지, 그 학파에 속한다는 뜻은 아니에요.
-            </span>
-          </p>
-        )}
         <p className="mt-2 text-xs text-muted">{COPYRIGHT[p.copyright]}</p>
 
         {/* 오늘 해 볼 것(사용자 승인 2026-12-03): 주장을 읽은 다음 바로 실천으로 */}
@@ -209,6 +199,13 @@ export default async function PhilosopherPage({ params }: Props) {
           <h2 id="profile-title" className="text-lg font-bold">
             생각의 성향
           </h2>
+          {/* 생각의 결은 머리 칩에 한 번만(12/4 사용자 결정). 여기서는 막대를 읽는 설명으로: 결 요약·뿌리 */}
+          {school && (
+            <p className="mt-1 text-sm leading-relaxed text-muted">
+              생각의 결: &lsquo;{school.name}&rsquo; · {school.summary}. 뿌리는 {school.roots}. 생각하는 방식이 닮았다는 뜻이지, 그 학파에
+              속한다는 뜻은 아니에요.
+            </p>
+          )}
           <p className="mt-1 text-sm leading-relaxed text-muted">
             {p.profileNote}
           </p>

@@ -25,7 +25,7 @@ export function HomeCta({ personId, name, children }: { personId: string; name: 
         질문 카드 둘러보기 →
       </Link>
       {/* 공유(보조 버튼)는 같은 '다음 행동' 묶음 안에 */}
-      {children && <div className="mt-5 border-t border-line pt-5">{children}</div>}
+      {children && <div className="mt-4">{children}</div>}
     </section>
   );
 }
