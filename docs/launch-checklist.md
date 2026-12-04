@@ -53,7 +53,8 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [ ] 공개 직전 최종 감사: 접근성·보안 헤더·초안 노출(check:built)·콘텐츠 정합성·성능 다시
 
 ## 선택 (하면 좋음)
-- [ ] `RATE_SECRET` 비밀값 등록(공감·의견·하루 합계 상한의 솔트 강화, 사용자 결정 12/4: 등록) — 아래 '비밀값 RATE_SECRET' 절차
+- [x] `RATE_SECRET` 비밀값 등록(공감·의견·하루 합계 상한의 솔트 강화, 사용자 결정 12/4: 등록) — 2026-12-04 사용자 등록, 재배포 뒤 `secret list`에 이름 확인·공감 POST 200 확인
+- [x] Cloudflare Web Analytics 켜기(쿠키 없음) — 2026-12-04 사용자가 켬, 재배포 뒤 실사이트 HTML에 `static.cloudflareinsights.com/beacon.min.js` 주입 확인(아래 (b))
 - [ ] 의견 보내기에 Cloudflare Turnstile(봇 확인) — 남용이 실제로 생기면
 - [ ] 노자 초상 개선
 - [ ] 테스트 변별 개선(20명 중 16명만 '그 사람처럼 답하면 그 사람', 계열 축 한계)
@@ -72,7 +73,7 @@ GA4는 나중에(12/2). 그 대신 개인정보를 늘리지 않는 두 가지�
 - 보는 곳: 어드민 '의견·공감' → '하루 합계'(최근 30일, `/admin/api/counts`). 어드민은 `npm run deploy:admin`으로 갱신.
 - 원격 D1 마이그레이션은 CI 배포가 자동으로 한다(비상용 수동 `npm run deploy`는 하지 않으니 그때만 `npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote` 먼저).
 
-**(b) Cloudflare Web Analytics(쿠키 없음)** — 사용자가 대시보드에서 켬, 코드 변경 없음
+**(b) Cloudflare Web Analytics(쿠키 없음)** — 사용자가 대시보드에서 켬, 코드 변경 없음. **완료 2026-12-04**(재배포 뒤 비콘 주입 확인)
 1. Cloudflare 대시보드 → Workers & Pages → `philosophy-project` → **Metrics** 탭 → Web Analytics **Enable**.
    (Pages가 다음 배포부터 비콘 스크립트 `static.cloudflareinsights.com/beacon.min.js`를 HTML에 자동으로 넣는다.)
 2. 켠 뒤 한 번 다시 배포(`gh workflow run check.yml --ref main`)해 HTML에 비콘이 들어가게 한다.
