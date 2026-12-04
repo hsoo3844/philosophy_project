@@ -13,6 +13,7 @@ import { tiedWithTop, contrastFor, echoesFor, farthestPerson, sharedHigh, type P
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { ThinkingStyle } from "@/lib/scoring/style";
+import { findTension, tensionSentence } from "@/lib/scoring/tension";
 import { CompareBars } from "./CompareBars";
 
 /** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
@@ -194,7 +195,11 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
   const contrast = contrastFor(far, test, answers);
-  const lines = featureLines(main, extra);
+  // 흔들리는 지점(C1): 있으면 '이럴 땐 조심' 줄 자리를 대신한다(같은 높이라 첫 화면 그대로). 조심할 점은 '왜 이 결과?' 안으로.
+  const tension = findTension(result, style, schools);
+  const lines = featureLines(main, extra).map((l) =>
+    l.key === "watch" && tension ? { key: "tension", lead: "흔들리는 지점", text: tensionSentence(tension) } : l,
+  );
 
   return (
     <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-5 pb-5 pt-4 shadow-sm">
@@ -304,6 +309,26 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
           </p>
         </div>
+
+        {tension && (
+          <div>
+            <h2 className="text-sm font-semibold">왜 흔들리는 지점?</h2>
+            <p className="mt-1 text-sm leading-relaxed">
+              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘이 함께 있으면 고를 때 마음이 흔들리기 쉬워요. 부딪힌 내 답:`}
+            </p>
+            <ul className="mt-1.5 space-y-1 text-sm">
+              {tension.because.map((c, i) => (
+                <li key={c.questionId}>
+                  &lsquo;{c.optionText}&rsquo; <span className="text-muted">→ &lsquo;{schoolName.get(tension.pair[i])}&rsquo;</span>{" "}
+                  <span className="tabular-nums">+{c.points}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              ‘{main.name}’ 결은 이럴 땐 조심: {main.watchOut}
+            </p>
+          </div>
+        )}
 
         <div>
           <h2 className="text-sm font-semibold">
