@@ -5,6 +5,7 @@ import { LogoMark } from "@/components/LogoMark";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
 import { SiteMenu } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { VerifyBar } from "@/components/verify/VerifyBar";
 import { JsonLd } from "@/components/JsonLd";
 import { getContent, showDrafts, visibleTopics } from "@/lib/content/data";
 import { websiteLd } from "@/lib/seo/jsonld";
@@ -49,7 +50,7 @@ export default function RootLayout({
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-1.5 sm:py-3">
             <Link href="/" className="flex min-h-11 items-center gap-2">
-              <LogoMark className="h-5 w-5 text-accent" />
+              <LogoMark className="h-8 w-auto" />
               <span className="font-semibold">{SITE_NAME}</span>
               <span className="hidden text-xs text-muted sm:inline">
                 {SITE_TAGLINE}
@@ -105,6 +106,7 @@ export default function RootLayout({
             </nav>
           </div>
         </footer>
+        <VerifyBar />
         <Analytics />
       </body>
     </html>

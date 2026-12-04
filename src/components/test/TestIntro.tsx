@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { cleanNickname, NICKNAME_MAX } from "@/lib/scoring/answers";
+import { minutesFor } from "./minutes";
 
 type Props = {
   total: number;
@@ -12,9 +13,6 @@ type Props = {
   /** '이전'으로 돌아왔을 때 이미 적은 닉네임. */
   initialNickname?: string;
 };
-
-/** 걸리는 시간(문항당 약 12초, 문항 수가 바뀌면 자동). */
-export const minutesFor = (total: number) => Math.max(1, Math.round((total * 12) / 60));
 
 /**
  * 테스트 시작 화면: 닉네임 + 안내 한 줄(2026-12-02 결정은 동의 체크였으나, 외부 감사 12/3 지적을 사용자가 받아들여

@@ -7,7 +7,7 @@
 - 실시간 데이터만 Cloudflare Pages Functions(`functions/`) + D1(`philosophy-empathy`, 바인딩 `DB`). 로직은 `src/lib/<기능>/handler.ts`에 두고 가짜 DB로 단위 테스트, `functions/…`는 얇게 부르기만(`functions/api/empathy.ts` 패턴).
 - 기능 켜고 끄기는 빌드 변수: `NEXT_PUBLIC_EMPATHY=1`(공감), `NEXT_PUBLIC_FEEDBACK=1`(의견). CI 배포 빌드(와 비상용 `npm run deploy`)에 들어 있다.
 - 어드민은 별도 Pages 프로젝트(`philosophy-admin`). `ADMIN_SITE=1` 빌드 + `scripts/deploy-admin.sh`가 `.admin-deploy/`에 루트 미들웨어(`scripts/admin-site-middleware.ts`, 모든 경로 기본 인증)·`functions/admin/api/*`·어드민용 wrangler.toml을 모아 배포. 본 사이트 `wrangler.toml`은 건드리지 않는다.
-- **새 쓰기 API는 본 D1 보호 규칙을 따를 것**(#174, 12/4): preview 환경(staging·drafts·`<해시>`)은 staging D1에 바인딩되고(`wrangler.toml` `[env.preview]`), `functions/api/*`의 POST는 `src/lib/deploy-host.ts`의 `isReadOnlyDeployment(request.url, env.D1_ENV)`면 검사만 하고 쓰지 않는다(empathy·feedback·count 패턴). 쓰는 곳은 본 사이트와 staging뿐. 새 바인딩·변수는 `[env.preview]`에도 적는다(상속 안 됨). 채팅은 preview에서 늘 예시 답 모드.
+- **새 쓰기 API는 본 D1 보호 규칙을 따를 것**(#174, 12/4): preview 환경(staging·drafts·`<해시>`)은 staging D1에 바인딩되고(`wrangler.toml` `[env.preview]`), `functions/api/*`의 POST는 `src/lib/deploy-host.ts`의 `isReadOnlyDeployment(request.url, env.D1_ENV)`면 검사만 하고 쓰지 않는다(empathy·feedback·count·verify 패턴). 쓰는 곳은 본 사이트와 staging뿐. 새 바인딩·변수는 `[env.preview]`에도 적는다(상속 안 됨). 채팅은 preview에서 늘 예시 답 모드.
 - **배포 흐름(12/4 기준)**: develop에 병합되면 staging D1 마이그레이션 → 빌드 → staging 배포 → 확인(빌드 ID·`smoke/`·staging D1 쓰기) → main 승격 → `deploy` 작업이 본 D1 마이그레이션 → `npm run views:fetch`(최근 14일 질문 열람 → 홈 순서) → 빌드 → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 5개 주소의 빌드 ID 대조, 다르면 실패). 토큰 secret이 비면 실패. 매일 03:00(KST) `daily-order.yml`이 main을 다시 배포한다(열람 수 반영). 그래서 **빌드 결과가 `.question-views.json` 유무에 따라 홈 순서만 달라질 수 있다**(없으면 고정 무작위 `src/lib/content/seed-order.json`, staging은 늘 이 순서). 새 질문을 더하면 `npm run seed-order`. 마이그레이션은 staging에 먼저 적용되므로 이미 적용된 파일은 고치지 말고 새 파일을 더한다.
 
 ## 화면 원칙(설계 문서: `docs/design.md`)
@@ -42,7 +42,7 @@
 1. `fnm exec --using=22 npm run check`
 2. `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 fnm exec --using=22 npm run build`
 3. 함수까지: `npx --no-install wrangler@4 d1 migrations apply philosophy-empathy --local` → `npx --no-install wrangler@4 pages dev out --port 8788`(로컬 D1, 원격 아님). 어드민 함수는 `.dev.vars`에 시험용 `ADMIN_USER`·`ADMIN_PASSWORD`(커밋 금지, 끝나면 지우기).
-4. 브라우저: `playwright-core`(프로젝트 devDependency) + 이 컴퓨터 Chrome(`executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). 375px·1024px, `colorScheme` light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`를 `addScriptTag`로 넣는다. axe 위반 0, 콘솔 에러 0이 기준.
+4. 브라우저(띄우는 법은 [README](README.md) '브라우저를 띄울 때' 먼저): `playwright-core`(프로젝트 devDependency) + 이 컴퓨터 Chrome(`executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). 375px·1024px, `colorScheme` light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`를 `addScriptTag`로 넣는다. axe 위반 0, 콘솔 에러 0이 기준.
 5. 임시 점검 스크립트는 `.wrangler/` 같은 git 무시 폴더에 두고, 끝나면 지운다. 빌드 결과 복사본을 저장소 안에 두면 린트가 그걸 검사하니 `/tmp`에.
 
 ## 하지 말 것

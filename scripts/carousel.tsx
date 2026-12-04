@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
+import { LOGO_COLORS } from "../src/lib/logo";
 import type { Content } from "../src/lib/content/schema";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
 import { cardInner, esc, getCard, getQuestion, H, mark, person, QUOTE_LABEL, ringFace, schoolMark, sheet, T, W } from "./card-sheet";
@@ -339,9 +340,9 @@ const SPECIAL: { id: string; label: string; build: (c: Content) => string[] }[] 
   { id: "p33", label: "철학자 소개 · 푸코", build: (c) => profilePost(c, "michel-foucault", ["relation-gaze-michel-foucault", "work-success-michel-foucault", "life-freedom-michel-foucault"]) },
 ];
 
-/** 프로필 이미지 1080×1080: 파란 바탕에 흰 갈림길 마크. 동그랗게 잘려도 마크가 남도록 가운데 60% 안에. */
-const profileHtml = `<section id="profile" style="width:1080px;height:1080px;background:${T.accent};display:flex;align-items:center;justify-content:center">
-  <svg width="560" height="560" viewBox="0 0 32 32"><path d="M16 27v-9M16 18 9 7M16 18l7-11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+/** 프로필 이미지 1080×1080: 원본 배경색에 로고. 동그랗게 잘려도 말풍선 꼬리까지 남는 크기. */
+const profileHtml = `<section id="profile" style="width:1080px;height:1080px;background:${LOGO_COLORS.paper};display:flex;align-items:center;justify-content:center">
+  ${mark(470)}
 </section>`;
 
 type Job = { id: string; label: string; inners: string[] };

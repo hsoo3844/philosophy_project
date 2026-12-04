@@ -1,9 +1,9 @@
 import { mkdirSync } from "node:fs";
-import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
 import { hashHtml, OG_MANIFEST, writeManifest } from "./image-manifest";
+import { launchChrome } from "./launch-chrome";
 import { ogSections } from "./og-sheet";
 
 /**
@@ -24,7 +24,7 @@ const sections = ogSections(c);
 const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${sections.map((s) => s.html).join("")}`;
 
 async function main() {
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await launchChrome();
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.setContent(html);
   for (const s of sections) {
