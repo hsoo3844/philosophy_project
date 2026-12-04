@@ -33,6 +33,8 @@ type Props = {
   style: ThinkingStyle;
   /** 가장 닮은 철학자의 응원 한 문장(승인된 것만). 없으면 생각의 결 공통 문장(schools[].strength). */
   cheer?: Cheer | null;
+  /** 결론 카드 안 공유 줄(이미지 저장·결과 공유). */
+  share?: React.ReactNode;
 };
 
 /** 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다. */
@@ -71,7 +73,7 @@ function Emph({ text }: { text: string }) {
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolById = new Map(schools.map((s) => [s.id, s]));
   const me = nickname ? `${nickname}님` : "나";
@@ -87,7 +89,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   return (
     <div className="space-y-8">
       <Conclusion
-        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer }}
+        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share }}
       />
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />
 
@@ -156,10 +158,12 @@ type ConclusionProps = {
   far: Philosopher;
   farMatch: PersonMatch & { tied: number };
   cheer: Cheer | null;
+  /** 결론 카드 안 '왜 이 결과?' 아래 [이미지 저장][결과 공유](ShareButtons part="result"). */
+  share?: React.ReactNode;
 };
 
 /** ① 결론 카드. 휴대폰 한 화면(캡처 한 장)에 들어오게 짧게: 수식어(별명) + 이름 → 응원 한 문장 → 특징 줄 → '왜 이 결과?'. */
-function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer }: ConclusionProps) {
+function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
   const whyButton = useRef<HTMLButtonElement>(null);
@@ -188,7 +192,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   const lines = featureLines(main, extra);
 
   return (
-    <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface p-5 shadow-sm">
+    <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-5 pb-5 pt-4 shadow-sm">
       {/* 초상 고리·생각의 결 칩은 그 철학자의 결 색(가까운 data-school이 이긴다), 카드 테두리·별명은 내 생각 스타일의 결 색 */}
       <div className="flex items-center gap-4" data-school={top.school}>
         <Avatar id={top.id} name={top.name} size={72} />
@@ -240,7 +244,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           <Emph text={cheer?.text ?? main.strength} />
           {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
         </p>
-        <ul className="mt-2.5 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
+        <ul className="mt-2 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
           {lines.map((l) => (
             <li key={l.key} className="line-clamp-2 py-1 text-sm leading-relaxed">
               {l.lead && <strong className="font-semibold">{l.lead}: </strong>}
@@ -250,19 +254,23 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </ul>
       </div>
 
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="why-result"
-        ref={whyButton}
-        onClick={toggleWhy}
-        className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent"
-      >
-        왜 이 결과?
-        <span aria-hidden className="text-[0.7em]">
-          {open ? "▲" : "▼"}
-        </span>
-      </button>
+      {/* '왜 이 결과?'와 [이미지 저장][결과 공유]를 한 줄에(첫 화면 안에 들도록, 12/4). 좁으면 공유가 다음 줄로 */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="why-result"
+          ref={whyButton}
+          onClick={toggleWhy}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-accent"
+        >
+          왜 이 결과?
+          <span aria-hidden className="text-[0.7em]">
+            {open ? "▲" : "▼"}
+          </span>
+        </button>
+        {share}
+      </div>
       <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
         <div>
           <h2 className="text-sm font-semibold">왜 이 생각 스타일?</h2>
