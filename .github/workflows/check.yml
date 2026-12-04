@@ -9,9 +9,21 @@ on:
   workflow_dispatch:
 
 jobs:
-  # CI 시간 단축(2026-12-04): 검사·빌드는 한 번(build), E2E는 2개로 나눠 동시에(e2e, --shard),
-  # 마지막 'check'가 둘 다 성공했는지 모은다. automerge·deploy는 예전처럼 'check' 하나만 기다린다
-  # → 어느 shard가 실패하거나 취소돼도 check가 실패하므로 병합·배포되지 않는다.
+  # CI 시간 단축(2026-12-04): 검사(static)와 빌드(build)를 동시에, E2E는 빌드 결과(out/)를 받아 2개로 나눠 동시에(--shard).
+  # 마지막 'check'가 모두 성공했는지 모은다. automerge·deploy는 예전처럼 'check' 하나만 기다린다
+  # → 어느 작업이 실패하거나 취소돼도 check가 실패하므로 병합·배포되지 않는다.
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 타입 검사 · 린트 · 단위 테스트 · 콘텐츠 검사(빌드 결과 검사는 out/이 없어 건너뜀 → build 작업의 check:built)
+      - run: npm run check
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -21,8 +33,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # 타입 검사 · 린트 · 단위 테스트 · 콘텐츠 검사
-      - run: npm run check
       # 정적 내보내기(approved 카드만). 배포와 같게 공감·의견 보내기를 켜서 E2E가 그 화면까지 본다.
       - run: npm run build:e2e
       # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
@@ -82,17 +92,17 @@ jobs:
             test-results/
           retention-days: 7
 
-  # 모으기: build와 모든 e2e shard가 성공해야 성공. always()라 앞 작업이 실패·취소되면 건너뛰지 않고 '실패'로 끝난다
+  # 모으기: static·build와 모든 e2e shard가 성공해야 성공. always()라 앞 작업이 실패·취소되면 건너뛰지 않고 '실패'로 끝난다
   # (건너뜀으로 끝나면 상태 확인에서 통과처럼 보일 수 있어서). automerge·deploy는 이 작업 하나만 본다.
   check:
-    needs: [build, e2e]
+    needs: [static, build, e2e]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: 모든 검사 성공 확인
         run: |
-          echo "build=${{ needs.build.result }} e2e=${{ needs.e2e.result }}"
-          test "${{ needs.build.result }}" = "success" && test "${{ needs.e2e.result }}" = "success"
+          echo "static=${{ needs.static.result }} build=${{ needs.build.result }} e2e=${{ needs.e2e.result }}"
+          test "${{ needs.static.result }}" = "success" && test "${{ needs.build.result }}" = "success" && test "${{ needs.e2e.result }}" = "success"
 
   # 검사가 통과하면 PR을 main에 자동 병합한다(사용자 지시, 2026-11-30).
   # 건너뛰는 경우: Draft PR, 'hold' 라벨, 다른 저장소에서 온 PR.
