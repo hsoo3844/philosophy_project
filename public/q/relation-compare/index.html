@@ -6,6 +6,15 @@
 <title>질문이 옮겨졌습니다 · 갈림길</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://philosophy-project.pages.dev/q/relation-gaze/">
+<script>
+// 옛 카드 딥링크(#relation-compare-laozi 등)를 합친 질문의 새 카드 id로 바꿔 옮긴다(감사 4차).
+// 루소 카드는 명단에서 빠져 질문 맨 위로 간다. 자바스크립트가 꺼져 있으면 아래 meta refresh가 질문으로 옮긴다.
+(function () {
+  var MOVED = { "relation-compare-laozi": "relation-gaze-laozi", "relation-compare-nietzsche": "relation-gaze-nietzsche" };
+  var id = decodeURIComponent(location.hash.slice(1));
+  location.replace("/q/relation-gaze/" + (MOVED[id] ? "#" + MOVED[id] : ""));
+})();
+</script>
 <meta http-equiv="refresh" content="0; url=/q/relation-gaze/">
 </head>
 <body>

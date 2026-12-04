@@ -86,18 +86,11 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const person = philosophers.find((p) => p.id === personId)!;
   const mainSchool = schools.find((s) => s.id === style.main)!;
   const extraSchool = style.extra ? schools.find((s) => s.id === style.extra)! : null;
-  const answered = Object.keys(answers).length;
   const total = test.questions.length;
 
   return (
     <ExplainProvider>
       <div className="space-y-8">
-        {answered < total && (
-          <p className="rounded-lg bg-draft-soft px-3 py-2 text-sm text-draft">
-            이 링크는 {total}문항 중 {answered}문항의 답으로 계산했습니다. 테스트가 바뀌기 전에 만든 링크일 수 있습니다.
-          </p>
-        )}
-
         {/* 4묶음(12/3): 결론 카드 → 이 사람이 당신에게 → 다른 철학자와 비교 → 다음 행동(홈 + 공유) */}
         <PeopleBlock
           result={result}
@@ -142,7 +135,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           <p className="text-sm text-muted">
             결과가 어색하거나 하고 싶은 말이 있나요?{" "}
             {/* 경로만 넘긴다: 주소의 #a=…(답·닉네임)는 의견에 담기지 않는다 */}
-            <Link href={feedbackHref(`/result/${personId}/`)} className="underline underline-offset-4 hover:text-ink">
+            <Link href={feedbackHref(`/result/${personId}/`)} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-ink">
               의견 보내기
             </Link>
           </p>
