@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { kstDay } from "@/lib/ratelimit/limit";
 import { sqliteD1 } from "@/lib/testing/sqlite-d1";
 import { areaOfPath, FEEDBACK_AREAS } from "@/lib/feedback/page";
-import { AREA_PATH_PATTERNS, handleAdminCounts, handleAdminEmpathy, handleAdminFeedback, handleAdminLimits, type ReadOnlyDb } from "./dashboard";
+import { AREA_PATH_PATTERNS, countsRange, handleAdminCounts, handleAdminEmpathy, handleAdminFeedback, handleAdminLimits, type ReadOnlyDb } from "./dashboard";
 
 function fakeDb(results: unknown[] | Error) {
   const seen: string[] = [];
@@ -68,6 +68,40 @@ describe("어드민 대시보드 API", () => {
     await db.prepare("INSERT INTO daily_count (day, name, n) VALUES (?, 'test_complete', 5), ('2000-01-01', 'test_complete', 9)").bind(today).run();
     const res = await handleAdminCounts(req("/admin/api/counts"), db);
     expect(await res.json()).toEqual({ items: [{ day: today, name: "test_complete", n: 5 }] });
+  });
+
+  it("하루 합계는 기간(from·to, 양끝 포함)을 지정하면 30일 밖이라도 그 기간만 읽는다", async () => {
+    const { db } = sqliteD1();
+    await db
+      .prepare(
+        "INSERT INTO daily_count (day, name, n) VALUES ('2026-12-13', 'test_complete', 1), ('2026-12-14', 'test_complete', 2), ('2026-12-27', 'q:work-late', 3), ('2026-12-28', 'test_complete', 4)",
+      )
+      .run();
+    const res = await handleAdminCounts(req("/admin/api/counts?from=2026-12-14&to=2026-12-27"), db);
+    expect(await res.json()).toEqual({
+      items: [
+        { day: "2026-12-27", name: "q:work-late", n: 3 },
+        { day: "2026-12-14", name: "test_complete", n: 2 },
+      ],
+    });
+  });
+
+  it("잘못된 기간은 400(형식·없는 날짜·거꾸로·92일 초과·한쪽만)", async () => {
+    expect(countsRange(null, null)).toBe("default");
+    expect(countsRange("2026-12-14", "2026-12-27")).toEqual({ from: "2026-12-14", to: "2026-12-27" });
+    for (const [from, to] of [
+      ["2026-12-14", null],
+      ["2026-12-1", "2026-12-27"],
+      ["2026-02-30", "2026-03-01"],
+      ["2026-12-27", "2026-12-14"],
+      ["2026-01-01", "2026-12-31"],
+      ["2026-12-14' OR 1=1 --", "2026-12-27"],
+    ] as const) {
+      expect(countsRange(from, to)).toBeNull();
+    }
+    const { db, seen } = fakeDb([]);
+    expect((await handleAdminCounts(req("/admin/api/counts?from=2026-12-27&to=2026-12-14"), db)).status).toBe(400);
+    expect(seen).toEqual([]);
   });
 
   it("GET만 받고, DB가 없거나 실패하면 오류로 답한다", async () => {
