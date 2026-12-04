@@ -13,6 +13,7 @@ import { tiedWithTop, contrastFor, echoesFor, farthestPerson, sharedHigh, type P
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { ThinkingStyle } from "@/lib/scoring/style";
+import { findTension, tensionSentence } from "@/lib/scoring/tension";
 import { CompareBars } from "./CompareBars";
 
 /** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
@@ -33,8 +34,12 @@ type Props = {
   style: ThinkingStyle;
   /** 가장 닮은 철학자의 응원 한 문장(승인된 것만). 없으면 생각의 결 공통 문장(schools[].strength). */
   cheer?: Cheer | null;
-  /** 결론 카드 안 공유 줄(이미지 저장·결과 공유). */
+  /** 결론 카드 안 공유 줄(이미지 저장·결과 공유). 남의 결과면 '나도 해 보기'. */
   share?: React.ReactNode;
+  /** 이 기기에서 방금 한 내 결과가 아님(공유받은 링크 등). 닉네임이 없으면 '나' 대신 '이 사람'으로 쓴다(계획서 C4). */
+  others?: boolean;
+  /** 결론 카드 공유 줄 바로 아래 작은 줄(공유받은 결과의 '나도 테스트 해 보기', 지난 결과 비교 등). */
+  afterShare?: React.ReactNode;
 };
 
 /** 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다. */
@@ -73,10 +78,10 @@ function Emph({ text }: { text: string }) {
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share, others = false, afterShare }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolById = new Map(schools.map((s) => [s.id, s]));
-  const me = nickname ? `${nickname}님` : "나";
+  const me = nickname ? `${nickname}님` : others ? "이 사람" : "나";
   const top = byId.get(ranking[0].id)!;
   const main = schoolById.get(style.main)!;
   const extra = style.extra ? schoolById.get(style.extra)! : null;
@@ -89,7 +94,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   return (
     <div className="space-y-8">
       <Conclusion
-        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share }}
+        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share, afterShare }}
       />
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />
 
@@ -160,10 +165,11 @@ type ConclusionProps = {
   cheer: Cheer | null;
   /** 결론 카드 안 '왜 이 결과?' 아래 [이미지 저장][결과 공유](ShareButtons part="result"). */
   share?: React.ReactNode;
+  afterShare?: React.ReactNode;
 };
 
 /** ① 결론 카드. 휴대폰 한 화면(캡처 한 장)에 들어오게 짧게: 수식어(별명) + 이름 → 응원 한 문장 → 특징 줄 → '왜 이 결과?'. */
-function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share }: ConclusionProps) {
+function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share, afterShare }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
   const whyButton = useRef<HTMLButtonElement>(null);
@@ -189,7 +195,11 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
   const contrast = contrastFor(far, test, answers);
-  const lines = featureLines(main, extra);
+  // 흔들리는 지점(C1): 있으면 '이럴 땐 조심' 줄 자리를 대신한다(같은 높이라 첫 화면 그대로). 조심할 점은 '왜 이 결과?' 안으로.
+  const tension = findTension(result, style, schools);
+  const lines = featureLines(main, extra).map((l) =>
+    l.key === "watch" && tension ? { key: "tension", lead: "흔들리는 지점", text: tensionSentence(tension) } : l,
+  );
 
   return (
     <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-5 pb-5 pt-4 shadow-sm">
@@ -271,6 +281,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </button>
         {share}
       </div>
+      {afterShare}
       <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
         <div>
           <h2 className="text-sm font-semibold">왜 이 생각 스타일?</h2>
@@ -298,6 +309,26 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
           </p>
         </div>
+
+        {tension && (
+          <div>
+            <h2 className="text-sm font-semibold">왜 흔들리는 지점?</h2>
+            <p className="mt-1 text-sm leading-relaxed">
+              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘이 함께 있으면 고를 때 마음이 흔들리기 쉬워요. 부딪힌 내 답:`}
+            </p>
+            <ul className="mt-1.5 space-y-1 text-sm">
+              {tension.because.map((c, i) => (
+                <li key={c.questionId}>
+                  &lsquo;{c.optionText}&rsquo; <span className="text-muted">→ &lsquo;{schoolName.get(tension.pair[i])}&rsquo;</span>{" "}
+                  <span className="tabular-nums">+{c.points}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              ‘{main.name}’ 결은 이럴 땐 조심: {main.watchOut}
+            </p>
+          </div>
+        )}
 
         <div>
           <h2 className="text-sm font-semibold">

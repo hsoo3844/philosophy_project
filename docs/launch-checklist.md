@@ -53,7 +53,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [ ] 공개 직전 최종 감사: 접근성·보안 헤더·초안 노출(check:built)·콘텐츠 정합성·성능 다시
 
 ## 선택 (하면 좋음)
-- [ ] `RATE_SECRET` 비밀값 등록(공감·의견 하루 상한의 솔트 강화) (사용자 → Claude)
+- [ ] `RATE_SECRET` 비밀값 등록(공감·의견·하루 합계 상한의 솔트 강화, 사용자 결정 12/4: 등록) — 아래 '비밀값 RATE_SECRET' 절차
 - [ ] 의견 보내기에 Cloudflare Turnstile(봇 확인) — 남용이 실제로 생기면
 - [ ] 노자 초상 개선
 - [ ] 테스트 변별 개선(20명 중 16명만 '그 사람처럼 답하면 그 사람', 계열 축 한계)
@@ -61,3 +61,34 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 ## 나중에 (사용자 결정 12/2)
 - [ ] 도메인 구매·Pages 연결, `NEXT_PUBLIC_SITE_URL` 교체
 - [ ] GA4 속성·측정 ID(`NEXT_PUBLIC_GA_ID`), 데이터 보존 2개월(방침 2번과 맞춤), 실시간 보고서로 이벤트 확인
+
+## 공개 뒤 측정 (사용자 결정 12/4, 결정 9)
+GA4는 나중에(12/2). 그 대신 개인정보를 늘리지 않는 두 가지를 함께 쓴다. 방침 1·2·4·6번에 반영됨(시행일 2027-02-15).
+
+**(c) D1 하루 합계 카운터** — 코드 완료, 배포에 포함
+- 테스트 완주·결과 공유(링크 복사·공유 창)·이미지 저장을 누르면 `POST /api/count {name}`(`functions/api/count.ts`, `src/lib/counter/handler.ts`). 한국 날짜·이름별 숫자만(`daily_count`, `migrations/0005_daily_count.sql`), 식별자 없음.
+- Origin 검사 + 회선당 이름마다 하루 30번(IPv6 /48은 300번)까지만 셈(`src/lib/ratelimit/limit.ts` 재사용, 넘으면 204로 조용히 무시, 막힘은 rate_stats `count:*`).
+- 켜는 조건: 공감과 같은 `NEXT_PUBLIC_EMPATHY=1` 빌드(= `npm run deploy`·CI 배포).
+- 보는 곳: 어드민 '의견·공감' → '하루 합계'(최근 30일, `/admin/api/counts`). 어드민은 `npm run deploy:admin`으로 갱신.
+- 처음 배포 전에 원격 D1 마이그레이션: `npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote`(CI 배포는 자동, 수동 `npm run deploy`는 마이그레이션을 하지 않으니 먼저 실행).
+
+**(b) Cloudflare Web Analytics(쿠키 없음)** — 사용자가 대시보드에서 켬, 코드 변경 없음
+1. Cloudflare 대시보드 → Workers & Pages → `philosophy-project` → **Metrics** 탭 → Web Analytics **Enable**.
+   (Pages가 다음 배포부터 비콘 스크립트 `static.cloudflareinsights.com/beacon.min.js`를 HTML에 자동으로 넣는다.)
+2. 켠 뒤 한 번 다시 배포(`npm run deploy` 또는 CI)해 HTML에 비콘이 들어가게 한다.
+3. 확인: 실사이트 HTML에 `cloudflareinsights` 가 있는지(`curl -s https://philosophy-project.pages.dev/ | grep -c cloudflareinsights`), 몇 분 뒤 대시보드 Web Analytics에 방문이 보이는지.
+- 보안 헤더(`public/_headers`)의 CSP는 스크립트를 제한하지 않아 비콘이 막히지 않는다. 나중에 H5(CSP script-src)를 넣으면 `static.cloudflareinsights.com`(script-src)과 `cloudflareinsights.com`(connect-src)을 허용해야 한다.
+- 어드민(`philosophy-admin`)에는 켜지 않는다.
+
+## 비밀값 RATE_SECRET (사용자 결정 12/4: 등록)
+하루 상한 해시(공감·의견·하루 합계)의 솔트에 섞는 값. 없어도 동작하지만, 있으면 D1 내용만으로는 그날 안에도 회선 해시를 되돌릴 수 없다.
+1. 본인 터미널에서(값이 대화·저장소에 남지 않게):
+   `openssl rand -hex 32 | npx --yes wrangler@4 pages secret put RATE_SECRET --project-name philosophy-project`
+   (직접 붙여 넣으려면 `npx --yes wrangler@4 pages secret put RATE_SECRET --project-name philosophy-project` 후 입력)
+2. **다시 배포해야 적용된다**: Pages 비밀값은 다음 배포부터 함수에 들어간다 → `npm run deploy`(또는 CI 배포).
+3. 확인:
+   - 등록: `npx --yes wrangler@4 pages secret list --project-name philosophy-project`에 `RATE_SECRET`이 보임(값은 안 보임).
+   - 동작: 배포 뒤 카드 공감을 한 번 누르고 어드민 '남용 제한' 표의 그날 공감 통과 수가 늘면 정상(해시 계산이 실패하면 API가 500으로 실패해 늘지 않는다).
+   - 그날 중간에 등록하면 그날 상한 횟수가 새로 시작된다(해시가 바뀜). 개인정보 쪽 영향은 없다.
+- 바꿀 때도 같은 명령으로 덮어쓰고 다시 배포. 값은 저장소·대화에 적지 않는다.
+

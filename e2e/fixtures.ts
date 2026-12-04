@@ -17,6 +17,8 @@ export const test = base.extend<{ errors: string[] }>({
       await page.route("**/api/empathy**", (route) =>
         route.fulfill({ json: { near: 3, far: 1 } }),
       );
+      // 하루 합계 카운터(결정 9-c): 정적 서버에는 함수가 없으므로 204로
+      await page.route("**/api/count", (route) => route.fulfill({ status: 204 }));
       await page.route("**/api/feedback", (route) =>
         route.fulfill({ status: 201, json: { ok: true } }),
       );
@@ -111,6 +113,18 @@ export async function waitHydrated(page: Page, target?: Locator) {
   await page.waitForFunction(() => {
     const el = document.querySelector("button[aria-label='메뉴']");
     return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+  });
+}
+
+/**
+ * 결과 주소를 '이 탭에서 테스트를 끝낸 내 결과'로 연다(계획서 C4: 내 결과가 아니면 공유 줄 대신 '나도 테스트 해 보기').
+ * 실제 흐름(TestFlow → saveLastResult)과 같은 sessionStorage 값을 페이지 스크립트보다 먼저 넣는다.
+ */
+export async function markOwnResult(page: Page) {
+  await page.addInitScript(() => {
+    if (location.pathname.startsWith("/result/") && /^#(r|a)=/.test(location.hash)) {
+      sessionStorage.setItem("last-result:v1", JSON.stringify({ path: location.pathname, hash: location.hash }));
+    }
   });
 }
 

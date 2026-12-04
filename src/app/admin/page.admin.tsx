@@ -18,6 +18,59 @@ type Decision = { date: string; text: string; who?: "사용자" | "메인"; why?
 /** 결정 기록. 새 결정은 맨 위에. 12/3부터 자율 진행 모드라 누가 정했는지와 이유를 함께 적는다. */
 const DECISIONS: Decision[] = [
   {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "AI 채팅(철학자에게 물어보기)은 위치·사용 상한·개인정보·켜는 마감 모두 미정으로 둔다.",
+    why: "사용자 '다 미정으로 냅둬, 껍데기 만들었으니 그만'. 연결부(#158)와 미리보기 화면까지만, 본 사이트에서는 꺼진 채.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "지인 검증 계속 여부 기준 확정: 기존 4개(설명·인용 구분 절반 이상, 공유 3.5점, 같은 곳 3명 막힘) + '결과 철학자가 나와 닮았다고 느낀 정도' 평균 3.5점.",
+    why: "검증 전에 기준을 정해 둬야 결과를 보고 흔들리지 않는다. 닮음 점수는 서비스 목적의 '내 성향과 맞는지'를 직접 잰다.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "아퀴나스 변별(그 사람처럼 답하면 아리스토텔레스): 테스트 문항 하나를 더해 가른다.",
+    why: "아퀴나스·아리스토텔레스의 7결 성향이 거의 같아 기존 문항으로는 못 가름. 별도 작업(test-q29-aquinas)으로 진행.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "결과 화면에 '흔들리는 지점'(서로 당기는 결이 함께 두드러질 때 한 줄)과 '지난 결과와 비교'(이 기기에만 저장)를 둘 다 지금 넣는다.",
+    why: "서비스 목적의 '내 상태가 어떤지'를 강점만이 아니라 흔들리는 곳까지, 다시 했을 때 달라진 결로 보여 준다. 결과 화면 단계는 늘리지 않음.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "결과 화면의 [이미지 저장][결과 공유]는 늘 보이게. 공유받은 결과에는 '나도 테스트 해 보기'를 추가로.",
+    why: "내 결과를 새 탭·다른 기기에서 다시 열 때도 공유 버튼이 사라지면 안 된다는 사용자 지적.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "공개 뒤 측정: D1 하루 합계 카운터(테스트 완주·결과 공유·이미지 저장, 식별자 없음, 날짜별 숫자만) + Cloudflare Web Analytics(쿠키 없음, 대시보드에서 사용자가 켬).",
+    why: "GA4 없이도 3/15 점검에서 '결과까지 갔나'를 숫자로 보려고. 개인정보는 늘리지 않는다.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "공개 전 새 질문은 더하지 않는다. '사람은 본래 선할까?'(life-human)는 공개 때 그대로 둔다.",
+    why: "공개 전에는 원문 정확성과 카드 적은 철학자 보강이 목적에 더 가깝다. 새 질문은 공개 뒤 '새 질문 제안'을 보고 고른다.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "개인정보처리방침 시행일은 2027-02-15 유지. 하루 합계 카운터·Web Analytics·기기 저장(지난 결과)을 방침에 반영.",
+  },
+  {
+    date: "2026-12-04",
+    who: "사용자",
+    text: "RATE_SECRET(하루 상한 해시용 비밀값)을 등록한다. 사용자가 본인 터미널에서 직접.",
+    why: "회선 해시를 추측하기 어렵게. 저장소에는 두지 않는다.",
+  },
+  {
     date: "2026-12-03",
     who: "사용자",
     text: "테스트 v3: 선택지 4개 × 28문항, 일상 언어로 다시 씀.",
@@ -290,10 +343,10 @@ export default function AdminPage() {
       <Section id="record" title="기록 양식">
         <p className="text-sm text-muted">참가자 1명당 한 줄. 인쇄하거나 표 계산 앱으로 옮겨 쓴다.</p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] border-collapse text-sm">
+          <table className="w-full min-w-[52rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line text-left">
-                {["참가자", "나이대", "결과 철학자", "이유 설명(예·부분·아니오)", "인용·해석 구분(예·아니오)", "닮음·공유·재방문(1~5)", "막힌 곳", "인상적인 말"].map((h) => (
+                {["참가자", "나이대", "결과 철학자", "이유 설명(예·부분·아니오)", "인용·해석 구분(예·아니오)", "닮음(1~5)", "공유(1~5)", "재방문(1~5)", "막힌 곳", "인상적인 말"].map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">
                     {h}
                   </th>
@@ -304,7 +357,7 @@ export default function AdminPage() {
               {Array.from({ length: 5 }, (_, i) => (
                 <tr key={i} className="h-10 border-b border-line">
                   <td className="px-2 tabular-nums text-muted">{i + 1}</td>
-                  {Array.from({ length: 7 }, (_, j) => (
+                  {Array.from({ length: 9 }, (_, j) => (
                     <td key={j} className="px-2" />
                   ))}
                 </tr>
@@ -314,12 +367,13 @@ export default function AdminPage() {
         </div>
       </Section>
 
-      <Section id="criteria" title="계속 여부 기준 (제안)">
-        <p className="text-sm text-muted">Claude 제안이다. 검증 전에 확정하거나 바꿔 두면 결과를 보고 흔들리지 않는다.</p>
+      <Section id="criteria" title="계속 여부 기준 (확정 2026-12-04)">
+        <p className="text-sm text-muted">사용자 확정(2026-12-04). 검증 결과를 보고 기준을 바꾸지 않는다. 점수는 질문지 8번(1~5점) 평균.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>설명 가능성</strong>: 절반 이상이 결과 이유를 자기 말로 설명하면 통과. 못 하면 결과 화면의 근거 배치를 먼저 고친다.</li>
           <li><strong>인용 수준</strong>: 절반 이상이 &lsquo;실제 말 / 해석&rsquo;을 구분하면 통과. 못 하면 라벨을 더 눈에 띄게.</li>
-          <li><strong>공유 의향</strong>: 평균 3.5점 이상이면 공개 준비로, 미만이면 결과 화면과 공유 이미지부터 손본다.</li>
+          <li><strong>닮음</strong>: &lsquo;결과 철학자가 나와 닮았다고 느낀 정도&rsquo;(질문지 8번 ①) 평균 3.5점 이상이면 통과. 미만이면 결과 설명(&lsquo;왜 이 결과?&rsquo;)과 테스트 문항부터 본다.</li>
+          <li><strong>공유 의향</strong>: 평균 3.5점 이상(질문지 8번 ②)이면 공개 준비로, 미만이면 결과 화면과 공유 이미지부터 손본다.</li>
           <li><strong>막힘</strong>: 같은 곳에서 3명 이상 막히면 그 화면을 최우선으로 고친다.</li>
         </ul>
       </Section>

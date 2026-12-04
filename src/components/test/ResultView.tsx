@@ -7,7 +7,21 @@ import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackFor
 import type { ResultGrowth } from "@/lib/content/data";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
-import { lastResultHash } from "@/lib/scoring/last-result";
+import { isOwnResult, lastResultHash } from "@/lib/scoring/last-result";
+import { josa } from "@/lib/ko/josa";
+import {
+  biggestChanges,
+  clearHistory,
+  fingerprint,
+  parseHistory,
+  previousOf,
+  readHistoryRaw,
+  recordResult,
+  shortDate,
+  subscribeHistory,
+  today,
+  type PastResult,
+} from "@/lib/result-history";
 import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
@@ -37,6 +51,73 @@ function BrokenLink() {
         테스트 다시 하기
       </Link>
     </section>
+  );
+}
+
+/**
+ * 공유받은 결과(이 탭에서 끝낸 내 결과가 아님)에 더하는 한 줄: 바로 내 테스트로(계획서 C4).
+ * 공유 버튼은 늘 그대로 둔다(내 결과를 새 탭·다른 기기에서 다시 열어도 저장·공유할 수 있게, 12/4 사용자 지적).
+ */
+function TryItYourself() {
+  return (
+    <p className="mt-2 border-t border-line pt-2 text-sm">
+      <Link href="/test/" className="inline-flex min-h-6 items-center font-semibold text-accent underline underline-offset-4">
+        나도 테스트 해 보기 →
+      </Link>
+    </p>
+  );
+}
+
+/**
+ * 지난 결과와 비교(계획서 C2): 다시 하면 지난번 닮은 철학자와, 크게 늘고 준 생각의 결(±%p, 최대 2개).
+ * 이 기기에만 저장한 요약으로 계산하고 서버로 보내지 않는다. '지난 결과 지우기'로 바로 지운다.
+ */
+function PastCompare({
+  prev,
+  current,
+  schools,
+  philosophers,
+}: {
+  prev: PastResult | null;
+  current: Record<string, number>;
+  schools: School[];
+  philosophers: Philosopher[];
+}) {
+  if (!prev) return null;
+  const name = philosophers.find((p) => p.id === prev.person)?.name;
+  const order = schools.map((s) => s.id);
+  const changes = biggestChanges(prev.percents, current, order);
+  const schoolName = (id: string) => schools.find((s) => s.id === id)!.name;
+  const was = name ? `${name}${josa(name, "이").endsWith("이") ? "이었어요" : "였어요"}` : null;
+  return (
+    <div className="mt-2 border-t border-line pt-2 text-sm leading-relaxed text-muted" aria-label="지난 결과와 비교">
+      <p>
+        {was ? `지난번(${shortDate(prev.date)})엔 ${was}.` : `지난번(${shortDate(prev.date)}) 결과와 비교하면`}{" "}
+        {changes.length > 0 ? (
+          <>
+            그때보다{" "}
+            {changes.map((c, i) => (
+              <span key={c.school} className="whitespace-nowrap">
+                {i > 0 && " · "}&lsquo;{schoolName(c.school)}&rsquo;{" "}
+                <span className="tabular-nums font-semibold text-ink">
+                  {c.delta > 0 ? "+" : "−"}
+                  {Math.abs(c.delta)}%p
+                </span>
+              </span>
+            ))}
+          </>
+        ) : (
+          "생각의 결 비율은 거의 같아요."
+        )}
+      </p>
+      <button
+        type="button"
+        onClick={clearHistory}
+        className="inline-flex min-h-6 items-center text-xs underline underline-offset-4 hover:text-ink"
+      >
+        지난 결과 지우기<span className="sr-only">(이 기기에만 저장돼 있어요)</span>
+      </button>
+    </div>
   );
 }
 
@@ -77,6 +158,21 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const path = `/result/${personId}/`;
   const restorable = useSyncExternalStore(noSubscribe, () => (hasAnswerCode(hash) ? null : lastResultHash(path)), () => null);
   const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // 내 결과(이 탭에서 테스트를 끝냄)가 아니면 공유받은 링크로 보고 공유 줄 아래에 '나도 테스트 해 보기'를 더한다(계획서 C4, 12/4).
+  const ownTab = useSyncExternalStore(subscribeHash, () => isOwnResult(path, window.location.hash), () => true);
+  // 지난 결과(C2): 이 기기 localStorage에만. 기록에 있는 결과면 다른 탭·다음 날 다시 열어도 내 결과로 본다.
+  const historyRaw = useSyncExternalStore(subscribeHistory, readHistoryRaw, () => null);
+  const history = useMemo(() => parseHistory(historyRaw), [historyRaw]);
+  const resultId = fingerprint(hash);
+  const own = ownTab || history.some((x) => x.id === resultId);
+  const isTop = !!answers && topId === personId;
+
+  // 이 탭에서 방금 끝낸 내 결과만 기록한다(공유받은 결과는 남기지 않음).
+  useEffect(() => {
+    if (isTop && ownTab && result && isOwnResult(path, window.location.hash)) {
+      recordResult({ id: fingerprint(window.location.hash), person: personId, percents: result.percents, date: today() });
+    }
+  }, [isTop, ownTab, result, path, personId]);
 
   useEffect(() => {
     // 같은 문서 안의 해시 이동이라 다시 불러오지 않고 hashchange로 결과가 그려진다.
@@ -142,7 +238,15 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           style={style}
           test={test}
           answers={answers}
+          others={!own}
           share={<ShareButtons part="result" {...shareProps} />}
+          afterShare={
+            own ? (
+              <PastCompare prev={previousOf(history, resultId)} current={result.percents} schools={schools} philosophers={philosophers} />
+            ) : (
+              <TryItYourself />
+            )
+          }
         />
 
         <HomeCta personId={personId} name={person.name}>

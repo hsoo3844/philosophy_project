@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { answersBy, content, nameOf, quiz, rank, resultUrl, schools } from "./content";
-import { expect, test, waitHydrated, fillNickname } from "./fixtures";
+import { expect, fillNickname, markOwnResult, test, waitHydrated } from "./fixtures";
 
 /**
  * 회귀 방지:
@@ -18,6 +18,7 @@ const style = thinkingStyle(scoreTest(quiz, schools, answers), quiz, schools);
 const schoolName = (id: string) => schools.find((s) => s.id === id)!.name;
 
 async function openResult(page: Page) {
+  await markOwnResult(page);
   await page.goto(resultUrl(top, answers, "회귀"));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await waitHydrated(page);
@@ -293,8 +294,11 @@ test.describe("결과 이미지 저장(스토리 9:16, 결론 카드 구성)", (
     expect(file.suggestedFilename()).toBe(`galimgil-${nameOf(top)}.png`);
     await expect(page.getByRole("button", { name: "저장했어요" })).toBeVisible();
     await expect(page.getByText("이미지를 만들지 못했어요")).toHaveCount(0);
-    // 닉네임이 담긴 이미지가 바깥으로 나가지 않는다: 보내는 요청(POST 등)도, 닉네임이 담긴 요청도 없음
-    expect(requests.filter((r) => !["GET", "HEAD"].includes(r.method) || r.url.includes("회귀") || r.body.includes("회귀"))).toEqual([]);
+    // 닉네임이 담긴 이미지가 바깥으로 나가지 않는다: 보내는 요청(POST 등)도, 닉네임이 담긴 요청도 없음.
+    // 예외는 하루 합계 카운터(결정 9-c) 하나: 이름만 담은 {"name":"image_save"}
+    const count = requests.filter((r) => r.method === "POST" && new URL(r.url).pathname === "/api/count");
+    expect(count.map((r) => r.body)).toEqual(['{"name":"image_save"}']);
+    expect(requests.filter((r) => !count.includes(r) && (!["GET", "HEAD"].includes(r.method) || r.url.includes("회귀") || r.body.includes("회귀")))).toEqual([]);
   });
 });
 

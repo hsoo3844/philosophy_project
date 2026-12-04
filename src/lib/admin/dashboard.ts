@@ -14,6 +14,9 @@ export type EmpathyItem = { card: string; near: number; far: number };
 /** name: 'empathy:ok' | 'empathy:<막힌 상한>' | 'feedback:ok' | 'feedback:<막힌 상한>' | 'surge:<카드 id>' */
 export type LimitStatItem = { day: string; name: string; n: number };
 export const LIMIT_STATS_DAYS = 7;
+/** 하루 합계 카운터(결정 9-c): 날짜·이름별 숫자. */
+export type DailyCountItem = { day: string; name: string; n: number };
+export const DAILY_COUNT_DAYS = 30;
 
 export const FEEDBACK_LIMIT = 100;
 
@@ -48,6 +51,10 @@ const LIMITS_SQL =
   `SELECT day, name, n FROM rate_stats WHERE day >= date('now', '+9 hours', '-${LIMIT_STATS_DAYS - 1} days') ` +
   "ORDER BY day DESC, name LIMIT 2000";
 
+const COUNTS_SQL =
+  `SELECT day, name, n FROM daily_count WHERE day >= date('now', '+9 hours', '-${DAILY_COUNT_DAYS - 1} days') ` +
+  "ORDER BY day DESC, name LIMIT 500";
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -76,3 +83,4 @@ export function handleAdminFeedback(request: Request, db: ReadOnlyDb | undefined
 }
 export const handleAdminEmpathy = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, EMPATHY_SQL);
 export const handleAdminLimits = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, LIMITS_SQL);
+export const handleAdminCounts = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, COUNTS_SQL);

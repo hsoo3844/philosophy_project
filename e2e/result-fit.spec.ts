@@ -2,8 +2,9 @@ import { cheerLine } from "../src/lib/content/data";
 import { tiedWithTop } from "../src/lib/scoring/people";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
+import { findTension, tensionSentence } from "../src/lib/scoring/tension";
 import { answersBy, candidates, content, philosophers, quiz, rank, resultUrl, schools } from "./content";
-import { expect, test, waitHydrated } from "./fixtures";
+import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
 
 /**
  * 회귀 방지(2026-12-04 테스트 팀 측정: '왜 이 결과?'가 결과에 따라 첫 화면 밖으로 나감 — 아우렐리우스 901px).
@@ -18,11 +19,15 @@ function longest() {
     const answers = answersBy((_, n) => Math.floor(rnd() * n));
     const ranking = rank(answers);
     const top = philosophers.find((p) => p.id === ranking[0].id)!;
-    const style = thinkingStyle(scoreTest(quiz, schools, answers), quiz, schools);
+    const result = scoreTest(quiz, schools, answers);
+    const style = thinkingStyle(result, quiz, schools);
     const main = schools.find((s) => s.id === style.main)!;
     const extra = style.extra ? schools.find((s) => s.id === style.extra)! : null;
     const cheer = cheerLine(content, top.id, false)?.text ?? main.strength;
-    const text = [top.name.repeat(3), top.intro, main.persona, main.name, cheer, ...main.thinking, main.watchOut, extra?.thinking[0] ?? ""];
+    // 흔들리는 지점(C1)이 있으면 '이럴 땐 조심' 줄 자리에 그 문장
+    const tension = findTension(result, style, schools);
+    const last = tension ? tensionSentence(tension) : main.watchOut;
+    const text = [top.name.repeat(3), top.intro, main.persona, main.name, cheer, ...main.thinking, last, extra?.thinking[0] ?? ""];
     const score = text.join("").length + (tiedWithTop(ranking).length ? 40 : 0) + (extra ? 30 : 0);
     if (score > best.score) best = { score, answers, top: top.id };
   }
@@ -31,6 +36,8 @@ function longest() {
 
 test.describe("결론 카드는 휴대폰 한 화면", () => {
   test.use({ viewport: { width: 375, height: 812 } });
+  // 내 결과(이 탭에서 테스트를 끝냄) 기준. 공유받은 결과는 result-received.spec.ts
+  test.beforeEach(({ page }) => markOwnResult(page));
 
   test("글이 가장 긴 결과에서도 375×812 첫 화면 안에 '왜 이 결과?'와 공유 줄까지", async ({ page }) => {
     const { answers, top } = longest();
@@ -50,15 +57,18 @@ test.describe("결론 카드는 휴대폰 한 화면", () => {
     );
   });
 
-  // 24명 모두(결과 후보마다 그 사람이 1위가 되는 답을 찾아) 공유 줄까지 첫 화면 안
-  test("결과 후보 모두 375×812 첫 화면 안에 공유 줄까지", async ({ page }) => {
+  // 24명 모두(결과 후보마다 그 사람이 1위가 되는 답을 찾아) 공유 줄까지 첫 화면 안.
+  // 흔들리는 지점(C1)이 있는 답·없는 답 두 벌로(특징 줄 마지막 문장이 달라진다).
+  for (const withTension of [false, true]) test(`결과 후보 모두 375×812 첫 화면 안에 공유 줄까지(흔들리는 지점 ${withTension ? "있음" : "없음"})`, async ({ page }) => {
     test.setTimeout(120_000);
     const found = new Map<string, ReturnType<typeof answersBy>>();
-    let seed = 5;
+    let seed = withTension ? 11 : 5;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-    for (let k = 0; k < 20000 && found.size < candidates.length; k++) {
+    for (let k = 0; k < 40000 && found.size < candidates.length; k++) {
       const answers = answersBy((_, n) => Math.floor(rnd() * n));
       const id = rank(answers)[0].id;
+      const r = scoreTest(quiz, schools, answers);
+      if (!!findTension(r, thinkingStyle(r, quiz, schools), schools) !== withTension) continue;
       if (!found.has(id)) found.set(id, answers);
     }
     const over: string[] = [];

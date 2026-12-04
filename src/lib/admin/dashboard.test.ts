@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { kstDay } from "@/lib/ratelimit/limit";
 import { sqliteD1 } from "@/lib/testing/sqlite-d1";
 import { areaOfPath, FEEDBACK_AREAS } from "@/lib/feedback/page";
-import { AREA_PATH_PATTERNS, handleAdminEmpathy, handleAdminFeedback, handleAdminLimits, type ReadOnlyDb } from "./dashboard";
+import { AREA_PATH_PATTERNS, handleAdminCounts, handleAdminEmpathy, handleAdminFeedback, handleAdminLimits, type ReadOnlyDb } from "./dashboard";
 
 function fakeDb(results: unknown[] | Error) {
   const seen: string[] = [];
@@ -60,6 +60,14 @@ describe("어드민 대시보드 API", () => {
     await db.prepare("INSERT INTO rate_stats (day, name, n) VALUES (?, 'empathy:ok', 3), ('2000-01-01', 'empathy:ok', 9)").bind(today).run();
     const res = await handleAdminLimits(req("/admin/api/limits"), db);
     expect(await res.json()).toEqual({ items: [{ day: today, name: "empathy:ok", n: 3 }] });
+  });
+
+  it("하루 합계 카운터(결정 9-c)는 최근 30일 숫자만 실제 SQLite에서 읽는다", async () => {
+    const { db } = sqliteD1();
+    const today = kstDay(new Date());
+    await db.prepare("INSERT INTO daily_count (day, name, n) VALUES (?, 'test_complete', 5), ('2000-01-01', 'test_complete', 9)").bind(today).run();
+    const res = await handleAdminCounts(req("/admin/api/counts"), db);
+    expect(await res.json()).toEqual({ items: [{ day: today, name: "test_complete", n: 5 }] });
   });
 
   it("GET만 받고, DB가 없거나 실패하면 오류로 답한다", async () => {
