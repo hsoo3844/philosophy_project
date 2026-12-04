@@ -168,3 +168,7 @@ jobs:
         run: npm run build
       - name: Cloudflare Pages 배포
         run: npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main --commit-hash "$(git rev-parse HEAD)" --commit-message "$(git log -1 --pretty=%s)"
+      # 배포 뒤 확인(계획서 A2): 실사이트 홈·질문·테스트·결과·의견이 200이고 방금 만든 빌드 ID(.next/BUILD_ID)를 담았는지.
+      # 반영이 늦으면 10초 간격 12번까지 다시 보고, 그래도 다르면 주소를 찍고 실패한다.
+      - name: 배포 뒤 확인
+        run: npm run verify:deploy

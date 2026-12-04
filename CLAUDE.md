@@ -32,7 +32,7 @@
 
 ### 운영·배포
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
-- **자동 배포 멈춤**: GitHub secret `CLOUDFLARE_API_TOKEN`이 빈 값이라 CI deploy가 실패로 끝난다(#163부터 '건너뜀' 대신 실패, 로그 `HAS_TOKEN=0`). 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit)으로 다시 등록해야 한다. 그 전까지 사이트에 영향 있는 PR 병합 뒤 `git switch --detach origin/main && fnm exec --using=22 npm run deploy`로 수동 배포.
+- **자동 배포 멈춤**: GitHub secret `CLOUDFLARE_API_TOKEN`이 빈 값이라 CI deploy가 실패로 끝난다(#163부터 '건너뜀' 대신 실패, 로그 `HAS_TOKEN=0`). 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit)으로 다시 등록해야 한다. 그 전까지 사이트에 영향 있는 PR 병합 뒤 `git switch --detach origin/main && fnm exec --using=22 npm run deploy`로 수동 배포. `npm run deploy`와 CI deploy는 끝에 `npm run verify:deploy`(배포 뒤 확인, A2)로 실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지 본다(다르면 실패).
 - CI(#156): `check` 한 작업(검사 → 빌드 → check:built → E2E → 자동 병합) + `deploy`. 문서만 바뀌면 빌드·E2E 건너뜀, main push는 E2E 생략.
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증 키트·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
 - 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`.
