@@ -80,10 +80,13 @@ export function HomeBrowser({
   const active = pos.deck === deckKey ? pos.i : 0;
   const setActive = useCallback((i: number) => setPos({ deck: deckKey, i }), [deckKey]);
 
+  // '홈'으로 되돌리는 중(아래 home-reset 설명)
+  const resetting = useRef(false);
+  const resetTimer = useRef<number | undefined>(undefined);
   // 보던 카드 기억(사용자 제보 2026-12-02: 다른 페이지에 갔다 오면 첫 카드로 돌아감).
   // 카드 목록이 그려질 때 저장된 카드로 바로 스크롤만 한다 → 스크롤 처리(onScroll)가 '지금 카드'를 맞춘다.
   useEffect(() => {
-    if (view !== "cards") return;
+    if (view !== "cards" || resetting.current) return;
     let saved: string | null = null;
     try {
       saved = sessionStorage.getItem(CARD_KEY);
@@ -99,14 +102,29 @@ export function HomeBrowser({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, deckKey]);
 
-  // 메뉴의 '홈': 이미 홈이면 첫 카드로 되돌린다
+  // 메뉴의 '홈': 이미 홈이면 첫 카드로 되돌린다.
+  // 경쟁 상태(QA 12/4, 671번 중 1번 '3 / 26'): '홈'은 카테고리를 '전체'로 바꾸고(다시 그리기 예약) 곧바로 이 이벤트를 보낸다.
+  // 새 덱이 그려지기 전에 옛 덱의 스크롤 이벤트가 '지금 카드'를 다시 저장하면, 덱이 바뀔 때 되돌리기가 그 카드로 점프했다.
+  // → 되돌리는 동안(첫 카드에 닿을 때까지, 최대 1.5초)은 저장·되돌리기·스크롤로 지금 카드 바꾸기를 모두 멈춘다.
   useEffect(() => {
     const onReset = () => {
-      track.current?.scrollTo({ left: 0, behavior: "smooth" });
+      const el = track.current;
+      resetting.current = !!el && el.scrollLeft > 1;
+      window.clearTimeout(resetTimer.current);
+      resetTimer.current = window.setTimeout(() => (resetting.current = false), 1500);
+      try {
+        sessionStorage.removeItem(CARD_KEY);
+      } catch {
+        // 무시
+      }
+      el?.scrollTo({ left: 0, behavior: "smooth" });
       setActive(0);
     };
     window.addEventListener("home-reset", onReset);
-    return () => window.removeEventListener("home-reset", onReset);
+    return () => {
+      window.removeEventListener("home-reset", onReset);
+      window.clearTimeout(resetTimer.current);
+    };
   }, [setActive]);
   // 로빙 tabindex(외부 감사 2차): Tab은 지금 카드에만 멈춘다. 카드에 포커스가 있을 때 넘기면 포커스도 새 카드로 따라간다.
   useEffect(() => {
@@ -116,7 +134,7 @@ export function HomeBrowser({
   }, [active]);
   // 지금 카드를 저장(처음 그려질 때 0번이 저장돼도, 위 되돌리기가 먼저 읽는다)
   useEffect(() => {
-    if (view !== "cards" || meOnly || !shown[active]) return; // 철학자 필터 덱은 기억하지 않음(닫으면 전체 첫 카드부터)
+    if (view !== "cards" || meOnly || !shown[active] || resetting.current) return; // 철학자 필터 덱은 기억하지 않음(닫으면 전체 첫 카드부터)
     try {
       sessionStorage.setItem(CARD_KEY, shown[active].id);
     } catch {
@@ -136,6 +154,12 @@ export function HomeBrowser({
   const onScroll = useCallback(() => {
     const el = track.current;
     if (!el) return;
+    // '홈'으로 되돌리는 중: 첫 카드에 닿을 때까지 지금 카드는 0으로 둔다(위 경쟁 상태 설명)
+    if (resetting.current) {
+      if (el.scrollLeft <= 1) resetting.current = false;
+      setActive(0);
+      return;
+    }
     const mid = el.scrollLeft + el.clientWidth / 2;
     let best = 0;
     let dist = Infinity;
