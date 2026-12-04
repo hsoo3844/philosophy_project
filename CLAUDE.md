@@ -4,7 +4,7 @@
 
 ## 새 대화를 시작하면
 1. 이 파일 → `docs/dev-plan.md`(마일스톤·완료 기준) 순서로 읽는다.
-2. `git fetch && git switch -c <작업명> origin/main` 으로 최신 main에서 브랜치를 딴다.
+2. `git fetch && git switch -c feat/<작업명> origin/develop` 으로 최신 develop에서 브랜치를 딴다(브랜치 운영은 아래 '운영·배포').
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-12-04)
@@ -37,13 +37,17 @@
 - 그 밖: 의견 보내기 `/feedback/`(새 질문 제안 항목 포함, 저장 최소), 정정 기록 `/corrections/`, 소개·개인정보처리방침(시행일 2027-02-15), 404·sitemap·robots·JSON-LD, 보안 헤더 `public/_headers`.
 
 ### 운영·배포
+- **브랜치 운영(사용자 승인 12/4)**: `feat/*`(작업마다, 병합 후 삭제) → PR → `develop`(CI 통과 시 자동 병합) → staging https://develop.philosophy-project.pages.dev 배포·확인(빌드 ID·브라우저 스모크 `smoke/`·쓰기가 staging D1에만) → 모두 통과하면 같은 실행이 `develop → main` PR을 만들어 병합하고 본 사이트 배포. 하나라도 실패하면 승격하지 않고 실패로 남는다. 사용자 검수가 필요한 것(콘텐츠 문장·테스트 문항·방침·사용자 몫 결정)은 Draft라 develop에도 들어가지 않는다. 급한 수정은 main에서 브랜치 → PR → main(E2E 포함, 사람이 병합) → `gh pr create --base develop --head main`으로 반영(반영 전에는 승격이 실패함). main·develop에 직접 push하지 않는다. 브랜치 보호는 비공개 저장소 무료 요금제라 못 건다.
+  - **자동 승격은 개발 단계 한정**이며 정식 공개 전에 끈다: `gh variable set AUTO_PROMOTE --body off`(값이 `on`일 때만 병합, `scripts/ci/promote.sh`). 이번 것만 멈추려면 `develop → main` PR에 `hold` 라벨. 꺼진 동안은 PR만 만들어지고 사용자가 확인해 병합한다.
+  - staging은 같은 Pages 프로젝트의 preview 환경이고 D1은 별도 `philosophy-empathy-staging`(`wrangler.toml`의 `[env.preview]`, `D1_ENV=staging`). 검색 제외·방문 통계 비콘 차단(`npm run mark:preview`), GA 없음, 홈 질문은 고정 무작위 순서.
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
 - CI(`.github/workflows/check.yml`, #156) 작업은 둘:
-  - `check` 하나: 범위 판정 → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). main push는 E2E 생략(PR에서 이미 통과). 수동 실행(`gh workflow run check.yml --ref main`)은 전부.
-  - `deploy`(병합 뒤 사이트 영향 있을 때·main push·수동 실행): 토큰 확인(secret `CLOUDFLARE_API_TOKEN`이 비면 '건너뜀'이 아니라 실패, 로그 `HAS_TOKEN=0/1`, #163) → 원격 D1 마이그레이션 → 빌드(공감·의견 켬) → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지, 다르면 실패).
-- 배포는 자동이다(12/4 사용자가 토큰 재등록): 병합하면 끝, 수동 배포 불필요. 다시 배포만 필요하면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음).
+  - `check`: 범위 판정(`scripts/ci/site-changed.sh`) → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(**develop 대상 PR만**, 마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). push와 `develop → main` PR은 E2E 생략(급한 수정 main PR은 돈다). 수동 실행(`gh workflow run check.yml --ref main|develop`)은 전부.
+  - `deploy-staging`(develop 병합 뒤·develop push·수동): `npm run check` → staging D1 마이그레이션 → 빌드 → 배포 → 확인 3가지 → 승격. 배포부터 승격까지 한 번에 하나(concurrency), 확인한 커밋만 승격(그사이 develop이 움직이면 새 실행이 이어받음).
+  - `deploy`(승격 직후·main push·main 수동 실행): 토큰 확인(secret `CLOUDFLARE_API_TOKEN`이 비면 '건너뜀'이 아니라 실패, 로그 `HAS_TOKEN=0/1`, #163) → 본 D1 마이그레이션 → 빌드(공감·의견 켬) → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지, 다르면 실패). 문서만 승격되면 건너뜀.
+- 배포는 자동이다(12/4 사용자가 토큰 재등록): develop에 병합하면 끝, 수동 배포 불필요. 본 사이트만 다시 배포하려면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음).
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증 키트·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
-- 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`(수동). 같은 Pages 프로젝트의 preview라 D1도 본 사이트와 같아서(12/4 확인) 미리보기 주소의 쓰기 API(공감·의견·카운터·채팅 횟수)는 검사만 하고 D1에 쓰지 않는다(`src/lib/deploy-host.ts`, #174). 남용 제한은 막힌 요청도 D1에 쓰지 않는다(읽기로 판정, 막힘 집계는 1분 묶음, #175). D1 무료 플랜은 DB 하나 최대 500MB.
+- 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`(수동). preview 환경이라 D1은 staging D1이고, drafts·`<해시>` 주소의 쓰기 API(공감·의견·카운터)는 검사만 하고 쓰지 않는다. 쓰는 미리보기는 staging 주소뿐(`src/lib/deploy-host.ts`의 `isReadOnlyDeployment`, #174의 본 D1 보호는 유지). 남용 제한은 막힌 요청도 D1에 쓰지 않는다(읽기로 판정, 막힘 집계는 1분 묶음, #175). D1 무료 플랜은 DB 하나 최대 500MB, 계정당 10개.
 - AI 채팅(12/4 사용자 결정): 모델·서버는 친구 몫, 우리 쪽 연결부만 완료(#158, 명세 `docs/ai/integration.md`, `/api/chat` 중계, `CHAT_ENABLED` 꺼짐). 화면은 미리보기 빌드 전용(#154). 위치·켜는 시점은 사용자 결정 대기.
 - 공개 뒤 측정(사용자 결정 12/4): D1 하루 합계 카운터(`/api/count`, 테스트 완주·결과 공유·이미지 저장, 날짜별 숫자만, `daily_count`, 어드민 '하루 합계') + Cloudflare Web Analytics(쿠키 없음, 사용자가 Pages 대시보드에서 켬). 절차·RATE_SECRET 등록은 `docs/launch-checklist.md`.
 - 아직 없는 것: GA4(나중에, 사용자 12/2), 실사용자 검증 0명(지인 검증 키트·확정 기준은 어드민에 있음).
@@ -80,8 +84,8 @@
 - Node 22: 전역 Homebrew node는 깨져 있다(icu4c 불일치). 항상 `fnm exec --using=22 npm …` 로 실행(`.nvmrc` = 22).
 - 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기) · `npm run approve -- <카드id…|--all-drafts> [--dry-run]`(검수 통과 반영: status·reviewedAt·OG·카드 이미지·대기 echo `content/pending-on-approve.json`·검사까지) · 이미지 장부: `npm run og`·`card-images`가 `public/{og,card}/manifest.json`에 그림 HTML 해시를 적고, 콘텐츠가 바뀌었는데 다시 안 그리면 `npm run check`가 '이미지 낡음'으로 실패(감사 3차 N8)
 - 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬은 설치된 Chrome, CI는 Chromium. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
-- Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드·E2E) 통과 시 같은 작업의 마지막 단계가 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
-- 백그라운드(job) 세션은 작업 공간 격리 규칙 때문에 메인 체크아웃에서 git을 못 쓰고 main에 직접 병합·push하지 않는다. 일반 대화 세션에서는 제한 없음.
+- Git: GitHub `hsoo3844/philosophy_project`(비공개). `feat/<작업명>` → push → `gh pr create --base develop` → GitHub Actions `check`(검사·빌드·E2E) 통과 시 자동 병합하고 브랜치를 지운다 → staging 확인 → main 승격(위 '브랜치 운영'). 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
+- 백그라운드(job) 세션은 작업 공간 격리 규칙 때문에 메인 체크아웃에서 git을 못 쓰고 main에 직접 병합·push하지 않는다. 일반 대화 세션도 main·develop에는 직접 push하지 않는다.
 
 ## 코드 규칙
 - 생각의 결(`schools.json`) 이름은 성향 이름이다. 화면에 '○○ 계열'·학파명을 라벨로 쓰지 않는다('생각의 결: 이름'). 학파·사상을 실제로 말하는 문장(철학자 소개·profileNote·카드·`about`·`roots`)은 학파명 그대로.

@@ -59,8 +59,10 @@ functions/                  Cloudflare Pages Functions(api/empathy, api/feedback
 migrations/                 D1 스키마(병합 시 CI가 원격에 적용)
 scripts/                    check-content·simulate·og·carousel·deploy-admin·portraits/
 public/                     초상·OG 이미지·_headers(보안 헤더)
+smoke/                      staging 핵심 흐름 브라우저 스모크(playwright.smoke.config.ts)
+scripts/ci/                 site-changed.sh(문서만 바뀌었나)·promote.sh(develop → main 승격)
 docs/                       blueprint(기획)·dev-plan(마일스톤)·design(시각 방향)·launch-checklist·marketing/
-.github/workflows/check.yml PR 검사·빌드·E2E → 자동 병합 → (같은 실행) D1 마이그레이션 → 열람 수 읽기 → 빌드 → 배포 → verify:deploy
+.github/workflows/check.yml PR 검사·빌드·E2E → develop 자동 병합 → staging 배포·확인 → main 승격(개발 단계 한정) → 본 D1 마이그레이션·배포·verify:deploy
 .github/workflows/daily-order.yml 매일 03:00(KST) 예약 배포(홈 질문 순서 = 최근 14일 열람 수)
 ```
 
@@ -82,15 +84,18 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run ai:export` | AI 서버용 학습·검색 자료(`out-ai/`, approved만). 명세 `docs/ai/integration.md` |
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
-| `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 main에서). 미리보기 주소의 쓰기 API는 D1에 쓰지 않는다(`src/lib/deploy-host.ts`) |
+| `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 develop에서). D1은 staging, drafts 주소의 쓰기 API는 쓰지 않는다(`src/lib/deploy-host.ts`) |
+| `fnm exec --using=22 npm run smoke:staging` | staging 핵심 흐름 스모크(설치된 Chrome, `SMOKE_URL`로 다른 주소). staging D1에 카운터가 쌓인다. CI의 develop 배포가 자동 실행 |
 | `fnm exec --using=22 npm run verify:deploy` | 배포 뒤 확인: 방금 빌드한 `.next/BUILD_ID`가 실사이트 주요 주소 5개 HTML에 있는지(최대 12번 다시 봄, 다르면 실패). CI 배포·예약 배포·`npm run deploy` 끝에 자동 실행 |
 | `fnm exec --using=22 npm run views:fetch` | 원격 D1에서 최근 14일 질문별 열람 합계 → `.question-views.json`(배포 빌드 직전, 토큰 필요. 실패하면 경고만, 고정 무작위 순서로 빌드) |
 | `fnm exec --using=22 npm run seed-order` | 홈 질문 고정 무작위 순서 파일(`src/lib/content/seed-order.json`, 새 질문만 뒤에 붙임) |
 | `npx --no-install wrangler@4 pages dev out` | 함수·로컬 D1까지 띄워 확인(`d1 migrations apply philosophy-empathy --local` 먼저) |
 
 ## PR 규칙
-- 브랜치: `git fetch && git switch -c <작업명> origin/main`. 커밋 메시지는 한국어.
-- **PR은 일반 PR** → CI(`check`) 통과 시 자동 병합 → 같은 실행에서 원격 D1 마이그레이션 → 본 사이트 배포 → `verify:deploy`까지 간다. **사용자 검수가 필요할 때만 Draft**(`gh pr create --draft …`, 예: 콘텐츠 문장·테스트 문항·사용자 몫 결정). 자동 병합을 막는 다른 방법은 `hold` 라벨.
+- 브랜치: `git fetch && git switch -c feat/<작업명> origin/develop`. 커밋 메시지는 한국어. main·develop에 직접 push하지 않는다.
+- **PR은 `--base develop` 일반 PR** → CI(`check`) 통과 시 develop에 자동 병합 → staging 배포·확인 → 통과하면 main 승격 → 본 D1 마이그레이션·배포·`verify:deploy`까지 간다. **사용자 검수가 필요하면 Draft**(`gh pr create --draft --base develop …`, 예: 콘텐츠 문장·테스트 문항·방침·사용자 몫 결정). Draft는 develop에도 들어가지 않는다. 자동 병합을 막는 다른 방법은 `hold` 라벨.
+- **자동 승격은 개발 단계 한정**(사용자 12/4): 저장소 변수 `AUTO_PROMOTE`가 `on`일 때만. 정식 공개 전에 끈다(`gh variable set AUTO_PROMOTE --body off`). `develop → main` PR의 `hold` 라벨로도 멈춘다. 에이전트는 사용자 지시 없이 이 변수·라벨을 바꾸지 않고, main 대상 PR을 직접 병합하지 않는다.
+- 급한 수정: `origin/main`에서 브랜치 → PR → main(사용자가 병합) → `gh pr create --base develop --head main`으로 develop에 반영.
 - 커밋 끝 트레일러(코디네이터가 준 값 그대로):
   ```
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -99,7 +104,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
   PR 본문 끝: `🤖 Generated with [Claude Code](https://claude.com/claude-code)` + 빈 줄 + 세션 주소.
 - 작업을 끝내면 `CLAUDE.md`의 "현재 상태"를 같은 PR에서 갱신한다.
 - 보고: 바꾼 파일, 무엇을 어떻게 확인했는지(못 한 것 포함), 메인 담당이 실행할 명령, PR 번호, 남은 위험.
-- 워크트리(격리) 세션은 메인 체크아웃에서 git을 쓰지 않고 main에 직접 push하지 않는다. `git stash` 대신 임시 커밋.
+- 워크트리(격리) 세션은 메인 체크아웃에서 git을 쓰지 않는다. `git stash` 대신 임시 커밋.
 
 ## 지난 주요 결정(요약, 자세한 건 CLAUDE.md·어드민 '결정 기록')
 - 11/30 호스팅 Cloudflare Pages + 공감 수 D1, 공감 문구 '나랑 비슷해 / 나랑 달라'. 테마는 기기 설정 + 선택. 테스트 10 → 25문항.

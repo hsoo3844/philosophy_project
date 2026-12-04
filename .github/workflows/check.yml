@@ -1,11 +1,18 @@
 name: check
 
+# 브랜치 운영(사용자 승인 2026-12-04):
+#   feat/* → PR → develop : 전체 검사(E2E 포함) 통과 시 자동 병합 → staging 배포(https://develop.philosophy-project.pages.dev, staging D1)
+#   staging 확인(빌드 ID · 브라우저 스모크 · 쓰기가 staging D1에만) 통과 → 같은 실행에서 develop → main PR을 만들어 병합
+#     → 본 사이트 배포. 자동 승격은 개발 단계 한정: 저장소 변수 AUTO_PROMOTE가 'on'일 때만(scripts/ci/promote.sh).
+#     멈추기: gh variable set AUTO_PROMOTE --body off  (또는 그 develop → main PR에 'hold' 라벨)
+#   사람이 연 develop → main PR은 가벼운 검사(E2E 생략)만 하고 이 작업의 '자동 병합'은 하지 않는다.
+#   급한 수정: main에서 딴 브랜치 → PR → main(E2E 포함, 사람이 병합) → main → develop PR로 반영
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
   push:
-    branches: [main]
-  # 수동 배포(Actions 탭의 Run workflow, 또는 gh workflow run check.yml)
+    branches: [main, develop]
+  # 수동 배포(Actions 탭의 Run workflow). --ref main = 본 사이트, --ref develop = staging
   workflow_dispatch:
 
 jobs:
@@ -13,10 +20,13 @@ jobs:
   # 작업 수를 줄이는 게 가장 싸다 → 검사·빌드·E2E·자동 병합을 한 작업(check)에서, 배포만 따로.
   # 무엇을 돌리나(아래 '범위' 단계):
   #  - PR: 사이트에 영향 있는 파일이 바뀌면 전부(검사 → 빌드 → 빌드 검사 → E2E). 문서만 바뀌면 검사만(E2E·빌드 건너뜀 = 성공).
-  #  - main push: E2E 생략(PR에서 이미 통과). 검사 + 빌드 + 빌드 검사가 통과하면 배포.
+  #    단 develop → main PR은 E2E 생략(develop으로 들어올 때 이미 통과).
+  #  - main·develop push: E2E 생략(PR에서 이미 통과). 검사 + 빌드 + 빌드 검사가 통과하면 배포.
   #  - 수동 실행(workflow_dispatch): 전부.
   # 자동 병합은 이 작업의 마지막 단계라, 앞 단계가 하나라도 실패하면 실행되지 않는다(건너뛴 단계는 실패가 아님).
   check:
+    # edited는 PR의 기준 브랜치를 바꿨을 때만(제목·본문 수정에는 돌지 않음)
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -35,19 +45,15 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
-          # 문서 = docs/·out-marketing/ 아래, 또는 content·src·scripts·public 밖의 .md. 그 밖의 파일이 하나라도 바뀌면 사이트 영향.
-          site=true
+          # 문서만 바뀌었는지는 scripts/ci/site-changed.sh(파일 목록이 비면 사이트 영향으로 봄)
           if [ "$EVENT" = "pull_request" ]; then
-            files=$(git diff --name-only HEAD^1 HEAD)      # PR 병합 커밋 vs 기준(main)
+            files=$(git diff --name-only HEAD^1 HEAD)      # PR 병합 커밋 vs 기준 브랜치
           elif [ "$EVENT" = "push" ] && git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null; then
             files=$(git diff --name-only "$BEFORE" HEAD)
           else
             files=""
           fi
-          if [ -n "$files" ]; then
-            other=$(printf '%s\n' "$files" | grep -Ev '^(docs/|out-marketing/)' | grep -Ev '^[^/]+\.md$|^(\.claude|\.github/ISSUE_TEMPLATE)/.*\.md$' || true)
-            [ -z "$other" ] && site=false
-          fi
+          site=$(printf '%s' "$files" | bash scripts/ci/site-changed.sh)
           echo "site=$site" >> "$GITHUB_OUTPUT"
           echo "::notice::바뀐 파일 $(printf '%s\n' "$files" | grep -c . || true)개, 사이트 영향: $site"
       - uses: actions/setup-node@v4
@@ -63,10 +69,10 @@ jobs:
       # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
       - if: steps.scope.outputs.site == 'true'
         run: npm run check:built
-      # E2E: PR(사이트 영향)·수동 실행에서만. main push는 PR에서 이미 통과해 생략
+      # E2E: PR(사이트 영향)·수동 실행에서만. push는 PR에서 이미 통과해 생략, develop → main PR도 생략(급한 수정 PR은 돈다)
       - name: E2E 필요 여부
         id: e2e
-        run: echo "run=${{ steps.scope.outputs.site == 'true' && github.event_name != 'push' }}" >> "$GITHUB_OUTPUT"
+        run: echo "run=${{ steps.scope.outputs.site == 'true' && github.event_name != 'push' && !(github.base_ref == 'main' && github.head_ref == 'develop' && github.event.pull_request.head.repo.full_name == github.repository) }}" >> "$GITHUB_OUTPUT"
       # 캐시 키는 Playwright 버전만(package-lock 전체로 하면 의존성 하나만 바뀌어도 매번 22초 다시 내려받음)
       - name: Playwright 버전
         if: steps.e2e.outputs.run == 'true'
@@ -105,31 +111,119 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-      # 검사가 통과하면 PR을 main에 자동 병합한다(사용자 지시, 2026-11-30). 앞 단계가 실패하면 여기까지 오지 않는다.
-      # 건너뛰는 경우: Draft PR, 'hold' 라벨, 다른 저장소에서 온 PR.
+      # 검사가 통과하면 develop으로 가는 PR만 자동 병합한다. main으로 가는 PR은 여기서 병합하지 않는다(승격은 deploy-staging).
+      # 앞 단계가 실패하면 여기까지 오지 않는다. 건너뛰는 경우: 기준이 develop이 아님, Draft PR, 'hold' 라벨, 다른 저장소에서 온 PR.
       - name: 자동 병합
         id: merge
         if: >-
           github.event_name == 'pull_request' &&
+          github.base_ref == 'develop' &&
           github.event.pull_request.draft == false &&
           github.event.pull_request.head.repo.full_name == github.repository &&
           !contains(github.event.pull_request.labels.*.name, 'hold')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --merge --delete-branch
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # 작업 브랜치는 병합하며 지운다. main → develop(급한 수정 반영)처럼 오래 두는 브랜치는 지우지 않는다.
+          delete=--delete-branch
+          case "$HEAD_REF" in main|develop) delete= ;; esac
+          gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --merge $delete
 
-  # main에 들어간 내용을 Cloudflare Pages에 배포한다(사용자 지시 2026-12-02: 자동화).
-  # 자동 병합은 GITHUB_TOKEN으로 하므로 그 push로는 새 워크플로가 뜨지 않는다. 그래서 같은 실행 안에서
-  # 병합 직후 배포한다. 사람이 main에 직접 push한 경우에는 검사 통과 뒤 배포한다.
-  # 필요한 것: 저장소 secret CLOUDFLARE_API_TOKEN(Pages·D1 편집 권한), 변수 CLOUDFLARE_ACCOUNT_ID.
-  # 토큰이 비어 있으면 '건너뜀(성공)'이 아니라 실패로 끝난다(계획서 A1, 2026-12-04: 빈 secret이 등록돼 성공처럼 보였음).
-  # 이 작업은 병합 뒤·main push·수동 실행에서만 돌므로 PR 단계 검사·자동 병합에는 영향이 없다.
-  # 문서만 바뀐 경우(사이트 영향 없음)는 배포하지 않는다(수동 실행은 늘 배포).
-  deploy:
+  # develop에 들어간 내용을 staging(같은 Pages 프로젝트의 develop 브랜치 배포, preview 환경 = staging D1)에 배포하고 확인한 뒤,
+  # 모두 통과하면 그 커밋을 main으로 승격한다. 자동 병합은 GITHUB_TOKEN이라 새 push 실행이 뜨지 않으므로 같은 실행에서 이어 간다.
+  # 문서만 바뀐 병합도 돈다: 앞 실행이 '새 커밋이 들어와' 승격을 넘겼을 때 이 실행이 이어받아야 한다.
+  # 배포 → 확인 → 승격이 한 작업이고 concurrency로 하나씩이라, 확인 중에 다른 실행이 staging을 덮지 않는다.
+  deploy-staging:
     needs: check
     if: >-
       needs.check.result == 'success' && (
-        (needs.check.outputs.merged == 'true' && needs.check.outputs.site == 'true') ||
+        needs.check.outputs.merged == 'true' ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/develop') ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      promoted: ${{ steps.promote.outputs.promoted }}
+      site: ${{ steps.promote.outputs.site }}
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      STAGING_URL: https://develop.philosophy-project.pages.dev
+    steps:
+      - name: 토큰 확인(비어 있으면 실패)
+        run: |
+          echo "HAS_TOKEN=$([ "$HAS_TOKEN" = "true" ] && echo 1 || echo 0)"
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error title=staging 배포 실패: Cloudflare 토큰 없음::저장소 secret CLOUDFLARE_API_TOKEN이 비어 있습니다."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+      - name: 확인할 커밋 고정
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 여러 PR이 합쳐진 develop 자체를 다시 검사(약 20초)
+      - run: npm run check
+      # staging D1에만 적용(--env preview). 본 D1 마이그레이션은 main 배포에서만.
+      - name: staging D1 마이그레이션
+        run: npx --yes wrangler@4 d1 migrations apply philosophy-empathy-staging --remote --env preview
+      # 질문 열람 수(views:fetch)는 읽지 않는다 → 홈 질문은 고정 무작위 순서. GA 측정 ID도 주지 않는다.
+      - name: 빌드(공감·의견 보내기 켬, 검수 통과 카드만)
+        env:
+          NEXT_PUBLIC_EMPATHY: "1"
+          NEXT_PUBLIC_FEEDBACK: "1"
+          NEXT_PUBLIC_SITE_URL: ${{ env.STAGING_URL }}
+        run: npm run build
+      - name: 검색 제외·방문 통계 차단
+        run: npm run mark:preview
+      - name: staging 배포
+        run: npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch develop --commit-hash "$(git rev-parse HEAD)" --commit-message "$(git log -1 --pretty=%s)"
+      - name: staging 확인 1 — 빌드 ID·검색 제외
+        run: |
+          SITE_URL="$STAGING_URL" npm run verify:deploy
+          curl -sSI "$STAGING_URL/" | grep -i '^x-robots-tag:.*noindex'
+      - name: staging 확인 2 — 핵심 흐름 브라우저 스모크
+        timeout-minutes: 5
+        run: npm run smoke:staging
+      - name: staging 확인 3 — 쓰기가 staging D1에만
+        run: npm run check:staging-write
+      # 위 확인이 모두 통과해야 여기에 온다.
+      - name: main 승격(개발 단계 한정, 변수 AUTO_PROMOTE=on일 때만)
+        id: promote
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERIFIED_SHA: ${{ steps.sha.outputs.sha }}
+          AUTO_PROMOTE: ${{ vars.AUTO_PROMOTE }}
+        run: bash scripts/ci/promote.sh
+
+  # main에 들어간 내용을 본 사이트에 배포한다(사용자 지시 2026-12-02: 자동화).
+  # 두 길: 같은 실행의 승격(deploy-staging) 직후, 또는 사람이 main PR을 병합한 push 실행에서 검사 통과 뒤.
+  # 필요한 것: 저장소 secret CLOUDFLARE_API_TOKEN(Pages·D1 편집 권한), 변수 CLOUDFLARE_ACCOUNT_ID.
+  # 토큰이 비어 있으면 '건너뜀(성공)'이 아니라 실패로 끝난다(계획서 A1, 2026-12-04: 빈 secret이 등록돼 성공처럼 보였음).
+  # PR 단계 검사·자동 병합에는 영향이 없다.
+  # 문서만 바뀐 경우(사이트 영향 없음)는 배포하지 않는다(수동 실행은 늘 배포).
+  deploy:
+    needs: [check, deploy-staging]
+    # deploy-staging이 건너뛰어진 실행(main push·수동)에서도 돌아야 해서 !cancelled()로 판정한다.
+    if: >-
+      !cancelled() && needs.check.result == 'success' && (
+        (needs.deploy-staging.result == 'success' && needs.deploy-staging.outputs.promoted == 'true' && needs.deploy-staging.outputs.site == 'true') ||
         (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.outputs.site == 'true') ||
         (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
       )

@@ -7,15 +7,16 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [x] D1 `philosophy-empathy` 생성(APAC), `wrangler.toml`에 id (12/2)
 - [x] Pages 프로젝트 `philosophy-project`, 첫 배포 → https://philosophy-project.pages.dev (12/2)
 - [x] Cloudflare API 토큰 → GitHub secret `CLOUDFLARE_API_TOKEN`, 변수 `CLOUDFLARE_ACCOUNT_ID` (12/2)
-- [x] 자동 배포: PR 검사 통과 → 자동 병합 → 같은 실행의 `deploy` 작업(D1 마이그레이션 → 질문 열람 수 읽기 `npm run views:fetch` → 빌드 → `wrangler pages deploy` → `npm run verify:deploy`) (12/2 처음, 12/4 복구·강화)
+- [x] 자동 배포: (12/4부터 브랜치 운영) PR → develop 검사 통과·자동 병합 → staging 배포·확인 → main 승격 → `deploy` 작업(D1 마이그레이션 → 질문 열람 수 읽기 `npm run views:fetch` → 빌드 → `wrangler pages deploy` → `npm run verify:deploy`) (12/2 처음, 12/4 복구·강화)
   - 12/4: 토큰 secret이 비면 '건너뜀(성공)'이 아니라 실패로 끝남(#163, 빈 secret이 등록돼 배포가 조용히 빠지던 문제). 문서만 바뀐 PR(`docs/`·루트 `.md`)은 배포하지 않음. 수동 배포는 `gh workflow run check.yml --ref main`(늘 배포).
   - `npm run verify:deploy`(`scripts/verify-deploy.ts`, #165): 방금 빌드한 `.next/BUILD_ID`가 실사이트 주요 주소 5개(홈·질문·테스트·결과·의견) HTML에 들어 있는지 10초 간격 최대 12번 확인, 다르면 실패. 비상용 `npm run deploy`도 끝에 실행.
   - 확인 2026-12-04: #186 병합 실행(check → deploy 성공, '배포 확인 통과: 주소 5개 모두 빌드 …').
 - [x] 매일 예약 배포 `.github/workflows/daily-order.yml`: 매일 03:00(KST, cron `0 18 * * *` UTC)에 main을 `views:fetch` → 빌드 → 배포 → `verify:deploy`. 홈 질문 순서(최근 14일 열람 수, 사용자 결정 12/4)를 반영. check.yml 배포와 같은 `deploy-production` 묶음이라 겹치지 않음. 수동 `gh workflow run daily-order.yml --ref main` (12/4 수동 실행 성공, 예약 실행은 12/5 03:00가 처음)
 - [x] 배포 빌드 변수: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_EMPATHY=1`, `NEXT_PUBLIC_FEEDBACK=1`(CI 배포 단계). 연락처는 `src/lib/site.ts`의 기본값
 - [x] 어드민 사이트 https://philosophy-admin.pages.dev (기본 인증, 모든 경로·401에도 보안 헤더) (12/2~12/3)
+- [x] staging D1 `philosophy-empathy-staging` 생성(APAC, 무료 플랜, 12/4 사용자 승인) · preview 환경 전체가 이 DB에 바인딩(`wrangler.toml` `[env.preview]`)
 - [x] 검토용 미리보기 https://drafts.philosophy-project.pages.dev (초안 포함, 검색 제외, `npm run deploy:drafts`) (12/3)
-  - 12/4 읽기 전용(#174, 사용자 승인): 미리보기도 본 사이트와 같은 D1에 바인딩돼 있어, 미리보기 주소(`drafts.`·`<해시>.philosophy-project.pages.dev`)의 쓰기 API(공감·의견·하루 합계·채팅)는 요청 검사만 하고 D1에 쓰지 않음(`src/lib/deploy-host.ts`의 `isPreviewDeployment`). 공감 수 조회는 실서비스 값을 읽기만.
+  - 12/4 읽기 전용(#174, 사용자 승인, 이후 preview D1은 staging으로 분리 — drafts 주소는 계속 읽기 전용): 당시 미리보기도 본 사이트와 같은 D1에 바인딩돼 있어, 미리보기 주소(`drafts.`·`<해시>.philosophy-project.pages.dev`)의 쓰기 API(공감·의견·하루 합계·채팅)는 요청 검사만 하고 D1에 쓰지 않음(`src/lib/deploy-host.ts`의 `isPreviewDeployment`). 공감 수 조회는 실서비스 값을 읽기만.
 
 ## 이름·연락처
 - [x] 서비스 이름 '갈림길' 확정 (사용자 12/2)
@@ -51,6 +52,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [x] 외부 감사 1·2차 지적 반영 (12/3)
 
 ## 공개 전 할 일
+- [ ] **develop → main 자동 승격 끄기**(개발 단계 한정, 사용자 12/4): `gh variable set AUTO_PROMOTE --body off --repo hsoo3844/philosophy_project`. 끄면 staging 확인 뒤 `develop → main` PR만 만들어지고 사용자가 확인해 병합한다. 확인: 다음 develop 병합 실행의 '자동 승격이 꺼져 있습니다' 알림. 다시 켜기는 `--body on`. (사용자 + Claude)
 - [x] 실제 휴대폰(iOS Safari, Android Chrome)에서 홈·카드 팝업·테스트·결과·공유 한 번씩 — 사용자 확인 2026-12-03
 - [ ] 개인정보처리방침(`/privacy/`) 검토 (사용자)
 - [ ] 소개 페이지(`/about/`) 검토 (사용자)

@@ -119,6 +119,6 @@ M3부터는 예시 데이터로 만들고, 검수된 카드가 생기는 대로 
 
 ## 8. 작업 방식
 
-- 기능 브랜치 → push → PR → GitHub Actions `check` 작업(검사·빌드·E2E)이 통과하면 같은 작업의 마지막 단계가 자동 병합(Draft·`hold` 라벨 제외) → `deploy` 작업이 원격 D1 마이그레이션·배포·배포 뒤 확인까지 한다. 자세한 구성은 CLAUDE.md '운영·배포'.
+- (2026-12-04, 사용자 승인) `feat/*` → PR → `develop`(`check` 통과 시 자동 병합) → staging 배포·확인(별도 D1) → `develop → main` 승격(개발 단계 한정, 저장소 변수 `AUTO_PROMOTE`, 정식 공개 전에 끔) → `deploy` 작업이 본 D1 마이그레이션·배포·배포 뒤 확인. Draft·`hold` 라벨은 자동 병합 제외. 자세한 구성은 CLAUDE.md '운영·배포'.
 - 머지 전 `npm run check`(타입 검사, 린트, 단위 테스트, 콘텐츠 검사) 통과.
 - 빌드 변수(`NEXT_PUBLIC_EMPATHY`, `NEXT_PUBLIC_FEEDBACK`, 나중에 `NEXT_PUBLIC_GA_ID`)는 CI 배포 단계·`.env.local`에만 두고, 비밀값(`RATE_SECRET`, `CHAT_UPSTREAM_SECRET` 등)은 Pages 비밀값에만 둔다. 커밋하지 않는다.

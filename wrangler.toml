@@ -10,3 +10,16 @@ binding = "DB"
 database_name = "philosophy-empathy"
 database_id = "834d32f2-0d31-48a5-8421-c9e628be4879"
 migrations_dir = "migrations"
+
+# preview 환경 = 본 주소가 아닌 모든 배포(staging인 develop 브랜치, drafts, <해시> 주소). 본 D1 대신 staging D1만 바인딩한다(2026-12-04).
+# D1_ENV="staging"이 있어야 staging 주소의 쓰기 API가 D1에 쓴다(src/lib/deploy-host.ts). production에는 D1_ENV를 두지 않는다.
+# 바인딩·변수는 상속되지 않으므로 위에 새로 더하면 여기에도 적어야 한다. staging 마이그레이션:
+#   npx wrangler d1 migrations apply philosophy-empathy-staging --remote --env preview  (CI의 develop 배포가 자동으로)
+[env.preview.vars]
+D1_ENV = "staging"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "philosophy-empathy-staging"
+database_id = "f32ff9a9-1946-4759-8cb4-9b6df037fda7"
+migrations_dir = "migrations"

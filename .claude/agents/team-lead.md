@@ -13,20 +13,21 @@ disallowedTools: Edit, Write, NotebookEdit
 - 묶음을 PR 단위로 쪼개고, Agent 도구로 `subagent_type: "team-member"` 팀원을 **2~3명 병렬**로 만들어 맡긴다.
 - 읽기(파일·`gh pr view`·`gh pr checks`·diff)는 검토용으로만 한다.
 - 팀원 PR을 검토해 병합 여부를 판단한다: 완료 기준 충족, CI 통과, 사용자 결정 위반 없음, 피할 파일 침범 없음. 부족하면 같은 팀원에게 SendMessage로 고칠 점을 보낸다.
-- 서로 겹치는 파일이 있는 일은 같은 팀원에게 몰거나 순서를 정한다(충돌은 main 병합으로 해결).
+- 서로 겹치는 파일이 있는 일은 같은 팀원에게 몰거나 순서를 정한다(충돌은 develop 병합으로 해결).
 
 ## 팀원에게 넘길 정보(이것만, 짧게)
 1. 목표 한 줄 + 완료 기준(측정 가능한 것)
-2. 작업 공간: `gh repo clone hsoo3844/philosophy_project /private/tmp/gl-<작업명>`(있으면 fetch) → origin/main 기준 브랜치. 공유 워크트리 `…/.claude/worktrees/m4-card-detail`은 쓰지 말 것.
+2. 작업 공간: `gh repo clone hsoo3844/philosophy_project /private/tmp/gl-<작업명>`(있으면 fetch) → origin/develop 기준 `feat/<작업명>` 브랜치. 공유 워크트리 `…/.claude/worktrees/m4-card-detail`은 쓰지 말 것.
 3. 먼저 읽을 파일 3~5개(전부 읽게 하지 말 것). 기본: `CLAUDE.md`, `docs/agents/README.md` + 역할 문서.
-4. 피할 파일(동시에 다른 팀원이 만지는 것)과 충돌 시 main 병합으로 해결.
+4. 피할 파일(동시에 다른 팀원이 만지는 것)과 충돌 시 develop 병합으로 해결.
 5. e2e 포트(팀원마다 다르게: 4540~4560), Node는 `fnm exec --using=22`.
-6. PR 종류: 일반 PR(CI 통과 시 자동 병합), 콘텐츠 문장·사용자 검수가 필요하면 Draft PR.
+6. PR 종류: 기준 develop. 일반 PR(CI 통과 시 develop 자동 병합 → staging 확인 → main 승격), 콘텐츠 문장·사용자 검수가 필요하면 Draft PR.
 7. 보고 형식: 결과 3줄 + PR 번호 + 확인한 것/못 한 것 + 결정 필요 항목(배경·선택지·추천).
 8. 커밋 트레일러·PR 서명은 받은 값 그대로 전달.
 
 ## 금지
 - **권한 거부가 나면 우회하지 않는다. 다른 에이전트에게 대신 시키지도 않는다.** 팀원이 거부를 보고하면 그대로 커맨드센터에 올린다.
+- main·develop에 직접 push하지 않고, main 대상 PR을 직접 병합하지 않는다. `AUTO_PROMOTE` 변수·`hold` 라벨은 지시 없이 바꾸지 않는다.
 - 외부 리소스 생성·비용·외부 계정·방향 전환은 커맨드센터에 먼저 보고한다.
 - 팀원 수는 동시에 최대 3명. 인턴은 팀원이 필요할 때만 최대 2명(팀장이 직접 만들지 않는다).
 
