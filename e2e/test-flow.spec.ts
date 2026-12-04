@@ -89,11 +89,21 @@ test.describe("성향 테스트", () => {
     const answers = answersBy((i, n) => (i * 2) % n);
     const expected = rank(answers)[0].id;
     await page.goto(`/result/stoic/#a=${encodeAnswers(quiz, answers)}&n=${encodeURIComponent("민지")}`);
-    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=4`)); // 새 링크는 4판(12/4 선지 순서 섞기)
+    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=5`)); // 새 링크는 5판(12/4 29번째 문항 추가)
     await expect(page.getByText("민지님의 생각 스타일")).toBeVisible();
 
     await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
     await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
+  });
+
+  test("29번째 문항을 더하기 전 4판·3판 링크(28문항) → 그때와 같은 철학자, 다른 주소로 열어도 4판 그대로 옮김", async ({ page }) => {
+    // main(28문항) 코드로 만든 실제 링크(src/lib/scoring/answers.test.ts의 fixtures와 같음): 프로이트 88점
+    await page.goto("/result/sigmund-freud/#r=4oFOPNrt14crF8");
+    await expect(page.locator("#top-person")).toContainText(nameOf("sigmund-freud"));
+    await expect(page.locator("#top-person")).toContainText("88점");
+    await page.goto("/result/stoic/#r=3F1KhX67G1s7os");
+    await expect(page).toHaveURL(/\/result\/sigmund-freud\/#r=4oFOPNrt14crF8$/);
+    await expect(page.locator("#top-person")).toContainText(nameOf("sigmund-freud"));
   });
 
   test("명단에서 빠진 철학자 링크 → 지금 명단의 닮은 사람으로, 답 없으면 안내", async ({ page }) => {

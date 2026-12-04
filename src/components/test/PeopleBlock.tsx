@@ -404,7 +404,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
 
       {/* '이 요약이 놓친 것'은 접지 않는 근거(design.md 1장). 따로 상자를 두지 않고 결론 카드 맨 아래 한 줄로. */}
       <aside aria-label="이 요약이 놓친 것" className="mt-3 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-muted">
-        <span className="font-semibold">이 요약이 놓친 것</span> · {test.questions.length}개 질문의 답과 철학자 성향을 숫자로 거칠게
+        <span className="font-semibold">이 요약이 놓친 것</span> · {Object.keys(answers).length}개 질문의 답과 철학자 성향을 숫자로 거칠게
         견준 결과예요. 한 사람을 단정하지 않아요.
       </aside>
     </section>
