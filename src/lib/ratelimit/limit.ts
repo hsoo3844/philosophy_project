@@ -118,7 +118,12 @@ async function bump(db: LimitDb, key: string, day: string): Promise<number> {
   return Number(results[0]?.n ?? 0);
 }
 
-export type LimitOptions = { now?: Date; secret?: string };
+export type LimitOptions = {
+  now?: Date;
+  secret?: string;
+  /** 미리보기 주소(src/lib/deploy-host.ts): 요청 검사만 하고 D1에 아무것도 쓰지 않는다. */
+  readOnly?: boolean;
+};
 
 /**
  * 규칙마다 오늘 횟수를 1 올리고, 처음 넘은 규칙의 name을 돌려준다(모두 통과면 null).

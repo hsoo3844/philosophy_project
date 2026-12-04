@@ -50,4 +50,10 @@ describe("하루 합계 카운터 API(결정 9-c)", () => {
     expect(isCountName("share")).toBe(false);
     expect(isCountName(1)).toBe(false);
   });
+
+  it("미리보기(readOnly)는 204로 답하지만 D1에는 아무것도 쓰지 않는다", async () => {
+    const d = sqliteD1();
+    expect((await handleCount(post({ name: "test_complete" }), d.db, { now: NOW, readOnly: true })).status).toBe(204);
+    expect(d.writes()).toBe(0);
+  });
 });

@@ -150,4 +150,15 @@ describe("공감 API", () => {
     const { db } = sqliteD1();
     expect((await handleEmpathy(new Request(BASE, { method: "DELETE" }), db, published, { now: NOW })).status).toBe(405);
   });
+
+  it("미리보기(readOnly)는 누른 것처럼 수를 돌려주지만 D1에는 아무것도 쓰지 않는다", async () => {
+    const { db, writes } = sqliteD1();
+    await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW });
+    const before = writes();
+    const res = await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW, readOnly: true });
+    expect(await res.json()).toEqual({ near: 2, far: 0 });
+    expect(writes()).toBe(before);
+    const get = await handleEmpathy(new Request(`${BASE}?card=${CARD}`), db, published, { now: NOW, readOnly: true });
+    expect(await get.json()).toEqual({ near: 1, far: 0 });
+  });
 });

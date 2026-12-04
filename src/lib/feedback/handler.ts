@@ -95,6 +95,8 @@ export async function handleFeedback(request: Request, db: FeedbackDb, opts: Lim
   const problem = checkBody(text);
   if (problem) return fail(problem, 400);
   const where = isValidPage(page) ? page : "";
+  // 미리보기: 실서비스 D1에 쓰지 않고 받은 것처럼 답한다(검토 중 화면 흐름만 확인).
+  if (opts.readOnly) return json({ ok: true }, 201);
 
   if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE body = ? AND created_at > ?", text, ago(now, DUPLICATE_DAYS * DAY))) > 0) {
     return fail("duplicate", 409);

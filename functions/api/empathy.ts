@@ -2,8 +2,10 @@
  * Cloudflare Pages Function: /api/empathy
  * D1 바인딩 이름은 DB(wrangler.toml). 로직은 src/lib/empathy/handler.ts.
  * 회선당 하루 상한은 src/lib/ratelimit/limit.ts(IP는 저장하지 않음). 선택 비밀값 RATE_SECRET이 있으면 솔트에 섞는다.
+ * 미리보기 주소(drafts 등)는 본 사이트와 같은 D1이라 쓰지 않는다(readOnly, src/lib/deploy-host.ts).
  * 공감을 받을 수 있는 카드 = 빌드 때 내보낸 /empathy-cards.json(검수 통과 카드만).
  */
+import { isPreviewDeployment } from "../../src/lib/deploy-host";
 import { handleEmpathy, type EmpathyDb } from "../../src/lib/empathy/handler";
 
 type Env = { DB: EmpathyDb; RATE_SECRET?: string; ASSETS: { fetch(input: Request | string): Promise<Response> } };
@@ -25,5 +27,6 @@ function publishedCards(env: Env, request: Request) {
 export async function onRequest({ request, env }: Context) {
   return handleEmpathy(request, env.DB, async (card) => (await publishedCards(env, request)).has(card), {
     secret: env.RATE_SECRET,
+    readOnly: isPreviewDeployment(request.url),
   });
 }
