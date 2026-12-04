@@ -288,6 +288,45 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
       {afterShare}
       <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
         <div>
+          <h2 className="text-sm font-semibold">
+            {josa(me, "과")} {top.name}, 얼마나 닮았나
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
+            {shared.length > 0 && ` · 둘 다 평균보다 ${shared.join(", ")} 쪽이 두드러져요.`} {top.profileNote}
+          </p>
+          {echoes.length > 0 && (
+            <ul className="mt-2 space-y-1 text-sm">
+              {echoes.map((e) => {
+                const card = cards.find((c) => c.id === e.cardId);
+                return (
+                  <li key={e.questionId}>
+                    내가 고른 &lsquo;{e.optionText}&rsquo;{josaOnly(e.optionText, "은")} {top.name}의 생각과 이어져요.
+                    {card?.hook && (
+                      <>
+                        {" "}
+                        <Link href={`/q/${card.question}/#${card.id}`} className="text-accent underline underline-offset-4">
+                          &lsquo;{card.hook}&rsquo; 카드 보기
+                        </Link>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {cheer
+              ? `응원 문장은 ${top.name}의 『${cheer.basis.work}』 ${cheer.basis.locus}에 기댄 문장이에요(${QUOTE_LABEL[cheer.quoteType]}).`
+              : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
+          </p>
+          <div className="mt-3">
+            {/* 줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로) */}
+            <CompareBars result={result} schools={schools} test={test} style={style} me={me} person={top} />
+          </div>
+        </div>
+
+        <div>
           <h2 className="text-sm font-semibold">왜 이 생각 스타일?</h2>
           <p className="mt-1 text-sm leading-relaxed">
             {`‘${main.name}’에서 평균적인 답은 ${style.baseline[main.id]}%인데, ${josa(me, "은")} ${result.percents[main.id]}%예요(+${style.gap[main.id]}%p).`}{" "}
@@ -304,14 +343,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               ))}
             </ul>
           )}
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            뿌리: {main.roots}. {main.about}
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            {cheer
-              ? `응원 문장은 ${top.name}의 『${cheer.basis.work}』 ${cheer.basis.locus}에 기댄 문장이에요(${QUOTE_LABEL[cheer.quoteType]}).`
-              : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
-          </p>
         </div>
 
         {tension && (
@@ -341,56 +372,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         )}
 
         <div>
-          <h2 className="text-sm font-semibold">
-            {josa(me, "과")} {top.name}, 얼마나 닮았나
-          </h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted">
-            {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
-            {shared.length > 0 && ` · 둘 다 평균보다 ${shared.join(", ")} 쪽이 두드러져요.`} {top.profileNote}
-          </p>
-          <div className="mt-3">
-            {/* 줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로) */}
-            <CompareBars result={result} schools={schools} test={test} style={style} me={me} person={top} />
-          </div>
-        </div>
-
-        <div>
-          <h2 className="text-sm font-semibold">어떻게 골랐나요?</h2>
-          {tied.length > 0 && (
-            <p className="mt-1 text-sm leading-relaxed">
-              {tied.join(", ")}도 닮음 {ranking[0].similarity}점으로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
-            </p>
-          )}
-          <p className="mt-1 text-sm leading-relaxed">
-            누구나 답하면 생각의 결 {schools.length}가지에 점수가 고루 퍼져요. 그래서 내 답의 모양을 그대로 쓰되, 평균적인 답(막대의 세로선)을 일부 덜어 내
-            내가 어느 쪽으로 두드러지는지가 더 잘 보이게 했어요. 철학자 {philosophers.length}명의 성향도 같은 방식으로 견줘, 모양이 가장
-            비슷한 사람으로 {josa(top.name, "을")} 골랐어요. 닮음 점수는 0~100점이에요. 100점은 &lsquo;모양이 똑같음&rsquo;, 50점은
-            &lsquo;닮지도 다르지도 않음&rsquo;, 0점은 &lsquo;정반대&rsquo;예요. 그래서 80점이면 &lsquo;아주 가까움&rsquo;이지 80%가 같다는 뜻은
-            아니에요.
-          </p>
-          {echoes.length > 0 && (
-            <ul className="mt-2 space-y-1 text-sm">
-              {echoes.map((e) => {
-                const card = cards.find((c) => c.id === e.cardId);
-                return (
-                  <li key={e.questionId}>
-                    내가 고른 &lsquo;{e.optionText}&rsquo;{josaOnly(e.optionText, "은")} {top.name}의 생각과 이어져요.
-                    {card?.hook && (
-                      <>
-                        {" "}
-                        <Link href={`/q/${card.question}/#${card.id}`} className="text-accent underline underline-offset-4">
-                          &lsquo;{card.hook}&rsquo; 카드 보기
-                        </Link>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-
-        <div>
           <h2 className="text-sm font-semibold">왜 {josa(far.name, "이")} 가장 먼 사람?</h2>
           <p className="mt-1 text-sm leading-relaxed">
             {philosophers.length}명 가운데 내 비율과 방향이 가장 다른 사람이에요({closeness(farMatch.similarity)} · {farMatch.similarity}점).
@@ -407,15 +388,26 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           </p>
         </div>
 
-        <p className="text-xs leading-relaxed text-muted">
-          별명과 설명은 재미로 붙인 것이고, 성향 점수는 사람의 사상을 거칠게 줄인 해석이에요.
-        </p>
+        <div>
+          <h2 className="text-sm font-semibold">어떻게 골랐나요?</h2>
+          {tied.length > 0 && (
+            <p className="mt-1 text-sm leading-relaxed">
+              {tied.join(", ")}도 닮음 {ranking[0].similarity}점으로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
+            </p>
+          )}
+          <p className="mt-1 text-sm leading-relaxed">
+            답마다 생각의 결 {schools.length}가지에 점수가 붙어요. 누구나 고르기 쉬운 평균적인 답(막대의 세로선)을 조금 덜어 낸 내 모양을
+            철학자 {philosophers.length}명의 성향과 견줘, 모양이 가장 비슷한 사람을 골랐어요. 닮음은 0~100점이고 50점이 &lsquo;닮지도 다르지도
+            않음&rsquo;이라, 80점이 80% 같다는 뜻은 아니에요.
+          </p>
+        </div>
+
       </div>
 
       {/* '이 요약이 놓친 것'은 접지 않는 근거(design.md 1장). 따로 상자를 두지 않고 결론 카드 맨 아래 한 줄로. */}
       <aside aria-label="이 요약이 놓친 것" className="mt-3 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-muted">
         <span className="font-semibold">이 요약이 놓친 것</span> · {Object.keys(answers).length}개 질문의 답과 철학자 성향을 숫자로 거칠게
-        견준 결과예요. 한 사람을 단정하지 않아요.
+        견준 결과예요. 별명은 재미로 붙였고, 한 사람을 단정하지 않아요.
       </aside>
     </section>
   );
