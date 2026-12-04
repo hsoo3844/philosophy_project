@@ -37,6 +37,7 @@
 - 그 밖: 의견 보내기 `/feedback/`(새 질문 제안 항목 포함, 저장 최소), 정정 기록 `/corrections/`, 소개·개인정보처리방침(시행일 2027-02-15), 404·sitemap·robots·JSON-LD, 보안 헤더 `public/_headers`.
 
 ### 운영·배포
+- 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
 - CI(`.github/workflows/check.yml`, #156) 작업은 둘:
   - `check` 하나: 범위 판정 → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). main push는 E2E 생략(PR에서 이미 통과). 수동 실행(`gh workflow run check.yml --ref main`)은 전부.
@@ -79,7 +80,7 @@
 - 콘텐츠는 DB 없이 `content/` JSON(Git). 실시간 DB는 Cloudflare D1(공감 수만, `functions/api/empathy.ts`, `migrations/`). 분석 GA4(M6).
 - Node 22: 전역 Homebrew node는 깨져 있다(icu4c 불일치). 항상 `fnm exec --using=22 npm …` 로 실행(`.nvmrc` = 22).
 - 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기) · `npm run approve -- <카드id…|--all-drafts> [--dry-run]`(검수 통과 반영: status·reviewedAt·OG·카드 이미지·대기 echo `content/pending-on-approve.json`·검사까지) · 이미지 장부: `npm run og`·`card-images`가 `public/{og,card}/manifest.json`에 그림 HTML 해시를 적고, 콘텐츠가 바뀌었는데 다시 안 그리면 `npm run check`가 '이미지 낡음'으로 실패(감사 3차 N8)
-- 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬은 설치된 Chrome, CI는 Chromium. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
+- 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬·CI 모두 Playwright headless shell(로컬 처음 한 번 `npx playwright install chromium`, 설치된 Chrome은 `PW_CHANNEL=chrome`). Chrome 복제본 누적 방지는 `docs/agents/README.md` '브라우저를 띄울 때'. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
 - Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드·E2E) 통과 시 같은 작업의 마지막 단계가 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
 - 백그라운드(job) 세션은 작업 공간 격리 규칙 때문에 메인 체크아웃에서 git을 못 쓰고 main에 직접 병합·push하지 않는다. 일반 대화 세션에서는 제한 없음.
 

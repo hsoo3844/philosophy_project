@@ -4,12 +4,13 @@ import { defineConfig, devices } from "@playwright/test";
  * 브라우저 자동 테스트(E2E). 빌드된 out/을 정적 서버(e2e/serve.mjs)로 띄워 돌린다.
  * 먼저 빌드: `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 npm run build` → `npm run e2e`.
  * (공감·의견 API는 테스트가 page.route로 대신 응답한다: e2e/fixtures.ts)
- * - CI는 Playwright가 내려받은 Chromium, 이 컴퓨터는 설치된 Chrome(PW_CHANNEL=chromium이면 내려받은 것).
+ * - CI와 이 컴퓨터 모두 Playwright가 내려받은 Chromium headless shell(처음 한 번 `npx playwright install chromium`).
+ *   설치된 Chrome은 macOS에서 실행마다 앱 복제본을 만들고 중간에 죽으면 남아 쌓인다. 꼭 필요하면 PW_CHANNEL=chrome.
  */
 // 포트는 E2E_PORT로 바꿀 수 있다(여러 팀이 동시에 돌릴 때 겹치지 않게). 기본 4173.
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 const CI = !!process.env.CI;
-const channel = process.env.PW_CHANNEL ?? (CI ? undefined : "chrome");
+const channel = process.env.PW_CHANNEL;
 
 export default defineConfig({
   testDir: "e2e",

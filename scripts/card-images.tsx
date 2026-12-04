@@ -1,10 +1,10 @@
 import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
-import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
 import { cardImage, getQuestion, H, W } from "./card-sheet";
 import { CARD_MANIFEST, hashHtml, readManifest, writeManifest } from "./image-manifest";
+import { launchChrome } from "./launch-chrome";
 
 /**
  * npm run card-images — 공개(approved) 카드마다 '원문 한 장' 이미지 1080×1350을 public/card/<카드id>.jpg에 그린다.
@@ -35,7 +35,7 @@ async function main() {
   const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${sections.join("")}`;
 
   mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await launchChrome();
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.setContent(html);
   const overflow: string[] = [];
