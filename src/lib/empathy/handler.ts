@@ -89,6 +89,12 @@ export async function handleEmpathy(
       return json({ error: "bad kind" }, 400);
     }
     if (!(await isPublished(card))) return json({ error: "unknown card" }, 404);
+    // 미리보기: 실서비스 D1에 쓰지 않고, 누른 것처럼 보이는 수만 돌려준다(저장 안 함).
+    if (opts.readOnly) {
+      const shown = await counts(db, card);
+      shown[kind as EmpathyKind] += 1;
+      return json(shown);
+    }
 
     const limited = await overLimit(
       db,

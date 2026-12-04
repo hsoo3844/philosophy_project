@@ -28,6 +28,10 @@ export function sqliteD1() {
     return st;
   };
 
+  // 실행한 쓰기 문(INSERT·UPDATE·DELETE) 수. 남용 제한이 막힌 요청마다 D1에 쓰지 않는지 셀 때 쓴다(2026-12-04).
+  let writeCount = 0;
+  const isWrite = (sql: string) => /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql);
+
   const db = {
     prepare(sql: string): Stmt {
       let args: SQLInputValue[] = [];
@@ -37,9 +41,11 @@ export function sqliteD1() {
           return stmt;
         },
         async all<T>() {
+          if (isWrite(sql)) writeCount++;
           return { results: prepared(sql).all(...args) as T[] };
         },
         async run() {
+          if (isWrite(sql)) writeCount++;
           return prepared(sql).run(...args);
         },
       };
@@ -48,5 +54,7 @@ export function sqliteD1() {
   };
   /** 테스트에서 표를 직접 들여다볼 때 */
   const rows = <T>(sql: string, ...args: SQLInputValue[]) => sqlite.prepare(sql).all(...args) as T[];
-  return { db, rows };
+  /** 지금까지 실행한 쓰기 문 수 */
+  const writes = () => writeCount;
+  return { db, rows, writes };
 }

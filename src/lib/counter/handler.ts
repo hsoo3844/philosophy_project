@@ -39,6 +39,8 @@ export async function handleCount(request: Request, db: LimitDb, opts: LimitOpti
     return fail("bad json", 400);
   }
   if (!isCountName(name)) return fail("bad name", 400);
+  // 미리보기: 실서비스 D1에 세지 않는다.
+  if (opts.readOnly) return noContent();
 
   const limited = await overLimit(
     db,

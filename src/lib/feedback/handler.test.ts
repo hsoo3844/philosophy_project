@@ -140,4 +140,12 @@ describe("의견 API", () => {
     expect((await handleFeedback(post({ body: "크다" }, { "content-length": "9000" }), db, { now: NOW })).status).toBe(413);
     expect(rows()).toHaveLength(0);
   });
+
+  it("미리보기(readOnly)는 받은 것처럼 답하지만 D1에는 아무것도 쓰지 않는다", async () => {
+    const d = sqliteD1();
+    const res = await handleFeedback(post({ body: "미리보기에서 보낸 의견" }), d.db, { now: NOW, readOnly: true });
+    expect(res.status).toBe(201);
+    expect(d.writes()).toBe(0);
+    expect((await handleFeedback(post({ body: "ㅋ" }), d.db, { now: NOW, readOnly: true })).status).toBe(400);
+  });
 });
