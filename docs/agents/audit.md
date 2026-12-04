@@ -15,7 +15,7 @@
 
 ## 점검 방법
 - 로컬: `fnm exec --using=22 npm run check` → `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 fnm exec --using=22 npm run build` → 함수까지 보려면 `npx --no-install wrangler@4 d1 migrations apply philosophy-empathy --local` 후 `npx --no-install wrangler@4 pages dev out`.
-- 브라우저: `playwright-core` + 이 컴퓨터 Chrome, 375px·1024px, light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`.
+- 브라우저(띄우는 법은 [README](README.md) '브라우저를 띄울 때' 먼저): `playwright-core` + 이 컴퓨터 Chrome, 375px·1024px, light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`.
 - 실사이트(https://philosophy-project.pages.dev)는 **읽기만**. 공감·의견·하루 합계(`/api/count`) API에 시험 데이터를 넣지 않는다(실데이터에 섞이고, 하루 합계는 홈 질문 순서와 지인 검증 지표에 쓰인다). 쓰기 동작을 실서버에서 봐야 하면 미리보기 주소(https://drafts.philosophy-project.pages.dev)에서: 12/4부터 미리보기의 쓰기 API는 검사만 하고 D1에 쓰지 않는다(`src/lib/deploy-host.ts`).
 - 배포가 실제로 반영됐는지는 CI `deploy` 작업의 '배포 뒤 확인'(`npm run verify:deploy`, 빌드 ID 대조) 로그로 본다. 어드민은 비밀번호가 없으니 인증 우회 여부(401이 나와야 함)만 본다.
 - 콘텐츠는 원문 대조가 핵심: 발췌 번역 ↔ `excerpt.original`(원어) ↔ `source.location`. 의심되면 원문 위치를 근거로 적는다.
