@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 import { langName } from "@/components/card/CardDetail";
 import { useExplain } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
@@ -18,9 +19,10 @@ function subscribeDay(onChange: () => void) {
 const todayKey = () => kstDateKey(new Date());
 const noDate = () => null;
 
+const DAILY_URL = "/data/daily.json";
 let listPromise: Promise<DailyItem[]> | null = null;
 function loadList() {
-  listPromise ??= fetch("/data/daily.json")
+  listPromise ??= fetch(DAILY_URL)
     .then((r) => (r.ok ? (r.json() as Promise<DailyItem[]>) : Promise.reject(new Error(String(r.status)))))
     .catch((e) => {
       listPromise = null;
@@ -40,6 +42,9 @@ const COPYRIGHT_NOTE: Record<DailyItem["copyright"], string> = {
  * 자리 표시와 문장이 같은 틀을 써서 바뀔 때 아래 카드가 밀리지 않게 한다. 모바일은 접힌 형태(문장 2줄 + 라벨·출처 + 더 보기).
  */
 export function DailySentence() {
+  // 성능(2026-12-04 재측정 H2): 이 문장이 홈의 LCP(첫 화면 가장 큰 글)인데, 목록을 하이드레이션 뒤에야 받아 느린 4G에서 LCP 3.7초.
+  // 서버 HTML <head>에 preload를 넣어 JS를 받는 동안 목록도 함께 받는다(fetch와 같은 모드: crossOrigin anonymous). 화면 변화 없음.
+  preload(DAILY_URL, { as: "fetch", crossOrigin: "anonymous" });
   const key = useSyncExternalStore(subscribeDay, todayKey, noDate);
   const [list, setList] = useState<DailyItem[] | null>(null);
   const [failed, setFailed] = useState(false);
