@@ -16,13 +16,15 @@
 ## 점검 방법
 - 로컬: `fnm exec --using=22 npm run check` → `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 fnm exec --using=22 npm run build` → 함수까지 보려면 `npx --no-install wrangler@4 d1 migrations apply philosophy-empathy --local` 후 `npx --no-install wrangler@4 pages dev out`.
 - 브라우저: `playwright-core` + 이 컴퓨터 Chrome, 375px·1024px, light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`.
-- 실사이트(https://philosophy-project.pages.dev)는 **읽기만**. 공감·의견 API에 시험 데이터를 넣지 않는다(실데이터에 섞임). 어드민은 비밀번호가 없으니 인증 우회 여부(401이 나와야 함)만 본다.
+- 실사이트(https://philosophy-project.pages.dev)는 **읽기만**. 공감·의견·하루 합계(`/api/count`) API에 시험 데이터를 넣지 않는다(실데이터에 섞이고, 하루 합계는 홈 질문 순서와 지인 검증 지표에 쓰인다). 쓰기 동작을 실서버에서 봐야 하면 미리보기 주소(https://drafts.philosophy-project.pages.dev)에서: 12/4부터 미리보기의 쓰기 API는 검사만 하고 D1에 쓰지 않는다(`src/lib/deploy-host.ts`).
+- 배포가 실제로 반영됐는지는 CI `deploy` 작업의 '배포 뒤 확인'(`npm run verify:deploy`, 빌드 ID 대조) 로그로 본다. 어드민은 비밀번호가 없으니 인증 우회 여부(401이 나와야 함)만 본다.
 - 콘텐츠는 원문 대조가 핵심: 발췌 번역 ↔ `excerpt.original`(원어) ↔ `source.location`. 의심되면 원문 위치를 근거로 적는다.
 
 ## 지난 감사(2026-12-03)에서 나온 것과 처리
 - 반영됨: 테스트 필수 동의 제거, 인용 라벨 22장 수정 + `isDirectQuote` 검사, 닮음 '%' → '아주 가까움 · 82점', 공감 API Origin 없는 POST 거부, 어드민 인코딩 경로 우회(루트 미들웨어), 테스트 선택지 어감(23개 문장), 운영 용어·이름 중복·공유 취소 시 몰래 복사·꼬리말 터치 크기·보안 헤더·홈 팝업 지연 로딩(DOM 3,909 → 약 800).
 - 반영하지 않기로 함: 홈 히어로의 테스트 진입점(#69에서 넣었다가 사용자 결정으로 뺌. 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션). 다시 지적하지 않는다.
-- 남은 것: CSP 전체(스크립트 제한)는 테마 초기화 인라인 스크립트·Next 인라인 데이터·GA4 때문에 아직 `frame-ancestors`·`base-uri`·`object-src`·`form-action`만. 테스트 변별(20명 중 16명만 '그 사람처럼 답하면 그 사람')은 계열 축 한계로 보류.
+- 남은 것: CSP 전체(스크립트 제한)는 테마 초기화 인라인 스크립트·Next 인라인 데이터·GA4 때문에 아직 `frame-ancestors`·`base-uri`·`object-src`·`form-action`만. 테스트 변별은 12/4 해결(29문항, '그 사람처럼 답하면 그 사람' 24/24, `npm run self-match`).
+- 12/4 운영: `RATE_SECRET` 등록·재배포 확인, Cloudflare Web Analytics 켬(비콘 주입 확인) — `docs/launch-checklist.md`. 다시 지적하지 않는다.
 
 ## 보고 형식
 지적마다 한 줄 요약 → 심각도(높음·중간·낮음) → 재현(주소·화면 폭·테마·누른 순서) → 근거(스크린샷 대신 DOM·수치·원문 위치) → 제안. 사용자 결정이 필요한 것(콘텐츠 문장·방향)은 따로 묶는다.

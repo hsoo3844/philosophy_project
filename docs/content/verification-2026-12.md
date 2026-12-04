@@ -11,7 +11,7 @@
 | 확인 못 함 | 4 | 3 | **7** |
 | 합계 | 59 | 48 | 107 |
 
-- **확인 못 함 7개**: 사르트르 6개(보호 저작물이라 공개 원전 없음), 에피쿠로스 『바티칸 금언집』 25 1개(그리스어 원문을 공개 원전 사이트에서 찾지 못함).
+- **확인 못 함 7개**: 사르트르 6개(보호 저작물이라 공개 원전 없음 → 12/4 2차 확인, `verification/french-2026-12.md`), 에피쿠로스 『바티칸 금언집』 25 1개(그리스어 원문을 공개 원전 사이트에서 찾지 못함 → 12/4 Bailey 1926 스캔으로 확인됨, 아래 표).
 - **의미까지 바뀐 오류는 없었다.** 고친 것은 대부분 (1) 원문 글자가 원전과 달랐던 경우(빠진 낱말, 다른 낱말, 현대 철자로 바꿔 쓴 것), (2) 위치를 더 정확히 적은 경우다. 번역(ko)을 고친 것은 니체 '운명애' 1건이고, 이 때문에 그 카드의 라벨을 '직접 인용'에서 '의역'으로 바꿨다.
 - 고친 뒤 `npm run check` 통과.
 
@@ -91,7 +91,7 @@
 | work-meaning-marx | 1844년 수고, 소외된 노동 · [zeno.org](http://www.zeno.org/Philosophie/M/Marx,+Karl/%C3%96konomisch-philosophische+Manuskripte+aus+dem+Jahre+1844/%5B1.+Manuskript%5D/Die+entfremdete+Arbeit) | 확인됨 | |
 | work-meaning-zhuangzi | 장자 인간세 끝 · [Wikisource](https://zh.wikisource.org/wiki/莊子/人間世) | 확인됨 | |
 | work-money-aristotle | 니코마코스 윤리학 1096a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1096a) | 확인됨 | |
-| work-money-epicurus | 바티칸 금언집 25 | 확인 못 함 | Perseus·Wikisource(그리스어)에 그리스어 원문 없음 |
+| work-money-epicurus | 바티칸 금언집 25 · [Bailey, Epicurus: The Extant Remains(Oxford 1926), Internet Archive](https://archive.org/details/EpicurusTheExtantRemainsBaileyOxford1926_201309) 108쪽(영역 109쪽) | 확인됨(12/4) | 12/3에는 Perseus·Wikisource(그리스어)에 없어 '확인 못 함'. 12/4 Bailey판 스캔 108쪽에서 '*XXV. Ἡ πενία μετρουμένη τῷ τῆς φύσεως τέλει μέγας ἐστὶ πλοῦτος· πλοῦτος δὲ μὴ ὁριζόμενος μεγάλη ἐστὶ πενία.'를 화면으로 보고 글자 단위로 같음을 확인. 두 번째 ἐστὶ는 Bailey의 교정(같은 쪽 각주 'XXV 2 ἐστὶ] ἐπὶ V', 바티칸 사본은 ἐπὶ). 위치에 '(Bailey 1926, 108쪽)' 추가 |
 | work-money-schopenhauer | 아포리즘 3장 · [Gutenberg 47406](https://www.gutenberg.org/ebooks/47406) | 고침 | 'Das Selbe' → '— Dasselbe'(대조판 표기) |
 | work-rest-aristotle | 니코마코스 윤리학 1177b · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1177b) | 확인됨 | |
 | work-rest-montaigne | 에세 3권 13장 · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_III/Chapitre_13) | 고침 | 구두점만(';' → ' ;') |
@@ -202,7 +202,7 @@
 
 - 카드 위치: schopenhauer(§57·아포리즘 3장·5장 9), aristotle(1098a·1125b·1171a), epicurus(DL 10.128·세네카 편지 19.10·주요 가르침 2), buddha(법구경 212·MN 10·법구경 5), nietzsche(즐거운 학문 270·276·잠언과 화살 12), zhuangzi(인간세 끝·소요유), marx(소외된 노동), kierkegaard(SKS 4, 365), socrates(변론 38a), plato(향연 206a), seneca(편지 1.1, 인생의 짧음 1장), marcus-aurelius(4.3·5.1), montaigne(1권 20장·3권 13장), rousseau(불평등 기원론 2부 끝·1권 8장·에밀), kant(AA VIII 35), confucius(이인 17), laozi(41장), wonhyo(송고승전 권4 의상전), jeong-yakyong(목민심서 자서·寄兩兒), simone-weil(공장 일기 51쪽)
 - 심화 인용 위치: aristotle(1253a), epicurus(127·131), schopenhauer(§56은 카드 anxiety-meaning-schopenhauer), nietzsche(세 가지 변화), zhuangzi(제물론), marx(테제 11·MEW 13, 9), kierkegaard(단독자·JJ:167), socrates(21d·469c), plato(514a), marcus-aurelius(2.1·6.54), montaigne(2권 12장), rousseau(1권 1장), kant(AA IV 421·429), confucius(학이 1·위령공 23), laozi(33·48장), simone-weil(신을 기다리며 122쪽·뿌리내림 45쪽, 초판 스캔으로 확인 — `roster-balance.md`)
-- 사르트르 4개(실존주의는 휴머니즘이다 2곳, 닫힌 방): 보호 저작물이라 위의 사르트르 항목과 같이 '확인 못 함'. 원문을 인용하지 않고 생각만 요약했다.
+- 사르트르 4개(실존주의는 휴머니즘이다 2곳, 닫힌 방): 보호 저작물이라 위의 사르트르 항목과 같이 '확인 못 함'. 원문을 인용하지 않고 생각만 요약했다. → 12/4 2차 확인(`verification/french-2026-12.md`).
 
 ## 실천(practices) 대조 (2026-12-03)
 
@@ -278,7 +278,7 @@
 | 시몬 베유 | 테브농에게 보낸 셋째 편지 'j'ai reconquis à travers l'esclavage le sentiment de ma dignité d'être humain' · [Wikisource](https://fr.wikisource.org/wiki/La_Condition_ouvri%C3%A8re/02) | 확인됨 |
 | 정약용 | 「寄兩兒」 계해 원일 '廢族唯於科宦有忌耳。以之爲聖人無忌也…' · [한국고전종합DB OpenAPI](https://db.itkc.or.kr/openapi/search?secId=MO_AA&keyword=%E5%BB%A2%E6%97%8F) (ITKC_MO_0597A_0210_010_0140) | 확인됨 |
 | 몽테뉴 | 『에세』 1.28 'Par ce que c'estoit luy ; par ce que c'estoit moy', 'ce n'est que fumée, ce n'est qu'une nuit obscure et ennuyeuse', 'je ne fay que trainer languissant' · [Wikisource](https://fr.wikisource.org/wiki/Essais/Livre_I/Chapitre_28) | 확인됨 |
-| 마르크스 | 1855.4.6·4.12 편지 'the thought of you and your friendship has always sustained me' · [marxists.org](https://www.marxists.org/archive/marx/works/1855/letters/55_04_12.htm) | 영어판만 확인(독일어 MEW 28 미확인: 12/3 재시도 때 mlwerke.de 폐쇄, Internet Archive 1913년판 2권 없음·Dietz판은 대출 제한) |
+| 마르크스 | 1855.4.6·4.12 편지 'the thought of you and your friendship has always sustained me' · [marxists.org](https://www.marxists.org/archive/marx/works/1855/letters/55_04_12.htm) | 확인됨(12/4, 독일어 원문). [MEW 28(Dietz 1963) 스캔, Internet Archive](https://archive.org/details/Marx_Engels_Werke_MEW) 443쪽(205번, 4.6 'Der arme Musch ist nicht mehr. Er entschlief (im wörtlichen Sinne) in meinen Armen') · 444쪽(206번, 4.12 'Ich habe schon allerlei Pech durchgemacht, aber erst jetzt weiß ich, was ein wirkliches Unglück ist. Ich fühle mich broken down.', 'hat mich immer der Gedanke an Dich und Deine Freundschaft aufrecht gehalten und die Hoffnung, daß wir noch etwas Vernünftiges in der Welt zusammen zu tun haben') · [MEGA² III/7](https://archive.org/details/mega-marx-engels-gesamtausgabe) 188~189쪽(같은 문장, 원 철자 'theuren'·'jezt'·'Begräbnißtag'). 12/3에는 영어판만 확인 |
 | 니체 | 『이 사람을 보라』 'niedrigsten Punkt meiner Vitalität … es war 1879', 'Die Krankheit löste mich langsam heraus … Aber das heisst ja denken' · [Gutenberg #7202 사본](https://web.archive.org/web/2024id_/https://www.gutenberg.org/cache/epub/7202/pg7202.txt) | 확인됨 |
 | 마르쿠스 아우렐리우스 | 『명상록』 4.49 'Ἀτυχὴς ἐγώ … οὐμενοῦν ἀλλ' εὐτυχὴς ἐγώ' · [el.wikisource](https://el.wikisource.org/wiki/%CE%A4%CE%B1_%CE%B5%CE%B9%CF%82_%CE%B5%CE%B1%CF%85%CF%84%CF%8C%CE%BD/4) | 확인됨 |
 | 세네카 | 『헬비아 위로』 8.4 'Quidquid optimum homini est … nec dari nec eripi potest', 2.5 'intra uicesimum diem quam filium meum …' · [The Latin Library](https://www.thelatinlibrary.com/sen/sen.consolatione3.shtml) | 확인됨 |
@@ -296,7 +296,7 @@
 | 원효 | 『송고승전』 권4 「의상전」 '心生故種種法生，心滅故龕墳不二。又三界唯心，萬法唯識。心外無法，胡用別求？我不入唐' · [CBETA T50n2061 p0729a](https://cbdata.dila.edu.tw/stable/juans?work=T2061&juan=4) | 확인됨 |
 | 쇼펜하우어 | 『의지와 표상』 2판(1844) 머리말 'Nicht den Zeitgenossen, nicht den Landsgenossen, — der Menschheit übergebe ich …' · [Internet Archive 1844년판](https://archive.org/download/dieweltalswille00unkngoog/dieweltalswille00unkngoog_djvu.txt) | 확인됨(흔히 도는 'Landsleuten'은 원전에서 'Landsgenossen') |
 
-- 확인 못 함: (사르트르 회고는 12/4 2차 확인) 마르크스 편지 독일어 원문(MEW 28 종이책 또는 MEGA III/7).
+- 확인 못 함 2개: 사르트르 회고(보호 저작물, 종이책 확인 필요), 마르크스 편지 독일어 원문(MEW 28 종이책 또는 MEGA III/7). → 사르트르 회고는 12/4 2차 확인(Situations X 180~181쪽, [french-2026-12.md](verification/french-2026-12.md)). 마르크스는 12/4 MEW 28·MEGA² III/7 스캔으로 확인됨(위 표). 'etwas Vernünftiges'는 '무언가 제대로 된(분별 있는) 일'에 가깝고, heldOnto의 '의미 있는 일'은 영어판 'something worthwhile'에 가까운 풀이다(뜻은 어긋나지 않아 그대로 둠).
 - 이야기 속 사실 가운데 전기에만 있는 것(쇼펜하우어 수강생 수, 칸트가 대학을 떠난 시기, 원효의 연대, 공자의 주유 기간 등)은 각 파일 uncertain에 적었다.
 
 ## 추가 대조: 철학자별 응원 문장 근거 (2026-12-03)
@@ -319,6 +319,6 @@
 ## 남은 일
 
 - 사르트르 6개: 12/4 2차 확인(Nagel판·Folio판 쪽, → [french-2026-12.md](verification/french-2026-12.md)). 원본 대조는 종이책으로만 가능.
-- 『바티칸 금언집』 25: Usener 『Epicurea』 같은 인쇄본 스캔으로 확인해야 한다.
+- ~~『바티칸 금언집』 25: Usener 『Epicurea』 같은 인쇄본 스캔으로 확인해야 한다.~~ → 12/4 Bailey 1926 스캔 108쪽으로 확인됨.
 - 실천: 사르트르 2개는 원문 없이 위치만(12/4 위치 2차 확인), 시몬 베유 2개는 12/4 La Colombe판 스캔으로 119·122쪽 원전 확인.
 - 아리스토텔레스 행 번호: 필요하면 Bywater판 스캔(OCT)으로 확인한다.

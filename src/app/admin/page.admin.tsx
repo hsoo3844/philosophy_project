@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { COUNT_PERIODS } from "@/lib/admin/dashboard";
 import { getContent } from "@/lib/content/data";
 
 /**
@@ -12,6 +13,25 @@ export const metadata: Metadata = { title: "어드민", robots: { index: false, 
 
 const SITE = "https://philosophy-project.pages.dev";
 const DRAFTS = "https://drafts.philosophy-project.pages.dev";
+/** 지인 검증 1차 기간(어드민 하루 합계의 기간 버튼과 같은 값). */
+const VERIFY_PERIOD = COUNT_PERIODS[0];
+/** 지인 검증 질문지에서 1~5점을 묻는 문항 번호(계속 여부 기준이 이 번호를 가리킨다). */
+const SCORE_Q = 9;
+/** 기록 양식 열(참가자 1명당 한 줄). */
+const RECORD_COLUMNS = [
+  "참가자",
+  "나이대",
+  "결과 철학자",
+  "이유 설명(예·부분·아니오)",
+  "인용·해석 구분(예·아니오)",
+  "특징 줄·흔들리는 지점 맞음(예·부분·아니오·안 나옴)",
+  "공유 행동(이미지·링크·안 함)",
+  "닮음(1~5)",
+  "공유(1~5)",
+  "재방문(1~5)",
+  "막힌 곳",
+  "인상적인 말",
+];
 
 type Decision = { date: string; text: string; who?: "사용자" | "메인"; why?: string };
 
@@ -254,6 +274,10 @@ export default function AdminPage() {
     c.cards.map((x) => [x.id, `${titles.get(x.question) ?? x.question} · ${names.get(x.philosopher) ?? x.philosopher}`]),
   );
 
+  const testCount = c.test.questions.length;
+  // 테스트 시작 화면(src/components/test/TestIntro.tsx의 minutesFor)과 같은 셈: 문항당 12초.
+  const testMinutes = Math.max(1, Math.round((testCount * 12) / 60));
+
   const stats: [string, string][] = [
     ["대주제 · 질문", `${c.topics.length}개 · ${questions.length}개`],
     ["카드", `${c.cards.length}장 (공개 ${approved}, 검수 대기 ${c.cards.length - approved})`],
@@ -302,13 +326,17 @@ export default function AdminPage() {
         <p className="text-sm text-muted">
           D1에서 지금 값을 읽어 온다(읽기만). 의견은 사이트의 &lsquo;의견 보내기&rsquo;로, 공감은 카드 상세의 버튼으로 들어온다.
         </p>
-        <AdminDashboard cards={cardNames} />
+        <AdminDashboard cards={cardNames} questions={Object.fromEntries(titles)} />
       </Section>
 
       <Section id="kit" title="지인 검증 키트">
         <p>
+          <strong>기간</strong>: 1차 {VERIFY_PERIOD.from} ~ {VERIFY_PERIOD.to}. 끝나면 위 &lsquo;의견·공감&rsquo;의 기간 버튼(&lsquo;
+          {VERIFY_PERIOD.label}&rsquo;)으로 그 기간의 테스트 완주·결과 공유·이미지 저장·질문별 열람 합계를 기록 양식 옆에 둔다.
+        </p>
+        <p>
           <strong>목적</strong>: 이 서비스의 차별점인 &lsquo;설명 가능성&rsquo;(결과와 카드마다 왜 그런지 보이는 것)이 실제로 전달되는지,
-          그리고 처음 쓰는 사람이 어디서 막히는지 확인한다.
+          결과 철학자가 정말 나와 닮았다고 느끼는지, 그리고 처음 쓰는 사람이 어디서 막히는지 확인한다.
         </p>
         <p>
           <strong>대상·방법</strong>: 2030 지인 5~10명, 1명당 20분 안팎. 본인 휴대폰으로 사이트를 열게 하고, 옆에서 지켜보며
@@ -317,17 +345,30 @@ export default function AdminPage() {
         <h3 className="pt-2 font-semibold">과제 (순서대로)</h3>
         <ol className="list-decimal space-y-1 pl-5">
           <li>홈에서 끌리는 질문 하나를 골라, 그 안의 철학자 카드 두 장을 읽는다.</li>
-          <li>그중 한 카드에서 &lsquo;왜?&rsquo; 근거(인용 수준, 원문)를 열어 본다. — 스스로 여는지 본다.</li>
-          <li>&lsquo;나와 닮은 철학자 찾기&rsquo; 테스트를 끝까지 한다.</li>
-          <li>결과 화면에서 &ldquo;왜 이 사람이 나왔는지&rdquo;를 찾아본다.</li>
-          <li>결과를 친구에게 보낸다고 생각하고 공유 버튼을 눌러 본다.</li>
+          <li>그중 한 카드에서 &lsquo;자세히&rsquo;를 눌러 근거(인용 수준, 원문)를 열어 본다. — 스스로 여는지 본다.</li>
+          <li>
+            &lsquo;나와 닮은 철학자 찾기&rsquo; 테스트를 끝까지 한다({testCount}문항, 시작 화면 안내 약 {testMinutes}분).
+          </li>
+          <li>
+            결과 첫 화면(결론 카드)에서 &ldquo;왜 이 사람이 나왔는지&rdquo;를 찾아본다. — &lsquo;왜 이 결과?&rsquo;를 스스로 여는지 본다.
+          </li>
+          <li>결과를 친구에게 보낸다고 생각하고 결론 카드의 [이미지 저장] 또는 [결과 공유]를 눌러 본다.</li>
+          <li className="text-muted">
+            (시간이 남으면) 같은 휴대폰으로 테스트를 한 번 더 해서, 결과 아래 &lsquo;지난 결과와 비교&rsquo; 줄을 읽게 한다. 기록은 그
+            휴대폰에만 남고 &lsquo;지난 결과 지우기&rsquo;로 지울 수 있다고 끝나고 알려 준다.
+          </li>
         </ol>
         <h3 className="pt-2 font-semibold">진행자가 관찰할 것</h3>
         <ul className="list-disc space-y-1 pl-5">
           <li>첫 화면에서 무엇을 먼저 눌렀나 · 카드를 옆으로 넘길 수 있다는 걸 알아챘나</li>
-          <li>&lsquo;왜?&rsquo; 버튼을 시키지 않아도 눌렀나 · 누르고 나서 읽었나, 바로 닫았나</li>
-          <li>테스트 중 오래 머문 문항, 고르기 어려워한 문항</li>
-          <li>결과 화면을 어디까지 내려 봤나 · 공유 버튼을 바로 찾았나</li>
+          <li>&lsquo;자세히&rsquo;·&lsquo;왜?&rsquo;를 시키지 않아도 눌렀나 · 누르고 나서 읽었나, 바로 닫았나</li>
+          <li>테스트 중 오래 머문 문항, 고르기 어려워한 문항, 중간에 그만두려 했나</li>
+          <li>
+            결론 카드(첫 화면)만 보고 끝냈나, 아래 &lsquo;○○이 당신에게&rsquo;·&lsquo;다른 철학자와 비교&rsquo; 카드도 눌렀나
+          </li>
+          <li>&lsquo;흔들리는 지점&rsquo; 줄이 나왔다면 읽고 어떻게 반응했나(맞다·아니다·그냥 지나침). 안 나오는 사람도 있다</li>
+          <li>공유 줄에서 [이미지 저장]과 [결과 공유] 중 무엇을 골랐나, 바로 찾았나</li>
+          <li>다른 참가자의 결과 링크를 받아 연 경우 &lsquo;나도 테스트 해 보기&rsquo;를 눌렀나</li>
         </ul>
       </Section>
 
@@ -341,6 +382,10 @@ export default function AdminPage() {
           <li>헷갈리거나 귀찮았던 순간이 있었어요?</li>
           <li>다시 들어온다면 무엇을 보러 올 것 같아요?</li>
           <li>
+            결론 카드의 특징 줄(&lsquo;흔들리는 지점&rsquo;이 나왔다면 그 줄도)이 요즘 내 상태와 맞았어요? 어디가 맞고 어디가 아니었어요?{" "}
+            <span className="text-xs text-muted">(내 상태 알아차림)</span>
+          </li>
+          <li>
             1~5점으로: ① 결과가 나와 닮았다고 느낀 정도 ② 결과를 공유하고 싶은 정도 ③ 다시 쓰고 싶은 정도
           </li>
         </ol>
@@ -349,10 +394,10 @@ export default function AdminPage() {
       <Section id="record" title="기록 양식">
         <p className="text-sm text-muted">참가자 1명당 한 줄. 인쇄하거나 표 계산 앱으로 옮겨 쓴다.</p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[52rem] border-collapse text-sm">
+          <table className="w-full min-w-[64rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line text-left">
-                {["참가자", "나이대", "결과 철학자", "이유 설명(예·부분·아니오)", "인용·해석 구분(예·아니오)", "닮음(1~5)", "공유(1~5)", "재방문(1~5)", "막힌 곳", "인상적인 말"].map((h) => (
+                {RECORD_COLUMNS.map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">
                     {h}
                   </th>
@@ -363,7 +408,7 @@ export default function AdminPage() {
               {Array.from({ length: 5 }, (_, i) => (
                 <tr key={i} className="h-10 border-b border-line">
                   <td className="px-2 tabular-nums text-muted">{i + 1}</td>
-                  {Array.from({ length: 9 }, (_, j) => (
+                  {Array.from({ length: RECORD_COLUMNS.length - 1 }, (_, j) => (
                     <td key={j} className="px-2" />
                   ))}
                 </tr>
@@ -374,12 +419,12 @@ export default function AdminPage() {
       </Section>
 
       <Section id="criteria" title="계속 여부 기준 (확정 2026-12-04)">
-        <p className="text-sm text-muted">사용자 확정(2026-12-04). 검증 결과를 보고 기준을 바꾸지 않는다. 점수는 질문지 8번(1~5점) 평균.</p>
+        <p className="text-sm text-muted">사용자 확정(2026-12-04). 검증 결과를 보고 기준을 바꾸지 않는다. 점수는 질문지 {SCORE_Q}번(1~5점) 평균. 하루 합계 숫자는 참고값이고 기준이 아니다.</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><strong>설명 가능성</strong>: 절반 이상이 결과 이유를 자기 말로 설명하면 통과. 못 하면 결과 화면의 근거 배치를 먼저 고친다.</li>
           <li><strong>인용 수준</strong>: 절반 이상이 &lsquo;실제 말 / 해석&rsquo;을 구분하면 통과. 못 하면 라벨을 더 눈에 띄게.</li>
-          <li><strong>닮음</strong>: &lsquo;결과 철학자가 나와 닮았다고 느낀 정도&rsquo;(질문지 8번 ①) 평균 3.5점 이상이면 통과. 미만이면 결과 설명(&lsquo;왜 이 결과?&rsquo;)과 테스트 문항부터 본다.</li>
-          <li><strong>공유 의향</strong>: 평균 3.5점 이상(질문지 8번 ②)이면 공개 준비로, 미만이면 결과 화면과 공유 이미지부터 손본다.</li>
+          <li><strong>닮음</strong>: &lsquo;결과 철학자가 나와 닮았다고 느낀 정도&rsquo;(질문지 {SCORE_Q}번 ①) 평균 3.5점 이상이면 통과. 미만이면 결과 설명(&lsquo;왜 이 결과?&rsquo;)과 테스트 문항부터 본다.</li>
+          <li><strong>공유 의향</strong>: 평균 3.5점 이상(질문지 {SCORE_Q}번 ②)이면 공개 준비로, 미만이면 결과 화면과 공유 이미지부터 손본다.</li>
           <li><strong>막힘</strong>: 같은 곳에서 3명 이상 막히면 그 화면을 최우선으로 고친다.</li>
         </ul>
       </Section>

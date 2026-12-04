@@ -18,10 +18,10 @@
 
 | 카드 id | 원전 · 사이트 | 결과 | 메모 |
 |---|---|---|---|
-| relation-marriage-kierkegaard | 인생길의 여러 단계(1845), 「Adskilligt om Ægteskabet mod Indsigelser」 첫머리 · [SKS 6 (tekster.kb.dk)](https://tekster.kb.dk/text/sks-slv-txt-shoot-ide190de64-65d6-495a-a8f7-b0a3bc8e09d7.pdf) | 확인됨 | 흔히 도는 'Ægteskabet er og bliver **dog** den vigtigste Opdagelsesreise'는 변형. SKS 원문은 'dog' 없이 **Opdagelses-Reise**(하이픈). SKS 쪽 번호는 PDF에 나오지 않아 위치에 '6권'까지만 적음 |
+| relation-marriage-kierkegaard | 인생길의 여러 단계(1845), 「Adskilligt om Ægteskabet mod Indsigelser」 첫머리 · [SKS 6 (tekster.kb.dk)](https://tekster.kb.dk/text/sks-slv-txt-shoot-ide190de64-65d6-495a-a8f7-b0a3bc8e09d7.pdf) | 확인됨 | 흔히 도는 'Ægteskabet er og bliver **dog** den vigtigste Opdagelsesreise'는 변형. SKS 원문은 'dog' 없이 **Opdagelses-Reise**(하이픈). SKS 쪽 번호는 PDF에 나오지 않아 '6권'까지만 적었으나, 12/4 같은 사이트 HTML 본문([tekster.kb.dk/text/sks-slv-txt-root](https://tekster.kb.dk/text/sks-slv-txt-root))의 SKS 쪽 표시 '87(SKS)'와 '88(SKS)' 사이에서 이 문장을 확인해 위치를 **SKS 6, 87**로 채움(장 제목 「Adskilligt om Ægteskabet…」은 85쪽에서 시작) |
 | relation-marriage-montaigne | 에세 3권 5장 「Sur des vers de Virgile」 · [Wikisource(보르도본)](https://fr.wikisource.org/wiki/Essais/Livre_III/Chapitre_5) | 확인됨 | 원전 철자 'Ung', 'compaignie', 'tache', 'representer' 그대로. 해설의 새장 비유('Il en advient ce qui se voit aux cages…')와 '아름다움과 욕망으로 시작한 결혼이 가장 빨리 흔들린다'('Je ne vois point de mariages qui faillent plustost…')도 같은 장에서 확인 |
 | relation-marriage-nietzsche | 차라투스트라는 이렇게 말했다 1부 「Von Kind und Ehe」 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Also+sprach+Zarathustra/Die+Reden+Zarathustras/Von+Kind+und+Ehe) | 확인됨 | 해설의 '둘이서 자신들보다 더 큰 하나를 지으려는 의지'는 같은 장 'Ehe: so heiße ich den Willen zu zweien, das Eine zu schaffen, das mehr ist, als die es schufen.', '영혼의 가난·초라한 안락'은 'Armut der Seele zu zweien … erbärmliche Behagen zu zweien' |
-| anxiety-empty-kierkegaard | 죽음에 이르는 병(1849), 1편 C.A.a) α「Uendelighedens Fortvivlelse」 끝 · [SKS 11 (tekster.kb.dk)](https://tekster.kb.dk/text/sks-sd-txt-root.pdf) | 확인됨 | 바로 앞 문장에 'gifte sig, avle Børn, være æret og anseet'(해설의 '일하고, 결혼하고, 존경도 받는다'), 바로 뒤 문장에 'en Arm, et Been, 5 Rbd., en Hustru'(해설의 '팔 하나, 돈 몇 푼'). 해설의 '숫자 하나로 무리에 섞인다'는 이어지는 β「Endelighedens Fortvivlelse」의 'at blive Numerus, med i Mængden'이라 해설에 '바로 뒤에서'라고 밝힘. SKS 쪽 번호는 미확인('11권'까지) |
+| anxiety-empty-kierkegaard | 죽음에 이르는 병(1849), 1편 C.A.a) α「Uendelighedens Fortvivlelse」 끝 · [SKS 11 (tekster.kb.dk)](https://tekster.kb.dk/text/sks-sd-txt-root.pdf) | 확인됨 | 바로 앞 문장에 'gifte sig, avle Børn, være æret og anseet'(해설의 '일하고, 결혼하고, 존경도 받는다'), 바로 뒤 문장에 'en Arm, et Been, 5 Rbd., en Hustru'(해설의 '팔 하나, 돈 몇 푼'). 해설의 '숫자 하나로 무리에 섞인다'는 이어지는 β「Endelighedens Fortvivlelse」의 'at blive Numerus, med i Mængden'이라 해설에 '바로 뒤에서'라고 밝힘. SKS 쪽 번호는 처음엔 미확인('11권'까지). 12/4 HTML 본문([tekster.kb.dk/text/sks-sd-txt-root](https://tekster.kb.dk/text/sks-sd-txt-root))의 SKS 쪽 표시 '148(SKS)'와 '149(SKS)' 사이에 문장이 있어 위치를 **SKS 11, 148**로 채움(외부 감사 4차 기록과 같음) |
 | anxiety-empty-laozi | 도덕경 15장 · [Wikisource(왕필본)](https://zh.wikisource.org/wiki/道德經_(王弼本)) | 확인됨 | 배경의 '겨울 내를 건너듯(豫焉若冬涉川)·녹으려는 얼음(渙兮若冰之將釋)·흐린 물(混兮其若濁)'도 같은 장 |
 | anxiety-empty-confucius | 논어 「위령공」 · [Wikisource](https://zh.wikisource.org/wiki/論語/衛靈公第十五) | 확인됨 | Wikisource는 1장(衛靈公問陳+在陳絕糧)을 하나로 묶어 이 장이 '十五之三十'. ctext 등은 31장이라 위치를 '30장 (판에 따라 31장)'으로. 원전 글자 '寑'(寢의 이체자) 그대로. 한계의 「위정」 '배우기만 하고 생각하지 않으면 어둡다'는 學而不思則罔 |
 
@@ -32,5 +32,5 @@
 
 ## 확인 못 한 것
 
-- SKS 쪽 번호 2건(키르케고르 두 장). tekster.kb.dk PDF에 쪽 표시가 없다. 공개 전 SKS 인쇄본이나 sks.dk 화면으로 쪽을 채우면 좋다.
+- ~~SKS 쪽 번호 2건(키르케고르 두 장). tekster.kb.dk PDF에 쪽 표시가 없다.~~ → 12/4 해결: tekster.kb.dk의 HTML 본문에는 SKS 인쇄 쪽 표시('nn(SKS)')가 있어 결혼 카드 SKS 6, 87 · 공허 카드 SKS 11, 148로 채웠다(PDF에는 없고 HTML에만 있음).
 - 몽테뉴 결혼 나이(서른둘, 1565년)와 '집안끼리 정한 결혼'은 원전이 아닌 전기 사실이다.

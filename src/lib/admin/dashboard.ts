@@ -83,4 +83,31 @@ export function handleAdminFeedback(request: Request, db: ReadOnlyDb | undefined
 }
 export const handleAdminEmpathy = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, EMPATHY_SQL);
 export const handleAdminLimits = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, LIMITS_SQL);
-export const handleAdminCounts = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, COUNTS_SQL);
+/** 어드민 하루 합계·질문별 열람의 기간 바로가기(지인 검증 키트의 기간과 같게). */
+export const COUNT_PERIODS = [{ label: "지인 검증 1차", from: "2026-12-14", to: "2026-12-27" }] as const;
+
+/** 기간 지정 하루 합계: ?from=YYYY-MM-DD&to=YYYY-MM-DD(한국 날짜, 양끝 포함). 지인 검증 기간처럼 지난 기간을 보려고. */
+export const COUNTS_RANGE_MAX_DAYS = 92;
+const COUNTS_RANGE_SQL = "SELECT day, name, n FROM daily_count WHERE day >= ? AND day <= ? ORDER BY day DESC, name LIMIT 5000";
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 둘 다 없으면 "default"(최근 30일), 올바른 기간이면 그 기간, 아니면 null(400). */
+export function countsRange(from: string | null, to: string | null): { from: string; to: string } | "default" | null {
+  if (from === null && to === null) return "default";
+  if (!from || !to || !DAY.test(from) || !DAY.test(to)) return null;
+  const a = Date.parse(`${from}T00:00:00Z`);
+  const b = Date.parse(`${to}T00:00:00Z`);
+  // 없는 날짜(2026-02-31 등)는 Date가 다음 달로 넘기므로 되돌려 같은지 본다.
+  const same = (t: number, s: string) => !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === s;
+  if (!same(a, from) || !same(b, to)) return null;
+  if (a > b || (b - a) / 86400_000 + 1 > COUNTS_RANGE_MAX_DAYS) return null;
+  return { from, to };
+}
+
+export function handleAdminCounts(request: Request, db: ReadOnlyDb | undefined) {
+  const q = new URL(request.url).searchParams;
+  const range = countsRange(q.get("from"), q.get("to"));
+  if (range === null) return Promise.resolve(json({ error: "bad range" }, 400));
+  if (range === "default") return list(request, db, COUNTS_SQL);
+  return list(request, db, COUNTS_RANGE_SQL, [range.from, range.to]);
+}

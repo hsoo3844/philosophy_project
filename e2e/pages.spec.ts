@@ -62,6 +62,7 @@ test.describe("기타 페이지", () => {
     const res = await page.goto("/no-such-page/");
     expect(res?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page).toHaveTitle(/^찾는 페이지가 없습니다 · /);
     await waitHydrated(page);
     // 문서 자체의 404 응답 로그는 의도한 것이라 뺀다
     const rest = errors.filter((e) => !/Failed to load resource.*404/.test(e));

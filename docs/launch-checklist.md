@@ -1,25 +1,31 @@
 # 공개 체크리스트 (2027-02-15)
 
-M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담당) 표시가 없으면 Claude가 한다. 마지막 갱신 2026-12-03.
+M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담당) 표시가 없으면 Claude가 한다. 마지막 갱신 2026-12-04.
 
 ## 계정·배포
 - [x] Cloudflare 계정·`wrangler login` (12/2)
 - [x] D1 `philosophy-empathy` 생성(APAC), `wrangler.toml`에 id (12/2)
 - [x] Pages 프로젝트 `philosophy-project`, 첫 배포 → https://philosophy-project.pages.dev (12/2)
 - [x] Cloudflare API 토큰 → GitHub secret `CLOUDFLARE_API_TOKEN`, 변수 `CLOUDFLARE_ACCOUNT_ID` (12/2)
-- [x] 자동 배포: PR 검사 통과 → 자동 병합 → D1 마이그레이션 → 빌드 → 배포 (12/2, 동작 확인)
+- [x] 자동 배포: PR 검사 통과 → 자동 병합 → 같은 실행의 `deploy` 작업(D1 마이그레이션 → 질문 열람 수 읽기 `npm run views:fetch` → 빌드 → `wrangler pages deploy` → `npm run verify:deploy`) (12/2 처음, 12/4 복구·강화)
+  - 12/4: 토큰 secret이 비면 '건너뜀(성공)'이 아니라 실패로 끝남(#163, 빈 secret이 등록돼 배포가 조용히 빠지던 문제). 문서만 바뀐 PR(`docs/`·루트 `.md`)은 배포하지 않음. 수동 배포는 `gh workflow run check.yml --ref main`(늘 배포).
+  - `npm run verify:deploy`(`scripts/verify-deploy.ts`, #165): 방금 빌드한 `.next/BUILD_ID`가 실사이트 주요 주소 5개(홈·질문·테스트·결과·의견) HTML에 들어 있는지 10초 간격 최대 12번 확인, 다르면 실패. 비상용 `npm run deploy`도 끝에 실행.
+  - 확인 2026-12-04: #186 병합 실행(check → deploy 성공, '배포 확인 통과: 주소 5개 모두 빌드 …').
+- [x] 매일 예약 배포 `.github/workflows/daily-order.yml`: 매일 03:00(KST, cron `0 18 * * *` UTC)에 main을 `views:fetch` → 빌드 → 배포 → `verify:deploy`. 홈 질문 순서(최근 14일 열람 수, 사용자 결정 12/4)를 반영. check.yml 배포와 같은 `deploy-production` 묶음이라 겹치지 않음. 수동 `gh workflow run daily-order.yml --ref main` (12/4 수동 실행 성공, 예약 실행은 12/5 03:00가 처음)
 - [x] 배포 빌드 변수: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_EMPATHY=1`, `NEXT_PUBLIC_FEEDBACK=1`(CI 배포 단계). 연락처는 `src/lib/site.ts`의 기본값
 - [x] 어드민 사이트 https://philosophy-admin.pages.dev (기본 인증, 모든 경로·401에도 보안 헤더) (12/2~12/3)
 - [x] 검토용 미리보기 https://drafts.philosophy-project.pages.dev (초안 포함, 검색 제외, `npm run deploy:drafts`) (12/3)
+  - 12/4 읽기 전용(#174, 사용자 승인): 미리보기도 본 사이트와 같은 D1에 바인딩돼 있어, 미리보기 주소(`drafts.`·`<해시>.philosophy-project.pages.dev`)의 쓰기 API(공감·의견·하루 합계·채팅)는 요청 검사만 하고 D1에 쓰지 않음(`src/lib/deploy-host.ts`의 `isPreviewDeployment`). 공감 수 조회는 실서비스 값을 읽기만.
 
 ## 이름·연락처
 - [x] 서비스 이름 '갈림길' 확정 (사용자 12/2)
 - [x] 연락처: 사용자 네이버 메일(`src/lib/site.ts`의 `CONTACT_EMAIL`, 12/3 Gmail에서 변경)
 
 ## 콘텐츠
-- [x] 철학자 21명(12/3 시몬 베유 추가, 철학자당 카드 5장 상한), 카뮈는 저작권 확인 전까지 제외(`content/_excluded/`)
+- [x] 철학자당 카드 5장 상한(12/3), 카뮈는 저작권 확인 전까지 제외(`content/_excluded/`)
 - [x] 질문 26개 모두 공개, 카드 91장 모두 공개, 철학자 24명(12/3 두 번째 전체 승인 뒤: 새 질문 5개·아퀴나스·프로이트·푸코·응원 문장. 같은 날 '남의 시선'·'비교' 질문 합침. 초안은 미리보기에만, 공개 카드가 없는 질문은 배포 목록에서 숨김)
-- [x] 테스트 25문항 × 선택지 5개 검수, 계열 균형 자동 검사, 선택지 어감 다듬기(12/3)
+- [x] 12/4 기준: 질문 26개·카드 99장 모두 공개(보강 카드 8장 승인 12/4), 철학자 24명
+- [x] 테스트 v3: 29문항 × 선택지 4개(12/3 28문항 일상 언어로 재작성, 12/4 아퀴나스 변별 문항 t29 추가, 선지 화면 순서 고정 섞기·결과 링크 4판). 계열 균형 자동 검사. 자기 일치 24/24, 무작위 최다 8.9%(#167)
 - [x] 원문 대조·정정 기록 페이지 `/corrections/`(12/3)
 - [x] 공감 버튼 문구 "나랑 비슷해 / 나랑 달라" (11/30)
 - [x] 검수 대기 카드(초안 17장) 검수 — 사용자 승인 2026-12-03 ("전부 ㄱㅊ", 시몬 베유 심화 포함)
@@ -34,10 +40,12 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [x] 남용 방지: 공감·의견 API 출처 검사·크기 제한·회선당 하루 상한(IP 저장 없음)
 - [x] 보안 헤더(본 사이트·어드민), 본 빌드에 `/admin` 없음
 - [x] 성장 콘텐츠 화면·스키마(승인 항목만 보임)
+- [x] 12/4 결과 화면: 결론 카드 한 화면(375×812), '흔들리는 지점'(서로 당기는 결이 함께 두드러질 때), '지난 결과와 비교'(이 기기에만 저장·지우기), 공유 줄 [이미지 저장][결과 공유] 늘 보임 + 공유받은 결과에 '나도 테스트 해 보기'
+- [x] 12/4 홈 질문 순서: 처음엔 고정 무작위, 최근 14일 열람 합계가 질문당 평균 20회를 넘으면 많이 연 순(매일 예약 배포로 반영)
 
 ## 품질
 - [x] `npm run check`(타입·린트·단위 테스트·콘텐츠 검사), `npm run check:built`(빌드 결과 검사) — CI에서 PR마다
-- [x] E2E(Playwright, 모바일·데스크톱) 160여 개 — CI에서 PR마다
+- [x] E2E(Playwright, 모바일·데스크톱, `e2e/*.spec.ts` 19개 파일) — CI에서 사이트에 영향 있는 PR마다(문서만 바뀐 PR은 검사만)
 - [x] axe 접근성: 전 화면 밝은·어두운 테마 위반 0, 키보드 조작·Esc·포커스 가두기
 - [x] 404 페이지, sitemap.xml, robots.txt
 - [x] 외부 감사 1·2차 지적 반영 (12/3)
@@ -46,8 +54,8 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [x] 실제 휴대폰(iOS Safari, Android Chrome)에서 홈·카드 팝업·테스트·결과·공유 한 번씩 — 사용자 확인 2026-12-03
 - [ ] 개인정보처리방침(`/privacy/`) 검토 (사용자)
 - [ ] 소개 페이지(`/about/`) 검토 (사용자)
-- [ ] 방침 시행일 확정: `src/lib/site.ts`의 `PRIVACY_EFFECTIVE_DATE`(지금 2027-02-15)
-- [ ] 지인 검증 키트(어드민 '지인 검증 키트')로 실사용자 테스트 5~10명, 계속 여부 기준으로 판단 (사용자 + Claude)
+- [x] 방침 시행일: `src/lib/site.ts`의 `PRIVACY_EFFECTIVE_DATE` 2027-02-15 유지 (사용자 결정 12/4)
+- [ ] 지인 검증 1차 2026-12-14 ~ 12-27: 어드민 '지인 검증 키트'로 실사용자 5~10명, 계속 여부 기준 5개(설명 가능성·인용 수준 절반 이상, 닮음·공유 평균 3.5점, 같은 곳 3명 막힘)로 판단. 끝나면 어드민 '하루 합계'의 '지인 검증 1차' 기간 버튼으로 그 기간 숫자를 함께 기록 (사용자 + Claude)
 - [x] 인스타그램 @gal.lim.gil (2026-12-03, 꼬리말·소개 페이지 링크, JSON-LD sameAs)
 - [ ] `/%61dmin/` 등 예전 어드민 셸이 Cloudflare 캐시에 남아 있지 않은지 12/10 이후 재확인
 - [ ] 공개 직전 최종 감사: 접근성·보안 헤더·초안 노출(check:built)·콘텐츠 정합성·성능 다시
@@ -57,7 +65,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [x] Cloudflare Web Analytics 켜기(쿠키 없음) — 2026-12-04 사용자가 켬, 재배포 뒤 실사이트 HTML에 `static.cloudflareinsights.com/beacon.min.js` 주입 확인(아래 (b))
 - [ ] 의견 보내기에 Cloudflare Turnstile(봇 확인) — 남용이 실제로 생기면
 - [ ] 노자 초상 개선
-- [ ] 테스트 변별 개선(20명 중 16명만 '그 사람처럼 답하면 그 사람', 계열 축 한계)
+- [x] 테스트 변별 개선: '그 사람처럼 답하면 그 사람' 24/24 (12/4, t29 + 아퀴나스 성향 조정)
 
 ## 나중에 (사용자 결정 12/2)
 - [ ] 도메인 구매·Pages 연결, `NEXT_PUBLIC_SITE_URL` 교체
@@ -70,7 +78,8 @@ GA4는 나중에(12/2). 그 대신 개인정보를 늘리지 않는 두 가지�
 - 테스트 완주·결과 공유(링크 복사·공유 창)·이미지 저장을 누르면 `POST /api/count {name}`(`functions/api/count.ts`, `src/lib/counter/handler.ts`). 한국 날짜·이름별 숫자만(`daily_count`, `migrations/0005_daily_count.sql`), 식별자 없음.
 - Origin 검사 + 회선당 이름마다 하루 30번(IPv6 /48은 300번)까지만 셈(`src/lib/ratelimit/limit.ts` 재사용, 넘으면 204로 조용히 무시, 막힘은 rate_stats `count:*`).
 - 켜는 조건: 공감과 같은 `NEXT_PUBLIC_EMPATHY=1` 빌드(= CI 배포).
-- 보는 곳: 어드민 '의견·공감' → '하루 합계'(최근 30일, `/admin/api/counts`). 어드민은 `npm run deploy:admin`으로 갱신.
+- 질문 열람(12/4): 같은 표에 `q:<질문 id>`(같은 탭의 같은 질문은 한 번), 회선당 하루 질문 합쳐 200번까지. 홈 질문 순서에 쓴다.
+- 보는 곳: 어드민 '의견·공감' → '하루 합계'·'질문별 열람'(기본 최근 30일 / 열람은 최근 14일, `/admin/api/counts`). 기간 버튼('지인 검증 1차 12/14~12/27')이나 날짜 두 개로 지난 기간(최대 92일)도 본다(`?from=&to=`, 12/4). 행은 지우지 않으므로 기간이 지나도 볼 수 있다. 어드민은 `npm run deploy:admin`으로 갱신.
 - 원격 D1 마이그레이션은 CI 배포가 자동으로 한다(비상용 수동 `npm run deploy`는 하지 않으니 그때만 `npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote` 먼저).
 
 **(b) Cloudflare Web Analytics(쿠키 없음)** — 사용자가 대시보드에서 켬, 코드 변경 없음. **완료 2026-12-04**(재배포 뒤 비콘 주입 확인)
