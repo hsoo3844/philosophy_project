@@ -206,8 +206,11 @@ export function HomeBrowser({
     });
   }, []);
 
-  const step = (dir: 1 | -1) => {
-    const next = Math.max(0, Math.min(shown.length - 1, (target.current ?? active) + dir));
+  const step = (dir: 1 | -1) => moveTo((target.current ?? active) + dir);
+
+  /** i번째 카드로 넘긴다(범위 밖이면 끝 카드). 화살표·Home/End 공용. */
+  const moveTo = (i: number) => {
+    const next = Math.max(0, Math.min(shown.length - 1, i));
     target.current = next;
     window.clearTimeout(targetTimer.current);
     // 스크롤이 끊겨(손가락 등) 목표에 못 닿아도 잠시 뒤에는 다시 지금 카드 기준으로
@@ -449,6 +452,10 @@ export function HomeBrowser({
                 } else if (e.key === "ArrowLeft") {
                   e.preventDefault();
                   step(-1);
+                } else if (e.key === "Home" || e.key === "End") {
+                  // 첫·마지막 카드로 바로(키보드 이동 줄이기, QA 12/4)
+                  e.preventDefault();
+                  moveTo(e.key === "Home" ? 0 : shown.length - 1);
                 }
               }}
               {...dragHandlers}
