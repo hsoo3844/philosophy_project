@@ -59,6 +59,9 @@ test.describe("결과 화면 위계(#81)", () => {
     await openResult(page);
     await expect(page.locator("main button[aria-expanded]:visible")).toHaveCount(1);
     const why = page.getByRole("button", { name: "왜 이 결과?" });
+    // 결론 카드 길이는 결과 사람(별명·특징 줄)마다 달라 휴대폰 첫 화면 끝에 걸치기도 한다(12/4: 735~901px).
+    // 특정 결과의 위치에 기대지 않도록, 스크롤해서 보이는지만 확인한다.
+    await why.scrollIntoViewIfNeeded();
     await expect(why).toBeInViewport();
     const panel = page.locator("#why-result");
     await expect(panel).toBeHidden();

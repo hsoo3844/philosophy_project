@@ -27,10 +27,11 @@
           "id": "t1c",
           "text": "막상 실컷 쉬었는데도 개운하기보다 허전하다",
           "scores": {
-            "pessimist": 2
+            "pessimist": 1,
+            "existential": 1
           },
           "echo": "work-rest-schopenhauer",
-          "reason": "쉼이 곧 권태로 바뀜 — 쇼펜하우어"
+          "reason": "실컷 쉬어도 허전함 — 염세(권태) + 채워지지 않는 나에 대한 물음 — 실존(키르케고르)(12/4 조정: 염세2 → 염세1·실존1)"
         },
         {
           "id": "t1d",
@@ -62,11 +63,10 @@
           "id": "t2b",
           "text": "답장을 기다리기보다, 내가 그 사람에게 해 줄 수 있는 걸 생각한다",
           "scores": {
-            "epicurean": 1,
-            "community": 1
+            "community": 2
           },
           "echo": "relation-love-aristotle",
-          "reason": "사랑은 받기보다 하는 것 — 공동체(아리스토텔레스) + 사람과 나누는 기쁨에 마음을 둠 — 에피쿠로스(통합 때 스토아1 → 에피쿠로스1 조정)"
+          "reason": "사랑은 받기보다 하는 것 — 공동체(아리스토텔레스·아퀴나스)(12/4 조정: 에피쿠로스1·공동체1 → 공동체2)"
         },
         {
           "id": "t2c",
@@ -74,7 +74,7 @@
           "scores": {
             "pessimist": 2
           },
-          "echo": null,
+          "echo": "relation-love-sigmund-freud",
           "reason": "사랑을 사람을 휘두르는 충동으로 보고 기대를 줄임(쇼펜하우어, 염세)"
         },
         {
@@ -180,7 +180,7 @@
     {
       "id": "t5",
       "prompt": "복권에 당첨돼서 더는 일하지 않아도 된다. 그러면 나는…",
-      "relatedQuestion": "work-meaning",
+      "relatedQuestion": "work-ai",
       "options": [
         {
           "id": "t5a",
@@ -593,7 +593,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": null,
+          "echo": "relation-breakup-plato",
           "reason": "지나간 일의 의미를 스스로 정하고 다음 선택으로 나아감(실존)"
         },
         {
@@ -611,7 +611,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null,
+          "echo": "relation-breakup-sigmund-freud",
           "reason": "애써 밀어내지 않고 자연스러운 흐름에 맡김(도가)"
         }
       ]
@@ -655,7 +655,7 @@
             "epicurean": 1,
             "buddhist": 1
           },
-          "echo": null,
+          "echo": "anxiety-empty-laozi",
           "reason": "몸을 편하게 하고(에피쿠로스) 감정이 지나가는 걸 지켜본다(불교)"
         }
       ]
@@ -713,11 +713,11 @@
           "id": "t17a",
           "text": "나한테 얼마면 충분한지 먼저 정하고, 그 기준으로 고른다",
           "scores": {
-            "community": 1,
+            "epicurean": 1,
             "stoic": 1
           },
           "echo": "work-money-aristotle",
-          "reason": "부는 목적이 아니라 좋은 삶의 수단이라 적정선을 정함 — 아리스토텔레스(공동체) + 절제(스토아)"
+          "reason": "얼마면 충분한지 한계를 먼저 정한다 — 에피쿠로스('한계 없는 부는 큰 가난') + 스스로 세운 기준을 지킴 — 스토아(12/4 조정: 공동체1·스토아1 → 에피쿠로스1·스토아1)"
         },
         {
           "id": "t17b",
@@ -963,7 +963,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": null,
+          "echo": "anxiety-empty-laozi",
           "reason": "억지로 정하지 않고 흐름 속에서 길을 찾음(도가)"
         }
       ]
@@ -1146,7 +1146,7 @@
     {
       "id": "t27",
       "prompt": "몇 달을 준비한 시험에서 떨어졌다. 결과를 확인한 그날 밤, 나는…",
-      "relatedQuestion": "anxiety-control",
+      "relatedQuestion": "work-exam",
       "options": [
         {
           "id": "t27a",
@@ -1181,7 +1181,7 @@
           "scores": {
             "pessimist": 2
           },
-          "echo": null,
+          "echo": "life-happiness-sigmund-freud",
           "reason": "노력이 늘 보답받지는 않는다는 불편한 현실을 먼저 본다 — 염세"
         }
       ]
