@@ -59,6 +59,7 @@
 
 ## 문서
 - 에이전트 팀 브리핑: `docs/agents/README.md`(역할·파일 지도·명령·PR 규칙) + 역할별 implementation / marketing / audit
+- 에이전트 역할 정의: `.claude/agents/team-member.md`(기본 작업자) · `team-lead.md`(PR 여러 개인 큰 묶음 때만 쓰는 팀장). `subagent_type: "team-member"`로 부른다.
 - 원 기획안: `docs/blueprint.md`
 - 개발 계획: `docs/dev-plan.md`
 - 고도화 계획(2026-12, 지금 할 일의 기준): https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy
