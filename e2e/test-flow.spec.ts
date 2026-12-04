@@ -125,10 +125,12 @@ test.describe("성향 테스트", () => {
     await expect(page).toHaveURL("/test/");
   });
 
-  test("답이 없는 결과 링크 → 철학자 소개와 '나도 테스트 하기'", async ({ page }) => {
+  test("답이 없는 결과 링크 → '이 링크에는 답이 없어요' + 철학자 소개, 결과처럼 보이지 않음", async ({ page }) => {
     await page.goto("/result/kant/");
+    await expect(page.getByRole("heading", { name: "이 링크에는 답이 없어요" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: nameOf("kant") })).toBeVisible();
-    await page.getByRole("link", { name: "나도 테스트 하기" }).click();
+    await expect(page.getByText("성향 테스트 결과 · 가장 닮은 철학자")).toHaveCount(0);
+    await page.getByRole("link", { name: "테스트 하기", exact: true }).click();
     await expect(page).toHaveURL("/test/");
   });
 });

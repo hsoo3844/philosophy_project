@@ -66,12 +66,20 @@ export default async function ResultPage({ params }: Props) {
   const school = p ? content.schools.find((x) => x.id === p.school) : null;
   // 공개 카드가 아직 없어 결과 후보가 아닌 사람: 머리 문구를 결과처럼 쓰지 않고 철학자 페이지로 안내한다(감사 3차).
   const candidate = p ? resultCandidates(content).some((x) => x.id === p.id) : false;
-  const intro = p ? (
+  // noAnswer: 브라우저에서 주소에 답이 없다고 확인된 뒤의 화면. 결과처럼 보이지 않게 머리 문구를 바꾸고 테스트로 안내한다
+  // (2026-12-04: 해시가 빠진 결과 주소에서 남의 소개를 내 결과로 오해함). 정적 HTML(미리보기·JS 꺼짐)은 기존 문구.
+  const introView = (noAnswer: boolean) => p ? (
     <div className="space-y-8">
       <section className="flex items-center gap-4">
         <Avatar id={p.id} name={p.name} size={96} />
         <div>
-          <p className="text-sm text-muted">{candidate ? "성향 테스트 결과 · 가장 닮은 철학자" : "철학자 소개 · 아직 테스트 결과에는 나오지 않아요"}</p>
+          <p className="text-sm text-muted">
+            {!candidate
+              ? "철학자 소개 · 아직 테스트 결과에는 나오지 않아요"
+              : noAnswer
+                ? "철학자 소개"
+                : "성향 테스트 결과 · 가장 닮은 철학자"}
+          </p>
           <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>
           <p className="mt-1 text-sm text-muted">
             {p.years}
@@ -79,6 +87,25 @@ export default async function ResultPage({ params }: Props) {
           </p>
         </div>
       </section>
+      {noAnswer && candidate && (
+        <section aria-labelledby="no-answer-title" className="rounded-xl border border-line bg-surface p-5">
+          <h2 id="no-answer-title" className="text-lg font-semibold">
+            이 링크에는 답이 없어요
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            그래서 나와 얼마나 닮았는지는 계산할 수 없어 {p.name} 소개만 보여요. 테스트를 하면 나와 닮은 철학자와 그 이유를 볼 수
+            있어요.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <Link href="/test/" className="btn-primary">
+              테스트 하기
+            </Link>
+            <Link href={`/philosophers/${p.id}/`} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+              {p.name} 더 알아보기
+            </Link>
+          </div>
+        </section>
+      )}
       <p className="leading-relaxed">{p.intro}</p>
       <section>
         <h2 className="text-xs font-semibold text-muted">{josa(p.name, "이")} 남긴 생각</h2>
@@ -91,6 +118,7 @@ export default async function ResultPage({ params }: Props) {
           <ProfileBars schools={content.schools} profile={p.profile} label={p.name} />
         </div>
       </section>
+      {!(noAnswer && candidate) && (
       <section className="rounded-xl border border-line bg-surface p-5">
         <p className="text-sm leading-relaxed">
           {candidate
@@ -106,6 +134,7 @@ export default async function ResultPage({ params }: Props) {
           </Link>
         </div>
       </section>
+      )}
     </div>
   ) : (
     <section>
@@ -121,6 +150,7 @@ export default async function ResultPage({ params }: Props) {
     </section>
   );
 
+  const intro = introView(false);
   const candidates = resultCandidates(content);
   return (
     <Suspense fallback={intro}>
@@ -133,6 +163,7 @@ export default async function ResultPage({ params }: Props) {
         growth={resultGrowth(content, candidates.map((x) => x.id))}
         cheer={p ? cheerLine(content, p.id) : null}
         fallback={intro}
+        noAnswer={introView(true)}
       />
     </Suspense>
   );
