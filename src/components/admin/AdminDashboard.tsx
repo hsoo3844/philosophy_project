@@ -266,9 +266,9 @@ export function AdminDashboard({ cards, questions }: { cards: Record<string, str
         </div>
         {period && (
           <p className="mt-2 text-xs text-muted">
-            지인 검증 기간에 볼 것: 테스트 완주 수가 기록 양식의 참가자 수보다 적으면 중간에 그만둔 사람이 있다(과제 3). 결과 공유·이미지 저장
-            수는 &lsquo;공유 의향&rsquo; 점수 옆에 두는 행동 참고값이다(기준은 질문지 점수). 사이트 주소는 공개돼 있어 진행자 본인·다른 방문도
-            섞이므로 참가자 수와 크게 다르면 그 차이부터 확인한다. 방문 수는 Cloudflare Web Analytics에서 같은 기간으로 본다.
+            지인 검증 기간에 볼 것: 테스트 완주 수가 설문 응답 수보다 적으면 테스트를 끝내지 않고 설문한 사람이 있다. 결과 공유·이미지 저장
+            수는 &lsquo;공유 의향&rsquo; 점수 옆에 두는 행동 참고값이다(기준은 설문 점수). 사이트 주소는 공개돼 있어 운영자 본인·다른 방문도
+            섞이므로 응답 수와 크게 다르면 그 차이부터 확인한다. 방문 수는 Cloudflare Web Analytics에서 같은 기간으로 본다.
           </p>
         )}
         <div className="mt-2" aria-live="polite">
@@ -326,7 +326,7 @@ export function AdminDashboard({ cards, questions }: { cards: Record<string, str
         </h3>
         <p className="mt-1 text-xs text-muted">
           {period
-            ? "위에서 고른 기간의 합계(홈 순서 계산과는 무관). 지인 검증 과제 1 '끌리는 질문 하나'가 어디로 몰렸는지 본다."
+            ? "위에서 고른 기간의 합계(홈 순서 계산과는 무관). 지인 검증 참여자의 '질문 하나 골라 읽기'가 어디로 몰렸는지 본다."
             : "홈 질문 순서(사용자 결정 12/4)에 쓰는 숫자. 합계가 질문당 평균 20회를 넘기 전에는 홈이 고정 무작위 순서다."}{" "}
           같은 탭에서 같은 질문은 한 번만 센다.
         </p>
