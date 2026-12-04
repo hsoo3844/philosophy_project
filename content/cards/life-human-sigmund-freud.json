@@ -1,0 +1,29 @@
+{
+  "id": "life-human-sigmund-freud",
+  "question": "life-human",
+  "axis": "crooked-timber",
+  "philosopher": "sigmund-freud",
+  "copyright": "expired",
+  "axisReason": "사람은 순한 존재가 아니라 타고난 공격 성향을 지녔고 문화가 그것을 애써 누르고 있다고 보았기 때문에, 사람은 굽은 나무라는 쪽에 선다.",
+  "hook": "사람은 사람에게 늑대다",
+  "quoteType": "direct",
+  "tags": [
+    "공격성",
+    "문화",
+    "본능"
+  ],
+  "background": "1930년, 일흔이 넘은 프로이트는 『문명 속의 불만』을 냈다. 제1차 세계대전을 겪었고 턱의 암으로 수술을 거듭 받던 때였다. 그는 이웃을 네 몸처럼 사랑하라는 계명이 왜 그토록 지키기 어려운지 묻다가 이 대목에 이른다.",
+  "explanation": "프로이트는 사람들이 보고 싶어 하지 않는 현실이 있다고 했다. 사람은 공격받을 때만 자신을 지키는 순하고 사랑을 바라는 존재가 아니다. 타고난 본능 가운데 공격하려는 성향도 크게 자리 잡고 있다. 그래서 이웃은 도움을 줄 사람이기도 하지만 내 공격성을 풀고 싶은 유혹이 되기도 한다. 그는 옛말을 빌려 사람은 사람에게 늑대라고 했다. 역사 속 전쟁과 학살을 떠올리면 누가 이 말을 반박하겠느냐는 것이다. 문화는 이 성향을 누르려고 큰 힘을 쓰고, 우리가 문명 속에서 느끼는 불만도 거기서 온다. 사람은 저절로 선해지지 않으니, 그 사실을 알아야 다듬을 수 있다.",
+  "limits": "프로이트는 사람이 악하다고만 하지 않았다. 사랑하고 결합하려는 힘(에로스)도 함께 있다고 보았다. '사람은 사람에게 늑대다'는 로마 희극 작가 플라우투스에게서 온 옛말을 인용한 것이다. 프로이트는 철학자가 아니라 정신분석가로서 이 말을 했다.",
+  "source": {
+    "book": "문명 속의 불만(Das Unbehagen in der Kultur, 1930)",
+    "location": "5장, GW 14권 471쪽"
+  },
+  "excerpt": {
+    "ko": "사람은 사람에게 늑대다. 삶과 역사의 온갖 경험을 겪고도 이 말을 반박할 용기가 누구에게 있겠는가?",
+    "original": "Homo homini lupus; wer hat nach allen Erfahrungen des Lebens und der Geschichte den Mut, diesen Satz zu bestreiten?",
+    "lang": "de"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
