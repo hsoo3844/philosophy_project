@@ -4,6 +4,7 @@
  *   ?area=<키>  고른 항목으로 거르기(예: idea = 새 질문 제안). 'area:<키>'로 고른 의견 + 그 영역 경로에서 보낸 의견.
  * GET /admin/api/empathy  → { items: [{ card, near, far }] }              합계 많은 순
  * GET /admin/api/limits   → { items: [{ day, name, n }] }                  남용 제한 집계(최근 7일, 숫자만). 이름은 src/lib/ratelimit/limit.ts
+ * GET /admin/api/verify   → { items: [지인 검증 설문 응답] }              최신순 200개
  * 어드민 배포(scripts/deploy-admin.sh)에 이 파일만 복사하므로 다른 src 파일을 불러오지 않는다.
  */
 type Stmt = { bind(...values: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }> };
@@ -74,6 +75,13 @@ async function list(request: Request, db: ReadOnlyDb | undefined, sql: string, b
     return json({ error: "db" }, 500);
   }
 }
+
+/** 지인 검증 설문 응답(src/lib/verify/). 하루 상한 200건이라도 지인 대상이라 최신 200건이면 충분. */
+export const VERIFY_LIMIT = 200;
+const VERIFY_SQL =
+  "SELECT id, created_at, why, alike, quote, state, share, again, stuck, stuck_note, note " +
+  `FROM verify_response ORDER BY id DESC LIMIT ${VERIFY_LIMIT}`;
+export const handleAdminVerify = (request: Request, db: ReadOnlyDb | undefined) => list(request, db, VERIFY_SQL);
 
 export function handleAdminFeedback(request: Request, db: ReadOnlyDb | undefined) {
   const area = new URL(request.url).searchParams.get("area");
