@@ -7,6 +7,8 @@
 - 실시간 데이터만 Cloudflare Pages Functions(`functions/`) + D1(`philosophy-empathy`, 바인딩 `DB`). 로직은 `src/lib/<기능>/handler.ts`에 두고 가짜 DB로 단위 테스트, `functions/…`는 얇게 부르기만(`functions/api/empathy.ts` 패턴).
 - 기능 켜고 끄기는 빌드 변수: `NEXT_PUBLIC_EMPATHY=1`(공감), `NEXT_PUBLIC_FEEDBACK=1`(의견). CI 배포 빌드(와 비상용 `npm run deploy`)에 들어 있다.
 - 어드민은 별도 Pages 프로젝트(`philosophy-admin`). `ADMIN_SITE=1` 빌드 + `scripts/deploy-admin.sh`가 `.admin-deploy/`에 루트 미들웨어(`scripts/admin-site-middleware.ts`, 모든 경로 기본 인증)·`functions/admin/api/*`·어드민용 wrangler.toml을 모아 배포. 본 사이트 `wrangler.toml`은 건드리지 않는다.
+- **새 쓰기 API는 미리보기에서 D1에 쓰지 않게**(12/4, #174): 미리보기(`drafts.`·`<해시>.philosophy-project.pages.dev`)도 같은 D1에 바인딩돼 있다. `functions/api/*`의 POST는 `src/lib/deploy-host.ts`의 `isPreviewDeployment(request.url)`이면 검사만 하고 쓰지 않는다(empathy·feedback·count·chat 패턴을 따를 것).
+- **배포 흐름(12/4 기준)**: PR이 자동 병합되면 같은 실행의 `deploy` 작업이 D1 마이그레이션 → `npm run views:fetch`(최근 14일 질문 열람 → 홈 순서) → 빌드 → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 5개 주소의 빌드 ID 대조, 다르면 실패). 토큰 secret이 비면 실패. 문서만 바뀐 PR은 배포하지 않는다. 매일 03:00(KST) `daily-order.yml`이 같은 순서로 다시 배포한다(열람 수 반영). 그래서 **빌드 결과가 `.question-views.json` 유무에 따라 홈 순서만 달라질 수 있다**(없으면 고정 무작위 `src/lib/content/seed-order.json`). 새 질문을 더하면 `npm run seed-order`.
 
 ## 화면 원칙(설계 문서: `docs/design.md`)
 - **결론 → "왜?" → 근거** 위계. "왜?"는 `WhyButton` + `ExplainPanel`(`src/components/explain/`), `ExplainProvider` 안에서 **한 번에 하나만** 열린다. 관점 축 문장(어디서 갈리나)·인용 수준 라벨·'이 요약이 놓친 것'(`LimitsNote`)은 접지 않는다.
@@ -45,6 +47,6 @@
 
 ## 하지 말 것
 - `npm run deploy`, `npm run deploy:admin`, `wrangler … --remote` 실행(메인 담당 몫). 마이그레이션 파일은 만들되 원격 적용은 병합 시 CI가 한다.
-- 초안 아닌 PR(자동 병합·자동 배포됨).
+- 사용자 검수가 필요한 변경(콘텐츠 문장·테스트 문항·사용자 몫 결정)을 일반 PR로 올리기(자동 병합·자동 배포됨 → Draft로).
 - IP·쿠키 등 식별 정보 저장, 공감 수 홈 노출·정렬 사용.
 - 전역 `node`/`npm` 직접 실행(깨져 있음).
