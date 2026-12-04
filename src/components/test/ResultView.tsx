@@ -7,7 +7,7 @@ import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackFor
 import type { ResultGrowth } from "@/lib/content/data";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
-import { lastResultHash } from "@/lib/scoring/last-result";
+import { isOwnResult, lastResultHash } from "@/lib/scoring/last-result";
 import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
@@ -37,6 +37,21 @@ function BrokenLink() {
         테스트 다시 하기
       </Link>
     </section>
+  );
+}
+
+/**
+ * 공유받은 결과의 결론 카드 공유 줄 자리: 남의 결과를 다시 공유하는 대신 바로 내 테스트로(계획서 C4).
+ * 같은 자리·같은 높이라 375×812 첫 화면 안에 들어간다.
+ */
+function TryItYourself() {
+  return (
+    <Link
+      href="/test/"
+      className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold whitespace-nowrap text-surface hover:opacity-90"
+    >
+      나도 테스트 해 보기 →
+    </Link>
   );
 }
 
@@ -77,6 +92,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const path = `/result/${personId}/`;
   const restorable = useSyncExternalStore(noSubscribe, () => (hasAnswerCode(hash) ? null : lastResultHash(path)), () => null);
   const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // 내 결과(이 탭에서 테스트를 끝냄)가 아니면 공유받은 링크로 보고 공유 줄 대신 '나도 해 보기'(계획서 C4, 12/4).
+  const own = useSyncExternalStore(subscribeHash, () => isOwnResult(path, window.location.hash), () => true);
 
   useEffect(() => {
     // 같은 문서 안의 해시 이동이라 다시 불러오지 않고 hashchange로 결과가 그려진다.
@@ -142,7 +159,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           style={style}
           test={test}
           answers={answers}
-          share={<ShareButtons part="result" {...shareProps} />}
+          others={!own}
+          share={own ? <ShareButtons part="result" {...shareProps} /> : <TryItYourself />}
         />
 
         <HomeCta personId={personId} name={person.name}>

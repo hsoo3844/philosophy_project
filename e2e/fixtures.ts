@@ -114,6 +114,18 @@ export async function waitHydrated(page: Page, target?: Locator) {
   });
 }
 
+/**
+ * 결과 주소를 '이 탭에서 테스트를 끝낸 내 결과'로 연다(계획서 C4: 내 결과가 아니면 공유 줄 대신 '나도 테스트 해 보기').
+ * 실제 흐름(TestFlow → saveLastResult)과 같은 sessionStorage 값을 페이지 스크립트보다 먼저 넣는다.
+ */
+export async function markOwnResult(page: Page) {
+  await page.addInitScript(() => {
+    if (location.pathname.startsWith("/result/") && /^#(r|a)=/.test(location.hash)) {
+      sessionStorage.setItem("last-result:v1", JSON.stringify({ path: location.pathname, hash: location.hash }));
+    }
+  });
+}
+
 /** 테스트 시작 화면에 닉네임을 넣고 '시작하기'가 켜질 때까지(입력이 React 상태에 반영될 때까지) 기다린다. */
 export async function fillNickname(page: Page, nickname: string) {
   const input = page.getByLabel("닉네임");
