@@ -12,6 +12,7 @@ import {
   publishedCards,
   resultCandidates,
   visibleTopics,
+  showDrafts,
 } from "@/lib/content/data";
 import { SITE_TAGLINE } from "@/lib/site";
 import { byPriority } from "@/lib/content/priority";
@@ -206,6 +207,26 @@ export default function Home() {
             </Link>
           </p>
         </section>
+
+        {/* 물어보기(채팅) 입구: 초안, 미리보기 빌드에서만(사용자 지시 2026-12-04). 테스트 섹션 아래, 홈 위쪽에는 두지 않는다 */}
+        {showDrafts() && (
+          <section aria-labelledby="chat-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+            <p>
+              <span className="rounded-full bg-draft-soft px-2 py-0.5 text-xs font-semibold text-draft">준비 중</span>
+            </p>
+            <h2 id="chat-title" className="mt-2 text-lg font-bold">
+              내 고민을 철학자들에게 물어보기
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              적어 주면 철학자들의 생각과 근거 카드로 답해요.
+            </p>
+            <p className="mt-4">
+              <Link href="/chat/" className="btn-secondary inline-flex min-h-11 items-center px-4">
+                물어보러 가기 →
+              </Link>
+            </p>
+          </section>
+        )}
 
         {/* 읽는 법: 한 줄로 */}
         <p className="text-xs leading-relaxed text-muted">
