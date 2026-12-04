@@ -15,6 +15,8 @@ import { readFileSync, writeFileSync } from "node:fs";
  *
  *   npx tsx scripts/shuffle-test-options.ts          → content/test.json을 고쳐 쓴다
  *   npx tsx scripts/shuffle-test-options.ts --dry    → 분포만 보여 준다
+ *   npx tsx scripts/shuffle-test-options.ts --only t29 → 그 문항만 섞는다(나머지 문항은 지금 화면 순서 그대로 두고 같은 비용으로
+ *     24가지 순서 중 가장 좋은 것. 2026-12-04 29번째 문항 추가 때: 이미 섞어 둔 28문항 순서·4판 링크를 바꾸지 않기 위해)
  */
 type Option = { id: string; scores: Record<string, number> };
 type Question = { id: string; options: Option[] };
@@ -27,7 +29,12 @@ const W_SAME = 6; // 원래 순서 그대로 벌점
 const raw = readFileSync(FILE, "utf8");
 const test = JSON.parse(raw) as { questions: Question[] };
 const qs = test.questions;
-for (const q of qs) q.options.sort((a, b) => a.id.localeCompare(b.id)); // 원래 순서에서 출발(재현)
+const onlyAt = process.argv.indexOf("--only");
+const ONLY = onlyAt >= 0 ? process.argv[onlyAt + 1] : null;
+if (ONLY && !qs.some((q) => q.id === ONLY)) throw new Error(`없는 문항: ${ONLY}`);
+/** 섞을 문항인가(--only면 그 문항만, 아니면 전부). */
+const free = (q: Question) => !ONLY || q.id === ONLY;
+for (const q of qs) if (free(q)) q.options.sort((a, b) => a.id.localeCompare(b.id)); // 원래 순서에서 출발(재현)
 
 /** 선지의 결(최고 점수, 동점이면 나눠서). */
 const weights = (o: Option) => {
@@ -67,7 +74,7 @@ function cost(order: number[]) {
   for (let qi = 1; qi < order.length; qi++)
     for (let pos = 0; pos < 4; pos++)
       for (const [s, x] of at[qi][pos]) c += W_REPEAT * x * (at[qi - 1][pos].get(s) ?? 0);
-  c += W_SAME * order.filter((p) => p === ID).length;
+  c += W_SAME * order.filter((p, qi) => p === ID && free(qs[qi])).length;
   return { c, tab };
 }
 
@@ -81,7 +88,17 @@ const rand = () => {
 };
 
 let best = { order: qs.map(() => ID), c: Infinity };
-for (let r = 0; r < RESTARTS; r++) {
+if (ONLY) {
+  // 나머지 문항은 지금 순서(ID)로 고정하고, 그 문항만 24가지를 모두 따져 본다(같으면 앞 순서).
+  const qi = qs.findIndex((q) => q.id === ONLY);
+  for (let pi = 0; pi < P.length; pi++) {
+    const order = qs.map(() => ID);
+    order[qi] = pi;
+    const c = cost(order).c;
+    if (c < best.c - 1e-9) best = { order, c };
+  }
+}
+for (let r = 0; r < (ONLY ? 0 : RESTARTS); r++) {
   const order = qs.map(() => Math.floor(rand() * P.length));
   let cur = cost(order).c;
   for (let improved = true; improved; ) {

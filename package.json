@@ -18,6 +18,7 @@
     "e2e": "playwright test",
     "deploy": "NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 next build && npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main",
     "simulate": "tsx scripts/simulate-results.ts",
+    "self-match": "tsx scripts/self-match.ts",
     "og": "tsx scripts/og.tsx",
     "carousel": "tsx scripts/carousel.tsx",
     "card-images": "tsx scripts/card-images.tsx",

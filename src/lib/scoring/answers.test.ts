@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
+import { resultCandidates } from "@/lib/content/data";
 import { LEGACY_ORDER_V3 } from "./legacy-order-v3";
-import { rankPeople } from "./people";
+import { LEGACY_ORDER_V4 } from "./legacy-order-v4";
+import { expectedPercents, rankPeople } from "./people";
 import { scoreTest } from "./score";
 import {
   cleanNickname,
@@ -31,10 +33,10 @@ function packDigits(digits: number[], radix: number) {
   return code;
 }
 
-describe("짧은 결과 링크(4판, 선지 순서 섞은 뒤)", () => {
+describe("짧은 결과 링크(5판, 29문항)", () => {
   it("모든 문항 답 + 한글 닉네임이 짧은 부호로, 되돌리면 같은 값", () => {
     const hash = resultHash(test, all, "민지");
-    expect(hash.startsWith("#r=4")).toBe(true);
+    expect(hash.startsWith("#r=5")).toBe(true);
     expect(hash.length).toBeLessThanOrEqual(28); // 예전 형식은 약 150자
     expect(parseResultHash(test, hash)).toEqual({ answers: all, nickname: "민지" });
   });
@@ -46,13 +48,13 @@ describe("짧은 결과 링크(4판, 선지 순서 섞은 뒤)", () => {
     }
   });
 
-  it("일부만 답한 3판 부호는 읽지 않는다(정상 링크는 늘 모든 문항에 답함)", () => {
+  it("일부만 답한 부호는 읽지 않는다(정상 링크는 늘 모든 문항에 답함)", () => {
     const partial = { t1: "t1a", t3: "t3d" };
     const hash = resultHash(test, partial);
     expect(parseResultHash(test, hash)).toBeNull();
     expect(hasAnswerCode(hash)).toBe(true); // → '다시 계산할 수 없어요'
-    const allButLast = Object.fromEntries(Object.entries(all).slice(0, -1));
-    expect(parseResultHash(test, resultHash(test, allButLast))).toBeNull();
+    const allButFirst = Object.fromEntries(Object.entries(all).slice(1)); // 마지막(t29)만 빠진 답은 옛 28문항 세트라 읽힌다(아래 호환 절)
+    expect(parseResultHash(test, resultHash(test, allButFirst))).toBeNull();
   });
 
   it("잘린 링크는 길이와 상관없이 모두 거부한다(감사 4차: '#r=3F1fgKR'이 8문항 결과를 냈다)", () => {
@@ -88,11 +90,11 @@ describe("짧은 결과 링크(4판, 선지 순서 섞은 뒤)", () => {
     }
   });
 
-  it("4판이라도 확인값이 다르면(테스트 문항이 바뀜) 거부한다", () => {
+  it("5판이라도 확인값이 다르면(테스트 문항이 바뀜) 거부한다", () => {
     const code = encodeCompact(test, all);
     const changed = { questions: [...test.questions].reverse() };
     expect(decodeCompact(changed, code)).toBeNull();
-    expect(decodeCompact(test, `4${code[1] === "0" ? "1" : "0"}${code.slice(2)}`)).toBeNull();
+    expect(decodeCompact(test, `5${code[1] === "0" ? "1" : "0"}${code.slice(2)}`)).toBeNull();
   });
 
   it("깨진 부호·빈 값은 null", () => {
@@ -163,49 +165,100 @@ describe("hasAnswerCode", () => {
   });
 });
 
-describe("선지 순서를 섞은 뒤 3판 링크 호환(2026-12-04)", () => {
-  const { schools, philosophers } = loadContent();
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-  const randomAnswers = () => Object.fromEntries(test.questions.map((q) => [q.id, q.options[Math.floor(rnd() * q.options.length)].id]));
-  const top = (a: Record<string, string>) => rankPeople(scoreTest(test, schools, a), test, schools, philosophers)[0].id;
+// ── 옛 링크 호환: 3판(섞기 전 순서)·4판(섞은 뒤 순서)은 29번째 문항(t29)을 더하기 전 28문항 세트로 읽는다(2026-12-04) ──
+const content = loadContent();
+const { schools } = content;
+const candidates = resultCandidates(content, false);
+const LEGACY_IDS = Object.keys(LEGACY_ORDER_V4);
+/** 29번째 문항을 더하기 전 테스트(28문항, 그때 화면 순서). */
+const test28 = { ...test, questions: LEGACY_IDS.map((id) => test.questions.find((q) => q.id === id)!) };
+let seed = 7;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const randomFor = (t: typeof test) => Object.fromEntries(t.questions.map((q) => [q.id, q.options[Math.floor(rnd() * q.options.length)].id]));
+/** 결과 화면이 보여 주는 값 전부: 계열 점수·비율·근거 답·평균선·닮은 순서. */
+const outcome = (t: typeof test, a: Record<string, string>) => {
+  const r = scoreTest(t, schools, a);
+  return { r, avg: expectedPercents(t, schools, r), people: rankPeople(r, t, schools, candidates) };
+};
 
-  it("화면 순서는 섞였고, 3판 순서표는 섞기 전(a,b,c,d) 순서를 그대로 담는다", () => {
-    const shuffled = test.questions.filter((q) => q.options.map((o) => o.id).join() !== [...LEGACY_ORDER_V3[q.id]].join());
-    expect(shuffled.length).toBe(test.questions.length);
-    for (const q of test.questions) expect([...LEGACY_ORDER_V3[q.id]].sort()).toEqual(q.options.map((o) => o.id).sort());
+describe("옛 링크 호환(3판·4판 = 28문항 세트)", () => {
+  it("4판 순서표 = 28문항의 지금 화면 순서(문항을 더해도 앞 28문항은 그대로), 3판 순서표는 섞기 전(a,b,c,d)", () => {
+    expect(LEGACY_IDS).toEqual(test.questions.slice(0, 28).map((q) => q.id));
+    for (const q of test28.questions) {
+      expect(q.options.map((o) => o.id)).toEqual([...LEGACY_ORDER_V4[q.id]]);
+      expect([...LEGACY_ORDER_V3[q.id]]).toEqual(q.options.map((o) => o.id).sort());
+    }
+    expect(test.questions.length).toBe(29);
   });
 
-  it("무작위 답 1,000개: 3판(옛 순서) 링크 → 답 == 4판(새 순서) 링크 → 답 == 원래 답, 결과 철학자도 같다", () => {
-    for (let i = 0; i < 1000; i++) {
-      const a = randomAnswers();
-      const v3 = encodeCompact(test, a, null, "3");
-      const v4 = encodeCompact(test, a);
-      expect(v3[0]).toBe("3");
-      expect(v4[0]).toBe("4");
-      const r3 = decodeCompact(test, v3)!.answers;
-      const r4 = decodeCompact(test, v4)!.answers;
-      expect(r3).toEqual(a);
-      expect(r4).toEqual(a);
-      expect(top(r3)).toBe(top(a));
+  it("29번째 문항을 더하기 전(main 28문항) 배포 코드로 만든 실제 3·4판 링크 → 같은 철학자·같은 닮음 점수", () => {
+    // 2026-12-04 main(28문항)의 answers.ts·test.json으로 만든 값. top·sim은 그때 결과 화면의 1위와 닮음 점수.
+    const fixtures = [
+      { v4: "4oFOPNrt14crF8", v3: "3F1KhX67G1s7os", top: "sigmund-freud", sim: 88, nick: null },
+      { v4: "4oFFxj0AbmehAd.66-87KeA", v3: "3F1bxKez6xhiT9", top: "zhuangzi", sim: 81, nick: "민지" },
+      { v4: "4oFQGlmAy3KdKk", v3: "3F1QFoNIgx1WWa", top: "sigmund-freud", sim: 77, nick: null },
+      { v4: "4oFU4jRVjyoawZ.66-87KeA", v3: "3F1Eh1Oc72bqnb", top: "seneca", sim: 86, nick: "민지" },
+    ];
+    for (const f of fixtures) {
+      const a4 = parseResultHash(test, `#r=${f.v4}`);
+      const a3 = parseResultHash(test, `#r=${f.v3}`);
+      expect(a4?.nickname).toBe(f.nick);
+      expect(a3?.answers).toEqual(a4?.answers);
+      expect(Object.keys(a4!.answers).sort()).toEqual([...LEGACY_IDS].sort()); // t29 답 없음
+      expect(outcome(test, a4!.answers).people[0]).toEqual({ id: f.top, similarity: f.sim });
     }
   });
 
-  it("섞기 전 배포에서 만든 3판 링크(자리 = a,b,c,d 순서)를 같은 선지로 읽는다", () => {
-    // 옛 방식 그대로 손으로 만든 3판 부호: 모든 문항 'b'(자리 2)
-    const digits = test.questions.map(() => 2);
-    let h = 5381;
-    for (const q of test.questions) for (const id of [q.id, ...LEGACY_ORDER_V3[q.id]]) for (const ch of id) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-    const v = h % (62 * 62);
-    const sig = B62[Math.floor(v / 62)] + B62[v % 62];
-    const code = `3${sig}${packDigits(digits, 5)}`;
-    expect(decodeCompact(test, code)!.answers).toEqual(Object.fromEntries(test.questions.map((q) => [q.id, `${q.id}b`])));
+  it("무작위 28문항 답 1,000개: 3·4판 링크를 29문항 테스트로 읽은 결과 == 28문항 테스트로 계산한 결과(점수·비율·근거·평균선·닮은 순서 모두)", () => {
+    for (let i = 0; i < 1000; i++) {
+      const a = randomFor(test28);
+      for (const code of [encodeCompact(test28, a, null, "3"), encodeCompact(test28, a, null, "4")]) {
+        const read = decodeCompact(test, code)!.answers;
+        expect(read).toEqual(a);
+        expect(outcome(test, read)).toEqual(outcome(test28, a));
+      }
+    }
   });
 
-  it("잘린 3판·4판 링크는 모두 거부", () => {
-    const a = randomAnswers();
-    for (const code of [encodeCompact(test, a, null, "3"), encodeCompact(test, a)]) {
+  it("28문항 답의 결과를 다시 링크로 만들면 4판(옛 세트로 읽힘), 29문항 답이면 5판", () => {
+    const a = randomFor(test28);
+    expect(resultHash(test, a, "민지").startsWith("#r=4")).toBe(true);
+    expect(parseResultHash(test, resultHash(test, a, "민지"))).toEqual({ answers: a, nickname: "민지" });
+    expect(encodeCompact(test, a)).toBe(encodeCompact(test28, a, null, "4"));
+    const full = randomFor(test);
+    expect(resultHash(test, full).startsWith("#r=5")).toBe(true);
+    expect(parseResultHash(test, resultHash(test, full))?.answers).toEqual(full);
+  });
+
+  it("t29만 빠진 5판·일부만 답한 4판은 거부", () => {
+    const a = randomFor(test28);
+    expect(decodeCompact(test, encodeCompact(test, a, null, "5"))).toBeNull();
+    const missing = { ...a };
+    delete missing.t1;
+    expect(decodeCompact(test, encodeCompact(test28, missing, null, "4"))).toBeNull();
+  });
+
+  it("잘린 3·4판 링크는 모두 거부", () => {
+    const a = randomFor(test28);
+    for (const code of [encodeCompact(test28, a, null, "3"), encodeCompact(test28, a, null, "4")]) {
       for (let cut = 1; cut < code.length; cut++) expect(decodeCompact(test, code.slice(0, cut)), code.slice(0, cut)).toBeNull();
     }
+  });
+
+  it("섞기 전 배포에서 손으로 만든 3판 부호(자리 = a,b,c,d)를 같은 선지로 읽는다", () => {
+    let h = 5381;
+    for (const id of LEGACY_IDS) for (const x of [id, ...LEGACY_ORDER_V3[id]]) for (const ch of x) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    const v = h % (62 * 62);
+    const code = `3${B62[Math.floor(v / 62)] + B62[v % 62]}${packDigits(LEGACY_IDS.map(() => 2), 5)}`;
+    expect(decodeCompact(test, code)!.answers).toEqual(Object.fromEntries(LEGACY_IDS.map((id) => [id, `${id}b`])));
+  });
+
+  it("예전 형식 #a=: 28문항 모두(옛 링크) 또는 29문항 모두면 읽고, 결과는 28문항 때와 같다", () => {
+    const a = randomFor(test28);
+    const read = parseResultHash(test, `#a=${encodeAnswers(test, a)}`)!.answers;
+    expect(read).toEqual(a);
+    expect(outcome(test, read)).toEqual(outcome(test28, a));
+    const partial = Object.fromEntries(Object.entries(a).slice(1));
+    expect(parseResultHash(test, `#a=${encodeAnswers(test, partial)}`)).toBeNull();
   });
 });
