@@ -87,19 +87,18 @@ test.describe("결과 화면 위계(#81)", () => {
     // 홈 이동은 맨 아래 '다음 행동' 묶음의 주요 버튼 하나(12/3 4묶음), 공유도 같은 묶음, '홈으로' 같은 중복 없음
     const homeLinks = page.locator(`main a[href="/#me=${top}"]`);
     await expect(homeLinks).toHaveCount(1);
-    // 결과 공유·이미지 저장은 결론 카드 안(12/4 사용자 지적), 아래 묶음에는 테스트 공유만(중복 없음)
+    // 결과 공유·이미지 저장은 결론 카드 안(12/4 사용자 지적), 아래 묶음은 '테스트 다시 하기'만(12/4 '테스트 공유' 삭제)
     const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
     await expect(card.getByRole("button", { name: "결과 공유" })).toBeVisible();
     await expect(card.getByRole("button", { name: "이미지 저장" })).toBeVisible();
-    await expect(cta.getByRole("button", { name: "테스트 공유" })).toBeVisible();
     await expect(cta.getByRole("link", { name: "테스트 다시 하기" })).toBeVisible();
     await expect(page.getByRole("button", { name: "결과 공유" })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "테스트 공유" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "테스트 공유" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "이미지 저장" })).toHaveCount(1);
     await expect(page.getByRole("link", { name: "홈으로" })).toHaveCount(0);
     // 주요 버튼(채움)은 이것 하나: 공유 버튼은 채움이 아님
     await expect(page.locator("main .btn-primary")).toHaveCount(1);
-    for (const name of ["결과 공유", "테스트 공유", "이미지 저장"]) {
+    for (const name of ["결과 공유", "이미지 저장"]) {
       const bg = await page.getByRole("button", { name }).evaluate((el) => getComputedStyle(el).backgroundColor);
       const accent = await page.evaluate(() => {
         const probe = document.createElement("span");
@@ -190,11 +189,11 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`색 규칙(#85) · ${scheme === "light" ? "밝게" : "어둡게"}`, () => {
     test.use({ colorScheme: scheme });
 
-    test("해시태그 칩·생각의 결 라벨은 파랑이 아님(링크·버튼이 아니라서)", async ({ page }) => {
+    test("생각의 결 라벨은 파랑이 아님(링크·버튼이 아니라서), 카드 해시태그는 표면에 없음(12/4)", async ({ page }) => {
       const card = content.cards.find((c) => c.status === "approved")!;
       await page.goto(`/q/${card.question}/`);
-      await expect(page.locator('ul[aria-label="키워드"] li').first()).toBeVisible();
-      expect(await isAccent(page, 'ul[aria-label="키워드"] li')).not.toContain(true);
+      await expect(page.locator("article").first()).toBeVisible();
+      await expect(page.locator('ul[aria-label="키워드"]')).toHaveCount(0);
 
       // 홈 생각 스타일 팝업의 '생각의 결 · ○○' 라벨
       await page.goto("/");
