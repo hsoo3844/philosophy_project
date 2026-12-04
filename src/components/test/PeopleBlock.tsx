@@ -14,6 +14,7 @@ import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { ThinkingStyle } from "@/lib/scoring/style";
 import { findTension, tensionSentence } from "@/lib/scoring/tension";
+import { watchShort } from "@/lib/scoring/watch";
 import { CompareBars } from "./CompareBars";
 
 /** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
@@ -42,12 +43,15 @@ type Props = {
   afterShare?: React.ReactNode;
 };
 
-/** 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다. */
-export function featureLines(main: School, extra: School | null): { key: string; lead?: string; text: string }[] {
+/**
+ * 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다.
+ * 조심할 점은 결론 카드에선 앞문장만(두 줄 안), 공유 이미지(full)는 다독이는 뒷문장까지.
+ */
+export function featureLines(main: School, extra: School | null, full = false): { key: string; lead?: string; text: string }[] {
   return [
     ...main.thinking.map((t) => ({ key: t, text: t })),
     ...(extra ? [{ key: "extra", lead: `‘${extra.name}’ 한 스푼`, text: extra.thinking[0] }] : []),
-    { key: "watch", lead: "이럴 땐 조심", text: main.watchOut },
+    { key: "watch", lead: "이럴 땐 조심", text: full ? main.watchOut : watchShort(main.watchOut) },
   ];
 }
 
@@ -314,7 +318,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           <div>
             <h2 className="text-sm font-semibold">왜 흔들리는 지점?</h2>
             <p className="mt-1 text-sm leading-relaxed">
-              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘이 함께 있으면 고를 때 마음이 흔들리기 쉬워요. 부딪힌 내 답:`}
+              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘 다 높으면 고를 때 마음이 이쪽저쪽 오가기 쉬워요. 그렇게 나온 내 답:`}
             </p>
             <ul className="mt-1.5 space-y-1 text-sm">
               {tension.because.map((c, i) => (
@@ -328,6 +332,12 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               ‘{main.name}’ 결은 이럴 땐 조심: {main.watchOut}
             </p>
           </div>
+        )}
+        {/* 흔들리는 지점이 없으면 결론 카드엔 조심할 점 앞문장만 보이므로, 다독이는 뒷문장까지 여기서 */}
+        {!tension && watchShort(main.watchOut) !== main.watchOut && (
+          <p className="text-sm leading-relaxed text-muted">
+            ‘{main.name}’ 결은 이럴 땐 조심: {main.watchOut}
+          </p>
         )}
 
         <div>

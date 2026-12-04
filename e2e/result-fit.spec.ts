@@ -3,6 +3,7 @@ import { tiedWithTop } from "../src/lib/scoring/people";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
+import { watchShort } from "../src/lib/scoring/watch";
 import { answersBy, candidates, content, philosophers, quiz, rank, resultUrl, schools } from "./content";
 import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
 
@@ -26,7 +27,7 @@ function longest() {
     const cheer = cheerLine(content, top.id, false)?.text ?? main.strength;
     // 흔들리는 지점(C1)이 있으면 '이럴 땐 조심' 줄 자리에 그 문장
     const tension = findTension(result, style, schools);
-    const last = tension ? tensionSentence(tension) : main.watchOut;
+    const last = tension ? tensionSentence(tension) : watchShort(main.watchOut);
     const text = [top.name.repeat(3), top.intro, main.persona, main.name, cheer, ...main.thinking, last, extra?.thinking[0] ?? ""];
     const score = text.join("").length + (tiedWithTop(ranking).length ? 40 : 0) + (extra ? 30 : 0);
     if (score > best.score) best = { score, answers, top: top.id };

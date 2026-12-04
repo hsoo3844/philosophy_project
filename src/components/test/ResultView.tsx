@@ -213,7 +213,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
       cheer: cheer?.text ?? mainSchool.strength,
       // 이미지는 4줄까지: 생각 방식 2줄 + (한 스푼 또는 3번째 생각) + 조심할 점
       features: (() => {
-        const all = featureLines(mainSchool, extraSchool);
+        const all = featureLines(mainSchool, extraSchool, true);
         const watch = all[all.length - 1];
         return [...all.slice(0, extraSchool ? 2 : 3), ...(extraSchool ? [all[3]] : []), watch];
       })(),

@@ -1,6 +1,8 @@
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
+import { watchShort } from "../src/lib/scoring/watch";
+import { josaOnly } from "../src/lib/ko/josa";
 import { quiz, rank, resultUrl, schools } from "./content";
 import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
 
@@ -20,7 +22,7 @@ test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜
   const r = scoreTest(quiz, schools, mixed);
   const style = thinkingStyle(r, quiz, schools);
   const t = findTension(r, style, schools)!;
-  expect(t.pair).toEqual(["stoic", "epicurean"]);
+  expect([...t.pair].sort()).toEqual(["epicurean", "stoic"]);
   await page.goto(resultUrl(rank(mixed)[0].id, mixed));
   await waitHydrated(page);
   const features = page.getByRole("list", { name: "내 생각의 특징" });
@@ -31,7 +33,7 @@ test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜
   await expect(panel).toBeHidden();
   await page.getByRole("button", { name: "왜 이 결과?" }).click();
   await expect(panel.getByRole("heading", { name: "왜 흔들리는 지점?" })).toBeVisible();
-  await expect(panel).toContainText(`‘${name("stoic")}’과 ‘${name("epicurean")}’이 둘 다 평균보다 높아요`);
+  await expect(panel).toContainText(`‘${name(t.pair[0])}’${josaOnly(name(t.pair[0]), "과")} ‘${name(t.pair[1])}’${josaOnly(name(t.pair[1]), "이")} 둘 다 평균보다 높아요`);
   for (const c of t.because) await expect(panel).toContainText(`‘${c.optionText}’`);
   const main = schools.find((s) => s.id === style.main)!;
   await expect(panel).toContainText(`이럴 땐 조심: ${main.watchOut}`);
@@ -43,6 +45,10 @@ test("한 결 쪽으로만 답하면 흔들리는 지점 없음: 특징 줄은 '
   const features = page.getByRole("list", { name: "내 생각의 특징" });
   await expect(features).toContainText("이럴 땐 조심");
   await expect(features).not.toContainText("흔들리는 지점");
+  // 결론 카드엔 조심할 점 앞문장만, 다독이는 뒷문장까지는 '왜 이 결과?' 안
+  const main = schools.find((s) => s.id === thinkingStyle(scoreTest(quiz, schools, single), quiz, schools).main)!;
+  await expect(features).toContainText(`이럴 땐 조심: ${watchShort(main.watchOut)}`);
   await page.getByRole("button", { name: "왜 이 결과?" }).click();
+  if (watchShort(main.watchOut) !== main.watchOut) await expect(page.getByRole("region", { name: "왜 이 결과?" })).toContainText(main.watchOut);
   await expect(page.getByRole("heading", { name: "왜 흔들리는 지점?" })).toHaveCount(0);
 });
