@@ -12,8 +12,10 @@ jobs:
   # CI 시간 단축(2026-12-04): 검사(static)와 빌드(build)를 동시에, E2E는 빌드 결과(out/)를 받아 2개로 나눠 동시에(--shard).
   # 마지막 'check'가 모두 성공했는지 모은다. automerge·deploy는 예전처럼 'check' 하나만 기다린다
   # → 어느 작업이 실패하거나 취소돼도 check가 실패하므로 병합·배포되지 않는다.
+  # 작업마다 시간 상한(timeout-minutes): 멈춘 작업이 무료 한도(비공개 저장소 월 2,000분)를 먹지 않게(12/4 #154: apt가 11분 멈춤).
   static:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +28,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,6 +52,7 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -74,13 +78,20 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.v }}
+      # apt 미러가 느리면 한 파일에 5분씩 멈췄다(12/4 #154, azure.archive.ubuntu.com 52 kB/s로 11분).
+      # 연결 시간 초과를 20초로 줄이고 apt가 3번까지 다시 받게 한 뒤, 설치 전체도 2분 30초 넘으면 끊고 한 번 더 시도한다.
+      - name: apt 빠른 실패 설정
+        run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
       - name: Playwright 브라우저 설치
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 6
+        run: for i in 1 2; do timeout 150 npx playwright install --with-deps chromium && exit 0; echo "::warning::브라우저 설치 다시 시도($i)"; done; exit 1
         if: steps.pw-cache.outputs.cache-hit != 'true'
       - name: Playwright 시스템 의존성
-        run: npx playwright install-deps chromium
+        timeout-minutes: 6
+        run: for i in 1 2; do timeout 150 npx playwright install-deps chromium && exit 0; echo "::warning::시스템 의존성 설치 다시 시도($i)"; done; exit 1
         if: steps.pw-cache.outputs.cache-hit == 'true'
       - name: E2E (${{ matrix.shard }}/2)
+        timeout-minutes: 8
         run: npx playwright test --shard=${{ matrix.shard }}/2
       - name: E2E 리포트 업로드(실패 시)
         if: failure()
@@ -98,6 +109,7 @@ jobs:
     needs: [static, build, e2e]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - name: 모든 검사 성공 확인
         run: |
