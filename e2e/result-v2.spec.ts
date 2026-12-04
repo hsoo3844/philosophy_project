@@ -137,7 +137,7 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(page.getByText(/남긴 생각/)).toHaveCount(0);
   });
 
-  test("'계열별 비율' 목록은 없고, '나 vs 닮은 철학자' 막대가 근거를 품음: 1위 = 결론 계열·파란 막대 하나, 줄을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
+  test("'계열별 비율' 목록은 없고, '나 vs 닮은 철학자' 막대가 근거를 품음: 1위 = 결론 계열, 나 = 파란 막대·그 사람 = 결 색 빗금, 줄을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
     await openResult(page);
     await expect(page.getByRole("heading", { name: /^계열별 비율/ })).toHaveCount(0);
     await page.getByRole("button", { name: "왜 이 결과?" }).click();
@@ -149,8 +149,10 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(first).toContainText(schoolName(style.main));
     await expect(first).toContainText(/[+−±]\d+%p/);
     await expect(first).toHaveAccessibleName(new RegExp(`${schoolName(style.main)}.*왜 \\d+%인지 점수를 준 내 답 보기`));
-    await expect(list.locator(".bg-accent")).toHaveCount(1);
-    await expect(rows.first().locator(".bg-accent")).toHaveCount(1);
+    // 줄마다 내 막대(파랑) 하나 + 그 사람 막대(그 사람 결 색) 하나
+    await expect(list.locator(".bg-accent")).toHaveCount(schools.length);
+    await expect(list.locator("[data-their-bar]")).toHaveCount(schools.length);
+    await expect(rows.first().locator("[data-school] [data-their-bar]")).toHaveCount(1);
     expect((await first.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
     await first.click();
