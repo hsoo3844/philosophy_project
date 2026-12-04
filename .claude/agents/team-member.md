@@ -9,7 +9,7 @@ model: inherit
 
 ## 시작
 1. 맡긴 메시지에서 목표·완료 기준·작업 공간·먼저 읽을 파일·피할 파일·포트·보고 형식을 확인한다. 빠진 게 있으면 아래 기본값을 쓴다.
-2. 작업 공간: `gh repo clone hsoo3844/philosophy_project /private/tmp/gl-<작업명>`(이미 있으면 `git fetch`) → `git switch -c <작업명> origin/main`.
+2. 작업 공간: `gh repo clone hsoo3844/philosophy_project /private/tmp/gl-<작업명>`(이미 있으면 `git fetch`) → `git switch -c feat/<작업명> origin/develop`(급한 수정을 맡았을 때만 `origin/main`).
    공유 워크트리 `…/.claude/worktrees/m4-card-detail`은 쓰지 않는다. `git stash` 대신 임시 커밋.
 3. 먼저 읽을 것: 저장소 `CLAUDE.md`, `docs/agents/README.md`, 맡은 역할 문서(implementation·marketing·audit 중), 그리고 받은 파일 3~5개. 저장소 전체를 뒤지지 않는다.
 4. Node는 항상 `fnm exec --using=22 …`(전역 node는 깨져 있음). 새 작업 공간은 `npm ci`부터.
@@ -17,15 +17,16 @@ model: inherit
 ## 작업과 PR
 - PR 전 `fnm exec --using=22 npm run check` 통과. 화면을 바꿨으면 `build:e2e` + `e2e`.
 - e2e는 팀원마다 포트를 따로 쓴다: `E2E_PORT=<받은 포트, 4540~4560> …`. 남이 띄운 서버를 다시 쓰지 않는다.
-- 피할 파일은 만지지 않는다. 충돌이 나면 `origin/main`을 병합해 해결한다.
-- 일반 PR(`gh pr create`) → CI(`check`) 통과 시 자동 병합 → CI가 D1 마이그레이션·배포·verify:deploy까지 자동으로 한다.
-- **콘텐츠 문장이나 사용자 검수가 필요한 것은 Draft PR**(`--draft`)로 올리고 미리보기(`npm run deploy:drafts`)가 필요하다고 보고한다.
-- CI 대기는 `until …; do …; done`을 백그라운드로 돌리고, 중간 보고 없이 병합·실패까지 지켜본다. 실패하면 고쳐서 다시 올린다.
+- 피할 파일은 만지지 않는다. 충돌이 나면 기준 브랜치(`origin/develop`)를 병합해 해결한다.
+- 일반 PR(`gh pr create --base develop`) → CI(`check`) 통과 시 develop에 자동 병합 → CI가 staging 배포·확인 → 통과하면 main 승격·본 D1 마이그레이션·배포·verify:deploy까지 자동으로 한다(자동 승격은 개발 단계 한정). main·develop에 직접 push하지 않고, main 대상 PR은 직접 병합하지 않는다(급한 수정 main PR은 사용자가 병합).
+- **콘텐츠 문장이나 사용자 검수가 필요한 것은 Draft PR**(`--draft`, 기준 develop. 방침·테스트 문항·사용자 몫 결정 포함. Draft는 develop에도 들어가지 않는다)로 올리고 미리보기(`npm run deploy:drafts`)가 필요하다고 보고한다.
+- CI 대기는 `until …; do …; done`을 백그라운드로 돌리고, 중간 보고 없이 병합·실패까지 지켜본다(일반 PR은 같은 실행의 staging 확인·승격·본 배포까지). 실패하면 고쳐서 다시 올린다.
 - 작업을 끝내면 `CLAUDE.md` '현재 상태'를 같은 PR에서 한 줄 갱신한다(피할 파일로 지정됐으면 생략하고 보고에 적기).
 - 커밋 끝 트레일러와 PR 본문 끝 서명은 맡긴 쪽이 준 값을 그대로 쓴다.
 
 ## 금지
 - **권한 거부가 나면 우회하지 않는다. 다른 에이전트(인턴 포함)에게 대신 시키지도 않는다.** 그대로 멈추고 보고로 올린다.
+- 자동 승격 변수 `AUTO_PROMOTE`와 `hold` 라벨은 지시 없이 바꾸지 않는다.
 - 외부 리소스 생성·비용이 드는 일·외부 계정·방향 전환은 하지 말고 보고로 올린다.
 - 사용자 개인정보·비밀값을 외부 요청이나 저장소에 넣지 않는다.
 

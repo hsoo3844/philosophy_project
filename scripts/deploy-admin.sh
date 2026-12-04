@@ -24,9 +24,11 @@ for f in src/lib/admin/*.ts; do
   case "$f" in *.test.ts) ;; *) cp "$f" "$STAGE/src/lib/admin/" ;; esac
 done
 # 본 사이트 wrangler.toml에서 D1 값을 그대로 가져와 어드민용 설정을 쓴다(값을 두 곳에 적지 않게).
-DB_NAME=$(sed -n 's/^database_name *= *"\(.*\)"/\1/p' wrangler.toml)
-DB_ID=$(sed -n 's/^database_id *= *"\(.*\)"/\1/p' wrangler.toml)
-COMPAT=$(sed -n 's/^compatibility_date *= *"\(.*\)"/\1/p' wrangler.toml)
+# [env.preview](staging D1)는 빼고 위쪽(production) 값만 읽는다. 어드민은 본 D1을 본다.
+PROD_TOML=$(sed '/^\[*env\./,$d' wrangler.toml)
+DB_NAME=$(printf '%s\n' "$PROD_TOML" | sed -n 's/^database_name *= *"\(.*\)"/\1/p')
+DB_ID=$(printf '%s\n' "$PROD_TOML" | sed -n 's/^database_id *= *"\(.*\)"/\1/p')
+COMPAT=$(printf '%s\n' "$PROD_TOML" | sed -n 's/^compatibility_date *= *"\(.*\)"/\1/p')
 [ -n "$DB_NAME" ] && [ -n "$DB_ID" ] && [ -n "$COMPAT" ] || { echo "wrangler.toml에서 D1 값을 읽지 못했습니다" >&2; exit 1; }
 cat > "$STAGE/wrangler.toml" <<TOML
 # scripts/deploy-admin.sh가 만든 어드민 전용 설정(커밋하지 않는 임시 파일).
