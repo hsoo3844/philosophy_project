@@ -1,17 +1,17 @@
 import { content, philosophers, schools } from "./content";
-import { expect, test } from "./fixtures";
+import { expect, test, mobileOnly } from "./fixtures";
 
 /**
  * 12/3 이후 바뀐 화면 중 E2E가 비어 있던 곳:
  * - 생각의 결(계열 이름 → 성향 이름, 학파는 '뿌리'), 결 색 7가지(SchoolChip·data-school)
  * - 모든 철학자 페이지(새 철학자 포함)가 열리고 결·뿌리가 맞게 나옴
- * - 질문 합침 옛 주소 /q/relation-compare/ → /q/relation-gaze/
+ * - 질문 합침 옛 주소 /q/relation-compare/ → /q/relation-gaze/(카드 딥링크는 새 카드 id로)
  */
 
 /** 화면에 '○○ 계열'·학파명을 라벨로 쓰지 않는다(CLAUDE.md 코드 규칙). 설명 문장(profileNote 등)은 예외. */
 const OLD_LABEL = /(스토아|에피쿠로스|실존|염세|도가|불교|공동체) 계열/;
 
-test.describe("생각의 결", () => {
+test.describe("생각의 결", mobileOnly, () => {
   test(`철학자 목록: 결 ${schools.length}개마다 이름·뿌리, 결 색은 서로 다르고 파랑(accent)이 아님`, async ({ page }) => {
     await page.goto("/philosophers/");
     const main = page.getByRole("main");
@@ -49,7 +49,7 @@ test.describe("생각의 결", () => {
 });
 
 // 철학자마다 테스트 하나(병렬로 돈다). 새 철학자가 늘면 자동으로 따라 늘어난다.
-test.describe("철학자 페이지(모두): 이름·결 라벨(색 칩)·뿌리", () => {
+test.describe("철학자 페이지(모두): 이름·결 라벨(색 칩)·뿌리", mobileOnly, () => {
   for (const p of philosophers) {
     test(p.id, async ({ page }) => {
       const school = schools.find((s) => s.id === p.school)!;
@@ -66,11 +66,14 @@ test.describe("철학자 페이지(모두): 이름·결 라벨(색 칩)·뿌리"
   }
 });
 
-test.describe("질문 합침", () => {
+test.describe("질문 합침", mobileOnly, () => {
   const gaze = content.topics.flatMap((t) => t.questions).find((q) => q.id === "relation-gaze");
 
-  test("옛 주소 /q/relation-compare/ → /q/relation-gaze/로 옮겨짐", async ({ page }) => {
-    test.skip(!gaze, "relation-gaze 질문이 없음");
+  test("옛 주소 /q/relation-compare/ → /q/relation-gaze/로 옮겨짐, 카드 딥링크는 새 카드 id로", async ({ page }) => {
+    expect(gaze, "relation-gaze 질문").toBeDefined();
+    await page.goto("/q/relation-compare/#relation-compare-laozi");
+    await expect(page).toHaveURL(/\/q\/relation-gaze\/#relation-gaze-laozi$/);
+    await expect(page.locator("#relation-gaze-laozi")).toBeVisible();
     await page.goto("/q/relation-compare/");
     await expect(page).toHaveURL("/q/relation-gaze/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(gaze!.title);

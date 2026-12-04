@@ -4,7 +4,7 @@ import { findTension, tensionSentence } from "../src/lib/scoring/tension";
 import { watchShort } from "../src/lib/scoring/watch";
 import { josaOnly } from "../src/lib/ko/josa";
 import { quiz, rank, resultUrl, schools } from "./content";
-import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
+import { expect, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 흔들리는 지점(계획서 C1, 사용자 결정 2026-12-04): 내 답에서 서로 다른 쪽으로 당기는 결이 함께 두드러지면
@@ -18,7 +18,7 @@ const name = (id: string) => schools.find((s) => s.id === id)!.name;
 
 test.beforeEach(({ page }) => markOwnResult(page));
 
-test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜 이 결과?' 안에 부딪힌 내 답 2개와 조심할 점", async ({ page }) => {
+test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜 이 결과?' 안에 부딪힌 내 답 2개와 조심할 점", mobileOnly, async ({ page }) => {
   const r = scoreTest(quiz, schools, mixed);
   const style = thinkingStyle(r, quiz, schools);
   const t = findTension(r, style, schools)!;
@@ -39,7 +39,7 @@ test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜
   await expect(panel).toContainText(`이럴 땐 조심: ${main.watchOut}`);
 });
 
-test("한 결 쪽으로만 답하면 흔들리는 지점 없음: 특징 줄은 '이럴 땐 조심' 그대로", async ({ page }) => {
+test("한 결 쪽으로만 답하면 흔들리는 지점 없음: 특징 줄은 '이럴 땐 조심' 그대로", mobileOnly, async ({ page }) => {
   await page.goto(resultUrl(rank(single)[0].id, single));
   await waitHydrated(page);
   const features = page.getByRole("list", { name: "내 생각의 특징" });

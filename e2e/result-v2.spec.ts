@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { answersBy, content, nameOf, quiz, rank, resultUrl, schools } from "./content";
-import { expect, fillNickname, markOwnResult, test, waitHydrated } from "./fixtures";
+import { expect, fillNickname, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 회귀 방지:
@@ -189,7 +189,7 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`색 규칙(#85) · ${scheme === "light" ? "밝게" : "어둡게"}`, () => {
     test.use({ colorScheme: scheme });
 
-    test("생각의 결 라벨은 파랑이 아님(링크·버튼이 아니라서), 카드 해시태그는 표면에 없음(12/4)", async ({ page }) => {
+    test("생각의 결 라벨은 파랑이 아님(링크·버튼이 아니라서), 카드 해시태그는 표면에 없음(12/4)", mobileOnly, async ({ page }) => {
       const card = content.cards.find((c) => c.status === "approved")!;
       await page.goto(`/q/${card.question}/`);
       await expect(page.locator("article").first()).toBeVisible();
@@ -205,7 +205,7 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await isAccent(page, "dialog[open] p")).not.toContain(true);
     });
 
-    test("비활성 '다음' 버튼 글자 대비 4.5 이상", async ({ page }) => {
+    test("비활성 '다음' 버튼 글자 대비 4.5 이상", mobileOnly, async ({ page }) => {
       await page.goto("/test/");
       await waitHydrated(page);
       await (await fillNickname(page, "대비")).click();

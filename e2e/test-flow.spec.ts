@@ -1,7 +1,7 @@
 import removed from "../content/_excluded/philosophers.json";
 import { encodeAnswers } from "../src/lib/scoring/answers";
 import { answersBy, findNonCandidateTop, findTie, nameOf, quiz, rank, resultUrl } from "./content";
-import { expect, test, waitHydrated, fillNickname } from "./fixtures";
+import { expect, test, waitHydrated, fillNickname, mobileOnly } from "./fixtures";
 
 const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 편) · \d+점/;
 
@@ -26,10 +26,15 @@ test.describe("성향 테스트", () => {
   });
 
 
-  test(`닉네임 → ${quiz.questions.length}문항 → 결과(등급·점수, 설명), 결과 링크 다시 열기`, async ({ page, browser }) => {
+  test(`닉네임 → ${quiz.questions.length}문항 → 결과(등급·점수, 설명), 하루 합계, 결과 링크 다시 열기, 해시 없이 오면 되살림`, async ({ page, browser }) => {
     test.slow(); // 문항을 끝까지 하나씩 누르는 긴 흐름(바쁜 컴퓨터에서 30초를 넘을 수 있다)
     const pick = (i: number, n: number) => (i * 3 + 1) % n;
     const expected = rank(answersBy(pick))[0].id;
+    // 하루 합계 카운터(결정 9-c, 2026-12-04): 완주하면 이름 하나만 담은 POST /api/count(서버가 없어 fixtures가 204로 받는다)
+    const sent: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && new URL(r.url()).pathname === "/api/count") sent.push(r.postData() ?? "");
+    });
 
     await page.goto("/test/");
     await waitHydrated(page);
@@ -46,6 +51,8 @@ test.describe("성향 테스트", () => {
     }
 
     await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=`));
+    // 한 번만, 닉네임·답·결과는 보내지 않음
+    await expect.poll(() => sent).toEqual(['{"name":"test_complete"}']);
     const top = page.locator("#top-person");
     await expect(top).toContainText(nameOf(expected));
     await expect(top).toHaveText(GRADE);
@@ -66,9 +73,21 @@ test.describe("성향 테스트", () => {
     await expect(p2.locator("#top-person")).toHaveText(topText);
     await expect(p2.getByText("검사님의 생각 스타일")).toBeVisible();
     await other.close();
+
+    // 같은 탭에서 해시 없이 내 결과 주소로 오면 내 결과를 되살림(result-hash.spec.ts의 회귀 방지, 완주를 한 번만 하려고 여기서)
+    await page.goto(`/result/${expected}/`);
+    await expect(page).toHaveURL(url);
+    await expect(top).toContainText(nameOf(expected));
+    await expect(page.getByRole("button", { name: "결과 공유" })).toBeVisible();
+    await expect(page.getByText("이 링크에는 답이 없어요")).toHaveCount(0);
+    // 다른 철학자 주소는 되살리지 않고 '답이 없어요'
+    const another = rank(answersBy(pick)).find((p) => p.id !== expected)!.id;
+    await page.goto(`/result/${another}/`);
+    await expect(page.getByRole("heading", { name: "이 링크에는 답이 없어요" })).toBeVisible();
+    await expect(page).not.toHaveURL(/#r=/);
   });
 
-  test("동률: 링크에 담긴 사람을 먼저, 동률 아닌 사람 주소는 1위로 옮김", async ({ page }) => {
+  test("동률: 링크에 담긴 사람을 먼저, 동률 아닌 사람 주소는 1위로 옮김", mobileOnly, async ({ page }) => {
     const tie = findTie();
     test.skip(!tie, "지금 콘텐츠로는 동률이 나오는 답을 찾지 못함");
     const { answers, first, second, other } = tie!;
@@ -85,7 +104,7 @@ test.describe("성향 테스트", () => {
     await expect(page.locator("#top-person")).toContainText(nameOf(first));
   });
 
-  test("예전 형식 링크(#a=…&n=…): 지금 문항을 모두 담았으면 닮은 사람 결과로, 문항 수가 다르면(옛 세트) 다시 계산할 수 없다는 안내", async ({ page }) => {
+  test("예전 형식 링크(#a=…&n=…): 지금 문항을 모두 담았으면 닮은 사람 결과로, 문항 수가 다르면(옛 세트) 다시 계산할 수 없다는 안내", mobileOnly, async ({ page }) => {
     const answers = answersBy((i, n) => (i * 2) % n);
     const expected = rank(answers)[0].id;
     await page.goto(`/result/stoic/#a=${encodeAnswers(quiz, answers)}&n=${encodeURIComponent("민지")}`);
@@ -96,7 +115,7 @@ test.describe("성향 테스트", () => {
     await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
   });
 
-  test("29번째 문항을 더하기 전 4판·3판 링크(28문항) → 그때와 같은 철학자, 다른 주소로 열어도 4판 그대로 옮김", async ({ page }) => {
+  test("29번째 문항을 더하기 전 4판·3판 링크(28문항) → 그때와 같은 철학자, 다른 주소로 열어도 4판 그대로 옮김", mobileOnly, async ({ page }) => {
     // main(28문항) 코드로 만든 실제 링크(src/lib/scoring/answers.test.ts의 fixtures와 같음): 프로이트 88점
     await page.goto("/result/sigmund-freud/#r=4oFOPNrt14crF8");
     await expect(page.locator("#top-person")).toContainText(nameOf("sigmund-freud"));
@@ -106,7 +125,7 @@ test.describe("성향 테스트", () => {
     await expect(page.locator("#top-person")).toContainText(nameOf("sigmund-freud"));
   });
 
-  test("명단에서 빠진 철학자 링크 → 지금 명단의 닮은 사람으로, 답 없으면 안내", async ({ page }) => {
+  test("명단에서 빠진 철학자 링크 → 지금 명단의 닮은 사람으로, 답 없으면 안내", mobileOnly, async ({ page }) => {
     const gone = (removed as { id: string }[])[0].id;
     const answers = answersBy((i, n) => i % n);
     const expected = rank(answers)[0].id;
@@ -118,7 +137,7 @@ test.describe("성향 테스트", () => {
     await expect(page.getByRole("heading", { name: "철학자 명단이 바뀌었어요" })).toBeVisible();
   });
 
-  test("공개 카드가 없는 철학자는 결과로 나오지 않는다: 그 사람 주소로 오면 후보 1위로 옮김", async ({ page }) => {
+  test("공개 카드가 없는 철학자는 결과로 나오지 않는다: 그 사람 주소로 오면 후보 1위로 옮김", mobileOnly, async ({ page }) => {
     const hit = findNonCandidateTop();
     test.skip(!hit, "공개 카드가 없는 철학자가 1위가 되는 답을 찾지 못함(모두 후보)");
     await page.goto(resultUrl(hit!.gone, hit!.answers));
@@ -126,7 +145,7 @@ test.describe("성향 테스트", () => {
     await expect(page.locator("#top-person")).toContainText(nameOf(hit!.expected));
   });
 
-  test("답 코드가 있지만 풀 수 없는 링크(옛 문항 세트의 2판 등) → 다시 계산할 수 없다는 안내, 철학자를 결과처럼 보이지 않음", async ({ page }) => {
+  test("답 코드가 있지만 풀 수 없는 링크(옛 문항 세트의 2판 등) → 다시 계산할 수 없다는 안내, 철학자를 결과처럼 보이지 않음", mobileOnly, async ({ page }) => {
     await page.goto("/result/schopenhauer/#r=2ZZWWRKIOfiDm5");
     await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: nameOf("schopenhauer") })).toHaveCount(0);
@@ -135,7 +154,7 @@ test.describe("성향 테스트", () => {
     await expect(page).toHaveURL("/test/");
   });
 
-  test("답이 없는 결과 링크 → '이 링크에는 답이 없어요' + 철학자 소개, 결과처럼 보이지 않음", async ({ page }) => {
+  test("답이 없는 결과 링크 → '이 링크에는 답이 없어요' + 철학자 소개, 결과처럼 보이지 않음", mobileOnly, async ({ page }) => {
     await page.goto("/result/kant/");
     await expect(page.getByRole("heading", { name: "이 링크에는 답이 없어요" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: nameOf("kant") })).toBeVisible();

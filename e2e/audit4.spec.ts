@@ -1,18 +1,18 @@
 import { answersBy, rank, resultUrl } from "./content";
-import { expect, expectNoAxeViolations, test, waitHydrated } from "./fixtures";
+import { expect, expectNoAxeViolations, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 외부 감사 4차(12/4) 회귀 방지:
  * - 잘린 3판 링크는 '다시 계산할 수 없어요'(일부 문항 결과를 보이지 않음)
  * - '왜 이 결과?'는 Esc로 닫히고 버튼으로 포커스가 돌아감. 안쪽 "왜?"가 열려 있으면 그것부터 닫힘
  * - 결과 화면 '의견 보내기' 링크 높이 24px 이상
- * - 옛 질문 주소의 카드 딥링크는 새 카드 id로 옮겨짐
+ * (옛 질문 주소의 카드 딥링크는 thinking-grain.spec.ts '질문 합침'에서 본다)
  */
 const answers = answersBy((i, n) => (i * 3 + 2) % n);
 const top = rank(answers)[0].id;
 
 test.describe("감사 4차", () => {
-  test("잘린 3판 링크(여러 길이)는 결과 대신 '다시 계산할 수 없어요'", async ({ page }) => {
+  test("잘린 3판 링크(여러 길이)는 결과 대신 '다시 계산할 수 없어요'", mobileOnly, async ({ page }) => {
     const full = resultUrl(top, answers, "관세음");
     const hash = full.slice(full.indexOf("#r=")).split(".")[0];
     for (const cut of [5, 8, 10, hash.length - 1]) {
@@ -25,7 +25,7 @@ test.describe("감사 4차", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("이 결과 링크는 다시 계산할 수 없어요");
   });
 
-  test("'왜 이 결과?'는 Esc로 닫히고 포커스가 버튼으로, 안쪽 '왜?'가 열려 있으면 그것부터", async ({ page }) => {
+  test("'왜 이 결과?'는 Esc로 닫히고 포커스가 버튼으로, 안쪽 '왜?'가 열려 있으면 그것부터", async ({ page, isMobile }) => {
     await page.goto(resultUrl(top, answers));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await waitHydrated(page);
@@ -52,7 +52,8 @@ test.describe("감사 4차", () => {
     await why.click();
     await why.click();
     await expect(inner).toHaveAttribute("aria-expanded", "false");
-    await expectNoAxeViolations(page);
+    // 안쪽을 접은 채 다시 연 상태의 접근성 검사는 모바일에서만(데스크톱 반복 제거)
+    if (isMobile) await expectNoAxeViolations(page);
   });
 
   test("결과 화면 '의견 보내기' 링크 높이 24px 이상", async ({ page }) => {
@@ -62,13 +63,5 @@ test.describe("감사 4차", () => {
     await link.scrollIntoViewIfNeeded();
     const box = await link.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(24);
-  });
-
-  test("옛 질문 주소의 카드 딥링크는 새 카드 id로 옮겨진다", async ({ page }) => {
-    await page.goto("/q/relation-compare/#relation-compare-laozi");
-    await expect(page).toHaveURL(/\/q\/relation-gaze\/#relation-gaze-laozi$/);
-    await expect(page.locator("#relation-gaze-laozi")).toBeVisible();
-    await page.goto("/q/relation-compare/");
-    await expect(page).toHaveURL(/\/q\/relation-gaze\/$/);
   });
 });
