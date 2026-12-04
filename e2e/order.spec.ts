@@ -1,7 +1,7 @@
 import { orderQuestions } from "../src/lib/content/question-order";
 import seedOrder from "../src/lib/content/seed-order.json";
 import { content } from "./content";
-import { categoryButton, expect, expectNoAxeViolations, gotoHome, listToggle, test, track, waitHydrated } from "./fixtures";
+import { categoryButton, expect, gotoHome, listToggle, test, track, waitHydrated } from "./fixtures";
 
 /**
  * 홈 질문 순서(사용자 결정 2026-12-04): 최근 14일 열람 수 순, 열람이 적은 동안은 고정 무작위 순서(seed-order.json).
@@ -45,7 +45,7 @@ test("전체보기 '전체'는 같은 순서의 한 목록, 질문마다 붙던 
   await expect(rows.last()).toContainText(ordered[ordered.length - 1].title);
   await expect(list).toContainText("무작위 순");
   await expect(list.getByRole("button", { name: "왜 이 순서?" })).toHaveCount(0);
-  await expectNoAxeViolations(page);
+  // 이 화면의 접근성(axe) 검사는 a11y.spec.ts '홈 전체보기'(같은 상태)
 });
 
 test("질문 열람 수: 질문 페이지를 열면 /api/count {name: q:<id>} 하나, 같은 탭에서 다시 열면 보내지 않음", async ({ page }) => {

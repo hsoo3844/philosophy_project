@@ -11,7 +11,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
   - 12/4: 토큰 secret이 비면 '건너뜀(성공)'이 아니라 실패로 끝남(#163, 빈 secret이 등록돼 배포가 조용히 빠지던 문제). 문서만 바뀐 PR(`docs/`·루트 `.md`)은 배포하지 않음. 수동 배포는 `gh workflow run check.yml --ref main`(늘 배포).
   - `npm run verify:deploy`(`scripts/verify-deploy.ts`, #165): 방금 빌드한 `.next/BUILD_ID`가 실사이트 주요 주소 5개(홈·질문·테스트·결과·의견) HTML에 들어 있는지 10초 간격 최대 12번 확인, 다르면 실패. 비상용 `npm run deploy`도 끝에 실행.
   - 확인 2026-12-04: #186 병합 실행(check → deploy 성공, '배포 확인 통과: 주소 5개 모두 빌드 …').
-- [x] 매일 예약 배포 `.github/workflows/daily-order.yml`: 매일 03:00(KST, cron `0 18 * * *` UTC)에 main을 `views:fetch` → 빌드 → 배포 → `verify:deploy`. 홈 질문 순서(최근 14일 열람 수, 사용자 결정 12/4)를 반영. check.yml 배포와 같은 `deploy-production` 묶음이라 겹치지 않음. 수동 `gh workflow run daily-order.yml --ref main` (12/4 수동 실행 성공, 예약 실행은 12/5 03:00가 처음)
+- [x] 매일 예약 배포 `.github/workflows/daily-order.yml`: 매일 00:05(KST, cron `5 15 * * *` UTC)에 main을 `views:fetch` → 빌드 → 배포 → `verify:deploy`. 홈 질문 순서(최근 14일 열람 수, 사용자 결정 12/4)를 반영. check.yml 배포와 같은 `deploy-production` 묶음이라 겹치지 않음. 수동 `gh workflow run daily-order.yml --ref main` (12/4 수동 실행 성공, 예약 실행은 아직 확인 전). 12/4부터 홈 '오늘의 한 문장'을 빌드한 날 것으로 HTML에 미리 그려서(LCP) 03:00에서 00:05로 당김. 예약이 늦거나 실패해도 브라우저가 방문한 날의 문장으로 바꿈
 - [x] 배포 빌드 변수: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_EMPATHY=1`, `NEXT_PUBLIC_FEEDBACK=1`(CI 배포 단계). 연락처는 `src/lib/site.ts`의 기본값
 - [x] 어드민 사이트 https://philosophy-admin.pages.dev (기본 인증, 모든 경로·401에도 보안 헤더) (12/2~12/3)
 - [x] staging D1 `philosophy-empathy-staging` 생성(APAC, 무료 플랜, 12/4 사용자 승인) · preview 환경 전체가 이 DB에 바인딩(`wrangler.toml` `[env.preview]`)

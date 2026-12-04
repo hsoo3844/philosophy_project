@@ -63,7 +63,7 @@ smoke/                      staging 핵심 흐름 브라우저 스모크(playwri
 scripts/ci/                 site-changed.sh(문서만 바뀌었나)·promote.sh(develop → main 승격)
 docs/                       blueprint(기획)·dev-plan(마일스톤)·design(시각 방향)·launch-checklist·marketing/
 .github/workflows/check.yml PR 검사·빌드·E2E → develop 자동 병합 → staging 배포·확인 → main 승격(개발 단계 한정) → 본 D1 마이그레이션·배포·verify:deploy
-.github/workflows/daily-order.yml 매일 03:00(KST) 예약 배포(홈 질문 순서 = 최근 14일 열람 수)
+.github/workflows/daily-order.yml 매일 00:05(KST) 예약 배포(홈 질문 순서 = 최근 14일 열람 수, 오늘의 한 문장을 그날 HTML에 미리 그림)
 ```
 
 ## 자주 쓰는 명령

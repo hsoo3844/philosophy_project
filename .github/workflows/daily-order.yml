@@ -1,12 +1,14 @@
 name: daily-order
 
 # 홈 질문 순서(사용자 결정 2026-12-04): 정적 사이트라 순서는 빌드 때 정해진다.
-# 매일 새벽 3시(한국 시간, UTC 18:00)에 최근 14일 질문별 열람 합계를 D1에서 읽어 다시 빌드·배포한다.
+# 매일 00:05(한국 시간, UTC 15:05)에 최근 14일 질문별 열람 합계를 D1에서 읽어 다시 빌드·배포한다.
+# 홈 '오늘의 한 문장'도 빌드한 날(KST) 것이 HTML에 미리 그려지므로 날짜가 바뀐 직후에 돈다.
+# 늦어지거나 실패해도 브라우저가 방문한 날의 문장으로 바꾼다(src/components/home/DailySentence.tsx).
 # 합계가 질문당 평균 20회를 넘기 전에는 고정 무작위 순서 그대로라 화면이 바뀌지 않는다(src/lib/content/question-order.ts).
 # 수동 실행: gh workflow run daily-order.yml --ref main
 on:
   schedule:
-    - cron: "0 18 * * *"
+    - cron: "5 15 * * *"
   workflow_dispatch:
 
 jobs:

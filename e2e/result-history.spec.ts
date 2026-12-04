@@ -1,15 +1,16 @@
 import { answersBy, nameOf, rank, resultUrl, schools } from "./content";
-import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
+import { expect, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 지난 결과와 비교(계획서 C2, 사용자 결정 2026-12-04): 이 기기(localStorage)에만 결과 요약을 남기고,
  * 다시 하면 결론 카드 공유 줄 아래 한 줄로 지난번 철학자와 크게 바뀐 결(±%p)을 보여 준다. '지난 결과 지우기'로 바로 지움.
+ * (공유받은 결과를 기록하지 않는 것은 result-received.spec.ts의 '닉네임 있는 남의 결과'에서 본다)
  */
 const first = answersBy((i, n) => (i * 3 + 2) % n);
 const second = answersBy((i, n) => (i * 5 + 1) % n);
 const KEY = "result-history:v1";
 
-test.describe("지난 결과와 비교", () => {
+test.describe("지난 결과와 비교", mobileOnly, () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("처음엔 비교 없음 → 다른 답으로 다시 하면 '지난번(날짜)엔 ○○' + 바뀐 결, 지우면 사라짐", async ({ page }) => {
@@ -39,15 +40,6 @@ test.describe("지난 결과와 비교", () => {
 
     await past.getByRole("button", { name: /지난 결과 지우기/ }).click();
     await expect(past).toHaveCount(0);
-    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
-  });
-
-  test("공유받은 결과는 기록하지 않고 비교도 없음", async ({ page }) => {
-    const a = rank(first)[0].id;
-    await page.goto(resultUrl(a, first, "친구"));
-    await waitHydrated(page);
-    await expect(page.getByRole("link", { name: "나도 테스트 해 보기 →" })).toBeVisible();
-    await expect(page.getByLabel("지난 결과와 비교")).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBeNull();
   });
 

@@ -17,14 +17,14 @@
 - 카드 보강 8장(2026-12-04, PR `cards-boost` 초안 → 사용자 12/4 전부 승인, PR `cards-boost-approve`): 결과 비율 대비 카드가 적은 순으로 원효 +1(성공)·루소 +2(혼자·돈)·소크라테스 +2(죽음·용서)·장자·프로이트·붓다 +1(친구·사람의 본성·분노). 기존 갈래에만 넣음. 결과 분포는 그대로(성향 안 바꿈, 무작위 24/24·최다 8.9%). 조사 표·원문 대조는 `docs/content/verification/boost-2026-12-cards.md`(8개 모두 원전 글자 대조). 다음 후보: 아퀴나스·푸코(3장).
 - 12/3 추가(사용자 결정, 지인 피드백): 시몬 베유·토마스 아퀴나스(공동체)·프로이트(염세, '철학자가 아닌 정신분석가'라고 밝힘)·푸코(실존, 보호 저작물). 원문 대조는 `docs/content/verification/<id>.md`·`docs/content/verification-2026-12.md`. 새 질문 결혼 `relation-marriage`·AI와 일 `work-ai`·시험 `work-exam`·공허함 `anxiety-empty`·기대기 `relation-lean`(#142 두 번째 전체 승인으로 공개).
 - 질문 합침: '남의 시선'+'비교' → `relation-gaze`(옛 `/q/relation-compare/`는 meta refresh, 옛 카드 딥링크도 새 id로). 공개 카드 없는 질문은 배포 목록에서 숨김(`visibleTopics`).
-- 홈 질문 순서(사용자 결정 12/4, PR `home-order-views`) = 질문 열람 수 순: 최근 14일 합계가 질문당 평균 20회를 넘기 전엔 고정 무작위 순서(`src/lib/content/seed-order.json`, 새 질문은 `npm run seed-order`로 뒤에 붙임), 넘으면 많이 연 순(`question-order.ts`). 열람 수는 하루 합계 카운터 `q:<질문 id>`(날짜×질문 숫자만, 같은 탭 같은 질문 1회), 배포 빌드 직전 `npm run views:fetch`가 D1에서 읽음 + 매일 03:00 KST 예약 배포(`daily-order.yml`). 12/3의 `priority`·`priorityReason`은 데이터만 남기고 화면엔 안 씀. 공감 수로 정렬·노출하지 않음.
+- 홈 질문 순서(사용자 결정 12/4, PR `home-order-views`) = 질문 열람 수 순: 최근 14일 합계가 질문당 평균 20회를 넘기 전엔 고정 무작위 순서(`src/lib/content/seed-order.json`, 새 질문은 `npm run seed-order`로 뒤에 붙임), 넘으면 많이 연 순(`question-order.ts`). 열람 수는 하루 합계 카운터 `q:<질문 id>`(날짜×질문 숫자만, 같은 탭 같은 질문 1회), 배포 빌드 직전 `npm run views:fetch`가 D1에서 읽음 + 매일 00:05 KST 예약 배포(`daily-order.yml`). 12/3의 `priority`·`priorityReason`은 데이터만 남기고 화면엔 안 씀. 공감 수로 정렬·노출하지 않음.
 - 제외 보관 `content/_excluded/`: 카뮈(국내 저작권 확인 전), 2026-12-02 명단 축소로 빠진 41명, 상한으로 뺀 카드.
 
 - 성장 콘텐츠 스키마 `docs/content/growth-schema.md`(`content/practices|ask|crisis/<id>.json`, 예시는 `content/_examples/`, GROWTH_EXAMPLES=1은 build:e2e만). **콘텐츠를 고치면 `content/corrections.json`에 한 건 추가**, 카드를 승인·수정하면 `npm run card-images`·`og` 후 커밋(빠지면 검사 실패).
 - 마일스톤(`docs/dev-plan.md`): M0~M5 완료, M6 코드 완료(GA4 제외), M7·M8 일부(남은 것은 계획서).
 
 ### 화면 (구조, 자세한 경과는 PR 기록)
-- 홈: 히어로(부제만) → 오늘의 한 문장(`DailySentence`, 한국 날짜로 같은 발췌) → 카드 넘기기(갈래 대표 카드, 지금 카드 ±2장만 겉면 전체, DOM 777개) → 생각 스타일 7가지 → 테스트(홈의 유일한 테스트 진입, 아래쪽) → 읽는 법. 결과에서 온 `/#me=<철학자>`면 '{철학자}가 답한 질문 n개' 띠. 질문 상세는 팝업(`/data/q/<id>.json` 지연 로딩, 주소 `/q/<id>/`).
+- 홈: 히어로(부제만) → 오늘의 한 문장(`DailySentence`, 한국 날짜로 같은 발췌. 빌드한 날(KST) 문장을 HTML에 미리 그리고 방문 날짜가 다르면 하이드레이션 뒤 `/data/daily.json`에서 골라 교체, LCP) → 카드 넘기기(갈래 대표 카드, 지금 카드 ±2장만 겉면 전체, DOM 777개) → 생각 스타일 7가지 → 테스트(홈의 유일한 테스트 진입, 아래쪽) → 읽는 법. 결과에서 온 `/#me=<철학자>`면 '{철학자}가 답한 질문 n개' 띠. 질문 상세는 팝업(`/data/q/<id>.json` 지연 로딩, 주소 `/q/<id>/`).
 - 테스트 v3(#144·#161·#167): 선지 4개 × 29문항 일상 언어, 화면 순서는 고정 섞기. #167(12/4 사용자 승인): 29번째 문항 t29('다 잘 풀렸는데 마음 한구석이 비어 있다', `life-happiness`, 아퀴나스 함께1+비움1 · 아리스토텔레스 함께1+즐거움1) + 아퀴나스 성향 공동체 52→38·비움 10→24(『신학대전』 2부 1편 2문 8항·3문 5항, 정정 기록 1건). 결과 링크 5판, 3·4판은 28문항 세트(`legacy-order-v4.ts`)로 읽고 28문항 결과를 다시 적을 때도 4판, 3판 선지 순서는 옛 순서표, 1·2판·잘린 링크는 '다시 계산할 수 없어요'. 성향 조정으로 옛 3·4판 링크 약 4.6% 결과가 바뀌는 것은 사용자 수용(12/4, 옛 성향표 고정 안 함). 자기 일치 24/24(아퀴나스 1·2위 차 2.85점, 시몬 베유는 0.21점), 무작위 2만 명 24/24·최다 8.9%, echo 110/116. 측정 `npm run self-match`(`WHO=<id>`), 새 문항만 섞기 `shuffle-test-options.ts --only <id>`. 검수 문서 `docs/content/test-v3.md`.
 - 결과: 가장 닮은 철학자(코사인 유사도, `src/lib/scoring/people.ts`, 후보 = 공개 카드 1장 이상 `resultCandidates`). 4묶음: 결론 카드(이름·등급·점수 + 생각 스타일 + 특징 줄 + 공유 버튼, #159) → '{이름}이 당신에게'·'다른 철학자와 비교'(2열 링크 카드) → 홈 + 공유. 펼침은 '왜 이 결과?' 하나(비교 막대: 나 파랑, 철학자 결 색 빗금 #162). 375×812에서 24명 모두 '왜 이 결과?'와 공유 줄까지 첫 화면 안(`e2e/result-fit.spec.ts`). 공유 버튼은 늘 보임. 이 탭에서 끝낸 내 결과(`isOwnResult`)가 아니면 공유 줄 아래 '나도 테스트 해 보기 →'를 더하고 닉네임 없으면 '이 사람과'(C4, #166·#168, `e2e/result-received.spec.ts`).
   - 흔들리는 지점(C1, 사용자 결정 12/4): 서로 당기는 결 짝 6개(`src/lib/scoring/tension.ts`의 `TENSION_PAIRS`·`MIND`) 중 두 결이 모두 평균보다 3%p 이상이면 특징 줄 '이럴 땐 조심' 자리에 '흔들리는 지점: ○○ 마음과 △△ 마음이 함께 있어요'(같은 높이), 근거(부딪힌 내 답 2개)와 조심할 점은 '왜 이 결과?' 안. 무작위 답의 약 40%에서 보임.
@@ -39,6 +39,7 @@
 
 ### 운영·배포
 - 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
+- E2E 중복 정리(2026-12-04, 사용자 승인, PR `e2e-trim`): 데스크톱 반복만 뺌(288 → 220개, 모바일 검증은 그대로). 화면 크기와 무관하거나 375px 고정인 테스트는 `e2e/fixtures.ts`의 `mobileOnly` 태그 → desktop 프로젝트가 `grepInvert`로 제외. 하루 합계·해시 되살림은 `test-flow` 완주 하나에 합침.
 - **브랜치 운영(사용자 승인 12/4)**: `feat/*`(작업마다, 병합 후 삭제) → PR → `develop`(CI 통과 시 자동 병합) → staging https://develop.philosophy-project.pages.dev 배포·확인(빌드 ID·브라우저 스모크 `smoke/`·쓰기가 staging D1에만) → 모두 통과하면 같은 실행이 `develop → main` PR을 만들어 병합하고 본 사이트 배포. 하나라도 실패하면 승격하지 않고 실패로 남는다. 사용자 검수가 필요한 것(콘텐츠 문장·테스트 문항·방침·사용자 몫 결정)은 Draft라 develop에도 들어가지 않는다. 급한 수정은 main에서 브랜치 → PR → main(E2E 포함, 사람이 병합) → `gh pr create --base develop --head main`으로 반영(반영 전에는 승격이 실패함). main·develop에 직접 push하지 않는다. 브랜치 보호는 비공개 저장소 무료 요금제라 못 건다.
   - **자동 승격은 개발 단계 한정**이며 정식 공개 전에 끈다: `gh variable set AUTO_PROMOTE --body off`(값이 `on`일 때만 병합, `scripts/ci/promote.sh`). 이번 것만 멈추려면 `develop → main` PR에 `hold` 라벨. 꺼진 동안은 PR만 만들어지고 사용자가 확인해 병합한다.
   - staging은 같은 Pages 프로젝트의 preview 환경이고 D1은 별도 `philosophy-empathy-staging`(`wrangler.toml`의 `[env.preview]`, `D1_ENV=staging`). 검색 제외·방문 통계 비콘 차단(`npm run mark:preview`), GA 없음, 홈 질문은 고정 무작위 순서.
@@ -53,7 +54,7 @@
 - AI 채팅(12/4 사용자 결정): 모델·서버는 친구 몫, 우리 쪽 연결부만 완료(#158, 명세 `docs/ai/integration.md`, `/api/chat` 중계, `CHAT_ENABLED` 꺼짐). 화면은 미리보기 빌드 전용(#154). 위치·켜는 시점은 사용자 결정 대기.
 - 공개 뒤 측정(사용자 결정 12/4): D1 하루 합계 카운터(`/api/count`, 테스트 완주·결과 공유·이미지 저장, 날짜별 숫자만, `daily_count`, 어드민 '하루 합계') + Cloudflare Web Analytics(쿠키 없음, 사용자가 Pages 대시보드에서 켬). 절차·RATE_SECRET 등록은 `docs/launch-checklist.md`.
 - 아직 없는 것: GA4(나중에, 사용자 12/2), 실사용자 검증 0명(지인에게 보낼 링크·응답·확정 기준은 어드민에 있음).
-- 지인 검증 1차 준비(12/4, PR `verify-kit-ops`): 어드민 키트를 최신 화면(29문항·결론 카드·흔들리는 지점·지난 결과 비교·공유 줄)에 맞추고 점수 문항은 질문지 9번, '하루 합계'·'질문별 열람'에 기간 버튼(12/14~27)·날짜 범위(`/admin/api/counts?from=&to=`). 예약 배포 `daily-order.yml`(매일 03:00 KST) 포함 운영 문서는 `docs/launch-checklist.md`·`docs/agents/`.
+- 지인 검증 1차 준비(12/4, PR `verify-kit-ops`): 어드민 키트를 최신 화면(29문항·결론 카드·흔들리는 지점·지난 결과 비교·공유 줄)에 맞추고 점수 문항은 질문지 9번, '하루 합계'·'질문별 열람'에 기간 버튼(12/14~27)·날짜 범위(`/admin/api/counts?from=&to=`). 예약 배포 `daily-order.yml`(매일 00:05 KST) 포함 운영 문서는 `docs/launch-checklist.md`·`docs/agents/`.
 - 지인 검증을 링크 방식으로(12/4 사용자 요청, PR `verify-link` 초안): 참여 화면 `/verify/`(검색 제외·메뉴 없음) → 카드·테스트(참여 중에만 아래 띠 '테스트 하기/설문 하기') → 설문 8문항 `/verify/survey/` → D1 `verify_response`(`/api/verify`, 답·받은 시각만, 1년, 미리보기는 저장 안 함). 어드민은 부탁 메시지·응답·기준 대비(기록 양식·질문지·관찰 목록 삭제, 통과 기준 값은 그대로, 설명 가능성은 1번 답을 사람이 읽고 판단).
 
 ### 결정 기록 요약 (전체는 어드민 '결정 기록')

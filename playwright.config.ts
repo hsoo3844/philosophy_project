@@ -43,6 +43,8 @@ export default defineConfig({
     },
     {
       name: "desktop",
+      // 모바일에서만 돌리는 테스트(e2e/fixtures.ts의 mobileOnly): 데스크톱 반복만 뺀다
+      grepInvert: /@mobile-only/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
