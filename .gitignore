@@ -29,3 +29,6 @@ npm-debug.log*
 
 # 파이썬 캐시(초상 스크립트)
 __pycache__/
+
+# 배포 빌드 직전에 D1에서 받는 질문 열람 합계(scripts/fetch-question-views.ts)
+/.question-views.json

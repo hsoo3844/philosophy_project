@@ -53,7 +53,7 @@ const LIMITS_SQL =
 
 const COUNTS_SQL =
   `SELECT day, name, n FROM daily_count WHERE day >= date('now', '+9 hours', '-${DAILY_COUNT_DAYS - 1} days') ` +
-  "ORDER BY day DESC, name LIMIT 500";
+  "ORDER BY day DESC, name LIMIT 2000";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

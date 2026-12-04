@@ -38,11 +38,19 @@ const COUNT_LABELS: [string, string][] = [
   ["image_save", "이미지 저장"],
 ];
 
-/** 날짜별 한 줄로: { day, test_complete, … } */
+/** 날짜별 한 줄로: { day, test_complete, … } (질문 열람 'q:…'은 아래 따로) */
 function countRows(items: DailyCountItem[]) {
   const days = new Map<string, Record<string, number>>();
-  for (const { day, name, n } of items) (days.get(day) ?? days.set(day, {}).get(day)!)[name] = n;
+  for (const { day, name, n } of items) if (!name.startsWith("q:")) (days.get(day) ?? days.set(day, {}).get(day)!)[name] = n;
   return [...days.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+
+/** 질문별 열람 합계(최근 14일, 홈 질문 순서에 쓰는 기간과 같게) 많은 순. */
+function questionViewRows(items: DailyCountItem[], days = 14) {
+  const since = new Date(Date.now() + 9 * 3600_000 - (days - 1) * 86400_000).toISOString().slice(0, 10);
+  const sums = new Map<string, number>();
+  for (const { day, name, n } of items) if (name.startsWith("q:") && day >= since) sums.set(name.slice(2), (sums.get(name.slice(2)) ?? 0) + n);
+  return [...sums.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
 type DayRow = { day: string; ok: Record<string, number>; blocked: Record<string, Record<string, number>>; surge: string[] };
@@ -217,6 +225,43 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
                   </tbody>
                 </table>
               </div>
+            ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-semibold">
+          질문별 열람 <span className="text-sm font-normal text-muted">최근 14일 합계, 많은 순</span>
+        </h3>
+        <p className="mt-1 text-xs text-muted">
+          홈 질문 순서(사용자 결정 12/4)에 쓰는 숫자. 합계가 질문당 평균 20회를 넘기 전에는 홈이 고정 무작위 순서다. 같은 탭에서 같은 질문은 한 번만 센다.
+        </p>
+        <div className="mt-2" aria-live="polite">
+          {status(counts)}
+          {counts.status === "ok" &&
+            (questionViewRows(counts.items).length === 0 ? (
+              <p className="text-sm text-muted">아직 없다.</p>
+            ) : (
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-line text-left">
+                    <th scope="col" className="px-2 py-2 font-semibold">
+                      질문 id
+                    </th>
+                    <th scope="col" className="px-2 py-2 text-right font-semibold">
+                      열람
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {questionViewRows(counts.items).map(([id, n]) => (
+                    <tr key={id} className="border-b border-line">
+                      <td className="px-2 py-2">{id}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{n}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             ))}
         </div>
       </div>

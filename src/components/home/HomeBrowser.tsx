@@ -4,8 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
-import { ExplainPanel } from "@/components/explain/ExplainPanel";
-import { WhyButton } from "@/components/explain/WhyButton";
+import type { QuestionOrderMode } from "@/lib/content/question-order";
 import { QuestionModal } from "@/components/question/QuestionModal";
 import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
@@ -19,8 +18,6 @@ export type BrowserTopic = {
 };
 export type BrowserItem = CardFaceData & {
   /** 홈 순서(작을수록 앞)와 그 근거 한 줄. 없으면 맨 뒤·근거 없음. */
-  priority?: number;
-  priorityReason: string | null;
   id: string;
   topic: string;
   href: string;
@@ -46,9 +43,12 @@ export function HomeBrowser({
   items,
   people,
   schools,
+  orderMode,
 }: {
   topics: BrowserTopic[];
   items: BrowserItem[];
+  /** 질문 순서가 열람 수 순인지 고정 무작위인지(전체보기 머리줄 문구). */
+  orderMode: QuestionOrderMode;
   /** 철학자 보기(사용자 결정 2026-12-02): 생각의 결마다 얼굴 격자 → 철학자 페이지. */
   people: BrowserPerson[];
   schools: { id: string; name: string }[];
@@ -374,25 +374,17 @@ export function HomeBrowser({
         </div>
       ) : view === "list" ? (
         <div className="animate-rise mt-5 space-y-7">
-          {/* '전체'는 대주제로 나누지 않고 고민 순서(priority) 그대로 한 목록, 질문마다 '왜 이 순서?'(한 번에 하나) */}
+          {/* '전체'는 대주제로 나누지 않고 홈 순서(열람 수 순 또는 고정 무작위) 그대로 한 목록. 이유는 카드 아래 '왜?' 한 곳에만(12/4) */}
           {!meOnly && topic === ALL ? (
             <section aria-labelledby="list-all">
               <h2 id="list-all" className="text-sm font-semibold tracking-wide text-muted">
                 전체 <span className="tabular-nums">{shown.length}</span>
-                <span className="font-normal"> · 많이 꺼내는 고민 순</span>
+                <span className="font-normal"> · {orderMode === "views" ? "최근 2주 많이 연 순" : "무작위 순"}</span>
               </h2>
               <ol className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
                 {shown.map((item) => (
                   <li key={item.id}>
                     <ListRow item={item} label={item.topicName} />
-                    {item.priorityReason && (
-                      <div className="-mt-2 px-4 pb-2">
-                        <WhyButton panelId={`prio-${item.id}`} kind="sort">
-                          왜 이 순서?
-                        </WhyButton>
-                        <ExplainPanel id={`prio-${item.id}`}>{item.priorityReason}</ExplainPanel>
-                      </div>
-                    )}
                   </li>
                 ))}
               </ol>
