@@ -54,13 +54,13 @@
 | anxiety-control-nietzsche | 즐거운 학문 276 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/Die+fr%C3%B6hliche+Wissenschaft/Viertes+Buch.+Sanctus+Januarius/276) | 고침 | 원문은 맞음. ko '운명을 사랑하라.' → '운명에 대한 사랑,'. 라벨 직접 인용 → 의역 |
 | anxiety-control-zhuangzi | 장자 양생주 · [Wikisource](https://zh.wikisource.org/wiki/莊子/養生主) | 확인됨 | |
 | anxiety-meaning-nietzsche | 우상의 황혼, 잠언과 화살 12 · [zeno.org](http://www.zeno.org/Philosophie/M/Nietzsche,+Friedrich/G%C3%B6tzen-D%C3%A4mmerung/Spr%C3%BCche+und+Pfeile/11-20) | 확인됨 | |
-| anxiety-meaning-sartre | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물(공개 원전 없음) |
+| anxiety-meaning-sartre | 실존주의는 휴머니즘이다, Nagel판 22쪽 | 2차 확인(12/4) | 전사본 2건·쪽 인용 3건 일치 → [french-2026-12.md](verification/french-2026-12.md) |
 | anxiety-meaning-schopenhauer | 의지와 표상으로서의 세계 1권 §56 끝 · [zeno.org](http://www.zeno.org/Philosophie/M/Schopenhauer,+Arthur/Die+Welt+als+Wille+und+Vorstellung/Erster+Band/Viertes+Buch) | 확인됨 | |
 | life-death-epicurus | 주요 가르침 2(DL 10.139) · Perseus 그리스어 원문(위와 같음) | 확인됨 | |
 | life-death-montaigne | 에세 1권 20장 · [Wikisource(보르도본)](https://fr.wikisource.org/wiki/Essais/Livre_I/Chapitre_20) | 고침 | 현대 철자 → 원전 철자 'Ostons luy l'estrangeté, pratiquons le, accoustumons le. N'ayons rien si souvent en la teste que la mort.' |
 | life-death-zhuangzi | 장자 지락 · [Wikisource](https://zh.wikisource.org/wiki/莊子/至樂) | 확인됨 | |
 | life-freedom-rousseau | 사회계약론 1권 8장 · [Wikisource(1762)](https://fr.wikisource.org/wiki/Du_contrat_social/Édition_1762/Livre_I/Chapitre_8) | 고침 | appétit → appetit, et → & (1762년판 표기) |
-| life-freedom-sartre | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
+| life-freedom-sartre | 실존주의는 휴머니즘이다, Nagel판 37쪽 | 2차 확인(12/4) | 전사본 2건·쪽 인용 5건 일치 → [french-2026-12.md](verification/french-2026-12.md) |
 | life-happiness-aristotle | 니코마코스 윤리학 1098a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1098a) | 확인됨 | |
 | life-happiness-epicurus | 메노이케우스에게 보낸 편지 128 · Perseus 그리스어 원문 | 확인됨 | |
 | life-human-kant | 보편사의 이념, 여섯째 명제(AA VIII 23) · [korpora.org](https://korpora.org/kant/aa08/023.html) | 확인됨 | |
@@ -70,7 +70,7 @@
 | relation-alone-epicurus | 세네카 편지 19.10 · [Latin Library](https://www.thelatinlibrary.com/sen/seneca.ep2.shtml) | 고침 | 빠진 'inquit' 넣음: 'ante, inquit, circumspiciendum est …' |
 | relation-alone-schopenhauer | 아포리즘 5장 9 · [Gutenberg 47406](https://www.gutenberg.org/ebooks/47406) | 고침 | Jeder → jeder(대조판 표기) |
 | relation-family-confucius | 논어 이인 18 · [Wikisource](https://zh.wikisource.org/wiki/論語/里仁第四) | 고침 | 又敬不違 → 又敬而不違 |
-| relation-family-sartre | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
+| relation-family-sartre | 실존주의는 휴머니즘이다, Nagel판 47쪽 | 2차 확인(12/4) | 전사본 3건·쪽 인용 2건 일치 → [french-2026-12.md](verification/french-2026-12.md) |
 | relation-forgive-buddha | 법구경 5 · [SuttaCentral](https://suttacentral.net/dhp1-20/pli/ms) | 확인됨 | |
 | relation-forgive-confucius | 논어 헌문 36 · [Wikisource](https://zh.wikisource.org/wiki/論語/憲問第十四) | 확인됨 | |
 | relation-friends-aristotle | 니코마코스 윤리학 1171a · [Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1171a) | 확인됨 | |
@@ -142,9 +142,9 @@
 | rousseau#1 | 사회계약론 1권 1장 · [Wikisource(1762)](https://fr.wikisource.org/wiki/Du_contrat_social/Édition_1762/Livre_I/Chapitre_1) | 고침 | 'et partout' → '& par-tout'(1762년판) |
 | rousseau#2 | 사회계약론 1권 8장 · Wikisource(1762) | 확인됨 | |
 | rousseau#3 | 에밀 1권 첫 문장 · Wikisource | 확인됨 | |
-| sartre#1 | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
-| sartre#2 | 실존주의는 휴머니즘이다 | 확인 못 함 | 보호 저작물 |
-| sartre#3 | 닫힌 방 | 확인 못 함 | 보호 저작물 |
+| sartre#1 | 실존주의는 휴머니즘이다, Nagel판 17쪽 | 2차 확인(12/4) | → [french-2026-12.md](verification/french-2026-12.md) |
+| sartre#2 | 실존주의는 휴머니즘이다, Nagel판 37쪽 | 2차 확인(12/4) | → [french-2026-12.md](verification/french-2026-12.md) |
+| sartre#3 | 닫힌 방 5장, Folio판 92쪽 | 2차 확인·고침 초안(12/4) | 인쇄본은 'les Autres'(대문자) → [french-2026-12.md](verification/french-2026-12.md) |
 | schopenhauer#1 | 의지와 표상 1권 §57 · zeno.org | 고침 | Langeweile → Langenweile(원전 표기, 카드와 통일) |
 | seneca#1 | 인생의 짧음에 대하여 1장 · Latin Library | 확인됨 | |
 | seneca#2 | 분노에 대하여 1.1 · Latin Library | 확인됨 | |
@@ -259,14 +259,14 @@
 | marx-p2 | 독일 이데올로기(엥겔스와 함께) 1권 1장 「포이어바흐」 (MEW 3권 33쪽) · [Internet Archive(Gutenberg 사본)](https://web.archive.org/web/2016/http://www.mlwerke.de/me/me03/me03_017.htm) | interpretation | 확인됨(MEW 쪽 표시 <33> 뒤) |
 | rousseau-p1 | 고백록 4권 · [Wikisource](https://fr.wikisource.org/wiki/Les_Confessions_%28Rousseau%29/Livre_IV) | paraphrase | 확인됨 |
 | rousseau-p2 | 인간 불평등 기원론 2부 · [Wikisource](https://fr.wikisource.org/wiki/Discours_sur_l’origine_et_les_fondements_de_l’inégalité_parmi_les_hommes/Seconde_partie) | interpretation | 확인됨 |
-| sartre-p1 | 존재와 무 1부 2장 「자기기만」 | interpretation | 원문 싣지 않음(보호 저작물, 쪽수 미확인) |
-| sartre-p2 | 실존주의는 휴머니즘이다 1945년 강연(1946년 출간) | interpretation | 원문 싣지 않음(보호 저작물, 쪽수 미확인) |
+| sartre-p1 | 존재와 무 1부 2장 「자기기만」 | interpretation | 원문 싣지 않음(보호 저작물), 장 위치 2차 확인(12/4) |
+| sartre-p2 | 실존주의는 휴머니즘이다, Nagel판 37·73쪽 | interpretation | 원문 싣지 않음(보호 저작물), 위치 2차 확인(12/4) |
 | jeong-yakyong-p1 | 여유당전서 1집 18권 「다시 두 아들에게 보이는 가훈(又示二子家誡)」 · [Wikisource](https://zh.wikisource.org/wiki/與猶堂全書/第一集/第十八卷) | direct | 확인됨 |
 | jeong-yakyong-p2 | 여유당전서 1집 21권 「유에게 보냄(寄游兒)」 · [Wikisource](https://zh.wikisource.org/wiki/與猶堂全書/第一集/第二十一卷) | paraphrase | 확인됨 |
 | wonhyo-p1 | 송고승전 4권 「의상전」 · [Wikisource](https://zh.wikisource.org/wiki/宋高僧傳/卷04) | paraphrase | 확인됨 |
 | wonhyo-p2 | 삼국유사 4권 의해(義解) 「원효불기(元曉不羈)」 · [Wikisource](https://zh.wikisource.org/wiki/三國遺事/卷第四) | interpretation | 확인됨 |
-| simone-weil-p1 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | paraphrase | 확인됨(쪽수 미확인) |
-| simone-weil-p2 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | direct | 확인됨(쪽수 미확인) |
+| simone-weil-p1 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | paraphrase | 원전 확인, La Colombe판 119쪽(12/4) |
+| simone-weil-p2 | 신을 기다리며 「학업의 올바른 사용에 대한 성찰」 · [Wikisource](https://fr.wikisource.org/wiki/Attente_de_Dieu/Réflexions_sur_le_bon_usage_des_études_scolaires_en_vue_de_l’Amour_de_Dieu) | direct | 원전 확인, La Colombe판 122쪽(12/4) |
 
 ## 흔들림 이야기 대조 (2026-12-03)
 
@@ -292,11 +292,11 @@
 | 아리스토텔레스 | 『열전』 5.3 'ἀπῆρε πρὸς Ἑρμίαν', 5.7 'Ἀρετά, πολύμοχθε γένει βροτείῳ' · [el.wikisource](https://el.wikisource.org/wiki/Βίοι_φιλοσόφων/Ε) | 확인됨 |
 | 에피쿠로스 | 『열전』 10.15 '(ἔτη) δύο πρὸς τοῖς ἑβδομήκοντα', 10.22 'ἀντιπαρετάττετο δὲ πᾶσι τούτοις τὸ κατὰ ψυχὴν χαῖρον' · [el.wikisource](https://el.wikisource.org/wiki/Βίοι_φιλοσόφων/Ι) | 확인됨 |
 | 칸트 | 『활력의 참된 측정』 머리말 VII 'Ich habe mir die Bahn schon vorgezeichnet … nichts soll mich hindern ihn fortzusetzen', AA I, 10 · [korpora.org](https://korpora.org/kant/aa01/010.html) | 확인됨 |
-| 사르트르 | 「일흔 살의 자화상」(Situations X) 회고 — 보호 저작물이라 요약만, 공개 원전 없음 | 확인 못 함 |
+| 사르트르 | 「일흔 살의 자화상」(Situations X, Gallimard 1976) 180~181쪽 회고 — 보호 저작물이라 요약만. 원문 문장이 보이는 학술 자료 3건 | 2차 확인(12/4) → [french-2026-12.md](verification/french-2026-12.md) |
 | 원효 | 『송고승전』 권4 「의상전」 '心生故種種法生，心滅故龕墳不二。又三界唯心，萬法唯識。心外無法，胡用別求？我不入唐' · [CBETA T50n2061 p0729a](https://cbdata.dila.edu.tw/stable/juans?work=T2061&juan=4) | 확인됨 |
 | 쇼펜하우어 | 『의지와 표상』 2판(1844) 머리말 'Nicht den Zeitgenossen, nicht den Landsgenossen, — der Menschheit übergebe ich …' · [Internet Archive 1844년판](https://archive.org/download/dieweltalswille00unkngoog/dieweltalswille00unkngoog_djvu.txt) | 확인됨(흔히 도는 'Landsleuten'은 원전에서 'Landsgenossen') |
 
-- 확인 못 함 2개: 사르트르 회고(보호 저작물, 종이책 확인 필요), 마르크스 편지 독일어 원문(MEW 28 종이책 또는 MEGA III/7).
+- 확인 못 함: (사르트르 회고는 12/4 2차 확인) 마르크스 편지 독일어 원문(MEW 28 종이책 또는 MEGA III/7).
 - 이야기 속 사실 가운데 전기에만 있는 것(쇼펜하우어 수강생 수, 칸트가 대학을 떠난 시기, 원효의 연대, 공자의 주유 기간 등)은 각 파일 uncertain에 적었다.
 
 ## 추가 대조: 철학자별 응원 문장 근거 (2026-12-03)
@@ -318,7 +318,7 @@
 
 ## 남은 일
 
-- 사르트르 6개: 국내외 보호 저작물이라 공개 원전이 없다. 종이책(Gallimard판)으로 쪽수를 확인해야 한다.
+- 사르트르 6개: 12/4 2차 확인(Nagel판·Folio판 쪽, → [french-2026-12.md](verification/french-2026-12.md)). 원본 대조는 종이책으로만 가능.
 - 『바티칸 금언집』 25: Usener 『Epicurea』 같은 인쇄본 스캔으로 확인해야 한다.
-- 실천: 사르트르 2개는 원문 없이 위치만, 시몬 베유 2개는 쪽수 미확인(La Colombe판 스캔으로 확인 필요).
+- 실천: 사르트르 2개는 원문 없이 위치만(12/4 위치 2차 확인), 시몬 베유 2개는 12/4 La Colombe판 스캔으로 119·122쪽 원전 확인.
 - 아리스토텔레스 행 번호: 필요하면 Bywater판 스캔(OCT)으로 확인한다.
