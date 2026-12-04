@@ -55,7 +55,7 @@ src/lib/
   scoring/                  테스트 점수(score)·닮은 사람(people)·생각 스타일(style)·짧은 링크(answers)
   empathy/ feedback/        공감·의견 API 로직(테스트 포함)
   admin/                    기본 인증·대시보드 API     share/  공유 이미지·공유 창
-functions/                  Cloudflare Pages Functions(api/empathy, api/feedback, api/count=하루 합계·질문 열람, api/chat=AI 채팅 껍데기(본 사이트 꺼짐), admin/…)
+functions/                  Cloudflare Pages Functions(api/empathy, api/feedback, api/count=하루 합계·질문 열람, api/verify=지인 검증 설문(/verify/), api/chat=AI 채팅 껍데기(본 사이트 꺼짐), admin/…)
 migrations/                 D1 스키마(병합 시 CI가 원격에 적용)
 scripts/                    check-content·simulate·og·carousel·deploy-admin·portraits/
 public/                     초상·OG 이미지·_headers(보안 헤더)

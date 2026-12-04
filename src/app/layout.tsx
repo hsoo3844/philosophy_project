@@ -5,6 +5,7 @@ import { LogoMark } from "@/components/LogoMark";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
 import { SiteMenu } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { VerifyBar } from "@/components/verify/VerifyBar";
 import { JsonLd } from "@/components/JsonLd";
 import { getContent, showDrafts, visibleTopics } from "@/lib/content/data";
 import { websiteLd } from "@/lib/seo/jsonld";
@@ -105,6 +106,7 @@ export default function RootLayout({
             </nav>
           </div>
         </footer>
+        <VerifyBar />
         <Analytics />
       </body>
     </html>
