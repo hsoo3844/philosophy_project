@@ -102,6 +102,18 @@ function unb64url(code: string): string | null {
   }
 }
 
+/** 모든 문항에 답했을 때 답 부호(62진수)의 최소·최대 길이. 모두 첫 선택지 ~ 모두 마지막 선택지. */
+function codeLengthRange(test: Test, version: string): [number, number] {
+  const radix = BigInt(RADIX[version]);
+  let lo = BigInt(0);
+  let hi = BigInt(0);
+  for (let i = test.questions.length - 1; i >= 0; i--) {
+    lo = lo * radix + BigInt(1);
+    hi = hi * radix + BigInt(test.questions[i].options.length);
+  }
+  return [toB62(lo).length, toB62(hi).length];
+}
+
 /** 답(+닉네임)을 짧은 부호로. */
 export function encodeCompact(test: Test, answers: Answers, nickname?: string | null): string {
   let n = BigInt(0);
@@ -116,14 +128,19 @@ export function encodeCompact(test: Test, answers: Answers, nickname?: string | 
   return `${LINK_VERSION}${testSignature(test)}${toB62(n)}${nick ? `.${b64url(nick)}` : ""}`;
 }
 
-/** 짧은 부호를 답·닉네임으로. 판·테스트 확인용이 안 맞거나 깨졌으면 null. */
+/** 짧은 부호를 답·닉네임으로. 판·테스트 확인용이 안 맞거나, 깨졌거나, 모든 문항의 답이 아니면(잘린 링크) null. */
 export function decodeCompact(test: Test, code: string): { answers: Answers; nickname: string | null } | null {
   const [body, nickCode] = code.split(".");
   const version = body?.[0];
   if (!body || !(version in RADIX)) return null;
   if (body.slice(1, 3) !== testSignature(test)) return null;
-  let n = fromB62(body.slice(3));
-  if (n === null || body.length < 4) return null;
+  // 3판은 정상이면 모든 문항에 답한다(테스트는 끝까지 답해야 결과로 간다). 답 부호 길이가 '모두 답함'의 범위 밖이면
+  // 잘린 링크다(감사 4차: 앞부분만 남은 링크가 일부 문항으로 엉뚱한 결과를 냈다).
+  const digits = body.slice(3);
+  const [minLen, maxLen] = codeLengthRange(test, version);
+  if (digits.length < minLen || digits.length > maxLen) return null;
+  let n = fromB62(digits);
+  if (n === null) return null;
   const answers: Answers = {};
   const radix = BigInt(RADIX[version]);
   for (const q of test.questions) {
@@ -135,7 +152,7 @@ export function decodeCompact(test: Test, code: string): { answers: Answers; nic
       answers[q.id] = option.id;
     }
   }
-  if (n !== BigInt(0) || Object.keys(answers).length === 0) return null;
+  if (n !== BigInt(0) || Object.keys(answers).length !== test.questions.length) return null;
   const nickname = nickCode ? cleanNickname(unb64url(nickCode)) : null;
   return { answers, nickname };
 }

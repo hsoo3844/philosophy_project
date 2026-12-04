@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useExplain } from "@/components/explain/ExplainContext";
 import { Avatar } from "@/components/avatar/Avatar";
 import { SchoolChip } from "@/components/SchoolChip";
 import { QUOTE_LABEL } from "@/components/growth/Growth";
@@ -161,6 +162,25 @@ type ConclusionProps = {
 function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
+  const whyButton = useRef<HTMLButtonElement>(null);
+  const explain = useExplain();
+  // Esc(감사 4차): 안쪽 "왜?"가 열려 있으면 그것부터(ExplainProvider가 닫음), 없으면 이 묶음을 닫고 버튼으로 포커스를 돌린다.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || explain.openId || document.querySelector("dialog[open]")) return;
+      setOpen(false);
+      whyButton.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, explain.openId]);
+  const toggleWhy = () => {
+    if (!open) track("explain_open", { kind: "match" });
+    // 묶음을 닫으면 그 안에서 펼친 "왜?"도 함께 닫는다(다시 열 때 하나도 펼쳐지지 않은 상태로).
+    else if (explain.openId && document.getElementById("why-result")?.contains(document.getElementById(explain.openId))) explain.close();
+    setOpen(!open);
+  };
   const schoolName = new Map(schools.map((s) => [s.id, s.name]));
   const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
@@ -232,10 +252,8 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         type="button"
         aria-expanded={open}
         aria-controls="why-result"
-        onClick={() => {
-          if (!open) track("explain_open", { kind: "match" });
-          setOpen(!open);
-        }}
+        ref={whyButton}
+        onClick={toggleWhy}
         className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent"
       >
         왜 이 결과?
