@@ -21,6 +21,8 @@
     "simulate": "tsx scripts/simulate-results.ts",
     "self-match": "tsx scripts/self-match.ts",
     "og": "tsx scripts/og.tsx",
+    "seed-order": "tsx scripts/seed-order.ts",
+    "views:fetch": "tsx scripts/fetch-question-views.ts",
     "carousel": "tsx scripts/carousel.tsx",
     "card-images": "tsx scripts/card-images.tsx",
     "ai:export": "tsx scripts/ai-export.ts",

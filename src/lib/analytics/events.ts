@@ -81,6 +81,24 @@ function sendDailyCount(name: string) {
   }
 }
 
+/**
+ * 질문 열람 수(사용자 결정 2026-12-04: 홈 질문은 조회수 순). 질문 팝업·질문 페이지가 열릴 때 'q:<질문 id>' 하나만 보낸다.
+ * 같은 탭에서 같은 질문을 다시 열면 보내지 않는다(sessionStorage, 저장소를 못 쓰면 이번 화면에서만 한 번).
+ */
+const sentViews = new Set<string>();
+export function countQuestionView(id: string) {
+  if (!countEnabled || sentViews.has(id)) return;
+  sentViews.add(id);
+  const key = `qv:${id}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // 저장소를 못 쓰면 이 화면에서만 한 번
+  }
+  sendDailyCount(`q:${id}`);
+}
+
 /** 공유 링크에 붙이는 UTM. GA4가 유입 경로를 '결과 공유'로 묶어 보여준다. */
 export function withShareUtm(href: string) {
   const url = new URL(href);

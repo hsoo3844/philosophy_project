@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetLimitCache } from "../ratelimit/limit";
 import { sqliteD1 } from "../testing/sqlite-d1";
-import { COUNT_PER_NETWORK_DAY, handleCount, isCountName } from "./handler";
+import { COUNT_PER_NETWORK_DAY, QUESTION_VIEWS_PER_NETWORK_DAY, handleCount, isCountName, isQuestionViewName } from "./handler";
 
 const BASE = "https://example.pages.dev/api/count";
 const NOW = new Date("2026-12-04T15:30:00.000Z"); // 한국 시간 12/5 00:30
@@ -59,5 +59,21 @@ describe("하루 합계 카운터 API(결정 9-c)", () => {
     const d = sqliteD1();
     expect((await handleCount(post({ name: "test_complete" }), d.db, { now: NOW, readOnly: true })).status).toBe(204);
     expect(d.writes()).toBe(0);
+  });
+  it("질문 열람(12/4): topics.json에 있는 질문 id만 'q:<id>'로 세고, 상한은 질문을 모두 합쳐 한 회선 하루 한도", async () => {
+    const d = sqliteD1();
+    expect(isQuestionViewName("q:work-meaning")).toBe(true);
+    expect(isQuestionViewName("q:no-such-question")).toBe(false);
+    expect((await handleCount(post({ name: "q:no-such-question" }), d.db, { now: NOW })).status).toBe(400);
+    await handleCount(post({ name: "q:work-meaning" }), d.db, { now: NOW });
+    await handleCount(post({ name: "q:work-meaning" }), d.db, { now: NOW });
+    await handleCount(post({ name: "q:life-death" }), d.db, { now: NOW });
+    expect(d.rows("SELECT * FROM daily_count ORDER BY name")).toEqual([
+      { day: "2026-12-05", name: "q:life-death", n: 1 },
+      { day: "2026-12-05", name: "q:work-meaning", n: 2 },
+    ]);
+    for (let i = 3; i < QUESTION_VIEWS_PER_NETWORK_DAY + 5; i++) await handleCount(post({ name: "q:life-human" }), d.db, { now: NOW });
+    const total = d.rows("SELECT SUM(n) AS n FROM daily_count WHERE name LIKE 'q:%'") as { n: number }[];
+    expect(total[0].n).toBe(QUESTION_VIEWS_PER_NETWORK_DAY);
   });
 });

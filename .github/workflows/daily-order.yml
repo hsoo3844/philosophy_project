@@ -1,0 +1,50 @@
+name: daily-order
+
+# 홈 질문 순서(사용자 결정 2026-12-04): 정적 사이트라 순서는 빌드 때 정해진다.
+# 매일 새벽 3시(한국 시간, UTC 18:00)에 최근 14일 질문별 열람 합계를 D1에서 읽어 다시 빌드·배포한다.
+# 합계가 질문당 평균 20회를 넘기 전에는 고정 무작위 순서 그대로라 화면이 바뀌지 않는다(src/lib/content/question-order.ts).
+# 수동 실행: gh workflow run daily-order.yml --ref main
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # check.yml의 배포와 겹치지 않게 같은 묶음(앞 배포가 끝나면 이어서)
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: 토큰 확인(비어 있으면 실패)
+        run: |
+          echo "HAS_TOKEN=$([ "$HAS_TOKEN" = "true" ] && echo 1 || echo 0)"
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error title=예약 배포 실패: Cloudflare 토큰 없음::저장소 secret CLOUDFLARE_API_TOKEN이 비어 있습니다."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: 질문 열람 수 읽기
+        run: npm run views:fetch
+      - name: 빌드(check.yml 배포와 같은 설정)
+        env:
+          NEXT_PUBLIC_EMPATHY: "1"
+          NEXT_PUBLIC_FEEDBACK: "1"
+          NEXT_PUBLIC_SITE_URL: https://philosophy-project.pages.dev
+        run: npm run build
+      - name: Cloudflare Pages 배포
+        run: npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main --commit-hash "$(git rev-parse HEAD)" --commit-message "매일 질문 순서 갱신 - $(git log -1 --pretty=%s)"
+      - name: 배포 뒤 확인
+        run: npm run verify:deploy

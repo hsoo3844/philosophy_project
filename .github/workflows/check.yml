@@ -160,6 +160,9 @@ jobs:
       # 새 마이그레이션이 있으면 원격 D1에 먼저 적용(이미 적용된 것은 건너뜀)
       - name: D1 마이그레이션
         run: npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote
+      # 홈 질문 순서(사용자 결정 2026-12-04): 최근 14일 질문별 열람 합계를 D1에서 읽어 빌드에 넘긴다(실패하면 고정 무작위 순서로)
+      - name: 질문 열람 수 읽기
+        run: npm run views:fetch
       - name: 빌드(공감·의견 보내기 켬, 검수 통과 카드만)
         env:
           NEXT_PUBLIC_EMPATHY: "1"

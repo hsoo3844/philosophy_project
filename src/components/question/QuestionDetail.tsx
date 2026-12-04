@@ -1,5 +1,6 @@
 import { CardSurface, type PersonRef } from "@/components/card/CardSurface";
 import { SortNote } from "@/components/explain/SortNote";
+import { QuestionViewCount } from "./QuestionViewCount";
 import type { CardCorrection } from "@/lib/content/corrections";
 import type { Card, Question } from "@/lib/content/schema";
 
@@ -23,6 +24,8 @@ export function QuestionDetail({ question, cards, people, corrections, as: Headi
   const AxisHeading = Heading === "h1" ? "h2" : "h3";
   return (
     <>
+      {/* 질문 열람 수(홈 질문 순서에 씀): 쟁점 페이지와 홈 팝업 모두 이 본문을 그릴 때 한 번 */}
+      <QuestionViewCount id={question.id} />
       <Heading id={`q-${question.id}-title`} className="text-2xl font-bold leading-snug tracking-tight [text-wrap:balance] sm:text-3xl">
         {question.title}
       </Heading>

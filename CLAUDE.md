@@ -16,7 +16,7 @@
 - 카드 보강 8장(2026-12-04, PR `cards-boost` 초안 → 사용자 12/4 전부 승인, PR `cards-boost-approve`): 결과 비율 대비 카드가 적은 순으로 원효 +1(성공)·루소 +2(혼자·돈)·소크라테스 +2(죽음·용서)·장자·프로이트·붓다 +1(친구·사람의 본성·분노). 기존 갈래에만 넣음. 결과 분포는 그대로(성향 안 바꿈, 무작위 24/24·최다 8.9%). 조사 표·원문 대조는 `docs/content/verification/boost-2026-12-cards.md`(8개 모두 원전 글자 대조). 다음 후보: 아퀴나스·푸코(3장).
 - 12/3 추가(사용자 결정, 지인 피드백): 시몬 베유·토마스 아퀴나스(공동체)·프로이트(염세, '철학자가 아닌 정신분석가'라고 밝힘)·푸코(실존, 보호 저작물). 원문 대조는 `docs/content/verification/<id>.md`·`docs/content/verification-2026-12.md`. 새 질문 결혼 `relation-marriage`·AI와 일 `work-ai`·시험 `work-exam`·공허함 `anxiety-empty`·기대기 `relation-lean`(#142 두 번째 전체 승인으로 공개).
 - 질문 합침: '남의 시선'+'비교' → `relation-gaze`(옛 `/q/relation-compare/`는 meta refresh, 옛 카드 딥링크도 새 id로). 공개 카드 없는 질문은 배포 목록에서 숨김(`visibleTopics`).
-- 홈 질문 순서 = 2030 고민 중요도(`topics.json`의 `priority` 10 단위·`priorityReason`, `src/lib/content/priority.ts`). 공감 수로 정렬·노출하지 않음.
+- 홈 질문 순서(사용자 결정 12/4, PR `home-order-views`) = 질문 열람 수 순: 최근 14일 합계가 질문당 평균 20회를 넘기 전엔 고정 무작위 순서(`src/lib/content/seed-order.json`, 새 질문은 `npm run seed-order`로 뒤에 붙임), 넘으면 많이 연 순(`question-order.ts`). 열람 수는 하루 합계 카운터 `q:<질문 id>`(날짜×질문 숫자만, 같은 탭 같은 질문 1회), 배포 빌드 직전 `npm run views:fetch`가 D1에서 읽음 + 매일 03:00 KST 예약 배포(`daily-order.yml`). 12/3의 `priority`·`priorityReason`은 데이터만 남기고 화면엔 안 씀. 공감 수로 정렬·노출하지 않음.
 - 제외 보관 `content/_excluded/`: 카뮈(국내 저작권 확인 전), 2026-12-02 명단 축소로 빠진 41명, 상한으로 뺀 카드.
 
 - 성장 콘텐츠 스키마 `docs/content/growth-schema.md`(`content/practices|ask|crisis/<id>.json`, 예시는 `content/_examples/`, GROWTH_EXAMPLES=1은 build:e2e만). **콘텐츠를 고치면 `content/corrections.json`에 한 건 추가**, 카드를 승인·수정하면 `npm run card-images`·`og` 후 커밋(빠지면 검사 실패).
