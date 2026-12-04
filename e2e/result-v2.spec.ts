@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { answersBy, content, nameOf, quiz, rank, resultUrl, schools } from "./content";
-import { expect, test, waitHydrated, fillNickname } from "./fixtures";
+import { expect, fillNickname, markOwnResult, test, waitHydrated } from "./fixtures";
 
 /**
  * 회귀 방지:
@@ -18,6 +18,7 @@ const style = thinkingStyle(scoreTest(quiz, schools, answers), quiz, schools);
 const schoolName = (id: string) => schools.find((s) => s.id === id)!.name;
 
 async function openResult(page: Page) {
+  await markOwnResult(page);
   await page.goto(resultUrl(top, answers, "회귀"));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await waitHydrated(page);

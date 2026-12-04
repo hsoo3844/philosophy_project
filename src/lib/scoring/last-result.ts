@@ -26,3 +26,11 @@ export function lastResultHash(path: string): string | null {
     return null;
   }
 }
+
+/**
+ * 이 탭에서 테스트를 끝내고 본 결과(같은 경로·같은 해시)인가. 아니면 공유받은 링크이거나 다른 탭에서 연 것(계획서 C4).
+ * 저장소가 막혀 있으면 false(남의 결과처럼 '나도 해 보기'가 보일 뿐 결과는 그대로).
+ */
+export function isOwnResult(path: string, hash: string): boolean {
+  return hash !== "" && lastResultHash(path) === hash;
+}

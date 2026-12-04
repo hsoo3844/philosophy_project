@@ -33,8 +33,10 @@ type Props = {
   style: ThinkingStyle;
   /** 가장 닮은 철학자의 응원 한 문장(승인된 것만). 없으면 생각의 결 공통 문장(schools[].strength). */
   cheer?: Cheer | null;
-  /** 결론 카드 안 공유 줄(이미지 저장·결과 공유). */
+  /** 결론 카드 안 공유 줄(이미지 저장·결과 공유). 남의 결과면 '나도 해 보기'. */
   share?: React.ReactNode;
+  /** 이 기기에서 방금 한 내 결과가 아님(공유받은 링크 등). 닉네임이 없으면 '나' 대신 '이 사람'으로 쓴다(계획서 C4). */
+  others?: boolean;
 };
 
 /** 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다. */
@@ -73,10 +75,10 @@ function Emph({ text }: { text: string }) {
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share, others = false }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolById = new Map(schools.map((s) => [s.id, s]));
-  const me = nickname ? `${nickname}님` : "나";
+  const me = nickname ? `${nickname}님` : others ? "이 사람" : "나";
   const top = byId.get(ranking[0].id)!;
   const main = schoolById.get(style.main)!;
   const extra = style.extra ? schoolById.get(style.extra)! : null;
