@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
@@ -141,6 +141,27 @@ export function HomeBrowser({
       // 저장이 막혀도 무시
     }
   }, [view, active, shown, meOnly]);
+  // 홈 DOM 줄이기(메인 담당 12/4: 1,864개 → 권장 1,500): 지금 카드 ±2장만 겉면 전체, 나머지는 제목 링크만.
+  // 줄 높이는 '덱에서 가장 긴 카드'라(넘겨도 출렁이지 않게) 먼저 전체를 그린 채 높이를 재고(그리기 전, 레이아웃 효과),
+  // 그 높이를 줄의 최소 높이로 고정한 뒤 가볍게 바꾼다 → 화면 높이가 그대로라 CLS 0. 덱·폭이 바뀌면 다시 잰다.
+  // 처음 그림(서버 HTML·하이드레이션)은 전부 전체라 하이드레이션이 어긋나지 않는다.
+  const [measured, setMeasured] = useState<{ deck: string; w: number; h: number } | null>(null);
+  const lite = view === "cards" && measured?.deck === deckKey;
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (view !== "cards" || lite || !el) return;
+    setMeasured({ deck: deckKey, w: el.clientWidth, h: el.offsetHeight });
+  }, [view, deckKey, lite]);
+  useEffect(() => {
+    const el = track.current;
+    if (!lite || !el) return;
+    const ro = new ResizeObserver(() => {
+      if (measured && Math.abs(el.clientWidth - measured.w) > 1) setMeasured(null); // 폭이 바뀌면 카드 높이도 바뀐다 → 다시 잰다
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [lite, measured]);
+
   const current = meOnly
     ? { name: mePerson!.name, count: meItems.length }
     : topic === ALL
@@ -457,6 +478,7 @@ export function HomeBrowser({
                   go(Number(li.dataset.index));
                 }
               }}
+              style={lite ? { minHeight: measured!.h } : undefined}
               className={`animate-rise flex items-stretch snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
             >
               {/* 높이: 고정 최소 높이 없이 줄 높이 = 덱에서 가장 긴 카드(넘겨도 아래가 출렁이지 않음, 디자인 리뷰 12/3).
@@ -470,14 +492,21 @@ export function HomeBrowser({
                   aria-current={i === active ? "true" : undefined}
                   className="flex w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
                 >
-                  <QuestionModal
-                    questionId={item.id}
-                    href={item.href}
-                    triggerClassName="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                    trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
-                    tabIndex={i === active ? 0 : -1}
-                    title={item.title}
-                  />
+                  {!lite || Math.abs(i - active) <= 2 ? (
+                    <QuestionModal
+                      questionId={item.id}
+                      href={item.href}
+                      triggerClassName="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                      trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
+                      tabIndex={i === active ? 0 : -1}
+                      title={item.title}
+                    />
+                  ) : (
+                    // 화면 밖 카드: 제목 링크만(높이는 줄 높이로 늘어남). 누르면 위 onClickCapture가 그 카드로 넘긴다
+                    <a href={item.href} tabIndex={-1} className="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]">
+                      <span className="px-5 pt-4 text-xl font-bold leading-snug tracking-tight">{item.title}</span>
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
