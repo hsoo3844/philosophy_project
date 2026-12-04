@@ -144,7 +144,7 @@
 | rousseau#3 | 에밀 1권 첫 문장 · Wikisource | 확인됨 | |
 | sartre#1 | 실존주의는 휴머니즘이다, Nagel판 17쪽 | 2차 확인(12/4) | → [french-2026-12.md](verification/french-2026-12.md) |
 | sartre#2 | 실존주의는 휴머니즘이다, Nagel판 37쪽 | 2차 확인(12/4) | → [french-2026-12.md](verification/french-2026-12.md) |
-| sartre#3 | 닫힌 방 5장, Folio판 92쪽 | 2차 확인·고침 초안(12/4) | 인쇄본은 'les Autres'(대문자) → [french-2026-12.md](verification/french-2026-12.md) |
+| sartre#3 | 닫힌 방 5장, Folio판 92쪽 | 2차 확인·대문자 고침 보류(12/4) | 인쇄본 표기는 'les Autres'(대문자, 근거 1건), 종이책 확인 뒤 반영 → [french-2026-12.md](verification/french-2026-12.md) |
 | schopenhauer#1 | 의지와 표상 1권 §57 · zeno.org | 고침 | Langeweile → Langenweile(원전 표기, 카드와 통일) |
 | seneca#1 | 인생의 짧음에 대하여 1장 · Latin Library | 확인됨 | |
 | seneca#2 | 분노에 대하여 1.1 · Latin Library | 확인됨 | |
