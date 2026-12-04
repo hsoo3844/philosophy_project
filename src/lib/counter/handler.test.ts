@@ -1,0 +1,53 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { resetLimitCache } from "../ratelimit/limit";
+import { sqliteD1 } from "../testing/sqlite-d1";
+import { COUNT_PER_NETWORK_DAY, handleCount, isCountName } from "./handler";
+
+const BASE = "https://example.pages.dev/api/count";
+const NOW = new Date("2026-12-04T15:30:00.000Z"); // 한국 시간 12/5 00:30
+const post = (body: unknown, headers: Record<string, string> = {}) =>
+  new Request(BASE, {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json", origin: "https://example.pages.dev", "cf-connecting-ip": "203.0.113.7", ...headers },
+  });
+
+beforeEach(() => resetLimitCache());
+
+describe("하루 합계 카운터 API(결정 9-c)", () => {
+  it("한국 날짜·이름별 숫자 하나만 늘린다(누구인지 저장 안 함)", async () => {
+    const d = sqliteD1();
+    for (let i = 0; i < 3; i++) expect((await handleCount(post({ name: "test_complete" }), d.db, { now: NOW })).status).toBe(204);
+    await handleCount(post({ name: "image_save" }), d.db, { now: NOW });
+    expect(d.rows("SELECT * FROM daily_count ORDER BY name")).toEqual([
+      { day: "2026-12-05", name: "image_save", n: 1 },
+      { day: "2026-12-05", name: "test_complete", n: 3 },
+    ]);
+  });
+
+  it("Origin 없거나 다르면 403, 모르는 이름·깨진 JSON은 400, GET은 405 — 세지 않음", async () => {
+    const d = sqliteD1();
+    expect((await handleCount(post({ name: "test_complete" }, { origin: "https://evil.example" }), d.db, { now: NOW })).status).toBe(403);
+    const noOrigin = new Request(BASE, { method: "POST", body: JSON.stringify({ name: "test_complete" }) });
+    expect((await handleCount(noOrigin, d.db, { now: NOW })).status).toBe(403);
+    expect((await handleCount(post({ name: "nickname:나" }), d.db, { now: NOW })).status).toBe(400);
+    const bad = new Request(BASE, { method: "POST", body: "{", headers: { origin: "https://example.pages.dev" } });
+    expect((await handleCount(bad, d.db, { now: NOW })).status).toBe(400);
+    expect((await handleCount(new Request(BASE), d.db, { now: NOW })).status).toBe(405);
+    expect(d.rows("SELECT * FROM daily_count")).toEqual([]);
+  });
+
+  it("한 회선이 하루 상한을 넘으면 더 세지 않고(204), 다른 회선은 그대로 센다", async () => {
+    const d = sqliteD1();
+    for (let i = 0; i < COUNT_PER_NETWORK_DAY + 5; i++) await handleCount(post({ name: "result_share" }), d.db, { now: NOW });
+    await handleCount(post({ name: "result_share" }, { "cf-connecting-ip": "198.51.100.2" }), d.db, { now: NOW });
+    expect(d.rows("SELECT n FROM daily_count")).toEqual([{ n: COUNT_PER_NETWORK_DAY + 1 }]);
+    expect(d.rows<{ name: string; n: number }>("SELECT name, n FROM rate_stats").find((r) => r.name === "count:network")?.n).toBe(5);
+  });
+
+  it("이름 검사", () => {
+    expect(isCountName("test_complete")).toBe(true);
+    expect(isCountName("share")).toBe(false);
+    expect(isCountName(1)).toBe(false);
+  });
+});

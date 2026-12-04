@@ -47,6 +47,38 @@ export function track<E extends keyof AnalyticsEvent>(name: E, params: Analytics
   if (typeof window === "undefined") return;
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
   gtag?.("event", name, params);
+  const counted = dailyCountName(name, params);
+  if (counted) sendDailyCount(counted);
+}
+
+/**
+ * 하루 합계 카운터(결정 9-c, 2026-12-04)에 셀 이름. 테스트 완주·결과 공유(링크·공유 창)·이미지 저장만.
+ * 무엇을 골랐는지·누구인지는 보내지 않는다(이름 하나).
+ */
+export function dailyCountName<E extends keyof AnalyticsEvent>(name: E, params: AnalyticsEvent[E]): "test_complete" | "result_share" | "image_save" | null {
+  if (name === "test_complete") return "test_complete";
+  if (name === "share") {
+    const p = params as AnalyticsEvent["share"];
+    if (p.method === "image") return "image_save";
+    if (p.target === "result") return "result_share";
+  }
+  return null;
+}
+
+/** D1이 연결된 배포(공감과 같은 NEXT_PUBLIC_EMPATHY=1)에서만 보낸다. 실패해도 화면에는 아무 영향 없음. */
+const countEnabled = process.env.NEXT_PUBLIC_EMPATHY === "1";
+function sendDailyCount(name: string) {
+  if (!countEnabled) return;
+  try {
+    void fetch("/api/count", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name }),
+      keepalive: true, // 테스트를 끝내자마자 결과로 이동해도 요청이 끊기지 않게
+    }).catch(() => {});
+  } catch {
+    // 무시
+  }
 }
 
 /** 공유 링크에 붙이는 UTM. GA4가 유입 경로를 '결과 공유'로 묶어 보여준다. */
