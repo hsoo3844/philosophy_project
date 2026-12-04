@@ -1,5 +1,5 @@
 import { answersBy, candidates, nameOf, rank, resultUrl } from "./content";
-import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
+import { expect, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 공유받은 결과 링크(계획서 C4, 2026-12-04): 친구 결과로 들어온 사람이 '남의 결과'임을 알고 바로 내 테스트로 가게.
@@ -10,7 +10,7 @@ import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
 const answers = answersBy((i, n) => (i * 5 + 1) % n);
 const top = rank(answers)[0].id;
 
-test.describe("공유받은 결과 → 나도 해 보기", () => {
+test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("닉네임 없는 남의 결과: '이 사람과', 공유 버튼 그대로 + '나도 테스트 해 보기' → /test/", async ({ page }) => {
@@ -31,12 +31,15 @@ test.describe("공유받은 결과 → 나도 해 보기", () => {
     await expect(page).toHaveURL(/\/test\/$/);
   });
 
-  test("닉네임 있는 남의 결과: '{닉네임}님과 가장 닮은 철학자' + 공유 버튼 + 나도 해 보기", async ({ page }) => {
+  test("닉네임 있는 남의 결과: '{닉네임}님과 가장 닮은 철학자' + 공유 버튼 + 나도 해 보기, 기록·비교 없음", async ({ page }) => {
     await page.goto(resultUrl(top, answers, "친구"));
     await waitHydrated(page);
     await expect(page.getByText("친구님과 가장 닮은 철학자")).toBeVisible();
     await expect(page.getByRole("button", { name: "결과 공유" })).toBeVisible();
     await expect(page.getByRole("link", { name: "나도 테스트 해 보기 →" })).toBeVisible();
+    // 공유받은 결과는 기기에 기록하지 않고 지난 결과 비교도 없음(C2, result-history.spec.ts)
+    await expect(page.getByLabel("지난 결과와 비교")).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem("result-history:v1"))).toBeNull();
   });
 
   test("내 결과(이 탭에서 테스트를 끝냄): '나와', [이미지 저장][결과 공유], 해 보기 없음", async ({ page }) => {

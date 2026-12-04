@@ -39,6 +39,7 @@
 
 ### 운영·배포
 - 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
+- E2E 중복 정리(2026-12-04, 사용자 승인, PR `e2e-trim`): 데스크톱 반복만 뺌(288 → 220개, 모바일 검증은 그대로). 화면 크기와 무관하거나 375px 고정인 테스트는 `e2e/fixtures.ts`의 `mobileOnly` 태그 → desktop 프로젝트가 `grepInvert`로 제외. 하루 합계·해시 되살림은 `test-flow` 완주 하나에 합침.
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
 - CI(`.github/workflows/check.yml`, #156) 작업은 둘:
   - `check` 하나: 범위 판정 → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). main push는 E2E 생략(PR에서 이미 통과). 수동 실행(`gh workflow run check.yml --ref main`)은 전부.

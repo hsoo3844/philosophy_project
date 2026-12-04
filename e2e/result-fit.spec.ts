@@ -5,7 +5,7 @@ import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
 import { watchShort } from "../src/lib/scoring/watch";
 import { answersBy, candidates, content, philosophers, quiz, rank, resultUrl, schools } from "./content";
-import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
+import { expect, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 회귀 방지(2026-12-04 테스트 팀 측정: '왜 이 결과?'가 결과에 따라 첫 화면 밖으로 나감 — 아우렐리우스 901px).
@@ -35,7 +35,7 @@ function longest() {
   return best;
 }
 
-test.describe("결론 카드는 휴대폰 한 화면", () => {
+test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
   test.use({ viewport: { width: 375, height: 812 } });
   // 내 결과(이 탭에서 테스트를 끝냄) 기준. 공유받은 결과는 result-received.spec.ts
   test.beforeEach(({ page }) => markOwnResult(page));

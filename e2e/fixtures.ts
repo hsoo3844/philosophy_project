@@ -31,6 +31,12 @@ export const test = base.extend<{ errors: string[] }>({
 
 export { expect };
 
+/**
+ * 모바일 프로젝트에서만 돌리는 테스트(화면 크기와 무관한 링크·계산 확인, 375px 고정 화면 등, 2026-12-04 중복 정리).
+ * desktop 프로젝트가 playwright.config.ts의 grepInvert로 뺀다. 데스크톱에서만 볼 것이 있는 테스트에는 붙이지 않는다.
+ */
+export const mobileOnly = { tag: "@mobile-only" };
+
 /** 접근성(WCAG 2 A·AA) 위반 0. sel을 주면 그 영역만 검사한다. */
 export async function expectNoAxeViolations(page: Page, sel?: string) {
   let builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]);
