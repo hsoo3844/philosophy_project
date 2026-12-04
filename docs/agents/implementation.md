@@ -42,7 +42,7 @@
 1. `fnm exec --using=22 npm run check`
 2. `NEXT_PUBLIC_EMPATHY=1 NEXT_PUBLIC_FEEDBACK=1 fnm exec --using=22 npm run build`
 3. 함수까지: `npx --no-install wrangler@4 d1 migrations apply philosophy-empathy --local` → `npx --no-install wrangler@4 pages dev out --port 8788`(로컬 D1, 원격 아님). 어드민 함수는 `.dev.vars`에 시험용 `ADMIN_USER`·`ADMIN_PASSWORD`(커밋 금지, 끝나면 지우기).
-4. 브라우저: `playwright-core`(프로젝트 devDependency) + 이 컴퓨터 Chrome(`executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). 375px·1024px, `colorScheme` light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`를 `addScriptTag`로 넣는다. axe 위반 0, 콘솔 에러 0이 기준.
+4. 브라우저(띄우는 법은 [README](README.md) '브라우저를 띄울 때' 먼저): `playwright-core`(프로젝트 devDependency) + 이 컴퓨터 Chrome(`executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). 375px·1024px, `colorScheme` light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`를 `addScriptTag`로 넣는다. axe 위반 0, 콘솔 에러 0이 기준.
 5. 임시 점검 스크립트는 `.wrangler/` 같은 git 무시 폴더에 두고, 끝나면 지운다. 빌드 결과 복사본을 저장소 안에 두면 린트가 그걸 검사하니 `/tmp`에.
 
 ## 하지 말 것

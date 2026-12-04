@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { portraitPath } from "../src/components/avatar/Avatar";
 import { visibleTopics } from "../src/lib/content/data";
 import type { Content, Question } from "../src/lib/content/schema";
+import { logoInline } from "../src/lib/logo";
 import { questionPeopleIds } from "../src/lib/seo/meta";
 import { schoolColor } from "../src/lib/school-colors";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
@@ -23,7 +24,10 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 const card = (id: string, inner: string) =>
   `<section id="og-${id}" style="width:1200px;height:630px;position:relative;background:${T.bg};display:flex;align-items:center;gap:56px;padding:0 80px;box-sizing:border-box;overflow:hidden">${inner}</section>`;
-const brand = `<div style="position:absolute;left:80px;bottom:44px;font-size:28px;color:${T.muted}"><b style="color:${T.accent}">${SITE_NAME}</b> · ${SITE_TAGLINE}</div>`;
+/** 아래쪽 이름표: 로고 + 서비스 이름 · 부제. */
+const brandLine = (left: number, bottom: number, size: number) =>
+  `<div style="position:absolute;left:${left}px;bottom:${bottom}px;display:flex;align-items:center;gap:14px;font-size:${size}px;color:${T.muted}">${logoInline(44)}<span><b style="color:${T.accent}">${SITE_NAME}</b> · ${SITE_TAGLINE}</span></div>`;
+const brand = brandLine(80, 36, 28);
 
 /** 질문 카드: 위에 대주제·질문, 아래에 갈래마다 이름 + 얼굴 + 이름들, 갈래 사이에 'vs'. */
 function questionCard(c: Content, topicName: string, q: Question) {
@@ -47,7 +51,7 @@ function questionCard(c: Content, topicName: string, q: Question) {
     <div style="font-size:26px;color:${T.muted}">${esc(topicName)} · 철학자들은 어디서 갈릴까</div>
     <div style="font-size:${titleSize}px;font-weight:700;color:${T.ink};line-height:1.22;margin-top:10px;max-height:${titleSize * 1.22 * 2}px;overflow:hidden">${esc(q.title)}</div>
     <div style="display:flex;gap:16px;margin-top:30px;align-items:stretch">${axes.map(axisBox).join(vs)}</div>
-    <div style="position:absolute;left:64px;bottom:34px;font-size:26px;color:${T.muted}"><b style="color:${T.accent}">${SITE_NAME}</b> · ${SITE_TAGLINE}</div>
+    ${brandLine(64, 26, 26)}
   </section>`;
 }
 
@@ -62,7 +66,7 @@ export function ogSections(c: Content): OgSection[] {
       quality: 68,
       html: card(
         "default",
-        `<div><div style="font-size:40px;color:${T.accent};font-weight:700">${SITE_NAME}</div>
+        `<div><div style="display:flex;align-items:center;gap:22px;font-size:40px;color:${T.accent};font-weight:700">${logoInline(96)}${SITE_NAME}</div>
      <div style="font-size:76px;font-weight:700;color:${T.ink};margin-top:12px;line-height:1.15">${SITE_TAGLINE}</div>
      <div style="font-size:32px;color:${T.muted};margin-top:20px">일·관계·불안에 대한 질문 하나, 철학자들은 어디서 갈릴까</div>
      <div style="display:flex;gap:22px;margin-top:40px;padding:5px">${["socrates", "kant", "nietzsche", "sartre", "plato", "confucius"]

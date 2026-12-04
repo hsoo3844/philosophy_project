@@ -11,8 +11,9 @@
 다음 할 일은 계획서 **"갈림길 추가 고도화 계획 (2026-12)"** https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy (작업 ID A1~K2, 우선순위 P0/P1/P2, 사용자 결정 6장). 공개 2027-02-15, 콘텐츠 동결 2/5, 배포 동결 2/13.
 
 ### 공개 콘텐츠 (main 기준, content/에서 셈)
-- 질문 **26개**(일·진로 8 · 관계 9 · 불안·마음 4 · 인생·죽음 5) · 카드 **99장 모두 approved** · 철학자 **24명**(심화·실천·묻는 질문·흔들림 이야기·응원 문장 24명 모두 approved) · 테스트 28문항 · 정정 기록 33건.
+- 질문 **26개**(일·진로 8 · 관계 9 · 불안·마음 4 · 인생·죽음 5) · 카드 **99장 모두 approved** · 철학자 **24명**(심화·실천·묻는 질문·흔들림 이야기·응원 문장 24명 모두 approved) · 테스트 28문항 · 정정 기록 37건.
 - 1인 카드 5장 상한(`MAX_CARDS_PER_PHILOSOPHER`, 초안 포함)에 닿은 11명: 몽테뉴·에피쿠로스·공자·니체·쇼펜하우어·아리스토텔레스·노자·루소·장자·프로이트·붓다 → 새 카드는 이들을 피하거나 `_excluded/`로 맞바꿈. 적은 사람: 원효·정약용 2장, 아퀴나스·푸코·플라톤·사르트르 3장.
+- 원문 대조 화면 문장(12/4 사용자 검수, #191·#193): 마르크스 흔들림 uncertain을 독일어 원문 대조로 갱신, 사르트르·베유 실천과 사르트르 흔들림의 '확인 못 함' 문구 정리. 『닫힌 방』 'les Autres' 대문자는 종이책 확인 뒤로 보류(`docs/content/verification/french-2026-12.md`).
 - 카드 보강 8장(2026-12-04, PR `cards-boost` 초안 → 사용자 12/4 전부 승인, PR `cards-boost-approve`): 결과 비율 대비 카드가 적은 순으로 원효 +1(성공)·루소 +2(혼자·돈)·소크라테스 +2(죽음·용서)·장자·프로이트·붓다 +1(친구·사람의 본성·분노). 기존 갈래에만 넣음. 결과 분포는 그대로(성향 안 바꿈, 무작위 24/24·최다 8.9%). 조사 표·원문 대조는 `docs/content/verification/boost-2026-12-cards.md`(8개 모두 원전 글자 대조). 다음 후보: 아퀴나스·푸코(3장).
 - 12/3 추가(사용자 결정, 지인 피드백): 시몬 베유·토마스 아퀴나스(공동체)·프로이트(염세, '철학자가 아닌 정신분석가'라고 밝힘)·푸코(실존, 보호 저작물). 원문 대조는 `docs/content/verification/<id>.md`·`docs/content/verification-2026-12.md`. 새 질문 결혼 `relation-marriage`·AI와 일 `work-ai`·시험 `work-exam`·공허함 `anxiety-empty`·기대기 `relation-lean`(#142 두 번째 전체 승인으로 공개).
 - 질문 합침: '남의 시선'+'비교' → `relation-gaze`(옛 `/q/relation-compare/`는 meta refresh, 옛 카드 딥링크도 새 id로). 공개 카드 없는 질문은 배포 목록에서 숨김(`visibleTopics`).
@@ -33,9 +34,11 @@
 - 설명 정리(12/4, 사용자 "explainability 중점, 한눈에 볼 수 있는 양·AI 티 금지" → 더하지 말고 덜어내기): #179 '왜 이 결과?'는 '얼마나 닮았나'부터(뿌리 문단 삭제, 고른 방법 3문장, 면책은 '놓친 것' 줄로) · #180 카드 표면 '이 문장은 누구의 말인가?' 삭제 → 원문 아래 '원어로 보기 · 누구의 말인가?' 맨 위 한 줄(인용 수준 라벨은 늘 보임) · #182 홈 생각 스타일·카드 순서 안내 겹친 문장 하나로. 새 '왜?'·라벨·칩은 더하지 않는다.
 - 덜어내기 D1~D4(12/4 사용자 결정): 결과 아래 '테스트 공유' 삭제 · 카드 표면 해시태그 숨김(데이터 유지) · 결론 카드의 철학자 결 칩 삭제 · 철학자 페이지 결 표시는 머리 한 번 + '생각의 성향' 설명 줄.
 - 시각: 종이 톤 + 결 7색(`--school-*`, `SchoolChip`, 스토아 회청록 #3f6c6c), 파랑은 '왜?'·링크·고른 답·주요 버튼·근거에만(`docs/design.md`). 초상 3판(`scripts/portraits/sketch.py`, 원효·베유 실루엣). 카드 이미지·OG·공유 이미지(9:16, 응원 한 문장)도 같은 톤.
+- 로고(12/4 사용자 원본, PR `new-logo`): 물음표 말풍선·책·철학자 말풍선. 크림 배경만 뺀 SVG `src/lib/logo.ts` → `npm run logo`(머리글 `public/logo.svg`·파비콘·apple-icon), OG·카드 이미지·결과 공유 이미지에도. 로고 색은 로고에만. 16px 파비콘은 책·옆얼굴이 뭉개짐(축약본은 사용자 결정 전 미적용). 어드민 머리글은 `deploy:admin` 해야 바뀜.
 - 그 밖: 의견 보내기 `/feedback/`(새 질문 제안 항목 포함, 저장 최소), 정정 기록 `/corrections/`, 소개·개인정보처리방침(시행일 2027-02-15), 404·sitemap·robots·JSON-LD, 보안 헤더 `public/_headers`.
 
 ### 운영·배포
+- 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
 - CI(`.github/workflows/check.yml`, #156) 작업은 둘:
   - `check` 하나: 범위 판정 → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). main push는 E2E 생략(PR에서 이미 통과). 수동 실행(`gh workflow run check.yml --ref main`)은 전부.
@@ -78,7 +81,7 @@
 - 콘텐츠는 DB 없이 `content/` JSON(Git). 실시간 DB는 Cloudflare D1(공감 수만, `functions/api/empathy.ts`, `migrations/`). 분석 GA4(M6).
 - Node 22: 전역 Homebrew node는 깨져 있다(icu4c 불일치). 항상 `fnm exec --using=22 npm …` 로 실행(`.nvmrc` = 22).
 - 명령: `npm run dev`(초안 카드 포함) · `npm run check`(타입 검사·린트·단위 테스트·콘텐츠 검사) · `npm run build` → `out/`(approved 카드만) · `SHOW_DRAFTS=1 npm run build`(초안 포함 미리보기) · `npm run approve -- <카드id…|--all-drafts> [--dry-run]`(검수 통과 반영: status·reviewedAt·OG·카드 이미지·대기 echo `content/pending-on-approve.json`·검사까지) · 이미지 장부: `npm run og`·`card-images`가 `public/{og,card}/manifest.json`에 그림 HTML 해시를 적고, 콘텐츠가 바뀌었는데 다시 안 그리면 `npm run check`가 '이미지 낡음'으로 실패(감사 3차 N8)
-- 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬은 설치된 Chrome, CI는 Chromium. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
+- 브라우저 자동 테스트(E2E, Playwright + axe): `npm run build:e2e && npm run e2e`(`e2e/`, 모바일 390·데스크톱 1280, 핵심 화면은 밝게·어둡게). 로컬·CI 모두 Playwright headless shell(로컬 처음 한 번 `npx playwright install chromium`, 설치된 Chrome은 `PW_CHANNEL=chrome`). Chrome 복제본 누적 방지는 `docs/agents/README.md` '브라우저를 띄울 때'. 공감·의견 API는 테스트가 가짜로 응답. 실패 리포트는 `playwright-report/`(CI는 아티팩트). 선택자는 역할·라벨 위주, 고정 대기 대신 상태 기다리기.
 - Git: GitHub `hsoo3844/philosophy_project`(비공개). 기능 브랜치 → push → `gh pr create` → GitHub Actions `check`(검사·빌드·E2E) 통과 시 같은 작업의 마지막 단계가 자동 병합하고 브랜치를 지운다. 자동 병합을 막으려면 Draft PR 또는 `hold` 라벨. 커밋 메시지는 한국어.
 - 백그라운드(job) 세션은 작업 공간 격리 규칙 때문에 메인 체크아웃에서 git을 못 쓰고 main에 직접 병합·push하지 않는다. 일반 대화 세션에서는 제한 없음.
 

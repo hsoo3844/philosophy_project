@@ -21,6 +21,7 @@
     "simulate": "tsx scripts/simulate-results.ts",
     "self-match": "tsx scripts/self-match.ts",
     "og": "tsx scripts/og.tsx",
+    "logo": "tsx scripts/logo.tsx",
     "seed-order": "tsx scripts/seed-order.ts",
     "views:fetch": "tsx scripts/fetch-question-views.ts",
     "carousel": "tsx scripts/carousel.tsx",

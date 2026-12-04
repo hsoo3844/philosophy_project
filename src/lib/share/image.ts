@@ -1,4 +1,5 @@
 import { josa } from "@/lib/ko/josa";
+import { logoInline, logoWidth } from "@/lib/logo";
 import { schoolColors } from "./school-colors";
 
 /**
@@ -78,9 +79,11 @@ export function buildShareSvg(d: ShareImageData): string {
   const text = (x: number, y: number, size: number, body: string, attrs = "") =>
     out.push(`<text x="${x}" y="${y}" font-size="${size}" ${FONT} ${attrs}>${body}</text>`);
 
-  // 머리: 서비스 이름
-  text(120, 210, 40, "갈림길", `font-weight="700" fill="${ACCENT}"`);
-  text(262, 210, 30, "같은 질문, 다른 철학자", `fill="${MUTED}"`);
+  // 머리: 로고 + 서비스 이름
+  const nameX = 120 + logoWidth(64) + 20;
+  out.push(logoInline(64, { x: 120, y: 164 }));
+  text(nameX, 210, 40, "갈림길", `font-weight="700" fill="${ACCENT}"`);
+  text(nameX + 142, 210, 30, "같은 질문, 다른 철학자", `fill="${MUTED}"`);
 
   // 결론: 초상 + 가장 닮은 철학자 · 등급 · 점수
   const avatar = d.avatarSvg.replace(/<svg[^>]*>/, '<svg x="130" y="290" width="240" height="240" viewBox="0 0 120 120">');

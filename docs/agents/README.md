@@ -76,7 +76,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `SHOW_DRAFTS=1 … npm run build` | 초안 포함 미리보기 빌드 |
 | `fnm exec --using=22 npm run build:e2e && fnm exec --using=22 npm run e2e` | 브라우저 E2E(`e2e/`, 모바일·데스크톱). 다른 팀과 동시에 돌리면 `E2E_PORT=4174 …`처럼 포트를 바꾼다. 떠 있는 서버는 다시 쓰지 않음(직접 띄운 것을 쓰려면 `E2E_REUSE=1`) |
 | `fnm exec --using=22 npm run simulate` | 무작위 답 2만 개로 결과 분포(테스트 문항·성향 바꾼 뒤) |
-| `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome). 장부 `public/og/manifest.json`에 HTML 해시를 적음 → 철학자·질문·갈래·카드(얼굴)·초상이 바뀌면 콘텐츠 검사가 '이미지 낡음: og/…'으로 실패 |
+| `fnm exec --using=22 npm run og` | 링크 미리보기 이미지(`public/og/`, 이 컴퓨터 Chrome, 복제 끔). 장부 `public/og/manifest.json`에 HTML 해시를 적음 → 철학자·질문·갈래·카드(얼굴)·초상이 바뀌면 콘텐츠 검사가 '이미지 낡음: og/…'으로 실패 |
 | `fnm exec --using=22 npm run card-images` | 공개 카드 '원문 한 장' 이미지(`public/card/`). 카드 승인·수정 뒤 필수. 장부 `public/card/manifest.json`에 해시를 적고, 카드 내용·초상이 바뀌었는데 다시 안 그리면 콘텐츠 검사가 '이미지 낡음: <id>'으로 실패 |
 | `fnm exec --using=22 npm run approve -- <카드id…> [thinker:<id>] [practices:<철학자>[/<항목>]] [ask:<철학자>[/<항목>]] [opposite:<철학자>] [crisis:<철학자>] [--all-drafts] [--dry-run]` | 사용자 검수 통과 반영: status·reviewedAt(KST) → `content/pending-on-approve.json`의 echo 변경 적용 → 새 공개 질문 OG → 승인 카드 이미지 → (echo 바뀌면) simulate → check·배포 빌드·check:built. 먼저 `--dry-run`으로 표 확인, 커밋·PR은 직접. `public/og`·`public/card`에 커밋 안 된 변경이 있으면 시작하자마자 멈추고 목록을 찍음(`--force`로만 진행, 되돌리기는 이번 실행이 바꾼 파일만) |
 | `fnm exec --using=22 npm run ai:export` | AI 서버용 학습·검색 자료(`out-ai/`, approved만). 명세 `docs/ai/integration.md` |
@@ -87,6 +87,13 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run views:fetch` | 원격 D1에서 최근 14일 질문별 열람 합계 → `.question-views.json`(배포 빌드 직전, 토큰 필요. 실패하면 경고만, 고정 무작위 순서로 빌드) |
 | `fnm exec --using=22 npm run seed-order` | 홈 질문 고정 무작위 순서 파일(`src/lib/content/seed-order.json`, 새 질문만 뒤에 붙임) |
 | `npx --no-install wrangler@4 pages dev out` | 함수·로컬 D1까지 띄워 확인(`d1 migrations apply philosophy-empathy --local` 먼저) |
+
+## 브라우저를 띄울 때(디스크에 Chrome 복제본이 쌓이지 않게)
+macOS의 설치된 Chrome은 실행할 때마다 앱 복제본(`$(dirname "$(getconf DARWIN_USER_TEMP_DIR)")/X/com.google.Chrome.code_sign_clone`)을 만들고, **정상 종료 때만** 지운다. Lighthouse는 Chrome을 강제로 끝내 한 번에 1개씩 남긴다(2026-12-04 실험, 이날 라이트하우스 실행 수와 복제본 수가 거의 같았음).
+- Lighthouse: 항상 `--chrome-flags="--headless=new --disable-features=MacAppCodeSignClone"`.
+- 직접 쓰는 Playwright 스크립트: `chromium.launch()`(headless shell)를 쓴다. 설치된 Chrome이 필요하면 `scripts/launch-chrome.ts`처럼 같은 인자를 붙이고 `browser.close()`까지 간다.
+- E2E는 headless shell이 기본이라 따로 할 일이 없다.
+- 확인: 실행 전후 그 폴더의 `ls | wc -l`. `du` 합계(개당 약 2.3GB)는 복제 블록을 중복해 센 값이라 실제 점유가 아니다.
 
 ## PR 규칙
 - 브랜치: `git fetch && git switch -c <작업명> origin/main`. 커밋 메시지는 한국어.
