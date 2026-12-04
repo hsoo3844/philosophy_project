@@ -11,11 +11,13 @@
  *    IP는 저장하지 않고 그날 솔트의 해시만 하루 보관(src/lib/ratelimit/limit.ts). 한 사람이 반복해도 다른 사람은 막히지 않는다.
  *  - 저장 공간 안전판: 사이트 전체에서 최근 24시간에 1000건이 넘으면 잠시 거부(429 'busy').
  *    IPv4 100곳 또는 IPv6 /48 20개 이상에서 몰아 보내야 닿는 수라, 한 사람이 창구를 막지 못한다.
- *    최악에도 1년 보관분이 36.5만 건(약 0.5GB)이라 D1 무료 저장 한도(5GB) 안이다.
+ *    최악에도 1년 보관분이 36.5만 건이다. D1 무료 플랜은 DB 하나가 최대 500MB다(계정 합계 5GB와 다름).
+ *    본문을 꽉 채운 1000자(UTF-8 약 3KB)만 온다면 약 1.1GB로 넘치지만, 평균 길이(수백 바이트)면 100MB 안팎이다.
+ *    다가가면 어드민 '의견·공감' 건수를 보고 보관 기간을 줄이거나 안전판을 낮춘다.
  *  - 사람 눈에 안 보이는 칸(website)이 채워져 있으면 저장하지 않고 성공처럼 답한다(자동 입력 봇)
  * 보관: 1년 지난 의견은 새 의견을 받을 때 지운다(개인정보처리방침 2번).
  */
-import { overLimit, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
+import { overLimit, recordBlocked, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
 import { isValidPage } from "./page";
 
 export const FEEDBACK_MIN = 5;
@@ -101,6 +103,11 @@ export async function handleFeedback(request: Request, db: FeedbackDb, opts: Lim
   if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE body = ? AND created_at > ?", text, ago(now, DUPLICATE_DAYS * DAY))) > 0) {
     return fail("duplicate", 409);
   }
+  // 사이트 전체 안전판(읽기만)을 먼저 본다: 막힌 요청이 회선 횟수를 올리지 않게.
+  if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE created_at > ?", ago(now, DAY))) >= FEEDBACK_PER_SITE_DAY) {
+    await recordBlocked(db, "feedback:site", now);
+    return fail("busy", 429);
+  }
   const limited = await overLimit(
     db,
     request,
@@ -111,12 +118,8 @@ export async function handleFeedback(request: Request, db: FeedbackDb, opts: Lim
     { ...opts, now },
   );
   if (limited) {
-    await recordStat(db, `feedback:${limited}`, now);
+    await recordBlocked(db, `feedback:${limited}`, now);
     return fail("too many", 429);
-  }
-  if ((await count(db, "SELECT COUNT(*) AS n FROM feedback WHERE created_at > ?", ago(now, DAY))) >= FEEDBACK_PER_SITE_DAY) {
-    await recordStat(db, "feedback:site", now);
-    return fail("busy", 429);
   }
   await recordStat(db, "feedback:ok", now);
 

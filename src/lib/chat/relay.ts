@@ -8,7 +8,7 @@
  *   근거 카드는 우리 공개 카드 목록으로 검증(없는 id·다른 철학자 카드는 버림, 근거가 하나도 안 맞는 말풍선은 숨김),
  *   첫 응답·전체 시간 제한, 대화 내용은 저장하지 않음(횟수만 셈).
  */
-import { overGlobal, overLimit, recordStat, type LimitDb } from "../ratelimit/limit";
+import { overGlobal, overLimit, recordBlocked, recordStat, type LimitDb } from "../ratelimit/limit";
 import { exampleUpstream } from "./example";
 import {
   ANSWER_MAX,
@@ -192,11 +192,11 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
       { now, secret: deps.env.RATE_SECRET },
     );
     if (over) {
-      await recordStat(deps.db, `chat:${over}`, now);
+      await recordBlocked(deps.db, `chat:${over}`, now);
       return json({ error: "limit", text: NOTICES.limit }, 429);
     }
     if (await overGlobal(deps.db, "chat", CHAT_LIMITS.global, now)) {
-      await recordStat(deps.db, "chat:global", now);
+      await recordBlocked(deps.db, "chat:global", now);
       return json({ error: "busy", text: NOTICES.busy }, 429);
     }
     await recordStat(deps.db, `chat:${mode}`, now);
