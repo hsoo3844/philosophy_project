@@ -227,7 +227,8 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
         </h3>
         <p className="mt-1 text-xs text-muted">
           막힘이 정상 사용자 때문인지 보려는 표. 막힘 비율이 꾸준히 높으면 상한(src/lib/empathy/handler.ts·feedback/handler.ts)을
-          올린다. 급증 = 사이트 전체에서 같은 카드에 10분 동안 30번 넘게 들어온 경우(막지는 않음).
+          올린다. 급증 = 사이트 전체에서 같은 카드에 통과한 공감이 10분 동안 30번 넘은 경우(막지는 않음). 막힘은 D1 쓰기를
+          아끼려고 1분 단위로 묶어 기록해, 서버가 내려가며 마지막 1분 몫이 빠질 수 있는 어림수다.
         </p>
         <div className="mt-2" aria-live="polite">
           {status(limits)}

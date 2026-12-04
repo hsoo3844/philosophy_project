@@ -16,6 +16,13 @@
  *    같은 사람이 어느 카드를 눌렀는지 서로 잇거나, 해시에서 카드를 알아낼 수 없다.
  *  - 지우기: 각 서버 인스턴스가 그날 처음 요청을 받을 때 지난날의 행을 지운다. 요청이 없는 날에는 다음 요청 때 지운다.
  *  - 집계(rate_stats): 날짜·이름별 숫자만(통과·막힘 횟수, 급증한 카드). 누구인지와 무관하고 14일 뒤 지운다.
+ *
+ * 막힌 요청은 D1에 쓰지 않는다(2026-12-04, 사용자 승인: 남용자가 쓰기 한도를 태우지 못하게).
+ *  - 판정은 읽기로 한다: 오늘 횟수가 이미 상한이면 횟수를 올리지 않고 막는다(통과할 때만 올린다).
+ *  - 막힘 집계는 recordBlocked가 인스턴스 메모리에 모았다가, 이름마다 그날 첫 막힘은 바로, 나머지는
+ *    BLOCK_FLUSH_MS(1분)마다 한 번 n = n + k로 쓴다. 표의 '막힘 횟수' 뜻은 그대로이고, 인스턴스가 내려가며
+ *    아직 쓰지 못한 1분 안쪽 몫만 빠질 수 있다(어림수).
+ *  - Origin 거부(403)·잘못된 요청(400)은 핸들러가 이 파일을 부르기 전에 끝나 D1을 건드리지 않는다.
  */
 
 type Stmt = {
@@ -89,9 +96,12 @@ async function hmac(secret: string, text: string) {
 /** 인스턴스 안에서 그날의 솔트를 기억해 요청마다 DB를 읽지 않게 한다. */
 let cached: { day: string; salt: string } | null = null;
 
-/** 테스트용: 인스턴스 기억을 비운다. */
+/** 테스트용: 인스턴스 기억(솔트, 아직 쓰지 않은 막힘 집계)을 비운다. */
 export function resetLimitCache() {
   cached = null;
+  pendingBlocked.clear();
+  seenBlocked.clear();
+  lastBlockFlush = 0;
 }
 
 async function daySalt(db: LimitDb, day: string): Promise<string> {
@@ -107,6 +117,18 @@ async function daySalt(db: LimitDb, day: string): Promise<string> {
   if (!salt) throw new Error("rate_salt missing");
   cached = { day, salt };
   return salt;
+}
+
+/** 오늘 횟수 읽기(쓰기 없음). 없는 key는 0. */
+async function current(db: LimitDb, keys: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (keys.length === 0) return out;
+  const { results } = await db
+    .prepare(`SELECT key, n FROM rate_limit WHERE key IN (${keys.map(() => "?").join(", ")})`)
+    .bind(...keys)
+    .all<{ key: string; n: number }>();
+  for (const r of results) out.set(r.key, Number(r.n));
+  return out;
 }
 
 /** key의 오늘 횟수를 1 올리고 올린 값을 돌려준다. */
@@ -126,19 +148,19 @@ export type LimitOptions = {
 };
 
 /**
- * 규칙마다 오늘 횟수를 1 올리고, 처음 넘은 규칙의 name을 돌려준다(모두 통과면 null).
- * 넘은 뒤의 요청도 횟수는 오르지만 같은 행이라 저장 값이 늘지 않는다.
+ * 규칙마다 오늘 횟수를 읽어, 이미 상한에 닿은 첫 규칙의 name을 돌려준다(이때는 아무것도 쓰지 않는다).
+ * 모두 통과면 규칙마다 1씩 올리고 null. 동시에 들어온 요청 몇 개가 상한을 조금 넘길 수는 있다(읽고 쓰는 사이).
  */
 export async function overLimit(db: LimitDb, request: Request, rules: LimitRule[], opts: LimitOptions = {}): Promise<string | null> {
   const day = kstDay(opts.now ?? new Date());
   const base = await daySalt(db, day);
   const salt = opts.secret ? await hmac(opts.secret, base) : base;
-  let over: string | null = null;
-  for (const rule of rules) {
-    const key = await hmac(salt, `${rule.scope}\n${clientNetwork(request, rule.wide)}`);
-    if ((await bump(db, key, day)) > rule.max && !over) over = rule.name;
-  }
-  return over;
+  const keys = await Promise.all(rules.map((rule) => hmac(salt, `${rule.scope}\n${clientNetwork(request, rule.wide)}`)));
+  const now = await current(db, keys);
+  const hit = rules.find((rule, i) => (now.get(keys[i]) ?? 0) >= rule.max);
+  if (hit) return hit.name;
+  for (const key of keys) await bump(db, key, day);
+  return null;
 }
 
 /**
@@ -148,7 +170,11 @@ export async function overLimit(db: LimitDb, request: Request, rules: LimitRule[
 export async function overGlobal(db: LimitDb, name: string, max: number, now = new Date()): Promise<boolean> {
   const day = kstDay(now);
   await daySalt(db, day); // 지난날 행 지우기를 함께 한다
-  return (await bump(db, `global|${name}|${day}`, day)) > max;
+  const key = `global|${name}|${day}`;
+  // 이미 상한이면 쓰지 않고 막는다(막힌 요청은 D1에 쓰지 않음)
+  if (((await current(db, [key])).get(key) ?? 0) >= max) return true;
+  await bump(db, key, day);
+  return false;
 }
 
 /** 오늘 집계에 1을 더한다(예: 'empathy:ok', 'empathy:card'). 숫자만 남는다. */
@@ -157,6 +183,44 @@ export async function recordStat(db: LimitDb, name: string, now = new Date()) {
     .prepare("INSERT INTO rate_stats (day, name, n) VALUES (?, ?, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1")
     .bind(kstDay(now), name)
     .run();
+}
+
+/** 1분에 한 번만 막힘 집계를 D1에 쓴다. */
+export const BLOCK_FLUSH_MS = 60_000;
+/** 아직 쓰지 않은 막힘 수('<날짜>\n<이름>' → 수), 이 인스턴스에서 이미 첫 막힘을 쓴 이름, 마지막으로 쓴 시각. */
+const pendingBlocked = new Map<string, number>();
+const seenBlocked = new Set<string>();
+let lastBlockFlush = 0;
+
+async function addStat(db: LimitDb, day: string, name: string, n: number) {
+  await db
+    .prepare("INSERT INTO rate_stats (day, name, n) VALUES (?, ?, ?) ON CONFLICT(day, name) DO UPDATE SET n = n + excluded.n")
+    .bind(day, name, n)
+    .run();
+}
+
+/**
+ * 막힌 요청 집계(예: 'empathy:card', 'feedback:network'). recordStat과 같은 표·이름에 쌓이지만,
+ * 막힌 요청마다 쓰지 않고 메모리에 모았다가 (이름마다 이 인스턴스의 그날 첫 막힘은 바로) 1분에 한 번 묶어 쓴다.
+ */
+export async function recordBlocked(db: LimitDb, name: string, now = new Date()) {
+  const id = `${kstDay(now)}\n${name}`;
+  pendingBlocked.set(id, (pendingBlocked.get(id) ?? 0) + 1);
+  let ids: string[] = [];
+  if (now.getTime() - lastBlockFlush >= BLOCK_FLUSH_MS) {
+    lastBlockFlush = now.getTime();
+    ids = [...pendingBlocked.keys()];
+  } else if (!seenBlocked.has(id)) {
+    ids = [id];
+  }
+  if (seenBlocked.size > 500) seenBlocked.clear();
+  seenBlocked.add(id);
+  for (const k of ids) {
+    const n = pendingBlocked.get(k) ?? 0;
+    pendingBlocked.delete(k);
+    const [day, stat] = k.split("\n");
+    if (n > 0) await addStat(db, day, stat, n);
+  }
 }
 
 /**

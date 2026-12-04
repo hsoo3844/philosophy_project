@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sqliteD1 } from "../testing/sqlite-d1";
-import { clientNetwork, kstDay, noteSurge, overLimit, recordStat, resetLimitCache } from "./limit";
+import { BLOCK_FLUSH_MS, clientNetwork, kstDay, noteSurge, overGlobal, overLimit, recordBlocked, recordStat, resetLimitCache } from "./limit";
 
 const req = (ip?: string) => new Request("https://example.pages.dev/api/x", { headers: ip ? { "cf-connecting-ip": ip } : {} });
 const NOW = new Date("2026-12-03T03:00:00.000Z");
@@ -98,5 +98,47 @@ describe("집계", () => {
     for (let i = 0; i < 5; i++) await noteSurge(db, "c-1", 3, NOW);
     await noteSurge(db, "c-1", 3, new Date(NOW.getTime() + 10 * 60_000)); // 다음 칸은 새로 셈
     expect(rows("SELECT name, n FROM rate_stats")).toEqual([{ name: "surge:c-1", n: 1 }]);
+  });
+});
+
+describe("막힌 요청은 D1에 쓰지 않는다(2026-12-04)", () => {
+  const rules = [
+    { scope: "s", name: "network", max: 3 },
+    { scope: "s-wide", name: "network-wide", max: 30, wide: true },
+  ];
+
+  it("상한에 닿은 뒤 막힌 요청 100번은 쓰기 0번, 횟수도 상한에서 멈춘다", async () => {
+    const { db, rows, writes } = sqliteD1();
+    for (let i = 0; i < 3; i++) expect(await overLimit(db, req("203.0.113.7"), rules, { now: NOW })).toBeNull();
+    const before = writes();
+    for (let i = 0; i < 100; i++) expect(await overLimit(db, req("203.0.113.7"), rules, { now: NOW })).toBe("network");
+    expect(writes()).toBe(before);
+    expect(rows<{ n: number }>("SELECT n FROM rate_limit ORDER BY n").map((r) => r.n)).toEqual([3, 3]);
+    // 다른 회선은 그대로 통과
+    expect(await overLimit(db, req("198.51.100.2"), rules, { now: NOW })).toBeNull();
+  });
+
+  it("사이트 전체 상한도 넘은 뒤에는 쓰지 않는다", async () => {
+    const { db, writes } = sqliteD1();
+    for (let i = 0; i < 2; i++) expect(await overGlobal(db, "chat", 2, NOW)).toBe(false);
+    const before = writes();
+    for (let i = 0; i < 50; i++) expect(await overGlobal(db, "chat", 2, NOW)).toBe(true);
+    expect(writes()).toBe(before);
+  });
+
+  it("막힘 집계: 이름마다 첫 막힘은 바로, 나머지는 1분에 한 번 묶어 써도 합계는 같다", async () => {
+    const { db, rows, writes } = sqliteD1();
+    const stat = (name: string) => rows<{ n: number }>("SELECT n FROM rate_stats WHERE name = ?", name)[0]?.n ?? 0;
+    for (let i = 0; i < 200; i++) await recordBlocked(db, "empathy:card", NOW);
+    for (let i = 0; i < 50; i++) await recordBlocked(db, "feedback:network", NOW);
+    // 250번 막혀도 쓰기는 이름마다 첫 한 번씩 = 2번
+    expect(writes()).toBe(2);
+    expect(stat("empathy:card")).toBe(1);
+    expect(stat("feedback:network")).toBe(1);
+    // 1분 지나 다음 막힘 때 모아 둔 것을 한꺼번에(이름마다 한 번) 쓴다
+    await recordBlocked(db, "empathy:card", new Date(NOW.getTime() + BLOCK_FLUSH_MS));
+    expect(writes()).toBe(4);
+    expect(stat("empathy:card")).toBe(201);
+    expect(stat("feedback:network")).toBe(50);
   });
 });

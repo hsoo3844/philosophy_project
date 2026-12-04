@@ -137,9 +137,11 @@ describe("공감 API", () => {
     for (let i = 0; i < EMPATHY_PER_CARD_DAY + 2; i++) {
       await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW });
     }
+    // 막힘 집계는 첫 막힘만 바로 쓰고, 나머지는 1분 뒤 다음 막힘 때 묶어 쓴다
+    await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: new Date(NOW.getTime() + 61_000) });
     const stats = rows<{ name: string; n: number }>("SELECT name, n FROM rate_stats ORDER BY name");
     expect(stats).toEqual([
-      { name: "empathy:card", n: 2 },
+      { name: "empathy:card", n: 3 },
       { name: "empathy:ok", n: EMPATHY_PER_CARD_DAY },
       { name: `surge:${CARD}`, n: 1 }, // 10분 안에 30번 넘게 → 한 번만 기록
     ]);
@@ -160,5 +162,20 @@ describe("공감 API", () => {
     expect(writes()).toBe(before);
     const get = await handleEmpathy(new Request(`${BASE}?card=${CARD}`), db, published, { now: NOW, readOnly: true });
     expect(await get.json()).toEqual({ near: 1, far: 0 });
+  });
+
+  it("막힌 요청·Origin 거부 요청은 D1에 쓰지 않는다(막힘 집계 첫 1번만)", async () => {
+    const { db, writes } = sqliteD1();
+    for (let i = 0; i < EMPATHY_PER_CARD_DAY; i++) await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW });
+    const before = writes();
+    for (let i = 0; i < 100; i++) {
+      expect((await handleEmpathy(post({ card: CARD, kind: "near" }), db, published, { now: NOW })).status).toBe(429);
+    }
+    expect(writes()).toBe(before + 1);
+    for (let i = 0; i < 20; i++) {
+      const res = await handleEmpathy(post({ card: CARD, kind: "far" }, { origin: "https://evil.example" }), db, published, { now: NOW });
+      expect(res.status).toBe(403);
+    }
+    expect(writes()).toBe(before + 1);
   });
 });

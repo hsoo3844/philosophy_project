@@ -42,7 +42,11 @@ describe("하루 합계 카운터 API(결정 9-c)", () => {
     for (let i = 0; i < COUNT_PER_NETWORK_DAY + 5; i++) await handleCount(post({ name: "result_share" }), d.db, { now: NOW });
     await handleCount(post({ name: "result_share" }, { "cf-connecting-ip": "198.51.100.2" }), d.db, { now: NOW });
     expect(d.rows("SELECT n FROM daily_count")).toEqual([{ n: COUNT_PER_NETWORK_DAY + 1 }]);
-    expect(d.rows<{ name: string; n: number }>("SELECT name, n FROM rate_stats").find((r) => r.name === "count:network")?.n).toBe(5);
+    const blocked = () => d.rows<{ name: string; n: number }>("SELECT name, n FROM rate_stats").find((r) => r.name === "count:network")?.n;
+    // 막힘 집계는 첫 막힘만 바로 쓰고 나머지는 1분 뒤 묶어 쓴다(막힌 요청마다 D1에 쓰지 않음)
+    expect(blocked()).toBe(1);
+    await handleCount(post({ name: "result_share" }), d.db, { now: new Date(NOW.getTime() + 61_000) });
+    expect(blocked()).toBe(6);
   });
 
   it("이름 검사", () => {

@@ -8,7 +8,7 @@
  * 스크립트로 한쪽 관점을 부풀리지 못하게 서버에서도 회선당 하루 상한을 둔다(src/lib/ratelimit/limit.ts,
  * IP는 저장하지 않고 그날 솔트의 해시만 하루 보관). 넘으면 429.
  */
-import { noteSurge, overLimit, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
+import { noteSurge, overLimit, recordBlocked, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
 
 export const EMPATHY_KINDS = ["near", "far"] as const;
 export type EmpathyKind = (typeof EMPATHY_KINDS)[number];
@@ -107,9 +107,14 @@ export async function handleEmpathy(
       ],
       { ...opts, now },
     );
+    // 막힌 요청은 D1에 쓰지 않는다(집계만 메모리에 모아 1분에 한 번, src/lib/ratelimit/limit.ts).
+    // 급증 감지도 통과한 공감만 센다(막힌 남용은 '막힘' 집계에 이미 보인다).
+    if (limited) {
+      await recordBlocked(db, `empathy:${limited}`, now);
+      return json({ error: "too many" }, 429);
+    }
     await noteSurge(db, card, EMPATHY_SURGE_10MIN, now);
-    await recordStat(db, `empathy:${limited ?? "ok"}`, now);
-    if (limited) return json({ error: "too many" }, 429);
+    await recordStat(db, "empathy:ok", now);
 
     await db
       .prepare(

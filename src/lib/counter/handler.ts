@@ -6,9 +6,9 @@
  * 남용 방지(공감·의견과 같은 기준, src/lib/ratelimit/limit.ts 재사용):
  *  - Origin이 없거나 다른 사이트면 거부(403).
  *  - 한 회선(IPv4 하나·IPv6 /56)에서 이름마다 하루 COUNT_PER_NETWORK_DAY번, IPv6 /48에서 그 10배까지만 센다.
- *    넘으면 세지 않고 204로 답한다(화면 동작과 무관한 숫자라 오류를 보이지 않는다). 막힌 횟수는 rate_stats에 남는다.
+ *    넘으면 세지 않고 204로 답한다(화면 동작과 무관한 숫자라 오류를 보이지 않는다). 막힌 횟수는 rate_stats에 묶어 남는다(막힌 요청마다 쓰지 않음).
  */
-import { kstDay, overLimit, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
+import { kstDay, overLimit, recordBlocked, type LimitDb, type LimitOptions } from "../ratelimit/limit";
 
 /** 셀 수 있는 이름(이 밖의 이름은 400). */
 export const COUNT_NAMES = ["test_complete", "result_share", "image_save"] as const;
@@ -52,7 +52,7 @@ export async function handleCount(request: Request, db: LimitDb, opts: LimitOpti
     { ...opts, now },
   );
   if (limited) {
-    await recordStat(db, `count:${limited}`, now);
+    await recordBlocked(db, `count:${limited}`, now);
     return noContent();
   }
   await db
