@@ -3,7 +3,8 @@ import { LimitsNote } from "@/components/explain/LimitsNote";
 import { quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import Link from "next/link";
-import { type CardCorrection, correctionMeta } from "@/lib/content/corrections";
+import type { CardCorrection } from "@/lib/content/corrections";
+import { correctionMeta } from "@/lib/content/corrections-label";
 import type { Axis, Card } from "@/lib/content/schema";
 import { SITE_NAME } from "@/lib/site";
 
