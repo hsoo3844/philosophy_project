@@ -41,11 +41,11 @@ export function PracticeList({ items, name, prefix }: { items: Practice[]; name:
         const panel = `${prefix}-practice-${it.id}`;
         return (
           <li key={it.id} className="rounded-xl border border-line bg-surface p-4">
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="font-semibold leading-snug">{it.title}</h3>
-              <QuoteBadge type={it.quoteType} />
-            </div>
+            {/* 인용 수준 칩은 원문 발췌 옆에만(외부 감사 4차 #2): 행동 지시문 옆에 붙으면 지시문이 철학자의 말처럼 읽힌다.
+                제목 아래에는 근거의 출처만. */}
+            <h3 className="font-semibold leading-snug">{it.title}</h3>
             <p className="mt-1.5 leading-relaxed">{it.how}</p>
+            <p className="mt-1.5 text-xs text-muted">근거: 『{it.source.work}』</p>
             <div className="mt-2">
               <WhyButton panelId={panel} kind="practice">
                 왜 {josa(name, "이")} 이걸 권했나?
@@ -54,13 +54,17 @@ export function PracticeList({ items, name, prefix }: { items: Practice[]; name:
                 <p>{it.why}</p>
                 {it.ko && (
                   <figure className="mt-2">
-                    <blockquote>&ldquo;{it.ko}&rdquo;</blockquote>
+                    <div className="flex items-start justify-between gap-3">
+                      <blockquote>&ldquo;{it.ko}&rdquo;</blockquote>
+                      <QuoteBadge type={it.quoteType} />
+                    </div>
                     {it.original && <p className="mt-1 text-xs text-muted">{it.original}</p>}
+                    <figcaption className="mt-1 text-xs text-muted">
+                      {QUOTE[it.quoteType].label}: {QUOTE[it.quoteType].meaning}
+                    </figcaption>
                   </figure>
                 )}
-                <p className="mt-2 text-xs text-muted">
-                  출처: {basisText(it.source)} · {QUOTE[it.quoteType].label}: {QUOTE[it.quoteType].meaning}
-                </p>
+                <p className="mt-2 text-xs text-muted">출처: {basisText(it.source)}</p>
                 <p className="mt-2 text-xs font-semibold text-muted">이 실천이 놓친 것</p>
                 <p className="mt-0.5">{it.limits}</p>
               </ExplainPanel>
