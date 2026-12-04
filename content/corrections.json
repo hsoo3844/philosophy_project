@@ -236,5 +236,12 @@
     "kinds": ["profile"],
     "summary": "성향 점수에서 공동체를 줄이고(52→38) 비움과 알아차림을 늘렸습니다(10→24). 재물·명예·쾌락 어디에도 행복은 없고 가장 높은 삶은 진리를 바라보는 관상이라는 사상(『신학대전』 2부 1편 2문 8항, 3문 5항)에 맞췄습니다.",
     "reason": "review"
+  },
+  {
+    "date": "2026-12-04",
+    "target": { "type": "philosopher", "id": "sartre" },
+    "kinds": ["original", "location"],
+    "summary": "『닫힌 방』 원문을 인쇄본 표기대로 고쳤습니다(les autres → les Autres, 대문자). 위치에 5장과 Folio판 92쪽을 더했습니다.",
+    "reason": "verification"
   }
 ]
