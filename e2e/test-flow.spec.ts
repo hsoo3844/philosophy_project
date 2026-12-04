@@ -75,7 +75,10 @@ test.describe("성향 테스트", () => {
     await page.goto(resultUrl(second, answers));
     await expect(page.locator("#top-person")).toContainText(nameOf(second));
     await expect(page).toHaveURL(new RegExp(`/result/${second}/#`));
-    await expect(page.getByText(/로 같아요/)).toContainText(nameOf(first));
+    // 결론 카드에는 한 줄, 고른 기준 설명은 '왜 이 결과?' 안(12/4 한 화면 맞추기)
+    await expect(page.getByText(/점으로 같아요$/)).toContainText(nameOf(first));
+    await page.getByRole("button", { name: "왜 이 결과?" }).click();
+    await expect(page.locator("#why-result")).toContainText("이 결과 링크에 담긴 사람을 먼저");
 
     await page.goto(resultUrl(other, answers));
     await expect(page).toHaveURL(new RegExp(`/result/${first}/#`));
