@@ -5,6 +5,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { STAGING_HOST } from "../src/lib/deploy-host";
+import { postWhenDeployed } from "./staging-post";
 
 const site = `https://${STAGING_HOST}`;
 const marker = `staging-check-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -18,12 +19,14 @@ const count = (database: string, preview: boolean) =>
   Number(d1(database, `SELECT COUNT(*) AS n FROM feedback WHERE body LIKE '%${marker}%'`, preview)[0]?.n ?? 0);
 
 async function main() {
-  const res = await fetch(`${site}/api/feedback`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin: site },
-    body: JSON.stringify({ body: `자동 확인용 의견 ${marker}`, page: "" }),
-  });
-  if (res.status !== 201) throw new Error(`staging 의견 API 응답 ${res.status}: ${await res.text()}`);
+  const { status, text } = await postWhenDeployed(() =>
+    fetch(`${site}/api/feedback`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: site },
+      body: JSON.stringify({ body: `자동 확인용 의견 ${marker}`, page: "" }),
+    }),
+  );
+  if (status !== 201) throw new Error(`staging 의견 API 응답 ${status}: ${text.slice(0, 500)}`);
   try {
     const staging = count("philosophy-empathy-staging", true);
     const production = count("philosophy-empathy", false);
