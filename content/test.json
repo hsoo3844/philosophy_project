@@ -6,24 +6,6 @@
       "relatedQuestion": "work-rest",
       "options": [
         {
-          "id": "t1a",
-          "text": "잘 쉬었다. 이렇게 푹 쉬는 것도 주말을 잘 보낸 거다",
-          "scores": {
-            "epicurean": 2
-          },
-          "echo": "work-rest-montaigne",
-          "reason": "쉼 자체를 즐거움으로 온전히 누림 — 몽테뉴(춤출 때는 춤만 춘다)"
-        },
-        {
-          "id": "t1b",
-          "text": "주말을 그냥 흘려보낸 것 같아서 아깝다",
-          "scores": {
-            "stoic": 2
-          },
-          "echo": "work-rest-seneca",
-          "reason": "시간을 내 것으로 지키지 못했다는 아쉬움 — 세네카(삶이 짧은 게 아니라 낭비할 뿐)"
-        },
-        {
           "id": "t1c",
           "text": "막상 실컷 쉬었는데도 개운하기보다 허전하다",
           "scores": {
@@ -42,6 +24,24 @@
           },
           "echo": "work-rest-marx",
           "reason": "자유 시간이 노동의 목적이며 사회가 늘려야 할 조건 — 마르크스(공동체) + 쉼의 즐거움(에피쿠로스)"
+        },
+        {
+          "id": "t1b",
+          "text": "주말을 그냥 흘려보낸 것 같아서 아깝다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "work-rest-seneca",
+          "reason": "시간을 내 것으로 지키지 못했다는 아쉬움 — 세네카(삶이 짧은 게 아니라 낭비할 뿐)"
+        },
+        {
+          "id": "t1a",
+          "text": "잘 쉬었다. 이렇게 푹 쉬는 것도 주말을 잘 보낸 거다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": "work-rest-montaigne",
+          "reason": "쉼 자체를 즐거움으로 온전히 누림 — 몽테뉴(춤출 때는 춤만 춘다)"
         }
       ]
     },
@@ -51,22 +51,13 @@
       "relatedQuestion": "relation-love",
       "options": [
         {
-          "id": "t2a",
-          "text": "이렇게 매달리는 마음이 나를 괴롭힌다는 걸 알고, 한 발 물러선다",
+          "id": "t2d",
+          "text": "휴대폰은 내려 두고, 친구를 만나거나 좋아하는 걸 하며 보낸다",
           "scores": {
-            "buddhist": 2
+            "epicurean": 2
           },
-          "echo": "relation-love-buddha",
-          "reason": "사랑의 집착이 괴로움을 낳는다(붓다, 불교)"
-        },
-        {
-          "id": "t2b",
-          "text": "답장을 기다리기보다, 내가 그 사람에게 해 줄 수 있는 걸 생각한다",
-          "scores": {
-            "community": 2
-          },
-          "echo": "relation-love-aristotle",
-          "reason": "사랑은 받기보다 하는 것 — 공동체(아리스토텔레스·아퀴나스)(12/4 조정: 에피쿠로스1·공동체1 → 공동체2)"
+          "echo": "relation-alone-epicurus",
+          "reason": "불안을 키우는 매달림 대신 지금의 소박한 즐거움을 고름(에피쿠로스)"
         },
         {
           "id": "t2c",
@@ -78,13 +69,22 @@
           "reason": "사랑을 사람을 휘두르는 충동으로 보고 기대를 줄임(쇼펜하우어, 염세)"
         },
         {
-          "id": "t2d",
-          "text": "휴대폰은 내려 두고, 친구를 만나거나 좋아하는 걸 하며 보낸다",
+          "id": "t2b",
+          "text": "답장을 기다리기보다, 내가 그 사람에게 해 줄 수 있는 걸 생각한다",
           "scores": {
-            "epicurean": 2
+            "community": 2
           },
-          "echo": "relation-alone-epicurus",
-          "reason": "불안을 키우는 매달림 대신 지금의 소박한 즐거움을 고름(에피쿠로스)"
+          "echo": "relation-love-aristotle",
+          "reason": "사랑은 받기보다 하는 것 — 공동체(아리스토텔레스·아퀴나스)(12/4 조정: 에피쿠로스1·공동체1 → 공동체2)"
+        },
+        {
+          "id": "t2a",
+          "text": "이렇게 매달리는 마음이 나를 괴롭힌다는 걸 알고, 한 발 물러선다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": "relation-love-buddha",
+          "reason": "사랑의 집착이 괴로움을 낳는다(붓다, 불교)"
         }
       ]
     },
@@ -93,16 +93,6 @@
       "prompt": "내일 중요한 발표가 있다. 자려고 누웠는데 실수하는 장면만 자꾸 떠오른다. 이럴 때 나는…",
       "relatedQuestion": "anxiety-anxiety",
       "options": [
-        {
-          "id": "t3a",
-          "text": "준비한 만큼 했으니, 나머지는 내일의 나에게 맡긴다",
-          "scores": {
-            "stoic": 1,
-            "taoist": 1
-          },
-          "echo": "anxiety-control-marcus-aurelius",
-          "reason": "할 만큼 했다 — 스토아 + 나머지는 맡긴다 — 도가(흐름에 맡김)(통합 때 스토아2 → 스토아1·도가1 조정)"
-        },
         {
           "id": "t3b",
           "text": "이만큼 떨리는 건 나한테 중요한 일이라서라고 생각한다",
@@ -129,6 +119,16 @@
           },
           "echo": "life-happiness-epicurus",
           "reason": "마음의 불안을 덜어 주는 작은 즐거움부터 고른다 — 에피쿠로스"
+        },
+        {
+          "id": "t3a",
+          "text": "준비한 만큼 했으니, 나머지는 내일의 나에게 맡긴다",
+          "scores": {
+            "stoic": 1,
+            "taoist": 1
+          },
+          "echo": "anxiety-control-marcus-aurelius",
+          "reason": "할 만큼 했다 — 스토아 + 나머지는 맡긴다 — 도가(흐름에 맡김)(통합 때 스토아2 → 스토아1·도가1 조정)"
         }
       ]
     },
@@ -157,15 +157,6 @@
           "reason": "부끄럽지 않게 사는지 스스로 캐묻는다 — 스토아(덕) + 실존(성찰하는 삶, 소크라테스)(통합 때 공동체2 → 스토아1·실존1 조정)"
         },
         {
-          "id": "t4c",
-          "text": "행복은 잠깐이고 대부분은 그냥 버티는 거라 생각한다",
-          "scores": {
-            "pessimist": 2
-          },
-          "echo": "work-rest-schopenhauer",
-          "reason": "삶의 기본값을 고통과 권태로 보고 행복은 잠깐의 틈으로 여긴다(염세)"
-        },
-        {
           "id": "t4d",
           "text": "행복한지 따지기보다 지금 기분을 가만히 느껴 본다",
           "scores": {
@@ -174,6 +165,15 @@
           },
           "echo": "anxiety-anxiety-buddha",
           "reason": "평가를 내려놓고 지금 마음을 알아차린다(불교), 행복을 재는 잣대 자체를 붙들지 않는다(도가)"
+        },
+        {
+          "id": "t4c",
+          "text": "행복은 잠깐이고 대부분은 그냥 버티는 거라 생각한다",
+          "scores": {
+            "pessimist": 2
+          },
+          "echo": "work-rest-schopenhauer",
+          "reason": "삶의 기본값을 고통과 권태로 보고 행복은 잠깐의 틈으로 여긴다(염세)"
         }
       ]
     },
@@ -183,14 +183,13 @@
       "relatedQuestion": "work-ai",
       "options": [
         {
-          "id": "t5a",
-          "text": "그래도 내가 잘하고 보람 느끼는 일을 찾아서 할 것 같다",
+          "id": "t5d",
+          "text": "처음엔 좋다가 금방 지루하고 허전해질 것 같다",
           "scores": {
-            "community": 1,
-            "existential": 1
+            "pessimist": 2
           },
-          "echo": "work-meaning-marx",
-          "reason": "일을 생계가 아니라 자기실현·사회적 활동으로 봄 — 마르크스(공동체) + 스스로 의미를 만듦(실존)"
+          "echo": "work-rest-schopenhauer",
+          "reason": "결핍이 채워지면 곧 권태가 온다 — 쇼펜하우어의 고통·권태 시계추"
         },
         {
           "id": "t5b",
@@ -202,6 +201,16 @@
           "reason": "친구와 소박한 즐거움을 행복의 중심에 둠 — 에피쿠로스"
         },
         {
+          "id": "t5a",
+          "text": "그래도 내가 잘하고 보람 느끼는 일을 찾아서 할 것 같다",
+          "scores": {
+            "community": 1,
+            "existential": 1
+          },
+          "echo": "work-meaning-marx",
+          "reason": "일을 생계가 아니라 자기실현·사회적 활동으로 봄 — 마르크스(공동체) + 스스로 의미를 만듦(실존)"
+        },
+        {
           "id": "t5c",
           "text": "계획 없이 그날 끌리는 대로 놀고 쉬며 지낼 것 같다",
           "scores": {
@@ -209,15 +218,6 @@
           },
           "echo": "work-meaning-zhuangzi",
           "reason": "쓸모·계획에서 벗어나 노닒 — 장자(쓸모없음의 쓸모)"
-        },
-        {
-          "id": "t5d",
-          "text": "처음엔 좋다가 금방 지루하고 허전해질 것 같다",
-          "scores": {
-            "pessimist": 2
-          },
-          "echo": "work-rest-schopenhauer",
-          "reason": "결핍이 채워지면 곧 권태가 온다 — 쇼펜하우어의 고통·권태 시계추"
         }
       ]
     },
@@ -237,13 +237,13 @@
           "reason": "서운함을 솔직하게 말한다 — 실존(꾸미지 않은 나) + 다시 어울릴 자리를 만든다 — 공동체(통합 때 에피쿠로스1 → 실존1 조정)"
         },
         {
-          "id": "t6b",
-          "text": "원래 마음 맞는 몇 명이면 충분하니, 크게 신경 쓰지 않는다",
+          "id": "t6d",
+          "text": "서운함도 잠깐이라 여기고, 혼자 있는 시간을 담담히 보낸다",
           "scores": {
-            "epicurean": 2
+            "buddhist": 2
           },
-          "echo": "relation-friends-montaigne",
-          "reason": "넓은 무리보다 깊은 친구 몇이면 족하다는 소박한 우정관(몽테뉴·에피쿠로스)"
+          "echo": "relation-alone-buddha",
+          "reason": "관계에 매이지 않고 혼자서도 담담함 — 불교(붓다 '무소의 뿔처럼 혼자서 가라')"
         },
         {
           "id": "t6c",
@@ -255,13 +255,13 @@
           "reason": "사람에게 기대를 줄이고 혼자일 때 자유롭다고 보는 쪽(쇼펜하우어, 염세)"
         },
         {
-          "id": "t6d",
-          "text": "서운함도 잠깐이라 여기고, 혼자 있는 시간을 담담히 보낸다",
+          "id": "t6b",
+          "text": "원래 마음 맞는 몇 명이면 충분하니, 크게 신경 쓰지 않는다",
           "scores": {
-            "buddhist": 2
+            "epicurean": 2
           },
-          "echo": "relation-alone-buddha",
-          "reason": "관계에 매이지 않고 혼자서도 담담함 — 불교(붓다 '무소의 뿔처럼 혼자서 가라')"
+          "echo": "relation-friends-montaigne",
+          "reason": "넓은 무리보다 깊은 친구 몇이면 족하다는 소박한 우정관(몽테뉴·에피쿠로스)"
         }
       ]
     },
@@ -270,15 +270,6 @@
       "prompt": "약속에 30분 늦은 친구가 사과도 대충 하고 넘어가려 한다. 속이 부글부글 끓는다. 이럴 때 나는…",
       "relatedQuestion": "anxiety-anger",
       "options": [
-        {
-          "id": "t7a",
-          "text": "그냥 넘기지 않고, 서운했다고 차분하게 말한다",
-          "scores": {
-            "community": 2
-          },
-          "echo": "anxiety-anger-aristotle",
-          "reason": "마땅한 일에 알맞게 화를 표현해 관계를 바로잡는다 — 공동체(아리스토텔레스)"
-        },
         {
           "id": "t7b",
           "text": "화내 봤자 내 기분만 상하니, 숨부터 크게 돌린다",
@@ -290,15 +281,6 @@
           "reason": "화는 내 기분만 상하게 한다 — 스토아(세네카) + 숨부터 돌린다 — 불교(호흡 알아차림)(통합 때 스토아2 → 스토아1·불교1 조정)"
         },
         {
-          "id": "t7c",
-          "text": "화난 내 마음을 들여다보며 가라앉을 때까지 기다린다",
-          "scores": {
-            "buddhist": 2
-          },
-          "echo": "relation-forgive-buddha",
-          "reason": "'내가 화가 났구나' 알아차리고 지나가게 둔다 — 불교"
-        },
-        {
           "id": "t7d",
           "text": "사람이 다 그렇지 하고, 마음에 담아 두지 않고 흘려보낸다",
           "scores": {
@@ -307,6 +289,24 @@
           },
           "echo": "anxiety-control-laozi",
           "reason": "사람에게 큰 기대를 걸지 않고(염세) 물처럼 흘려보낸다(도가)"
+        },
+        {
+          "id": "t7a",
+          "text": "그냥 넘기지 않고, 서운했다고 차분하게 말한다",
+          "scores": {
+            "community": 2
+          },
+          "echo": "anxiety-anger-aristotle",
+          "reason": "마땅한 일에 알맞게 화를 표현해 관계를 바로잡는다 — 공동체(아리스토텔레스)"
+        },
+        {
+          "id": "t7c",
+          "text": "화난 내 마음을 들여다보며 가라앉을 때까지 기다린다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": "relation-forgive-buddha",
+          "reason": "'내가 화가 났구나' 알아차리고 지나가게 둔다 — 불교"
         }
       ]
     },
@@ -315,6 +315,15 @@
       "prompt": "독립해서 처음 혼자 살게 됐다. 누구도 간섭하지 않는 첫 주말, 나는…",
       "relatedQuestion": "life-freedom",
       "options": [
+        {
+          "id": "t8d",
+          "text": "좋아하는 음식을 해 먹고 친한 친구를 불러 논다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": "relation-alone-epicurus",
+          "reason": "자유를 소박한 즐거움과 친구와의 시간에 쓴다(에피쿠로스)"
+        },
         {
           "id": "t8a",
           "text": "늘어지지 않게 나만의 생활 규칙부터 정해 둔다",
@@ -326,15 +335,6 @@
           "reason": "자유를 스스로 정한 규칙을 따르는 것으로 본다(공동체: 루소의 스스로 정한 법), 욕구보다 원칙을 앞세운다(스토아)"
         },
         {
-          "id": "t8b",
-          "text": "하고 싶은 대로 하되 그 결과도 내 몫이라고 생각한다",
-          "scores": {
-            "existential": 2
-          },
-          "echo": "life-freedom-sartre",
-          "reason": "선택은 자유지만 책임도 내가 진다고 본다(실존: 사르트르)"
-        },
-        {
           "id": "t8c",
           "text": "계획 없이 발길 닿는 대로 느긋하게 하루를 보낸다",
           "scores": {
@@ -344,13 +344,13 @@
           "reason": "억지로 짜지 않고 흐름대로 노닌다(도가: 장자의 노닒)"
         },
         {
-          "id": "t8d",
-          "text": "좋아하는 음식을 해 먹고 친한 친구를 불러 논다",
+          "id": "t8b",
+          "text": "하고 싶은 대로 하되 그 결과도 내 몫이라고 생각한다",
           "scores": {
-            "epicurean": 2
+            "existential": 2
           },
-          "echo": "relation-alone-epicurus",
-          "reason": "자유를 소박한 즐거움과 친구와의 시간에 쓴다(에피쿠로스)"
+          "echo": "life-freedom-sartre",
+          "reason": "선택은 자유지만 책임도 내가 진다고 본다(실존: 사르트르)"
         }
       ]
     },
@@ -359,15 +359,6 @@
       "prompt": "회사 일이 너무 힘들어서 그만두고 싶은 마음이 매일 든다. 이럴 때 나는…",
       "relatedQuestion": "work-quit",
       "options": [
-        {
-          "id": "t9a",
-          "text": "힘들어도 내가 맡은 일이니, 오늘 몫은 묵묵히 해낸다",
-          "scores": {
-            "stoic": 2
-          },
-          "echo": "work-quit-marcus-aurelius",
-          "reason": "자기 몫의 의무를 다함 — 마르쿠스 아우렐리우스(나는 사람의 일을 하러 일어난다)"
-        },
         {
           "id": "t9b",
           "text": "내 탓인지 회사 구조 탓인지 따져 보고, 안 바뀌면 나온다",
@@ -388,6 +379,15 @@
           "reason": "생각을 멈춘 채 버티지 않고 내 마음을 주의 깊게 봄 — 시몬 베유(불교 계열로 분류)"
         },
         {
+          "id": "t9a",
+          "text": "힘들어도 내가 맡은 일이니, 오늘 몫은 묵묵히 해낸다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "work-quit-marcus-aurelius",
+          "reason": "자기 몫의 의무를 다함 — 마르쿠스 아우렐리우스(나는 사람의 일을 하러 일어난다)"
+        },
+        {
           "id": "t9d",
           "text": "어딜 가도 힘든 건 비슷할 테니, 큰 기대 없이 그냥 다닌다",
           "scores": {
@@ -404,6 +404,15 @@
       "relatedQuestion": "relation-gaze",
       "options": [
         {
+          "id": "t10c",
+          "text": "다들 금방 잊을 일이니, 대수롭지 않게 웃고 넘긴다",
+          "scores": {
+            "taoist": 2
+          },
+          "echo": null,
+          "reason": "옳고 그름 다툼에 매이지 않고 가볍게 흘려보냄(도가)"
+        },
+        {
           "id": "t10a",
           "text": "곰곰이 따져 봐도 내 생각이 맞다면, 굳이 굽히지 않는다",
           "scores": {
@@ -414,24 +423,6 @@
           "reason": "남의 평가보다 스스로 따진 판단을 따름(실존), 내 원칙에 맞는지가 중요(스토아)"
         },
         {
-          "id": "t10b",
-          "text": "다들 왜 불편했는지 들어 보고, 내가 고칠 점이 있나 돌아본다",
-          "scores": {
-            "community": 2
-          },
-          "echo": "relation-gaze-confucius",
-          "reason": "남의 시선을 나를 돌아보는 계기로 삼음(공자, 공동체)"
-        },
-        {
-          "id": "t10c",
-          "text": "다들 금방 잊을 일이니, 대수롭지 않게 웃고 넘긴다",
-          "scores": {
-            "taoist": 2
-          },
-          "echo": null,
-          "reason": "옳고 그름 다툼에 매이지 않고 가볍게 흘려보냄(도가)"
-        },
-        {
           "id": "t10d",
           "text": "괜히 말했나 싶어, 다음부턴 웬만하면 분위기에 맞춘다",
           "scores": {
@@ -440,6 +431,15 @@
           },
           "echo": null,
           "reason": "부딪힘을 피해 마음 편함을 지킴(에피쿠로스), 사람들에게 기대를 낮춤(염세)"
+        },
+        {
+          "id": "t10b",
+          "text": "다들 왜 불편했는지 들어 보고, 내가 고칠 점이 있나 돌아본다",
+          "scores": {
+            "community": 2
+          },
+          "echo": "relation-gaze-confucius",
+          "reason": "남의 시선을 나를 돌아보는 계기로 삼음(공자, 공동체)"
         }
       ]
     },
@@ -449,22 +449,13 @@
       "relatedQuestion": "anxiety-control",
       "options": [
         {
-          "id": "t11a",
-          "text": "이미 내 손을 떠난 일이니, 오늘 할 일에 집중한다",
+          "id": "t11d",
+          "text": "괜히 기대했다 실망할까 봐, 안 될 거라 생각해 둔다",
           "scores": {
-            "stoic": 2
+            "pessimist": 2
           },
-          "echo": "anxiety-control-marcus-aurelius",
-          "reason": "통제할 수 없는 결과 대신 지금 내 몫에 집중한다 — 스토아"
-        },
-        {
-          "id": "t11b",
-          "text": "붙든 떨어지든 그것까지 내 길로 받아들이려 한다",
-          "scores": {
-            "existential": 2
-          },
-          "echo": "anxiety-control-nietzsche",
-          "reason": "어떤 결과든 내 삶의 일부로 긍정한다(운명애) — 실존"
+          "echo": "anxiety-meaning-schopenhauer",
+          "reason": "기대를 줄여 두면 실망도 작다 — 염세"
         },
         {
           "id": "t11c",
@@ -476,13 +467,22 @@
           "reason": "억지로 붙잡지 않고 흐름에 맡긴다 — 도가"
         },
         {
-          "id": "t11d",
-          "text": "괜히 기대했다 실망할까 봐, 안 될 거라 생각해 둔다",
+          "id": "t11b",
+          "text": "붙든 떨어지든 그것까지 내 길로 받아들이려 한다",
           "scores": {
-            "pessimist": 2
+            "existential": 2
           },
-          "echo": "anxiety-meaning-schopenhauer",
-          "reason": "기대를 줄여 두면 실망도 작다 — 염세"
+          "echo": "anxiety-control-nietzsche",
+          "reason": "어떤 결과든 내 삶의 일부로 긍정한다(운명애) — 실존"
+        },
+        {
+          "id": "t11a",
+          "text": "이미 내 손을 떠난 일이니, 오늘 할 일에 집중한다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "anxiety-control-marcus-aurelius",
+          "reason": "통제할 수 없는 결과 대신 지금 내 몫에 집중한다 — 스토아"
         }
       ]
     },
@@ -492,13 +492,13 @@
       "relatedQuestion": "work-success",
       "options": [
         {
-          "id": "t12a",
-          "text": "남들 기준 말고 나만의 잘 사는 기준을 다시 세워 본다",
+          "id": "t12c",
+          "text": "돈보다 내가 주변에 도움이 되는 사람인지 돌아본다",
           "scores": {
-            "existential": 2
+            "community": 2
           },
-          "echo": "work-success-nietzsche",
-          "reason": "남이 정한 성공 공식을 의심하고 내 기준을 세운다(실존: 너 자신이 되어라)"
+          "echo": "work-success-jeong-yakyong",
+          "reason": "잘 사는 기준을 남과 사회에 보탬이 되는 데서 찾는다(공동체: 정약용)"
         },
         {
           "id": "t12b",
@@ -511,15 +511,6 @@
           "reason": "끝없는 욕심을 줄여 평정을 지킨다(에피쿠로스), 남의 것이 아닌 내 몫에 집중한다(스토아)"
         },
         {
-          "id": "t12c",
-          "text": "돈보다 내가 주변에 도움이 되는 사람인지 돌아본다",
-          "scores": {
-            "community": 2
-          },
-          "echo": "work-success-jeong-yakyong",
-          "reason": "잘 사는 기준을 남과 사회에 보탬이 되는 데서 찾는다(공동체: 정약용)"
-        },
-        {
           "id": "t12d",
           "text": "말 몇 마디에 흔들린 건 내 욕심 때문이구나 하고 알아차린다",
           "scores": {
@@ -527,6 +518,15 @@
           },
           "echo": "anxiety-anxiety-wonhyo",
           "reason": "흔들림이 바깥이 아니라 마음에서 생긴다고 보고 지켜본다(불교: 원효)"
+        },
+        {
+          "id": "t12a",
+          "text": "남들 기준 말고 나만의 잘 사는 기준을 다시 세워 본다",
+          "scores": {
+            "existential": 2
+          },
+          "echo": "work-success-nietzsche",
+          "reason": "남이 정한 성공 공식을 의심하고 내 기준을 세운다(실존: 너 자신이 되어라)"
         }
       ]
     },
@@ -545,15 +545,6 @@
           "reason": "주어진 자리에서 자기 몫을 다한다 — 스토아(아우렐리우스 '사람의 일을 하러 일어난다')"
         },
         {
-          "id": "t13b",
-          "text": "이 일이 누구에게 어떤 도움이 되는지부터 알아본다",
-          "scores": {
-            "community": 2
-          },
-          "echo": "work-success-jeong-yakyong",
-          "reason": "일의 가치를 남에게 주는 쓸모에서 찾는다 — 공동체(정약용 '공부의 절반은 남을 위한 것')"
-        },
-        {
           "id": "t13c",
           "text": "내가 진짜 하고 싶은 일을 다시 정하고, 옮겨 갈 길을 직접 만든다",
           "scores": {
@@ -570,6 +561,15 @@
           },
           "echo": "work-meaning-zhuangzi",
           "reason": "쓸모없어 보이는 것의 쓸모, 흐름에 맡김 — 도가(장자 '쓸모없음의 쓸모')"
+        },
+        {
+          "id": "t13b",
+          "text": "이 일이 누구에게 어떤 도움이 되는지부터 알아본다",
+          "scores": {
+            "community": 2
+          },
+          "echo": "work-success-jeong-yakyong",
+          "reason": "일의 가치를 남에게 주는 쓸모에서 찾는다 — 공동체(정약용 '공부의 절반은 남을 위한 것')"
         }
       ]
     },
@@ -578,15 +578,6 @@
       "prompt": "오래 만난 사람과 헤어진 지 몇 달이 지났는데, 아직도 자꾸 생각이 난다. 이럴 때 나는…",
       "relatedQuestion": "relation-breakup",
       "options": [
-        {
-          "id": "t14a",
-          "text": "슬픈 건 당연하니 충분히 슬퍼하되, 일상은 놓지 않으려 한다",
-          "scores": {
-            "stoic": 2
-          },
-          "echo": "relation-breakup-seneca",
-          "reason": "울되 통곡하지는 마라, 슬픔을 알맞게 겪음(세네카, 스토아)"
-        },
         {
           "id": "t14b",
           "text": "그 시간 덕에 내가 어떤 사람인지 알게 됐다 여기고, 내 길을 간다",
@@ -597,15 +588,6 @@
           "reason": "지나간 일의 의미를 스스로 정하고 다음 선택으로 나아감(실존)"
         },
         {
-          "id": "t14c",
-          "text": "맛있는 걸 먹고 친구들을 만나며, 기분 좋은 일로 하루를 채운다",
-          "scores": {
-            "epicurean": 2
-          },
-          "echo": "relation-alone-epicurus",
-          "reason": "친구와 소박한 즐거움으로 마음의 평정을 되찾음(에피쿠로스)"
-        },
-        {
           "id": "t14d",
           "text": "억지로 잊으려 하지 않고, 생각나면 나는 대로 흘러가게 둔다",
           "scores": {
@@ -613,6 +595,24 @@
           },
           "echo": "relation-breakup-sigmund-freud",
           "reason": "애써 밀어내지 않고 자연스러운 흐름에 맡김(도가)"
+        },
+        {
+          "id": "t14a",
+          "text": "슬픈 건 당연하니 충분히 슬퍼하되, 일상은 놓지 않으려 한다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "relation-breakup-seneca",
+          "reason": "울되 통곡하지는 마라, 슬픔을 알맞게 겪음(세네카, 스토아)"
+        },
+        {
+          "id": "t14c",
+          "text": "맛있는 걸 먹고 친구들을 만나며, 기분 좋은 일로 하루를 채운다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": "relation-alone-epicurus",
+          "reason": "친구와 소박한 즐거움으로 마음의 평정을 되찾음(에피쿠로스)"
         }
       ]
     },
@@ -629,15 +629,6 @@
           },
           "echo": "anxiety-anger-aristotle",
           "reason": "알맞은 때와 방식으로 말해 관계 속에서 푼다 — 공동체(아리스토텔레스)"
-        },
-        {
-          "id": "t15b",
-          "text": "말투는 내가 어쩔 수 없으니, 지적한 내용만 챙긴다",
-          "scores": {
-            "stoic": 2
-          },
-          "echo": "anxiety-anger-marcus-aurelius",
-          "reason": "남의 태도는 내 것이 아니고 내 반응만 내 몫이다 — 스토아"
         },
         {
           "id": "t15c",
@@ -657,6 +648,15 @@
           },
           "echo": "anxiety-empty-laozi",
           "reason": "몸을 편하게 하고(에피쿠로스) 감정이 지나가는 걸 지켜본다(불교)"
+        },
+        {
+          "id": "t15b",
+          "text": "말투는 내가 어쩔 수 없으니, 지적한 내용만 챙긴다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "anxiety-anger-marcus-aurelius",
+          "reason": "남의 태도는 내 것이 아니고 내 반응만 내 몫이다 — 스토아"
         }
       ]
     },
@@ -666,16 +666,6 @@
       "relatedQuestion": "life-human",
       "options": [
         {
-          "id": "t16a",
-          "text": "사람은 원래 착한데 사는 환경이 그렇게 만든다고 본다",
-          "scores": {
-            "community": 1,
-            "taoist": 1
-          },
-          "echo": "life-human-rousseau",
-          "reason": "본성은 선하고 사회가 망친다고 본다(공동체: 루소), 꾸밈 없는 본래 모습을 좋게 본다(도가)"
-        },
-        {
           "id": "t16b",
           "text": "누구나 모난 데가 있으니 남보다 나부터 다듬자고 생각한다",
           "scores": {
@@ -683,6 +673,15 @@
           },
           "echo": "life-human-kant",
           "reason": "남의 잘못은 내 몫이 아니고 내 태도만 바로잡을 수 있다고 본다(스토아)"
+        },
+        {
+          "id": "t16d",
+          "text": "그 사람도 괴로워서 그랬겠지 하고 미움을 덜어 낸다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": "relation-forgive-buddha",
+          "reason": "잘못 뒤의 괴로움을 보고 미움을 붙들지 않는다(불교: 자비)"
         },
         {
           "id": "t16c",
@@ -694,13 +693,14 @@
           "reason": "사람의 이기심을 직시하고 기대를 줄인다(염세: 쇼펜하우어의 고슴도치)"
         },
         {
-          "id": "t16d",
-          "text": "그 사람도 괴로워서 그랬겠지 하고 미움을 덜어 낸다",
+          "id": "t16a",
+          "text": "사람은 원래 착한데 사는 환경이 그렇게 만든다고 본다",
           "scores": {
-            "buddhist": 2
+            "community": 1,
+            "taoist": 1
           },
-          "echo": "relation-forgive-buddha",
-          "reason": "잘못 뒤의 괴로움을 보고 미움을 붙들지 않는다(불교: 자비)"
+          "echo": "life-human-rousseau",
+          "reason": "본성은 선하고 사회가 망친다고 본다(공동체: 루소), 꾸밈 없는 본래 모습을 좋게 본다(도가)"
         }
       ]
     },
@@ -709,25 +709,6 @@
       "prompt": "연봉은 높지만 야근이 잦은 회사와, 연봉은 낮아도 저녁이 있는 회사에 둘 다 붙었다. 나는…",
       "relatedQuestion": "work-money",
       "options": [
-        {
-          "id": "t17a",
-          "text": "나한테 얼마면 충분한지 먼저 정하고, 그 기준으로 고른다",
-          "scores": {
-            "epicurean": 1,
-            "stoic": 1
-          },
-          "echo": "work-money-aristotle",
-          "reason": "얼마면 충분한지 한계를 먼저 정한다 — 에피쿠로스('한계 없는 부는 큰 가난') + 스스로 세운 기준을 지킴 — 스토아(12/4 조정: 공동체1·스토아1 → 에피쿠로스1·스토아1)"
-        },
-        {
-          "id": "t17b",
-          "text": "덜 벌어도 저녁이 있는 삶이 낫다. 여유 있는 곳으로 간다",
-          "scores": {
-            "epicurean": 2
-          },
-          "echo": "work-money-epicurus",
-          "reason": "필요 이상의 부보다 평온한 일상 — 에피쿠로스(한계 없는 부는 큰 가난)"
-        },
         {
           "id": "t17c",
           "text": "돈은 벌수록 더 갖고 싶어질 테니, 연봉에 큰 기대를 걸지 않는다",
@@ -739,6 +720,15 @@
           "reason": "욕망은 채울수록 커짐 — 쇼펜하우어(바닷물)(염세) + 욕심 내려놓기(불교)"
         },
         {
+          "id": "t17b",
+          "text": "덜 벌어도 저녁이 있는 삶이 낫다. 여유 있는 곳으로 간다",
+          "scores": {
+            "epicurean": 2
+          },
+          "echo": "work-money-epicurus",
+          "reason": "필요 이상의 부보다 평온한 일상 — 에피쿠로스(한계 없는 부는 큰 가난)"
+        },
+        {
           "id": "t17d",
           "text": "조건보다는 그곳에서 내가 어떤 사람이 될지를 보고 고른다",
           "scores": {
@@ -746,6 +736,16 @@
           },
           "echo": "work-success-nietzsche",
           "reason": "선택의 기준을 '내가 되어 갈 나'에 둠 — 실존"
+        },
+        {
+          "id": "t17a",
+          "text": "나한테 얼마면 충분한지 먼저 정하고, 그 기준으로 고른다",
+          "scores": {
+            "epicurean": 1,
+            "stoic": 1
+          },
+          "echo": "work-money-aristotle",
+          "reason": "얼마면 충분한지 한계를 먼저 정한다 — 에피쿠로스('한계 없는 부는 큰 가난') + 스스로 세운 기준을 지킴 — 스토아(12/4 조정: 공동체1·스토아1 → 에피쿠로스1·스토아1)"
         }
       ]
     },
@@ -754,15 +754,6 @@
       "prompt": "친한 친구가 내 비밀을 다른 사람에게 말한 걸 알게 됐고, 친구는 사과했다. 이럴 때 나는…",
       "relatedQuestion": "relation-forgive",
       "options": [
-        {
-          "id": "t18a",
-          "text": "미워하는 마음을 붙들수록 나만 괴로우니, 그냥 내려놓는다",
-          "scores": {
-            "buddhist": 2
-          },
-          "echo": "relation-forgive-buddha",
-          "reason": "미움은 미움으로 그치지 않는다, 내려놓음(붓다, 불교)"
-        },
         {
           "id": "t18b",
           "text": "사과는 받되, 잘못은 잘못이라고 분명히 말하고 선을 긋는다",
@@ -783,6 +774,15 @@
           "reason": "남의 행동은 내 것이 아니고 내 태도만 내 것(스토아)"
         },
         {
+          "id": "t18a",
+          "text": "미워하는 마음을 붙들수록 나만 괴로우니, 그냥 내려놓는다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": "relation-forgive-buddha",
+          "reason": "미움은 미움으로 그치지 않는다, 내려놓음(붓다, 불교)"
+        },
+        {
           "id": "t18d",
           "text": "사람은 원래 그렇다 싶어, 앞으로 누구에게도 속 얘기를 덜 한다",
           "scores": {
@@ -799,13 +799,14 @@
       "relatedQuestion": "anxiety-anxiety",
       "options": [
         {
-          "id": "t19a",
-          "text": "믿을 만한 사람에게 요즘 이렇다고 솔직하게 털어놓는다",
+          "id": "t19c",
+          "text": "억지로 떨치려 하지 않고, 산책하며 몸부터 풀어 준다",
           "scores": {
-            "community": 2
+            "epicurean": 1,
+            "taoist": 1
           },
-          "echo": "relation-friends-aristotle",
-          "reason": "고민을 혼자 품지 않고 믿을 만한 사람과 이야기하며 푼다 — 공동체"
+          "echo": "work-rest-zhuangzi",
+          "reason": "몸이 편해야 마음도 편하다(에피쿠로스) + 억지로 밀어붙이지 않는다(도가)"
         },
         {
           "id": "t19b",
@@ -818,14 +819,13 @@
           "reason": "불안을 삶의 기본값으로 보고(염세) 없애기보다 품고 산다(실존)"
         },
         {
-          "id": "t19c",
-          "text": "억지로 떨치려 하지 않고, 산책하며 몸부터 풀어 준다",
+          "id": "t19a",
+          "text": "믿을 만한 사람에게 요즘 이렇다고 솔직하게 털어놓는다",
           "scores": {
-            "epicurean": 1,
-            "taoist": 1
+            "community": 2
           },
-          "echo": "work-rest-zhuangzi",
-          "reason": "몸이 편해야 마음도 편하다(에피쿠로스) + 억지로 밀어붙이지 않는다(도가)"
+          "echo": "relation-friends-aristotle",
+          "reason": "고민을 혼자 품지 않고 믿을 만한 사람과 이야기하며 푼다 — 공동체"
         },
         {
           "id": "t19d",
@@ -844,13 +844,13 @@
       "relatedQuestion": "anxiety-control",
       "options": [
         {
-          "id": "t20a",
-          "text": "그 우연까지 전부 내 인생이니 기꺼이 좋아하기로 한다",
+          "id": "t20c",
+          "text": "우연은 내 뜻 밖이니, 앞으로도 내가 정할 수 있는 것만 챙긴다",
           "scores": {
-            "existential": 2
+            "stoic": 2
           },
-          "echo": "anxiety-control-nietzsche",
-          "reason": "일어난 일을 모두 내 것으로 긍정한다(실존: 니체의 운명애)"
+          "echo": "anxiety-control-marcus-aurelius",
+          "reason": "내 것과 내 것이 아닌 것을 나눈다(스토아)"
         },
         {
           "id": "t20b",
@@ -862,15 +862,6 @@
           "reason": "애써 통제하지 않고 물처럼 흐름을 따른다(도가)"
         },
         {
-          "id": "t20c",
-          "text": "우연은 내 뜻 밖이니, 앞으로도 내가 정할 수 있는 것만 챙긴다",
-          "scores": {
-            "stoic": 2
-          },
-          "echo": "anxiety-control-marcus-aurelius",
-          "reason": "내 것과 내 것이 아닌 것을 나눈다(스토아)"
-        },
-        {
           "id": "t20d",
           "text": "좋은 인연도 언젠가 변하니 너무 붙잡지 않으려 한다",
           "scores": {
@@ -878,6 +869,15 @@
           },
           "echo": "relation-love-buddha",
           "reason": "모든 것은 변하니 붙잡을수록 괴롭다고 본다(불교: 무상과 집착)"
+        },
+        {
+          "id": "t20a",
+          "text": "그 우연까지 전부 내 인생이니 기꺼이 좋아하기로 한다",
+          "scores": {
+            "existential": 2
+          },
+          "echo": "anxiety-control-nietzsche",
+          "reason": "일어난 일을 모두 내 것으로 긍정한다(실존: 니체의 운명애)"
         }
       ]
     },
@@ -886,6 +886,15 @@
       "prompt": "친구들은 하나둘 취업했는데 나만 아직이다. 이럴 때 나는…",
       "relatedQuestion": "work-late",
       "options": [
+        {
+          "id": "t21d",
+          "text": "조급한 마음이 올라오면, 그걸 알아차리고 잠시 숨을 고른다",
+          "scores": {
+            "buddhist": 2
+          },
+          "echo": "anxiety-anxiety-buddha",
+          "reason": "불안을 붙잡지 않고 알아차림으로 거리를 둠 — 불교"
+        },
         {
           "id": "t21a",
           "text": "비교는 접어 두고, 오늘 할 수 있는 준비에만 집중한다",
@@ -913,15 +922,6 @@
           },
           "echo": "work-late-jeong-yakyong",
           "reason": "막힌 길 대신 남에게 쓸모 있는 일로 방향을 돌림(공동체) + 주어진 조건에서 할 일을 함(스토아) — 정약용의 유배기 저술"
-        },
-        {
-          "id": "t21d",
-          "text": "조급한 마음이 올라오면, 그걸 알아차리고 잠시 숨을 고른다",
-          "scores": {
-            "buddhist": 2
-          },
-          "echo": "anxiety-anxiety-buddha",
-          "reason": "불안을 붙잡지 않고 알아차림으로 거리를 둠 — 불교"
         }
       ]
     },
@@ -940,13 +940,13 @@
           "reason": "가족 관계를 지키며 부드럽게 뜻을 전함(공자, 공동체)"
         },
         {
-          "id": "t22b",
-          "text": "내 인생이니 결국 내가 고르고, 결과도 내가 책임진다",
+          "id": "t22d",
+          "text": "당장 결론 내지 않고, 이것저것 해 보며 길이 보이길 기다린다",
           "scores": {
-            "existential": 2
+            "taoist": 2
           },
-          "echo": "relation-family-sartre",
-          "reason": "선택과 책임은 나에게 있다(사르트르, 실존)"
+          "echo": "anxiety-empty-laozi",
+          "reason": "억지로 정하지 않고 흐름 속에서 길을 찾음(도가)"
         },
         {
           "id": "t22c",
@@ -958,13 +958,13 @@
           "reason": "바꿀 수 있는 것과 없는 것을 나눔(스토아)"
         },
         {
-          "id": "t22d",
-          "text": "당장 결론 내지 않고, 이것저것 해 보며 길이 보이길 기다린다",
+          "id": "t22b",
+          "text": "내 인생이니 결국 내가 고르고, 결과도 내가 책임진다",
           "scores": {
-            "taoist": 2
+            "existential": 2
           },
-          "echo": "anxiety-empty-laozi",
-          "reason": "억지로 정하지 않고 흐름 속에서 길을 찾음(도가)"
+          "echo": "relation-family-sartre",
+          "reason": "선택과 책임은 나에게 있다(사르트르, 실존)"
         }
       ]
     },
@@ -974,13 +974,13 @@
       "relatedQuestion": "anxiety-anxiety",
       "options": [
         {
-          "id": "t23a",
-          "text": "다음엔 어떻게 말할지 정해 두고, 그만 잠을 청한다",
+          "id": "t23c",
+          "text": "남들은 생각보다 내 말을 기억하지 않는다며 웃어넘긴다",
           "scores": {
-            "stoic": 2
+            "taoist": 2
           },
-          "echo": "anxiety-control-marcus-aurelius",
-          "reason": "지난 일은 놓고 내가 할 수 있는 다음 행동만 정한다 — 스토아"
+          "echo": "anxiety-control-zhuangzi",
+          "reason": "대수롭지 않게 흘려보냄 — 도가(장자 '흐름을 따르라')"
         },
         {
           "id": "t23b",
@@ -992,15 +992,6 @@
           "reason": "관계를 바로잡으려 먼저 다가간다 — 공동체(공자)"
         },
         {
-          "id": "t23c",
-          "text": "남들은 생각보다 내 말을 기억하지 않는다며 웃어넘긴다",
-          "scores": {
-            "taoist": 2
-          },
-          "echo": "anxiety-control-zhuangzi",
-          "reason": "대수롭지 않게 흘려보냄 — 도가(장자 '흐름을 따르라')"
-        },
-        {
           "id": "t23d",
           "text": "이런 사소한 일로 밤마다 괴로운 게 사는 건가 싶다",
           "scores": {
@@ -1008,6 +999,15 @@
           },
           "echo": "work-rest-schopenhauer",
           "reason": "삶은 작은 괴로움의 연속 — 염세(쇼펜하우어)"
+        },
+        {
+          "id": "t23a",
+          "text": "다음엔 어떻게 말할지 정해 두고, 그만 잠을 청한다",
+          "scores": {
+            "stoic": 2
+          },
+          "echo": "anxiety-control-marcus-aurelius",
+          "reason": "지난 일은 놓고 내가 할 수 있는 다음 행동만 정한다 — 스토아"
         }
       ]
     },
@@ -1027,6 +1027,15 @@
           "reason": "죽음을 떠올리며 미룬 일을 지금 — 스토아(세네카 '낭비할 뿐') + 하고 싶던 일 — 실존(통합 때 스토아2 → 스토아1·실존1 조정)"
         },
         {
+          "id": "t24d",
+          "text": "결국 다 지나간다는 생각에 한동안 허전함을 느낀다",
+          "scores": {
+            "pessimist": 2
+          },
+          "echo": null,
+          "reason": "삶의 덧없음을 피하지 않고 그대로 느낀다(염세: 불편한 진실을 먼저 본다)"
+        },
+        {
           "id": "t24b",
           "text": "죽으면 아무것도 못 느끼니 겁낼 건 없다고 생각한다",
           "scores": {
@@ -1043,15 +1052,6 @@
           },
           "echo": "life-death-zhuangzi",
           "reason": "삶과 죽음을 자연의 흐름 하나로 본다(도가: 장자)"
-        },
-        {
-          "id": "t24d",
-          "text": "결국 다 지나간다는 생각에 한동안 허전함을 느낀다",
-          "scores": {
-            "pessimist": 2
-          },
-          "echo": null,
-          "reason": "삶의 덧없음을 피하지 않고 그대로 느낀다(염세: 불편한 진실을 먼저 본다)"
         }
       ]
     },
@@ -1060,16 +1060,6 @@
       "prompt": "몇 달 매달린 프로젝트가 윗선의 결정 하나로 엎어졌다. 이럴 때 나는…",
       "relatedQuestion": "work-meaning",
       "options": [
-        {
-          "id": "t25a",
-          "text": "결과는 날아갔어도 그동안 내가 쌓은 실력은 남았다고 여긴다",
-          "scores": {
-            "stoic": 1,
-            "existential": 1
-          },
-          "echo": "work-late-seneca",
-          "reason": "바깥 결과보다 내 안에 남은 것 — 스토아 + 내가 만든 나 — 실존"
-        },
         {
           "id": "t25b",
           "text": "애쓴 만큼 허무하다. 결국 다 이렇게 되는구나 싶다",
@@ -1089,6 +1079,16 @@
           "reason": "일하는 사람이 자기 일에서 밀려나는 구조를 본다 — 공동체(마르크스 '일하는 동안 나는 나인가')"
         },
         {
+          "id": "t25a",
+          "text": "결과는 날아갔어도 그동안 내가 쌓은 실력은 남았다고 여긴다",
+          "scores": {
+            "stoic": 1,
+            "existential": 1
+          },
+          "echo": "work-late-seneca",
+          "reason": "바깥 결과보다 내 안에 남은 것 — 스토아 + 내가 만든 나 — 실존"
+        },
+        {
           "id": "t25d",
           "text": "결과에 매달렸던 마음을 내려놓고, 일 자체를 다시 본다",
           "scores": {
@@ -1105,13 +1105,13 @@
       "relatedQuestion": "relation-gaze",
       "options": [
         {
-          "id": "t26a",
-          "text": "남은 남이고 나는 나라며, 내 속도대로 천천히 간다",
+          "id": "t26d",
+          "text": "부러운 마음이 드는 나를 탓하지 않고, 그냥 지나가게 둔다",
           "scores": {
-            "taoist": 2
+            "buddhist": 2
           },
-          "echo": "relation-gaze-laozi",
-          "reason": "남을 이기기보다 나를 이기는 쪽, 남의 기준에 매이지 않음(노자, 도가)"
+          "echo": null,
+          "reason": "올라오는 감정을 판단 없이 알아차리고 흘려보냄(불교)"
         },
         {
           "id": "t26b",
@@ -1133,13 +1133,13 @@
           "reason": "비교는 사회가 만든 병(루소: 사회 비판은 공동체, 자연으로 돌아가기는 도가)"
         },
         {
-          "id": "t26d",
-          "text": "부러운 마음이 드는 나를 탓하지 않고, 그냥 지나가게 둔다",
+          "id": "t26a",
+          "text": "남은 남이고 나는 나라며, 내 속도대로 천천히 간다",
           "scores": {
-            "buddhist": 2
+            "taoist": 2
           },
-          "echo": null,
-          "reason": "올라오는 감정을 판단 없이 알아차리고 흘려보냄(불교)"
+          "echo": "relation-gaze-laozi",
+          "reason": "남을 이기기보다 나를 이기는 쪽, 남의 기준에 매이지 않음(노자, 도가)"
         }
       ]
     },
@@ -1149,13 +1149,13 @@
       "relatedQuestion": "work-exam",
       "options": [
         {
-          "id": "t27a",
-          "text": "맛있는 걸 먹고 푹 자고, 생각은 내일 하기로 한다",
+          "id": "t27c",
+          "text": "이 길이 막혔으면 다른 길이 있을 거라고 생각한다",
           "scores": {
-            "epicurean": 2
+            "taoist": 2
           },
-          "echo": "life-happiness-epicurus",
-          "reason": "몸과 마음의 고통부터 덜고 소박한 즐거움으로 회복한다 — 에피쿠로스"
+          "echo": "work-late-laozi",
+          "reason": "계획이 틀어져도 새 흐름을 찾는다, 늦게 이루는 그릇도 있다 — 도가"
         },
         {
           "id": "t27b",
@@ -1167,13 +1167,13 @@
           "reason": "앞선 사람을 보고 배우며 사람들 속에서 다시 일어선다 — 공동체(공자)"
         },
         {
-          "id": "t27c",
-          "text": "이 길이 막혔으면 다른 길이 있을 거라고 생각한다",
+          "id": "t27a",
+          "text": "맛있는 걸 먹고 푹 자고, 생각은 내일 하기로 한다",
           "scores": {
-            "taoist": 2
+            "epicurean": 2
           },
-          "echo": "work-late-laozi",
-          "reason": "계획이 틀어져도 새 흐름을 찾는다, 늦게 이루는 그릇도 있다 — 도가"
+          "echo": "life-happiness-epicurus",
+          "reason": "몸과 마음의 고통부터 덜고 소박한 즐거움으로 회복한다 — 에피쿠로스"
         },
         {
           "id": "t27d",
@@ -1192,13 +1192,14 @@
       "relatedQuestion": "anxiety-meaning",
       "options": [
         {
-          "id": "t28a",
-          "text": "정해진 답이 없으니 내가 붙일 의미를 직접 찾아본다",
+          "id": "t28d",
+          "text": "이것도 지나가는 기분이라 여기고 오늘은 일찍 쉰다",
           "scores": {
-            "existential": 2
+            "buddhist": 1,
+            "epicurean": 1
           },
-          "echo": "anxiety-meaning-sartre",
-          "reason": "의미는 주어지지 않고 내가 선택해 만든다고 본다(실존)"
+          "echo": null,
+          "reason": "생각을 붙잡지 않고 흘려보내며(불교), 우선 몸과 마음을 편하게 돌본다(에피쿠로스)"
         },
         {
           "id": "t28b",
@@ -1210,6 +1211,15 @@
           "reason": "의미 없음을 받아들이고 기대를 줄여 덜 아프려 한다(염세)"
         },
         {
+          "id": "t28a",
+          "text": "정해진 답이 없으니 내가 붙일 의미를 직접 찾아본다",
+          "scores": {
+            "existential": 2
+          },
+          "echo": "anxiety-meaning-sartre",
+          "reason": "의미는 주어지지 않고 내가 선택해 만든다고 본다(실존)"
+        },
+        {
           "id": "t28c",
           "text": "나를 기다리는 사람들 얼굴을 떠올리며 다시 힘을 낸다",
           "scores": {
@@ -1217,16 +1227,6 @@
           },
           "echo": null,
           "reason": "삶의 이유를 함께 사는 사람들과의 관계에서 찾는다(공동체)"
-        },
-        {
-          "id": "t28d",
-          "text": "이것도 지나가는 기분이라 여기고 오늘은 일찍 쉰다",
-          "scores": {
-            "buddhist": 1,
-            "epicurean": 1
-          },
-          "echo": null,
-          "reason": "생각을 붙잡지 않고 흘려보내며(불교), 우선 몸과 마음을 편하게 돌본다(에피쿠로스)"
         }
       ]
     }

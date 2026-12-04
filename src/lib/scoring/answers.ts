@@ -1,3 +1,4 @@
+import { LEGACY_ORDER_V3 } from "./legacy-order-v3";
 import type { Test } from "@/lib/content/schema";
 import type { Answers } from "./score";
 
@@ -48,14 +49,24 @@ export function cleanNickname(value: string | null | undefined): string | null {
 //  · 답 부호: 문항마다 0(답 안 함)·1~4(고른 선택지 순서)를 5진수로 이어 62진수로 적는다. 28문항이면 약 11자.
 //  · 판: 1(25문항 × 선택지 4개)·2(25문항 × 선택지 5개)는 옛 문항 세트다. 3판(2026-12-03, 선지 4개로 전면 재작성)부터
 //    문항이 전부 바뀌어 1·2판 링크는 다시 계산할 수 없다 → 읽지 않는다(결과 화면이 '다시 계산할 수 없어요' 안내).
+//  · 4판(2026-12-04): 선지 화면 순서를 한 번 섞어 고정했다(scripts/shuffle-test-options.ts). 부호는 '선지의 자리'라
+//    3판 링크는 섞기 전 순서표(legacy-order-v3.ts)로 읽어 같은 선지 id → 같은 결과가 되게 하고, 새 링크는 4판(새 순서).
 //  · 테스트 확인용 2자: 문항·선택지 id로 만든 해시. 나중에 문항이 바뀌면 옛 링크를 엉뚱한 답으로 읽지 않고 거부한다.
 //  · 닉네임 부호: UTF-8을 base64url로(한글 2자 = 8자). 퍼센트 인코딩(%EB%AF%BC…)보다 훨씬 짧다.
 // 해시는 서버·통계로 전송되지 않는다. 닉네임은 링크를 받은 사람에게도 보인다.
 
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const LINK_VERSION = "3";
+const LINK_VERSION = "4";
 /** 지금 읽을 수 있는 판과 진법. 선택지 수 + 1(답 안 함). */
-const RADIX: Record<string, number> = { "3": 5 };
+const RADIX: Record<string, number> = { "3": 5, "4": 5 };
+
+type TestQuestion = Test["questions"][number];
+/** 판마다 부호의 '자리'가 가리키는 선지 id 순서. 4판 = 지금 화면 순서, 3판 = 섞기 전 순서. */
+const currentOrder = (q: TestQuestion): readonly string[] => q.options.map((o) => o.id);
+const ORDER: Record<string, (q: TestQuestion) => readonly string[]> = {
+  "3": (q) => LEGACY_ORDER_V3[q.id] ?? q.options.map((o) => o.id).sort(),
+  "4": currentOrder,
+};
 
 function toB62(n: bigint): string {
   if (n === BigInt(0)) return "0";
@@ -78,10 +89,10 @@ function fromB62(text: string): bigint | null {
   return n;
 }
 
-/** 테스트 구성(문항·선택지 id와 순서) 확인용 2자. */
-export function testSignature(test: Test): string {
+/** 테스트 구성(문항·선택지 id와 순서) 확인용 2자. order: 그 판의 선지 순서(기본 = 지금 화면 순서). */
+export function testSignature(test: Test, order: (q: TestQuestion) => readonly string[] = currentOrder): string {
   let h = 5381;
-  for (const q of test.questions) for (const id of [q.id, ...q.options.map((o) => o.id)]) {
+  for (const q of test.questions) for (const id of [q.id, ...order(q)]) {
     for (const ch of id) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
   }
   const v = h % (62 * 62);
@@ -114,18 +125,19 @@ function codeLengthRange(test: Test, version: string): [number, number] {
   return [toB62(lo).length, toB62(hi).length];
 }
 
-/** 답(+닉네임)을 짧은 부호로. */
-export function encodeCompact(test: Test, answers: Answers, nickname?: string | null): string {
+/** 답(+닉네임)을 짧은 부호로. version은 테스트에서 옛 판 링크를 만들 때만 바꾼다(기본 = 지금 판). */
+export function encodeCompact(test: Test, answers: Answers, nickname?: string | null, version: string = LINK_VERSION): string {
   let n = BigInt(0);
-  const radix = BigInt(RADIX[LINK_VERSION]);
+  const radix = BigInt(RADIX[version]);
   if (test.questions.some((q) => q.options.length >= Number(radix))) throw new Error("선택지가 링크 진법보다 많다");
+  const order = ORDER[version];
   for (let i = test.questions.length - 1; i >= 0; i--) {
     const q = test.questions[i];
-    const idx = q.options.findIndex((o) => o.id === answers[q.id]);
+    const idx = order(q).indexOf(answers[q.id]);
     n = n * radix + BigInt(idx + 1); // 답 안 함 = 0
   }
   const nick = cleanNickname(nickname);
-  return `${LINK_VERSION}${testSignature(test)}${toB62(n)}${nick ? `.${b64url(nick)}` : ""}`;
+  return `${version}${testSignature(test, order)}${toB62(n)}${nick ? `.${b64url(nick)}` : ""}`;
 }
 
 /** 짧은 부호를 답·닉네임으로. 판·테스트 확인용이 안 맞거나, 깨졌거나, 모든 문항의 답이 아니면(잘린 링크) null. */
@@ -133,7 +145,8 @@ export function decodeCompact(test: Test, code: string): { answers: Answers; nic
   const [body, nickCode] = code.split(".");
   const version = body?.[0];
   if (!body || !(version in RADIX)) return null;
-  if (body.slice(1, 3) !== testSignature(test)) return null;
+  const order = ORDER[version];
+  if (body.slice(1, 3) !== testSignature(test, order)) return null;
   // 3판은 정상이면 모든 문항에 답한다(테스트는 끝까지 답해야 결과로 간다). 답 부호 길이가 '모두 답함'의 범위 밖이면
   // 잘린 링크다(감사 4차: 앞부분만 남은 링크가 일부 문항으로 엉뚱한 결과를 냈다).
   const digits = body.slice(3);
@@ -147,9 +160,9 @@ export function decodeCompact(test: Test, code: string): { answers: Answers; nic
     const d = Number(n % radix);
     n /= radix;
     if (d > 0) {
-      const option = q.options[d - 1];
-      if (!option) return null;
-      answers[q.id] = option.id;
+      const id = order(q)[d - 1];
+      if (!id || !q.options.some((o) => o.id === id)) return null;
+      answers[q.id] = id;
     }
   }
   if (n !== BigInt(0) || Object.keys(answers).length !== test.questions.length) return null;
@@ -157,7 +170,7 @@ export function decodeCompact(test: Test, code: string): { answers: Answers; nic
   return { answers, nickname };
 }
 
-/** 결과 링크 주소의 해시 부분(짧은 형식). resultHash(test, answers, "민지") → "#r=3Ab3x9Kq…" */
+/** 결과 링크 주소의 해시 부분(짧은 형식). resultHash(test, answers, "민지") → "#r=4Ab3x9Kq…" */
 export function resultHash(test: Test, answers: Answers, nickname?: string | null) {
   return `#r=${encodeCompact(test, answers, nickname)}`;
 }

@@ -89,7 +89,7 @@ test.describe("성향 테스트", () => {
     const answers = answersBy((i, n) => (i * 2) % n);
     const expected = rank(answers)[0].id;
     await page.goto(`/result/stoic/#a=${encodeAnswers(quiz, answers)}&n=${encodeURIComponent("민지")}`);
-    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=3`));
+    await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=4`)); // 새 링크는 4판(12/4 선지 순서 섞기)
     await expect(page.getByText("민지님의 생각 스타일")).toBeVisible();
 
     await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
