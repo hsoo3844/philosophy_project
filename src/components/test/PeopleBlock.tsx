@@ -192,7 +192,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   const lines = featureLines(main, extra);
 
   return (
-    <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface p-5 shadow-sm">
+    <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-5 pb-5 pt-4 shadow-sm">
       {/* 초상 고리·생각의 결 칩은 그 철학자의 결 색(가까운 data-school이 이긴다), 카드 테두리·별명은 내 생각 스타일의 결 색 */}
       <div className="flex items-center gap-4" data-school={top.school}>
         <Avatar id={top.id} name={top.name} size={72} />
@@ -244,7 +244,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           <Emph text={cheer?.text ?? main.strength} />
           {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
         </p>
-        <ul className="mt-2.5 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
+        <ul className="mt-2 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
           {lines.map((l) => (
             <li key={l.key} className="line-clamp-2 py-1 text-sm leading-relaxed">
               {l.lead && <strong className="font-semibold">{l.lead}: </strong>}
@@ -255,7 +255,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
       </div>
 
       {/* '왜 이 결과?'와 [이미지 저장][결과 공유]를 한 줄에(첫 화면 안에 들도록, 12/4). 좁으면 공유가 다음 줄로 */}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <button
           type="button"
           aria-expanded={open}
