@@ -49,7 +49,7 @@ export default function RootLayout({
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-1.5 sm:py-3">
             <Link href="/" className="flex min-h-11 items-center gap-2">
-              <LogoMark className="h-5 w-5 text-accent" />
+              <LogoMark className="h-8 w-auto" />
               <span className="font-semibold">{SITE_NAME}</span>
               <span className="hidden text-xs text-muted sm:inline">
                 {SITE_TAGLINE}

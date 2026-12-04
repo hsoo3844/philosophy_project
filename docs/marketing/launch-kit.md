@@ -5,7 +5,7 @@
 
 이미지를 먼저 만든다(올리기 직전, 최신 콘텐츠·디자인으로): 이 컴퓨터에서 `fnm exec --using=22 npm run carousel -- upload profile pin1 pin2 pin3 p1 p2 p3 p4 p5 p6` → `out-marketing/upload/`에 올릴 순서대로 폴더가 생기고 폴더마다 `caption.txt`가 들어간다. 폰으로 옮겨서(에어드롭·구글 드라이브) 아래 순서대로 넣는다.
 
-1. **프로필 사진**: `out-marketing/upload/00-setup-0-profile/profile.png`(= `out-marketing/profile.png`)(파란 바탕 흰 갈림길 마크, 1080×1080)
+1. **프로필 사진**: `out-marketing/upload/00-setup-0-profile/profile.png`(= `out-marketing/profile.png`)(크림 바탕에 갈림길 로고, 1080×1080. 2026-12-04 새 로고: 이미 올린 사진이 옛 마크면 바꾼다)
 2. **이름(표시 이름)**: `갈림길 | 같은 질문, 다른 철학자`
 3. **소개글**(둘 중 하나, 추천은 2안)
    - 2안(추천):
@@ -119,7 +119,7 @@
 ```
 
 ## 4. 하이라이트(스토리 묶음)
-표지는 파란 바탕 + 흰 글자 한 단어(프로필 이미지와 같은 색)로 통일한다.
+표지는 파란 바탕 + 흰 글자 한 단어로 통일한다.
 
 | 이름 | 담는 것 |
 | --- | --- |

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { LogoMark } from "@/components/LogoMark";
 import { Avatar } from "@/components/avatar/Avatar";
 import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
 import { CHAT_MAX, CRISIS_LINES, readNdjson, type ChatTurn, type Citation, type ClientEvent } from "@/lib/chat/protocol";
@@ -502,12 +503,7 @@ export function ChatDraft({ philosophers, chips }: Props) {
   );
 }
 
-/** 사이트 쪽 안내 말풍선의 표시: 갈림길 마크. */
+/** 사이트 쪽 안내 말풍선의 표시: 갈림길 로고(가로가 길어 폭 32px 칸에 맞춘다). */
 function BotMark() {
-  return (
-    <svg aria-hidden width="32" height="32" viewBox="0 0 32 32" className="shrink-0">
-      <rect width="32" height="32" rx="16" className="fill-accent" />
-      <path d="M16 25v-8M16 17 10 8M16 17l6-9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <LogoMark className="mb-1 h-auto w-8 shrink-0" />;
 }
