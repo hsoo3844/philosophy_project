@@ -27,6 +27,7 @@ test.describe("성향 테스트", () => {
 
 
   test(`닉네임 → ${quiz.questions.length}문항 → 결과(등급·점수, 설명), 결과 링크 다시 열기`, async ({ page, browser }) => {
+    test.slow(); // 문항을 끝까지 하나씩 누르는 긴 흐름(바쁜 컴퓨터에서 30초를 넘을 수 있다)
     const pick = (i: number, n: number) => (i * 3 + 1) % n;
     const expected = rank(answersBy(pick))[0].id;
 

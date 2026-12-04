@@ -111,6 +111,7 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme });
     for (const s of scheme === "light" ? [...core, ...others] : core) {
       test(s.name, async ({ page }) => {
+        test.slow(); // axe 전체 검사는 CPU를 많이 써서 바쁜 컴퓨터에서 30초를 넘을 수 있다(2026-12-04 부하 시험)
         await s.open(page);
         await waitHydrated(page);
         await expectNoAxeViolations(page, s.scope);
