@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { portraitPath } from "../src/components/avatar/Avatar";
 import { quoteTypeMeaning } from "../src/components/explain/QuoteTypeLabel";
+import { logoInline } from "../src/lib/logo";
 import type { Card, Content, Question } from "../src/lib/content/schema";
 import { schoolColor } from "../src/lib/school-colors";
 import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
@@ -37,9 +38,8 @@ export const schoolMark = (c: Content, school: string, size: number) => {
   const col = schoolColor(school);
   return `<span style="display:inline-flex;align-items:center;gap:${Math.round(size * 0.4)}px">생각의 결 ·<span style="display:inline-flex;align-items:center;gap:${Math.round(size * 0.35)}px;color:${col.fg};font-weight:700"><span style="width:${Math.round(size * 0.45)}px;height:${Math.round(size * 0.45)}px;border-radius:50%;background:${col.fg}"></span>${esc(name)}</span></span>`;
 };
-/** 갈림길 마크(src/app/icon.svg와 같은 모양): 파란 바탕에 흰 Y자. */
-export const mark = (size: number) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${T.accent}"/><path d="M16 27v-9M16 18 9 7M16 18l7-11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/** 갈림길 로고(src/lib/logo.ts, 높이 기준). */
+export const mark = (size: number) => logoInline(size);
 /** 설명 캐러셀에서 카드 부분을 짚는 번호 표시. */
 export const badge = (n: number) =>
   `<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:${T.accent};color:#fff;font-size:26px;font-weight:800">${n}</span>`;
