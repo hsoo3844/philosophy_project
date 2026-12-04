@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { EMPATHY_LABELS } from "@/components/card/EmpathyButtons";
-import type { EmpathyItem, FeedbackItem, LimitStatItem } from "@/lib/admin/dashboard";
-import { FEEDBACK_LIMIT, LIMIT_STATS_DAYS } from "@/lib/admin/dashboard";
+import type { DailyCountItem, EmpathyItem, FeedbackItem, LimitStatItem } from "@/lib/admin/dashboard";
+import { DAILY_COUNT_DAYS, FEEDBACK_LIMIT, LIMIT_STATS_DAYS } from "@/lib/admin/dashboard";
 import { FEEDBACK_AREAS, pageLabel } from "@/lib/feedback/page";
 
 type Load<T> = { status: "loading" } | { status: "error"; message: string } | { status: "ok"; items: T[] };
@@ -30,6 +30,20 @@ const LIMIT_LABELS: Record<string, string> = {
   "network-wide": "하루 합(/48)",
   site: "사이트 전체",
 };
+
+/** 하루 합계 카운터 이름 → 표 머리(src/lib/counter/handler.ts의 COUNT_NAMES 순서) */
+const COUNT_LABELS: [string, string][] = [
+  ["test_complete", "테스트 완주"],
+  ["result_share", "결과 공유"],
+  ["image_save", "이미지 저장"],
+];
+
+/** 날짜별 한 줄로: { day, test_complete, … } */
+function countRows(items: DailyCountItem[]) {
+  const days = new Map<string, Record<string, number>>();
+  for (const { day, name, n } of items) (days.get(day) ?? days.set(day, {}).get(day)!)[name] = n;
+  return [...days.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
 
 type DayRow = { day: string; ok: Record<string, number>; blocked: Record<string, Record<string, number>>; surge: string[] };
 
@@ -73,6 +87,7 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
   const [feedback, setFeedback] = useState<Load<FeedbackItem>>({ status: "loading" });
   const [empathy, setEmpathy] = useState<Load<EmpathyItem>>({ status: "loading" });
   const [limits, setLimits] = useState<Load<LimitStatItem>>({ status: "loading" });
+  const [counts, setCounts] = useState<Load<DailyCountItem>>({ status: "loading" });
   // 의견 항목 거르기(""=전체). 서버가 거르므로 오래된 '새 질문 제안'도 100개 안에 들어온다.
   const [area, setArea] = useState("");
 
@@ -87,6 +102,8 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
     load<EmpathyItem>("/admin/api/empathy").then(setEmpathy);
     setLimits({ status: "loading" });
     load<LimitStatItem>("/admin/api/limits").then(setLimits);
+    setCounts({ status: "loading" });
+    load<DailyCountItem>("/admin/api/counts").then(setCounts);
   }, [area, loadFeedback]);
 
   useEffect(() => {
@@ -155,6 +172,51 @@ export function AdminDashboard({ cards }: { cards: Record<string, string> }) {
                   </li>
                 ))}
               </ol>
+            ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-semibold">
+          하루 합계 <span className="text-sm font-normal text-muted">최근 {DAILY_COUNT_DAYS}일, 한국 날짜</span>
+        </h3>
+        <p className="mt-1 text-xs text-muted">
+          결정 9-c(2026-12-04): 누른 사람·결과와 무관한 날짜별 숫자만. 한 회선이 하루 이름마다 30번 넘게 보내면 더 세지 않는다.
+        </p>
+        <div className="mt-2" aria-live="polite">
+          {status(counts)}
+          {counts.status === "ok" &&
+            (counts.items.length === 0 ? (
+              <p className="text-sm text-muted">아직 없다.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[28rem] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-left">
+                      <th scope="col" className="px-2 py-2 font-semibold">
+                        날짜
+                      </th>
+                      {COUNT_LABELS.map(([, label]) => (
+                        <th key={label} scope="col" className="px-2 py-2 text-right font-semibold">
+                          {label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {countRows(counts.items).map(([day, row]) => (
+                      <tr key={day} className="border-b border-line">
+                        <td className="px-2 py-2 tabular-nums">{day}</td>
+                        {COUNT_LABELS.map(([name]) => (
+                          <td key={name} className="px-2 py-2 text-right tabular-nums">
+                            {row[name] ?? 0}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ))}
         </div>
       </div>

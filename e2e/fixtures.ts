@@ -17,6 +17,8 @@ export const test = base.extend<{ errors: string[] }>({
       await page.route("**/api/empathy**", (route) =>
         route.fulfill({ json: { near: 3, far: 1 } }),
       );
+      // 하루 합계 카운터(결정 9-c): 정적 서버에는 함수가 없으므로 204로
+      await page.route("**/api/count", (route) => route.fulfill({ status: 204 }));
       await page.route("**/api/feedback", (route) =>
         route.fulfill({ status: 201, json: { ok: true } }),
       );

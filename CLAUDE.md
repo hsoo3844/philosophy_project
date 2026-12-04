@@ -38,7 +38,8 @@
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증 키트·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
 - 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`.
 - AI 채팅(12/4 사용자 결정): 모델·서버는 친구 몫, 우리 쪽 연결부만 완료(#158, 명세 `docs/ai/integration.md`, `/api/chat` 중계, `CHAT_ENABLED` 꺼짐). 화면은 미리보기 빌드 전용(#154). 위치·켜는 시점은 사용자 결정 대기.
-- 아직 없는 것: GA4(나중에, 사용자 12/2), 실사용자 검증 0명(지인 검증 키트는 어드민에 있음).
+- 공개 뒤 측정(사용자 결정 12/4): D1 하루 합계 카운터(`/api/count`, 테스트 완주·결과 공유·이미지 저장, 날짜별 숫자만, `daily_count`, 어드민 '하루 합계') + Cloudflare Web Analytics(쿠키 없음, 사용자가 Pages 대시보드에서 켬). 절차·RATE_SECRET 등록은 `docs/launch-checklist.md`.
+- 아직 없는 것: GA4(나중에, 사용자 12/2), 실사용자 검증 0명(지인 검증 키트·확정 기준은 어드민에 있음).
 
 ### 결정 기록 요약 (전체는 어드민 '결정 기록')
 - 서비스 최종 목적(사용자 12/3): 혼란스러운 청년이 내 상태·와닿는 철학자·내 성향과의 맞음을 깨닫고 삶을 이끌어 갈 기반과 힘을 얻는 것.
