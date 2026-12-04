@@ -15,14 +15,15 @@
  *    본문을 꽉 채운 1000자(UTF-8 약 3KB)만 온다면 약 1.1GB로 넘치지만, 평균 길이(수백 바이트)면 100MB 안팎이다.
  *    다가가면 어드민 '의견·공감' 건수를 보고 보관 기간을 줄이거나 안전판을 낮춘다.
  *  - 사람 눈에 안 보이는 칸(website)이 채워져 있으면 저장하지 않고 성공처럼 답한다(자동 입력 봇)
- * 보관: 1년 지난 의견은 새 의견을 받을 때 지운다(개인정보처리방침 2번).
+ * 보관: 1년 지난 의견은 새 의견을 받을 때 지운다(개인정보처리방침 2번). 새 의견이 끊겨도 지워지도록
+ *   그날 첫 쓰기 요청의 정리(src/lib/ratelimit/limit.ts daySalt)에서도 지운다.
  */
-import { overLimit, recordBlocked, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
+import { FEEDBACK_RETENTION_DAYS, overLimit, recordBlocked, recordStat, type LimitDb, type LimitOptions } from "../ratelimit/limit";
 import { isValidPage } from "./page";
 
 export const FEEDBACK_MIN = 5;
 export const FEEDBACK_MAX = 1000;
-export const RETENTION_DAYS = 365;
+export const RETENTION_DAYS = FEEDBACK_RETENTION_DAYS;
 const DUPLICATE_DAYS = 7;
 export const FEEDBACK_PER_NETWORK_DAY = 10;
 export const FEEDBACK_PER_WIDE_DAY = 50;

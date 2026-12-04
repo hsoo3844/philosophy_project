@@ -9,16 +9,20 @@
 | [implementation.md](implementation.md) | 구현 담당(코드·화면·API·배포) |
 | [marketing.md](marketing.md) | 마케팅 담당(SNS·캐러셀) |
 | [audit.md](audit.md) | 감사 담당(접근성·보안·콘텐츠 정합성·성능 점검) |
+| [team-member.md](../../.claude/agents/team-member.md) | 팀원(기본 작업자, PR 하나 단위) 에이전트 정의 |
+| [team-lead.md](../../.claude/agents/team-lead.md) | 팀장(큰 묶음 때만, 직접 작업 없이 팀원 2~3명에게 나눠 맡김) 에이전트 정의 |
+
+평소 2단계(커맨드센터 → 팀원), 팀장은 PR이 여러 개 나오는 큰 묶음 때만, 인턴(하위 에이전트)은 최소로.
 
 ## 프로젝트 한 단락
-'갈림길'(부제 "같은 질문, 다른 철학자")은 2030이 일상 질문 하나("야근을 거절해도 될까?")를 두고 철학자들이 **어디서 갈리는지** 나란히 보는 정적 웹사이트다. 질문마다 관점 2~3갈래와 그 편 철학자 카드(굵은 한 줄 → 인용 수준 라벨 → 해설 → 원문 발췌·위치 → '이 요약이 놓친 것')가 있고, 28문항 성향 테스트로 '나와 가장 닮은 철학자'와 그 근거(점수를 준 내 답)를 보여 준다. 차별점은 **설명 가능성**: 모든 결론 옆에 "왜?"가 있다. 혼자 하는 비영리 개인 프로젝트, 2027-02-15 공개 목표. 사이트 https://philosophy-project.pages.dev
+'갈림길'(부제 "같은 질문, 다른 철학자")은 2030이 일상 질문 하나("야근을 거절해도 될까?")를 두고 철학자들이 **어디서 갈리는지** 나란히 보는 정적 웹사이트다. 질문마다 관점 2~3갈래와 그 편 철학자 카드(굵은 한 줄 → 인용 수준 라벨 → 해설 → 원문 발췌·위치 → '이 요약이 놓친 것')가 있고, 29문항 성향 테스트(문항 수는 `content/test.json` 기준)로 '나와 가장 닮은 철학자'와 그 근거(점수를 준 내 답)를 보여 준다. 차별점은 **설명 가능성**: 모든 결론 옆에 "왜?"가 있다. 혼자 하는 비영리 개인 프로젝트, 2027-02-15 공개 목표. 사이트 https://philosophy-project.pages.dev
 
 ## 팀 역할
 | 역할 | 하는 일 | 하지 말 것 |
 | --- | --- | --- |
 | 사용자(운영자) | 방향 결정, 콘텐츠 검수(카드 승인) | — |
 | 메인 담당(코디네이터) | 작업 배분, PR 검토·병합, 배포·원격 D1·외부 계정 실행 | — |
-| 구현 담당 | 코드·화면·API·테스트, 초안 PR | 배포·원격 D1 마이그레이션·외부 계정 생성, 콘텐츠 문장 새로 지어내기 |
+| 구현 담당 | 코드·화면·API·테스트, PR(사용자 검수가 필요하면 Draft) | 배포·원격 D1 마이그레이션·외부 계정 생성, 콘텐츠 문장 새로 지어내기 |
 | 마케팅 담당 | SNS 계획·캡션·캐러셀 이미지 | 카드에 없는 철학 문장 만들기, 출처·라벨 빼기, 공감 수·개인 결과 노출 |
 | 감사 담당 | 점검·지적 목록(재현 방법·근거 포함) | 직접 고쳐서 병합하기(지적만, 고치는 건 구현 담당) |
 
@@ -33,10 +37,10 @@
 content/                    콘텐츠(JSON, Git이 곧 DB)
   topics.json               대주제 → 질문(id·title·divide=어디서 갈리나·axes=갈래와 철학자)
   cards/<질문id>-<철학자id>.json   철학자 카드(hook·quoteType·excerpt·source·limits·status·reviewedAt)
-  philosophers.json         철학자 20명(성향 profile 7계열 100점, intro, ideas 3개)
+  philosophers.json         철학자 24명(성향 profile 7계열 100점, intro, ideas 3개)
   thinkers/<id>.json        철학자 페이지 심화(주장·근거·반론·개념·생애)
   schools.json              생각의 결 7개(화면 이름 = 성향 이름, roots = 학파 뿌리, persona·생각 방식·강점·조심할 점)
-  test.json                 테스트 28문항 × 선택지 4개(점수·echo=이어진 카드·reason=검수용 메모, 2026-12-03 v3)
+  test.json                 테스트 29문항 × 선택지 4개(점수·echo=이어진 카드·reason=검수용 메모, 2026-12-03 v3, 12/4 t29 추가)
   portraits.json            초상 출처      _excluded/  명단에서 뺀 철학자·카드(카뮈 등)
 src/app/                    화면(Next.js App Router, 정적 내보내기)
   page.tsx                  홈(히어로 + 카드 넘기기/전체보기/철학자 보기)
@@ -51,12 +55,13 @@ src/lib/
   scoring/                  테스트 점수(score)·닮은 사람(people)·생각 스타일(style)·짧은 링크(answers)
   empathy/ feedback/        공감·의견 API 로직(테스트 포함)
   admin/                    기본 인증·대시보드 API     share/  공유 이미지·공유 창
-functions/                  Cloudflare Pages Functions(api/empathy, api/feedback, admin/…)
+functions/                  Cloudflare Pages Functions(api/empathy, api/feedback, api/count=하루 합계·질문 열람, api/chat=AI 채팅 껍데기(본 사이트 꺼짐), admin/…)
 migrations/                 D1 스키마(병합 시 CI가 원격에 적용)
 scripts/                    check-content·simulate·og·carousel·deploy-admin·portraits/
 public/                     초상·OG 이미지·_headers(보안 헤더)
 docs/                       blueprint(기획)·dev-plan(마일스톤)·design(시각 방향)·launch-checklist·marketing/
-.github/workflows/check.yml PR 검사·빌드 → 자동 병합 → D1 마이그레이션 → 배포
+.github/workflows/check.yml PR 검사·빌드·E2E → 자동 병합 → (같은 실행) D1 마이그레이션 → 열람 수 읽기 → 빌드 → 배포 → verify:deploy
+.github/workflows/daily-order.yml 매일 03:00(KST) 예약 배포(홈 질문 순서 = 최근 14일 열람 수)
 ```
 
 ## 자주 쓰는 명령
@@ -77,12 +82,15 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run ai:export` | AI 서버용 학습·검색 자료(`out-ai/`, approved만). 명세 `docs/ai/integration.md` |
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
-| `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 main에서) |
+| `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 main에서). 미리보기 주소의 쓰기 API는 D1에 쓰지 않는다(`src/lib/deploy-host.ts`) |
+| `fnm exec --using=22 npm run verify:deploy` | 배포 뒤 확인: 방금 빌드한 `.next/BUILD_ID`가 실사이트 주요 주소 5개 HTML에 있는지(최대 12번 다시 봄, 다르면 실패). CI 배포·예약 배포·`npm run deploy` 끝에 자동 실행 |
+| `fnm exec --using=22 npm run views:fetch` | 원격 D1에서 최근 14일 질문별 열람 합계 → `.question-views.json`(배포 빌드 직전, 토큰 필요. 실패하면 경고만, 고정 무작위 순서로 빌드) |
+| `fnm exec --using=22 npm run seed-order` | 홈 질문 고정 무작위 순서 파일(`src/lib/content/seed-order.json`, 새 질문만 뒤에 붙임) |
 | `npx --no-install wrangler@4 pages dev out` | 함수·로컬 D1까지 띄워 확인(`d1 migrations apply philosophy-empathy --local` 먼저) |
 
 ## PR 규칙
 - 브랜치: `git fetch && git switch -c <작업명> origin/main`. 커밋 메시지는 한국어.
-- **반드시 초안 PR**: `gh pr create --draft …`. 초안이 아니면 CI 통과 즉시 자동 병합 → 원격 D1 마이그레이션 → 본 사이트 배포까지 간다. 자동 병합을 막는 다른 방법은 `hold` 라벨.
+- **PR은 일반 PR** → CI(`check`) 통과 시 자동 병합 → 같은 실행에서 원격 D1 마이그레이션 → 본 사이트 배포 → `verify:deploy`까지 간다. **사용자 검수가 필요할 때만 Draft**(`gh pr create --draft …`, 예: 콘텐츠 문장·테스트 문항·사용자 몫 결정). 자동 병합을 막는 다른 방법은 `hold` 라벨.
 - 커밋 끝 트레일러(코디네이터가 준 값 그대로):
   ```
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

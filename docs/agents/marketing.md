@@ -30,4 +30,4 @@ fnm exec --using=22 npm run carousel -- work-late work-late-laozi work-late-sene
 
 ## 산출물·PR
 - 문서는 `docs/marketing/`에. 이미지는 `out-marketing/`(커밋하지 않음, 필요하면 보고에 경로).
-- 초안 PR, 커밋 트레일러는 README의 PR 규칙대로. 사용자 검수가 필요한 문구(캡션 등)는 "검수 필요"로 표시하고 확정하지 않는다.
+- 사용자 검수가 필요한 문구가 있으면 Draft PR(없으면 일반 PR), 커밋 트레일러는 README의 PR 규칙대로. 사용자 검수가 필요한 문구(캡션 등)는 "검수 필요"로 표시하고 확정하지 않는다.

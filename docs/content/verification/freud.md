@@ -61,4 +61,7 @@
 - **'사랑하고 일하라'(Lieben und arbeiten)**: 에릭슨이 전한 말로 프로이트 저작에서 확인되지 않아 쓰지 않았다. 일의 의미 질문에도 카드를 두지 않았다(『문명 속의 불만』 2장의 일에 대한 각주는 주장이 각주 수준이라 억지 배치가 될 수 있음).
 - **「Trauer und Melancholie」 제목**: 국내 번역은 '슬픔과 우울증'(열린책들), '애도와 멜랑콜리'가 함께 쓰인다. 카드 본문이 Trauer를 '애도'로 옮기므로 「애도와 멜랑콜리」로 통일했다.
 - 1950년 플리스 편지 발췌본은 편집자가 줄인 판이다. 인용한 문장은 그 판에 있는 그대로다(1985·1986년 전체본과의 대조는 못 함).
+  - 12/4 재시도: 전체본(Masson 편, 독일어판 『Briefe an Wilhelm Fließ 1887–1904』 S. Fischer 1986, 2판 1999)은 보호 저작물이라 공개 스캔이 없다. Internet Archive 본문 검색으로 인용 문구 4개('entwurzeltes Gefühl'·'dunkeln Wege hinter dem offiziellen Bewußtsein'·'an meine Neurotica nicht mehr'·'wissenschaftliches Märchen')를 찾았으나 나온 것은 1950 발췌본 두 스캔(`b3135287x`·`freud-1950-aus-den-anfaengen`), 1960 『Briefe 1873–1939』, 2차 문헌뿐이다. **확인 못 함**.
+  - 2차 확인: 오픈 액세스 책(OAPEN, IA `oapen-20.500.12657-86048`)이 'Ich glaube an meine Neurotica nicht mehr'를 '(Freud, 1887-1904/1999, S. 283)', 곧 전체본 2판 283쪽으로 인용한다. 영어 문헌(IA `wolfmansburden00john`)은 크라프트에빙의 'wissenschaftliches Märchen'을 영어판 전체본(Freud 1985) 184쪽으로 인용한다. 문구가 1950판과 같다.
+  - 대응안(추천: **출처 표기 그대로**): crisis 출처가 이미 '1950' 발췌본을 명시하고 uncertain에 '1950년 발췌본, 1985·1986년 전체본'을 적었다. 인용 문구가 2차 자료상 전체본과도 같으므로 문장 약화·원문 빼기는 필요 없다. 콘텐츠는 바꾸지 않았다.
 - 초상: 막스 할버슈타트(1882–1940) 사진, 1921년경. 공용 표기 Public domain(PD-old-80-expired, 미 의회도서관 소장본도 PD).

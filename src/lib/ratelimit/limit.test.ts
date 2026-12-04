@@ -83,6 +83,38 @@ describe("하루 상한", () => {
   });
 });
 
+describe("보관 기간 정리(개인정보처리방침 대조 2026-12-04)", () => {
+  const insertFeedback = (db: ReturnType<typeof sqliteD1>["db"], at: string, body: string) =>
+    db.prepare("INSERT INTO feedback (created_at, page, body) VALUES (?, '', ?)").bind(at, body).run();
+
+  it("새 의견이 없어도 그날 첫 요청(공감 등)이 1년 지난 의견을 지운다", async () => {
+    const { db, rows } = sqliteD1();
+    await insertFeedback(db, "2025-12-02T02:59:59.000Z", "1년 하고 하루 지난 의견");
+    await insertFeedback(db, "2025-12-03T03:00:01.000Z", "아직 1년이 안 된 의견");
+    await overLimit(db, req("203.0.113.7"), [{ scope: "empathy", name: "network", max: 5 }], { now: NOW });
+    expect(rows("SELECT body FROM feedback")).toEqual([{ body: "아직 1년이 안 된 의견" }]);
+  });
+
+  it("사이트 전체 상한(overGlobal)만 거치는 요청도 같은 정리를 한다", async () => {
+    const { db, rows } = sqliteD1();
+    await insertFeedback(db, "2024-01-01T00:00:00.000Z", "오래된 의견");
+    await db.prepare("INSERT INTO rate_salt (day, salt) VALUES ('2026-12-01', 'old')").run();
+    await db.prepare("INSERT INTO rate_limit (key, day, n) VALUES ('k', '2026-12-02', 3)").run();
+    await overGlobal(db, "chat", 10, NOW);
+    expect(rows("SELECT * FROM feedback")).toEqual([]);
+    expect(rows("SELECT day FROM rate_salt")).toEqual([{ day: "2026-12-03" }]);
+    expect(rows("SELECT day FROM rate_limit")).toEqual([{ day: "2026-12-03" }]);
+  });
+
+  it("집계는 14일 전 날짜까지 남기고 그보다 앞은 지운다", async () => {
+    const { db, rows } = sqliteD1();
+    await recordStat(db, "empathy:ok", new Date("2026-11-18T03:00:00.000Z")); // 15일 전
+    await recordStat(db, "empathy:ok", new Date("2026-11-19T03:00:00.000Z")); // 14일 전
+    await overLimit(db, req("203.0.113.7"), [{ scope: "a", name: "a", max: 1 }], { now: NOW });
+    expect(rows<{ day: string }>("SELECT day FROM rate_stats").map((r) => r.day)).toEqual(["2026-11-19"]);
+  });
+});
+
 describe("집계", () => {
   it("숫자만 남기고 14일 지난 집계는 지운다", async () => {
     const { db, rows } = sqliteD1();
