@@ -370,9 +370,8 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
             <Tile href={`/philosophers/${top.id}/#practice-title`} label={`${josa(top.name, "이라면")} 오늘 이렇게`}>
               <span className="block font-semibold leading-snug">{it.title}</span>
               <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{it.how}</span>
-              <span className="mt-1.5 block text-xs text-muted">
-                {QUOTE_LABEL[it.quoteType]} · {it.source.work}
-              </span>
+              {/* 인용 수준은 원문 발췌 옆에만(감사 4차 #2): 행동 지시문 카드에는 근거의 출처만 */}
+              <span className="mt-1.5 block text-xs text-muted">근거: 『{it.source.work}』</span>
             </Tile>
           </li>
         ))}
