@@ -42,7 +42,7 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
         생각 스타일 {styles.length}가지
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-muted">
-        철학자들을 생각하는 방식이 닮은 사람끼리 묶었어요. 눌러서 어떤 스타일인지 보세요.
+        생각하는 방식이 닮은 철학자끼리 묶었어요. 같은 학파라는 뜻은 아니에요.
       </p>
       {/* 모바일 폭: 두 장 + 세 번째가 약 24px 보이게(넘길 수 있다는 단서, 디자인 리뷰 12/3). 왼쪽 여백은 scroll-padding으로 지킨다 */}
       <ul
@@ -76,9 +76,6 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-xs leading-relaxed text-muted">
-        학파가 아니라 생각하는 방식으로 나눈 묶음이에요. 한 철학자의 생각이 한 결에 딱 들어맞지는 않아요.
-      </p>
 
       <dialog
         ref={dialog}
