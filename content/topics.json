@@ -42,7 +42,8 @@
             "name": "나만의 기준",
             "philosophers": [
               "nietzsche",
-              "socrates"
+              "socrates",
+              "wonhyo"
             ]
           },
           {
@@ -126,7 +127,8 @@
             "name": "덜 바랄수록 부자다",
             "philosophers": [
               "epicurus",
-              "schopenhauer"
+              "schopenhauer",
+              "rousseau"
             ]
           },
           {
@@ -237,7 +239,8 @@
             "name": "혼자서도 온전하다",
             "philosophers": [
               "schopenhauer",
-              "buddha"
+              "buddha",
+              "rousseau"
             ]
           }
         ]
@@ -343,7 +346,8 @@
             "name": "적당한 거리가 서로를 지킨다",
             "philosophers": [
               "schopenhauer",
-              "simone-weil"
+              "simone-weil",
+              "zhuangzi"
             ]
           }
         ]
@@ -384,7 +388,8 @@
             "id": "let-go",
             "name": "미움을 내려놓아라",
             "philosophers": [
-              "buddha"
+              "buddha",
+              "socrates"
             ]
           },
           {
@@ -567,7 +572,8 @@
             "name": "분노는 멈춰야 할 광기다",
             "philosophers": [
               "seneca",
-              "marcus-aurelius"
+              "marcus-aurelius",
+              "buddha"
             ]
           },
           {
@@ -693,7 +699,8 @@
             "id": "death-nothing",
             "name": "죽음은 우리에게 아무것도 아니다",
             "philosophers": [
-              "epicurus"
+              "epicurus",
+              "socrates"
             ]
           },
           {
@@ -732,7 +739,8 @@
             "id": "crooked-timber",
             "name": "사람은 굽은 나무다",
             "philosophers": [
-              "kant"
+              "kant",
+              "sigmund-freud"
             ]
           }
         ]

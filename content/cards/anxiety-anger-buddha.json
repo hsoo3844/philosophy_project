@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-anger-buddha",
+  "question": "anxiety-anger",
+  "axis": "stop-anger",
+  "philosopher": "buddha",
+  "copyright": "expired",
+  "axisReason": "치솟은 분노를 달리는 수레 세우듯 붙잡아 멈추는 사람만 참된 마부라 했기 때문에, 분노는 멈춰야 한다는 쪽에 선다.",
+  "hook": "치미는 화를 달리는 수레처럼 세워라",
+  "quoteType": "paraphrase",
+  "tags": [
+    "분노",
+    "멈춤",
+    "알아차림"
+  ],
+  "background": "『법구경』은 붓다의 가르침을 짧은 시 423편으로 엮은 책이다. 17장 「분노」에는 화를 다스리는 시들이 모여 있고, 이 시는 그 가운데 하나다.",
+  "explanation": "화가 치밀 때 마음은 말이 끄는 수레가 내달리는 것과 같다. 고삐를 쥐고 있다고 해서 수레를 모는 것은 아니다. 붓다는 내달리는 수레를 붙잡아 세울 줄 아는 사람만 마부라고 불렀다. 나머지는 고삐만 들고 끌려가는 사람이다. 화가 나는 것 자체는 막을 수 없어도, 화가 나를 끌고 가게 둘지는 내 몫이다. 바로 다음 시는 분노는 분노 아닌 것으로 이기라고 이어 간다. 화를 꾹 참으라는 말이라기보다, 화가 올라오는 순간을 알아차리고 멈추는 힘을 기르라는 말이다.",
+  "limits": "붓다가 옳지 않은 일에 눈감으라고 한 것은 아니다. 화를 억눌러 쌓아 두라는 뜻도 아니고, 마음에 일어나는 것을 알아차리는 수행과 함께 읽어야 한다. 시마다 붙은 사연은 후대 주석서가 전하는 것이다.",
+  "source": {
+    "book": "법구경(담마파다)",
+    "location": "17장 「분노」 222게"
+  },
+  "excerpt": {
+    "ko": "치솟은 분노를 내달리는 수레처럼 세우는 사람, 나는 그를 마부라 부른다. 다른 이는 고삐만 쥐었을 뿐이다.",
+    "original": "yo ve uppatitaṃ kodhaṃ, rathaṃ bhantaṃva vāraye; tamahaṃ sārathiṃ brūmi, rasmiggāho itaro jano.",
+    "lang": "pi"
+  },
+  "status": "draft",
+  "reviewedAt": null
+}
