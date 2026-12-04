@@ -34,10 +34,12 @@
 
 ### 운영·배포
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
-- 자동 배포: 병합 뒤 CI deploy가 원격 D1 마이그레이션 → 빌드 → Pages 배포 → 배포 뒤 확인까지(12/4 사용자가 토큰 재등록, 수동 배포 불필요). 토큰이 비면 '건너뜀'이 아니라 실패(#163, 로그 `HAS_TOKEN=0/1`) — 그때는 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). `npm run deploy`(수동, 마이그레이션 안 함)와 CI deploy는 끝에 `npm run verify:deploy`(배포 뒤 확인, A2)로 실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지 본다(다르면 실패).
-- CI(#156): `check` 한 작업(검사 → 빌드 → check:built → E2E → 자동 병합) + `deploy`. 문서만 바뀌면 빌드·E2E 건너뜀, main push는 E2E 생략.
+- CI(`.github/workflows/check.yml`, #156) 작업은 둘:
+  - `check` 하나: 범위 판정 → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). main push는 E2E 생략(PR에서 이미 통과). 수동 실행(`gh workflow run check.yml --ref main`)은 전부.
+  - `deploy`(병합 뒤 사이트 영향 있을 때·main push·수동 실행): 토큰 확인(secret `CLOUDFLARE_API_TOKEN`이 비면 '건너뜀'이 아니라 실패, 로그 `HAS_TOKEN=0/1`, #163) → 원격 D1 마이그레이션 → 빌드(공감·의견 켬) → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지, 다르면 실패).
+- 배포는 자동이다(12/4 사용자가 토큰 재등록): 병합하면 끝, 수동 배포 불필요. 다시 배포만 필요하면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음).
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증 키트·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
-- 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`.
+- 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`(수동). 같은 Pages 프로젝트의 preview라 D1도 본 사이트와 같아서(12/4 확인) 미리보기 주소의 쓰기 API(공감·의견·카운터·채팅 횟수)는 검사만 하고 D1에 쓰지 않는다(`src/lib/deploy-host.ts`, #174). 남용 제한은 막힌 요청도 D1에 쓰지 않는다(읽기로 판정, 막힘 집계는 1분 묶음, #175). D1 무료 플랜은 DB 하나 최대 500MB.
 - AI 채팅(12/4 사용자 결정): 모델·서버는 친구 몫, 우리 쪽 연결부만 완료(#158, 명세 `docs/ai/integration.md`, `/api/chat` 중계, `CHAT_ENABLED` 꺼짐). 화면은 미리보기 빌드 전용(#154). 위치·켜는 시점은 사용자 결정 대기.
 - 공개 뒤 측정(사용자 결정 12/4): D1 하루 합계 카운터(`/api/count`, 테스트 완주·결과 공유·이미지 저장, 날짜별 숫자만, `daily_count`, 어드민 '하루 합계') + Cloudflare Web Analytics(쿠키 없음, 사용자가 Pages 대시보드에서 켬). 절차·RATE_SECRET 등록은 `docs/launch-checklist.md`.
 - 아직 없는 것: GA4(나중에, 사용자 12/2), 실사용자 검증 0명(지인 검증 키트·확정 기준은 어드민에 있음).
