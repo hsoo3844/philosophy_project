@@ -6,7 +6,7 @@ import { PencilDefs } from "@/components/avatar/PencilDefs";
 import { SiteMenu } from "@/components/SiteMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { JsonLd } from "@/components/JsonLd";
-import { getContent, visibleTopics } from "@/lib/content/data";
+import { getContent, showDrafts, visibleTopics } from "@/lib/content/data";
 import { websiteLd } from "@/lib/seo/jsonld";
 import { INSTAGRAM, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -58,6 +58,7 @@ export default function RootLayout({
             <div className="flex items-center gap-2">
               <ThemeToggle />
               <SiteMenu
+                showChat={showDrafts()}
                 topics={visibleTopics(getContent()).map((t) => ({
                   id: t.id,
                   name: t.name,
