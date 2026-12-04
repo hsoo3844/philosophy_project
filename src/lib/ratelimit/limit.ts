@@ -16,6 +16,7 @@
  *    같은 사람이 어느 카드를 눌렀는지 서로 잇거나, 해시에서 카드를 알아낼 수 없다.
  *  - 지우기: 각 서버 인스턴스가 그날 처음 요청을 받을 때 지난날의 행을 지운다. 요청이 없는 날에는 다음 요청 때 지운다.
  *  - 집계(rate_stats): 날짜·이름별 숫자만(통과·막힘 횟수, 급증한 카드). 누구인지와 무관하고 14일 뒤 지운다.
+ *  - 같은 정리에서 1년 지난 의견(feedback)도 지운다(FEEDBACK_RETENTION_DAYS).
  *
  * 막힌 요청은 D1에 쓰지 않는다(2026-12-04, 사용자 승인: 남용자가 쓰기 한도를 태우지 못하게).
  *  - 판정은 읽기로 한다: 오늘 횟수가 이미 상한이면 횟수를 올리지 않고 막는다(통과할 때만 올린다).
@@ -40,6 +41,12 @@ export type LimitDb = { prepare(sql: string): Stmt };
 export type LimitRule = { scope: string; name: string; max: number; wide?: boolean };
 
 export const STATS_DAYS = 14;
+/**
+ * 의견(feedback) 보관 기간(개인정보처리방침: 받은 날부터 1년). src/lib/feedback/handler.ts도 이 값을 쓴다.
+ * 의견 창구에 새 의견이 오지 않아도 지워지도록, 그날 첫 요청(공감·의견·하루 합계·채팅 어느 것이든)의 정리에서도 지운다
+ * (보관 대조 2026-12-04: 전에는 새 의견을 저장할 때만 지워, 의견이 끊기면 1년 넘은 글이 남을 수 있었다).
+ */
+export const FEEDBACK_RETENTION_DAYS = 365;
 const KST_OFFSET = 9 * 60 * 60 * 1000;
 
 /** 한국 시간 기준 날짜(YYYY-MM-DD). 제한과 솔트가 이 날짜마다 바뀐다. */
@@ -104,12 +111,17 @@ export function resetLimitCache() {
   lastBlockFlush = 0;
 }
 
-async function daySalt(db: LimitDb, day: string): Promise<string> {
+async function daySalt(db: LimitDb, now: Date): Promise<string> {
+  const day = kstDay(now);
   if (cached?.day === day) return cached.salt;
-  // 이 인스턴스가 오늘 처음 받은 요청: 지난날의 해시·솔트, 14일 지난 집계를 지운다.
+  // 이 인스턴스가 오늘 처음 받은 요청: 지난날의 해시·솔트, 14일 지난 집계, 1년 지난 의견을 지운다.
   await db.prepare("DELETE FROM rate_limit WHERE day < ?").bind(day).run();
   await db.prepare("DELETE FROM rate_salt WHERE day < ?").bind(day).run();
   await db.prepare("DELETE FROM rate_stats WHERE day < ?").bind(addDays(day, -STATS_DAYS)).run();
+  await db
+    .prepare("DELETE FROM feedback WHERE created_at < ?")
+    .bind(new Date(now.getTime() - FEEDBACK_RETENTION_DAYS * 86_400_000).toISOString())
+    .run();
   // 여러 인스턴스가 동시에 만들어도 먼저 들어간 하나만 남는다.
   await db.prepare("INSERT OR IGNORE INTO rate_salt (day, salt) VALUES (?, ?)").bind(day, randomHex(32)).run();
   const { results } = await db.prepare("SELECT salt FROM rate_salt WHERE day = ?").bind(day).all<{ salt: string }>();
@@ -152,8 +164,9 @@ export type LimitOptions = {
  * 모두 통과면 규칙마다 1씩 올리고 null. 동시에 들어온 요청 몇 개가 상한을 조금 넘길 수는 있다(읽고 쓰는 사이).
  */
 export async function overLimit(db: LimitDb, request: Request, rules: LimitRule[], opts: LimitOptions = {}): Promise<string | null> {
-  const day = kstDay(opts.now ?? new Date());
-  const base = await daySalt(db, day);
+  const at = opts.now ?? new Date();
+  const day = kstDay(at);
+  const base = await daySalt(db, at);
   const salt = opts.secret ? await hmac(opts.secret, base) : base;
   const keys = await Promise.all(rules.map((rule) => hmac(salt, `${rule.scope}\n${clientNetwork(request, rule.wide)}`)));
   const now = await current(db, keys);
@@ -169,7 +182,7 @@ export async function overLimit(db: LimitDb, request: Request, rules: LimitRule[
  */
 export async function overGlobal(db: LimitDb, name: string, max: number, now = new Date()): Promise<boolean> {
   const day = kstDay(now);
-  await daySalt(db, day); // 지난날 행 지우기를 함께 한다
+  await daySalt(db, now); // 지난날 행 지우기를 함께 한다
   const key = `global|${name}|${day}`;
   // 이미 상한이면 쓰지 않고 막는다(막힌 요청은 D1에 쓰지 않음)
   if (((await current(db, [key])).get(key) ?? 0) >= max) return true;
