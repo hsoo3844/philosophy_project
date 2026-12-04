@@ -1,7 +1,7 @@
 import removed from "../content/_excluded/philosophers.json";
 import { encodeAnswers } from "../src/lib/scoring/answers";
 import { answersBy, findNonCandidateTop, findTie, nameOf, quiz, rank, resultUrl } from "./content";
-import { expect, test, waitHydrated } from "./fixtures";
+import { expect, test, waitHydrated, fillNickname } from "./fixtures";
 
 const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 편) · \d+점/;
 
@@ -13,8 +13,7 @@ test.describe("성향 테스트", () => {
     await expect(page.getByText(new RegExp(`^${n}문항 · 약 \\d+분`))).toBeVisible();
     await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
     await expect(page.getByText(/가장 닮은 철학자와 그 이유, 내 생각의 결, 그 사람이라면 오늘 해 볼 것/)).toBeVisible();
-    await page.getByLabel("닉네임").fill("이전");
-    await page.getByRole("button", { name: "시작하기" }).click();
+    await (await fillNickname(page, "이전")).click();
 
     await expect(page.locator("main").getByText("나와 닮은 철학자 찾기")).toBeVisible();
     await expect(page.getByText(`1 / ${n}`)).toBeVisible();
@@ -35,8 +34,7 @@ test.describe("성향 테스트", () => {
     await waitHydrated(page);
     const start = page.getByRole("button", { name: "시작하기" });
     await expect(start).toBeDisabled();
-    await page.getByLabel("닉네임").fill("검사");
-    await expect(start).toBeEnabled();
+    await fillNickname(page, "검사");
     await start.click();
 
     for (const [i, q] of quiz.questions.entries()) {

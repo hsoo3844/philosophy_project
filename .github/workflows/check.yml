@@ -25,12 +25,16 @@ jobs:
       # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
       - run: npm run check:built
       # 브라우저 자동 테스트(E2E): out/을 정적 서버로 띄워 모바일·데스크톱 Chromium으로 확인(playwright.config.ts)
+      # 캐시 키는 Playwright 버전만(package-lock 전체로 하면 의존성 하나만 바뀌어도 매번 22초 다시 내려받음)
+      - name: Playwright 버전
+        id: pw-version
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Playwright 브라우저 캐시
         id: pw-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.v }}
       - name: Playwright 브라우저 설치
         run: npx playwright install --with-deps chromium
         if: steps.pw-cache.outputs.cache-hit != 'true'

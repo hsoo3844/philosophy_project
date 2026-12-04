@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * 공통 준비:
@@ -94,10 +94,32 @@ export async function gotoHome(page: Page) {
   await waitHydrated(page);
 }
 
-/** React 하이드레이션이 끝났는지(정적 HTML만 있을 때 누르면 반응이 없다). */
-export async function waitHydrated(page: Page) {
+/**
+ * React 하이드레이션이 끝났는지(정적 HTML만 있을 때 누르면 반응이 없다).
+ * target을 주면 그 요소 자체가 React에 연결됐는지 본다: 머리글 메뉴가 먼저 연결돼도 본문은 늦을 수 있다
+ * (바쁜 컴퓨터에서 닉네임을 하이드레이션 전에 넣어 값이 지워지고 '시작하기'가 꺼진 채 시간 초과, 2026-12-04).
+ */
+export async function waitHydrated(page: Page, target?: Locator) {
+  if (target) {
+    await expect
+      .poll(() => target.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__reactProps"))), {
+        message: "요소가 React에 연결됨",
+      })
+      .toBe(true);
+    return;
+  }
   await page.waitForFunction(() => {
     const el = document.querySelector("button[aria-label='메뉴']");
     return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
   });
+}
+
+/** 테스트 시작 화면에 닉네임을 넣고 '시작하기'가 켜질 때까지(입력이 React 상태에 반영될 때까지) 기다린다. */
+export async function fillNickname(page: Page, nickname: string) {
+  const input = page.getByLabel("닉네임");
+  const start = page.getByRole("button", { name: "시작하기" });
+  await waitHydrated(page, input);
+  await input.fill(nickname);
+  await expect(start).toBeEnabled();
+  return start;
 }

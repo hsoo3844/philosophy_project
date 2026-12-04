@@ -12,6 +12,7 @@ import {
   track,
   viewButton,
   waitHydrated,
+  fillNickname,
 } from "./fixtures";
 
 /**
@@ -41,8 +42,7 @@ const core: Screen[] = [
     open: async (page) => {
       await page.goto("/test/");
       await waitHydrated(page);
-      await page.getByLabel("닉네임").fill("접근성");
-      await page.getByRole("button", { name: "시작하기" }).click();
+      await (await fillNickname(page, "접근성")).click();
       await page.locator(`input[name="${quiz.questions[0].id}"]`).first().check();
     },
   },

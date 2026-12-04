@@ -25,6 +25,11 @@ const total = (rows: ReturnType<typeof sqliteD1>["rows"]) =>
 
 beforeEach(() => resetLimitCache());
 
+// 상한(500번)까지 실제 요청을 보내는 '양' 테스트: 요청마다 HMAC 4번 + SQL 여러 번이라 CPU를 많이 쓴다.
+// 같은 SQL은 한 번만 준비하도록 고쳐(sqlite-d1.ts) 평소 0.2~0.3초지만, 다른 팀 빌드·E2E와 겹친 바쁜 컴퓨터에서도
+// 기본 5초에 걸리지 않게 이 둘만 여유를 둔다(2026-12-04).
+const VOLUME = { timeout: 20_000 };
+
 describe("공감 API", () => {
   it("누르면 1 오르고, 조회하면 종류별 수가 나온다", async () => {
     const { db } = sqliteD1();
@@ -99,7 +104,7 @@ describe("공감 API", () => {
     expect((await handleEmpathy(next, db, published, { now: NOW })).status).toBe(200);
   });
 
-  it("IPv6 /48 하나를 /56으로 쪼개 써도 같은 카드는 /48 전체 500번에서 막힌다", async () => {
+  it("IPv6 /48 하나를 /56으로 쪼개 써도 같은 카드는 /48 전체 500번에서 막힌다", VOLUME, async () => {
     const { db } = sqliteD1();
     const wideMax = EMPATHY_PER_CARD_DAY * WIDE_FACTOR;
     for (let i = 0; i < wideMax; i++) {
@@ -111,7 +116,7 @@ describe("공감 API", () => {
     expect((await handleEmpathy(req, db, published, { now: NOW })).status).toBe(429);
   });
 
-  it("한 회선의 모든 카드 합은 하루 500번까지", async () => {
+  it("한 회선의 모든 카드 합은 하루 500번까지", VOLUME, async () => {
     const { db } = sqliteD1();
     for (let i = 0; i < EMPATHY_PER_NETWORK_DAY; i++) {
       expect((await handleEmpathy(post({ card: `bulk-${i}`, kind: "near" }), db, published, { now: NOW })).status).toBe(200);
