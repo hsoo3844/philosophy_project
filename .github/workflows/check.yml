@@ -9,70 +9,71 @@ on:
   workflow_dispatch:
 
 jobs:
-  # CI 시간 단축(2026-12-04): 검사(static)와 빌드(build)를 동시에, E2E는 빌드 결과(out/)를 받아 2개로 나눠 동시에(--shard).
-  # 마지막 'check'가 모두 성공했는지 모은다. automerge·deploy는 예전처럼 'check' 하나만 기다린다
-  # → 어느 작업이 실패하거나 취소돼도 check가 실패하므로 병합·배포되지 않는다.
-  # 작업마다 시간 상한(timeout-minutes): 멈춘 작업이 무료 한도(비공개 저장소 월 2,000분)를 먹지 않게(12/4 #154: apt가 11분 멈춤).
-  static:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      # 타입 검사 · 린트 · 단위 테스트 · 콘텐츠 검사(빌드 결과 검사는 out/이 없어 건너뜀 → build 작업의 check:built)
-      - run: npm run check
-
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      # 정적 내보내기(approved 카드만). 배포와 같게 공감·의견 보내기를 켜서 E2E가 그 화면까지 본다.
-      - run: npm run build:e2e
-      # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
-      - run: npm run check:built
-      # E2E shard들이 다시 빌드하지 않게 out/을 한 파일로 묶어 넘긴다(파일 수천 개를 따로 올리는 것보다 빠름)
-      - run: tar -czf out.tgz out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: out-e2e
-          path: out.tgz
-          retention-days: 1
-
-  # 브라우저 자동 테스트(E2E): build가 만든 out/을 정적 서버로 띄워 모바일·데스크톱 Chromium으로 확인(playwright.config.ts)
-  e2e:
-    needs: build
+  # 분 절약(2026-12-04, 메인 담당 결정: 비공개 저장소 무료 월 2,000분). 과금은 작업마다 분 단위 올림이라
+  # 작업 수를 줄이는 게 가장 싸다 → 검사·빌드·E2E·자동 병합을 한 작업(check)에서, 배포만 따로.
+  # 무엇을 돌리나(아래 '범위' 단계):
+  #  - PR: 사이트에 영향 있는 파일이 바뀌면 전부(검사 → 빌드 → 빌드 검사 → E2E). 문서만 바뀌면 검사만(E2E·빌드 건너뜀 = 성공).
+  #  - main push: E2E 생략(PR에서 이미 통과). 검사 + 빌드 + 빌드 검사가 통과하면 배포.
+  #  - 수동 실행(workflow_dispatch): 전부.
+  # 자동 병합은 이 작업의 마지막 단계라, 앞 단계가 하나라도 실패하면 실행되지 않는다(건너뛴 단계는 실패가 아님).
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      site: ${{ steps.scope.outputs.site }}
+      merged: ${{ steps.merge.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 범위(문서만 바뀌었나)
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # 문서 = docs/·out-marketing/ 아래, 또는 content·src·scripts·public 밖의 .md. 그 밖의 파일이 하나라도 바뀌면 사이트 영향.
+          site=true
+          if [ "$EVENT" = "pull_request" ]; then
+            files=$(git diff --name-only HEAD^1 HEAD)      # PR 병합 커밋 vs 기준(main)
+          elif [ "$EVENT" = "push" ] && git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null; then
+            files=$(git diff --name-only "$BEFORE" HEAD)
+          else
+            files=""
+          fi
+          if [ -n "$files" ]; then
+            other=$(printf '%s\n' "$files" | grep -Ev '^(docs/|out-marketing/)' | grep -Ev '^[^/]+\.md$|^(\.claude|\.github/ISSUE_TEMPLATE)/.*\.md$' || true)
+            [ -z "$other" ] && site=false
+          fi
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "::notice::바뀐 파일 $(printf '%s\n' "$files" | grep -c . || true)개, 사이트 영향: $site"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: out-e2e
-      - run: tar -xzf out.tgz
+      # 타입 검사 · 린트 · 단위 테스트 · 콘텐츠 검사(늘 실행, 약 20초)
+      - run: npm run check
+      # 정적 내보내기(approved 카드만). 배포와 같게 공감·의견 보내기를 켜서 E2E가 그 화면까지 본다.
+      - if: steps.scope.outputs.site == 'true'
+        run: npm run build:e2e
+      # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
+      - if: steps.scope.outputs.site == 'true'
+        run: npm run check:built
+      # E2E: PR(사이트 영향)·수동 실행에서만. main push는 PR에서 이미 통과해 생략
+      - name: E2E 필요 여부
+        id: e2e
+        run: echo "run=${{ steps.scope.outputs.site == 'true' && github.event_name != 'push' }}" >> "$GITHUB_OUTPUT"
       # 캐시 키는 Playwright 버전만(package-lock 전체로 하면 의존성 하나만 바뀌어도 매번 22초 다시 내려받음)
       - name: Playwright 버전
+        if: steps.e2e.outputs.run == 'true'
         id: pw-version
         run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Playwright 브라우저 캐시
+        if: steps.e2e.outputs.run == 'true'
         id: pw-cache
         uses: actions/cache@v4
         with:
@@ -81,56 +82,38 @@ jobs:
       # apt 미러가 느리면 한 파일에 5분씩 멈췄다(12/4 #154, azure.archive.ubuntu.com 52 kB/s로 11분).
       # 연결 시간 초과를 20초로 줄이고 apt가 3번까지 다시 받게 한 뒤, 설치 전체도 2분 30초 넘으면 끊고 한 번 더 시도한다.
       - name: apt 빠른 실패 설정
+        if: steps.e2e.outputs.run == 'true'
         run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
       - name: Playwright 브라우저 설치
+        if: steps.e2e.outputs.run == 'true' && steps.pw-cache.outputs.cache-hit != 'true'
         timeout-minutes: 6
         run: for i in 1 2; do timeout 150 npx playwright install --with-deps chromium && exit 0; echo "::warning::브라우저 설치 다시 시도($i)"; done; exit 1
-        if: steps.pw-cache.outputs.cache-hit != 'true'
       - name: Playwright 시스템 의존성
+        if: steps.e2e.outputs.run == 'true' && steps.pw-cache.outputs.cache-hit == 'true'
         timeout-minutes: 6
         run: for i in 1 2; do timeout 150 npx playwright install-deps chromium && exit 0; echo "::warning::시스템 의존성 설치 다시 시도($i)"; done; exit 1
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-      - name: E2E (${{ matrix.shard }}/2)
+      - name: E2E
+        if: steps.e2e.outputs.run == 'true'
         timeout-minutes: 8
-        run: npx playwright test --shard=${{ matrix.shard }}/2
+        run: npm run e2e
       - name: E2E 리포트 업로드(실패 시)
-        if: failure()
+        if: failure() && steps.e2e.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report
           path: |
             playwright-report/
             test-results/
           retention-days: 7
-
-  # 모으기: static·build와 모든 e2e shard가 성공해야 성공. always()라 앞 작업이 실패·취소되면 건너뛰지 않고 '실패'로 끝난다
-  # (건너뜀으로 끝나면 상태 확인에서 통과처럼 보일 수 있어서). automerge·deploy는 이 작업 하나만 본다.
-  check:
-    needs: [static, build, e2e]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: 모든 검사 성공 확인
-        run: |
-          echo "static=${{ needs.static.result }} build=${{ needs.build.result }} e2e=${{ needs.e2e.result }}"
-          test "${{ needs.static.result }}" = "success" && test "${{ needs.build.result }}" = "success" && test "${{ needs.e2e.result }}" = "success"
-
-  # 검사가 통과하면 PR을 main에 자동 병합한다(사용자 지시, 2026-11-30).
-  # 건너뛰는 경우: Draft PR, 'hold' 라벨, 다른 저장소에서 온 PR.
-  automerge:
-    needs: check
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.draft == false &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !contains(github.event.pull_request.labels.*.name, 'hold')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Merge PR
+      # 검사가 통과하면 PR을 main에 자동 병합한다(사용자 지시, 2026-11-30). 앞 단계가 실패하면 여기까지 오지 않는다.
+      # 건너뛰는 경우: Draft PR, 'hold' 라벨, 다른 저장소에서 온 PR.
+      - name: 자동 병합
+        id: merge
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.draft == false &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          !contains(github.event.pull_request.labels.*.name, 'hold')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --merge --delete-branch
@@ -140,12 +123,13 @@ jobs:
   # 병합 직후 배포한다. 사람이 main에 직접 push한 경우에는 검사 통과 뒤 배포한다.
   # 필요한 것: 저장소 secret CLOUDFLARE_API_TOKEN(Pages·D1 편집 권한), 변수 CLOUDFLARE_ACCOUNT_ID.
   # 토큰이 없으면 배포 단계만 건너뛴다.
+  # 문서만 바뀐 경우(사이트 영향 없음)는 배포하지 않는다(수동 실행은 늘 배포).
   deploy:
-    needs: [check, automerge]
+    needs: check
     if: >-
-      always() && needs.check.result == 'success' && (
-        needs.automerge.result == 'success' ||
-        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      needs.check.result == 'success' && (
+        (needs.check.outputs.merged == 'true' && needs.check.outputs.site == 'true') ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.outputs.site == 'true') ||
         (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
       )
     runs-on: ubuntu-latest
