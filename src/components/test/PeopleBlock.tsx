@@ -254,19 +254,23 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </ul>
       </div>
 
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="why-result"
-        ref={whyButton}
-        onClick={toggleWhy}
-        className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent"
-      >
-        왜 이 결과?
-        <span aria-hidden className="text-[0.7em]">
-          {open ? "▲" : "▼"}
-        </span>
-      </button>
+      {/* '왜 이 결과?'와 [이미지 저장][결과 공유]를 한 줄에(첫 화면 안에 들도록, 12/4). 좁으면 공유가 다음 줄로 */}
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="why-result"
+          ref={whyButton}
+          onClick={toggleWhy}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-accent"
+        >
+          왜 이 결과?
+          <span aria-hidden className="text-[0.7em]">
+            {open ? "▲" : "▼"}
+          </span>
+        </button>
+        {share}
+      </div>
       <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
         <div>
           <h2 className="text-sm font-semibold">왜 이 생각 스타일?</h2>
@@ -366,9 +370,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           별명과 설명은 재미로 붙인 것이고, 성향 점수는 사람의 사상을 거칠게 줄인 해석이에요.
         </p>
       </div>
-
-      {/* 이미지 저장·결과 공유(사용자 지적 12/4: 아래 묶음에만 있어 '사라졌다'고 느낌) → 결론 카드 안, 첫 화면 안 */}
-      {share && <div className="mt-3">{share}</div>}
 
       {/* '이 요약이 놓친 것'은 접지 않는 근거(design.md 1장). 따로 상자를 두지 않고 결론 카드 맨 아래 한 줄로. */}
       <aside aria-label="이 요약이 놓친 것" className="mt-3 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-muted">

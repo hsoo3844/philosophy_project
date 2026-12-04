@@ -115,11 +115,11 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
     setDone(kind);
   }
 
-  const btn = "min-h-11 rounded-lg border border-line bg-surface px-3 text-sm font-semibold hover:border-accent disabled:opacity-50";
+  const btn = "min-h-11 whitespace-nowrap rounded-lg border border-line bg-surface px-3 text-sm font-semibold hover:border-accent disabled:opacity-50";
   const failed = (
     <>
       {copyFailed && (
-        <div role="alert" className="mt-3 rounded-lg border border-draft bg-draft-soft p-3 text-sm">
+        <div role="alert" className="mt-3 basis-full rounded-lg border border-draft bg-draft-soft p-3 text-sm">
           <p className="text-ink">복사하지 못했어요. 아래 링크를 길게 눌러(또는 선택해) 직접 복사해 주세요.</p>
           <label className="sr-only" htmlFor={fallbackId}>
             공유할 링크
@@ -134,7 +134,7 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
         </div>
       )}
       {imageFailed && (
-        <p role="alert" className="mt-2 text-sm text-draft">
+        <p role="alert" className="mt-2 basis-full text-sm text-draft">
           이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.
         </p>
       )}
@@ -144,10 +144,11 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
     </>
   );
 
+  // 결과 자리: 결론 카드의 '왜 이 결과?' 줄 안(contents라 버튼 묶음은 그 줄의 오른쪽, 안내는 다음 줄 전체 폭)
   if (part === "result")
     return (
-      <div>
-        <div className="grid grid-cols-2 gap-2">
+      <div className="contents">
+        <div className="flex gap-2">
           {/* 이미지는 인스타 스토리 크기(9:16) */}
           <button type="button" onClick={saveImage} disabled={busy} className={btn}>
             {busy ? "만드는 중…" : done === "image" ? "저장했어요" : "이미지 저장"}
