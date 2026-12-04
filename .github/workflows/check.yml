@@ -198,6 +198,26 @@ jobs:
         run: |
           SITE_URL="$STAGING_URL" npm run verify:deploy
           curl -sSI "$STAGING_URL/" | grep -i '^x-robots-tag:.*noindex'
+      # 브라우저 준비는 check 작업과 같은 방식(같은 캐시 키)
+      - name: Playwright 버전
+        id: pw-version
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Playwright 브라우저 캐시
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.v }}
+      - name: apt 빠른 실패 설정
+        run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
+      - name: Playwright 브라우저 설치
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 6
+        run: for i in 1 2; do timeout 150 npx playwright install --with-deps chromium && exit 0; echo "::warning::브라우저 설치 다시 시도($i)"; done; exit 1
+      - name: Playwright 시스템 의존성
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 6
+        run: for i in 1 2; do timeout 150 npx playwright install-deps chromium && exit 0; echo "::warning::시스템 의존성 설치 다시 시도($i)"; done; exit 1
       - name: staging 확인 2 — 핵심 흐름 브라우저 스모크
         timeout-minutes: 5
         run: npm run smoke:staging

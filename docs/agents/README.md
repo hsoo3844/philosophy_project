@@ -85,7 +85,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 | `fnm exec --using=22 npm run carousel -- p1` | SNS 캐러셀 이미지(`out-marketing/`) |
 | `fnm exec --using=22 npm run deploy:admin` | 어드민 배포(메인 담당만) |
 | `fnm exec --using=22 npm run deploy:drafts` | 검토용 미리보기(초안 포함, 검색 제외) → https://drafts.philosophy-project.pages.dev (메인 담당만, 최신 develop에서). D1은 staging, drafts 주소의 쓰기 API는 쓰지 않는다(`src/lib/deploy-host.ts`) |
-| `fnm exec --using=22 npm run smoke:staging` | staging 핵심 흐름 스모크(설치된 Chrome, `SMOKE_URL`로 다른 주소). staging D1에 카운터가 쌓인다. CI의 develop 배포가 자동 실행 |
+| `fnm exec --using=22 npm run smoke:staging` | staging 핵심 흐름 스모크(E2E와 같은 headless shell, `SMOKE_URL`로 다른 주소). staging D1에 카운터가 쌓인다. CI의 develop 배포가 자동 실행 |
 | `fnm exec --using=22 npm run verify:deploy` | 배포 뒤 확인: 방금 빌드한 `.next/BUILD_ID`가 실사이트 주요 주소 5개 HTML에 있는지(최대 12번 다시 봄, 다르면 실패). CI 배포·예약 배포·`npm run deploy` 끝에 자동 실행 |
 | `fnm exec --using=22 npm run views:fetch` | 원격 D1에서 최근 14일 질문별 열람 합계 → `.question-views.json`(배포 빌드 직전, 토큰 필요. 실패하면 경고만, 고정 무작위 순서로 빌드) |
 | `fnm exec --using=22 npm run seed-order` | 홈 질문 고정 무작위 순서 파일(`src/lib/content/seed-order.json`, 새 질문만 뒤에 붙임) |

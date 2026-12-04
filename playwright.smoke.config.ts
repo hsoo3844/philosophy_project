@@ -2,8 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * staging 핵심 흐름 스모크(smoke/): 배포된 주소를 실제 브라우저로 짧게 확인한다. 전체 E2E(e2e/)는 develop으로 가는 PR에서 돈다.
- * 설치된 Chrome을 쓴다(GitHub ubuntu 러너에도 있어 따로 내려받지 않음). 주소는 SMOKE_URL(기본 staging).
+ * 브라우저는 E2E(playwright.config.ts)와 같이 Playwright가 내려받은 headless shell, 꼭 필요하면 PW_CHANNEL=chrome.
+ * 주소는 SMOKE_URL(기본 staging).
  */
+const channel = process.env.PW_CHANNEL;
+
 export default defineConfig({
   testDir: "smoke",
   forbidOnly: !!process.env.CI,
@@ -16,7 +19,7 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL: process.env.SMOKE_URL ?? "https://develop.philosophy-project.pages.dev",
-    channel: "chrome",
+    channel: channel === "chromium" ? undefined : channel,
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
     locale: "ko-KR",
