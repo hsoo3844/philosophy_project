@@ -314,7 +314,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           <div>
             <h2 className="text-sm font-semibold">왜 흔들리는 지점?</h2>
             <p className="mt-1 text-sm leading-relaxed">
-              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘이 함께 있으면 고를 때 마음이 흔들리기 쉬워요. 부딪힌 내 답:`}
+              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘 다 높으면 고를 때 마음이 이쪽저쪽 오가기 쉬워요. 그렇게 나온 내 답:`}
             </p>
             <ul className="mt-1.5 space-y-1 text-sm">
               {tension.because.map((c, i) => (

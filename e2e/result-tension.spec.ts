@@ -1,6 +1,7 @@
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
+import { josaOnly } from "../src/lib/ko/josa";
 import { quiz, rank, resultUrl, schools } from "./content";
 import { expect, markOwnResult, test, waitHydrated } from "./fixtures";
 
@@ -20,7 +21,7 @@ test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜
   const r = scoreTest(quiz, schools, mixed);
   const style = thinkingStyle(r, quiz, schools);
   const t = findTension(r, style, schools)!;
-  expect(t.pair).toEqual(["stoic", "epicurean"]);
+  expect([...t.pair].sort()).toEqual(["epicurean", "stoic"]);
   await page.goto(resultUrl(rank(mixed)[0].id, mixed));
   await waitHydrated(page);
   const features = page.getByRole("list", { name: "내 생각의 특징" });
@@ -31,7 +32,7 @@ test("부딪히는 결이 있으면: 특징 줄 '흔들리는 지점: …', '왜
   await expect(panel).toBeHidden();
   await page.getByRole("button", { name: "왜 이 결과?" }).click();
   await expect(panel.getByRole("heading", { name: "왜 흔들리는 지점?" })).toBeVisible();
-  await expect(panel).toContainText(`‘${name("stoic")}’과 ‘${name("epicurean")}’이 둘 다 평균보다 높아요`);
+  await expect(panel).toContainText(`‘${name(t.pair[0])}’${josaOnly(name(t.pair[0]), "과")} ‘${name(t.pair[1])}’${josaOnly(name(t.pair[1]), "이")} 둘 다 평균보다 높아요`);
   for (const c of t.because) await expect(panel).toContainText(`‘${c.optionText}’`);
   const main = schools.find((s) => s.id === style.main)!;
   await expect(panel).toContainText(`이럴 땐 조심: ${main.watchOut}`);
