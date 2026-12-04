@@ -33,7 +33,8 @@ const core: Screen[] = [
       await gotoHome(page);
       await track(page).locator('li[data-active="true"] a').first().click();
       await expect(page.getByRole("dialog").locator("article").first()).toBeVisible();
-      await page.getByRole("dialog").getByRole("button", { name: /이 문장은 누구의 말인가/ }).first().click();
+      await page.getByRole("dialog").getByRole("button", { name: /^자세히/ }).first().click();
+      await page.getByRole("dialog").getByRole("button", { name: /원어로 보기/ }).first().click();
     },
     scope: "dialog[open]",
   },

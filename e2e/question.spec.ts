@@ -49,7 +49,11 @@ test.describe("질문 팝업", () => {
 
   test("'왜?'는 한 번에 하나만 펼침", async ({ page }) => {
     const dlg = await openModal(page);
-    const whys = dlg.getByRole("button", { name: /이 문장은 누구의 말인가/ });
+    // 카드 두 장을 펼쳐(카드 상세는 여러 장 동시에 열림) 각 카드의 '원어로 보기'를 견준다
+    const toggles = dlg.getByRole("button", { name: /^자세히/ });
+    await toggles.nth(0).click();
+    await toggles.nth(0).click();
+    const whys = dlg.getByRole("button", { name: /원어로 보기/ });
     expect(await whys.count()).toBeGreaterThan(1);
     await whys.nth(0).click();
     await expect(whys.nth(0)).toHaveAttribute("aria-expanded", "true");
@@ -71,12 +75,13 @@ test.describe("질문 팝업", () => {
   // 2026-12-03 QA에서 찾은 버그(설명 펼친 채 Esc → 팝업까지 닫힘), PR #77에서 고침
   test("Esc는 펼친 '왜?' 설명을 먼저 닫고, 한 번 더 누르면 팝업을 닫는다", async ({ page }) => {
     const dlg = await openModal(page);
-    const whys = dlg.getByRole("button", { name: /이 문장은 누구의 말인가/ });
-    await whys.nth(1).click();
-    await expect(whys.nth(1)).toHaveAttribute("aria-expanded", "true");
+    await dlg.getByRole("button", { name: /^자세히/ }).first().click();
+    const why = dlg.getByRole("button", { name: /원어로 보기/ }).first();
+    await why.click();
+    await expect(why).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
-    await expect(whys.nth(1)).toHaveAttribute("aria-expanded", "false");
-    await expect(whys.nth(1)).toBeFocused();
+    await expect(why).toHaveAttribute("aria-expanded", "false");
+    await expect(why).toBeFocused();
     await expect(dlg).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toHaveCount(0);

@@ -1,5 +1,6 @@
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { LimitsNote } from "@/components/explain/LimitsNote";
+import { quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import Link from "next/link";
 import { type CardCorrection, correctionMeta } from "@/lib/content/corrections";
@@ -66,9 +67,11 @@ export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis:
         </figure>
         <div className="mt-2">
           <WhyButton panelId={excerptPanel} kind="excerpt" card={card.id}>
-            원어로 보기 · 누가 옮겼나?
+            원어로 보기 · 누구의 말인가?
           </WhyButton>
           <ExplainPanel id={excerptPanel}>
+            {/* 표면의 인용 수준 라벨(직접 인용·의역·해석)이 무슨 뜻인지: 원문 바로 옆에서 굵은 한 줄과 견줘 보게 */}
+            <p className="mb-2">{quoteTypeMeaning(card.quoteType)}.</p>
             <p lang={card.excerpt.lang} className="text-base">
               {card.excerpt.original}
             </p>

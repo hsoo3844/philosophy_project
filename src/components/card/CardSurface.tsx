@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { Avatar } from "@/components/avatar/Avatar";
-import { ExplainPanel } from "@/components/explain/ExplainPanel";
-import { QuoteTypeLabel, quoteTypeMeaning } from "@/components/explain/QuoteTypeLabel";
-import { WhyButton } from "@/components/explain/WhyButton";
+import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
 import { track } from "@/lib/analytics/events";
 import { cardIdFromHash } from "@/lib/explain/state";
 import type { CardCorrection } from "@/lib/content/corrections";
@@ -15,12 +13,6 @@ import type { Axis, Card, Philosopher } from "@/lib/content/schema";
 export type PersonRef = Pick<Philosopher, "id" | "name" | "years"> & Partial<Pick<Philosopher, "school">>;
 import { CardDetail } from "./CardDetail";
 import { EmpathyButtons, empathyEnabled } from "./EmpathyButtons";
-
-const QUOTE_TYPE_WHY: Record<Card["quoteType"], string> = {
-  direct: "위 문장은 원문을 그대로 옮긴 것입니다. 원문과 위치는 '자세히'에 있습니다.",
-  paraphrase: "위 문장은 원문을 짧게 풀어 쓴 것입니다. 실제 원문은 '자세히'에서 비교해 볼 수 있습니다.",
-  interpretation: "위 문장은 철학자가 직접 한 말이 아니라, 생각을 요약한 문장입니다. 근거가 된 원문은 '자세히'에 있습니다.",
-};
 
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -60,7 +52,6 @@ export function CardSurface({
     });
   };
   const detailId = `${card.id}-detail`;
-  const quotePanel = `${card.id}-quote`;
 
   return (
     <article id={card.id} data-school={philosopher.school} className="scroll-mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm">
@@ -71,14 +62,6 @@ export function CardSurface({
         )}
       </div>
       <h3 className="mt-3 text-lg font-bold leading-snug tracking-tight [text-wrap:balance]">{card.hook}</h3>
-      <div className="mt-1">
-        <WhyButton panelId={quotePanel} kind="quote_type" card={card.id}>
-          이 문장은 누구의 말인가?
-        </WhyButton>
-        <ExplainPanel id={quotePanel}>
-          <strong className="font-semibold">{quoteTypeMeaning(card.quoteType)}.</strong> {QUOTE_TYPE_WHY[card.quoteType]}
-        </ExplainPanel>
-      </div>
       <p className="mt-3 flex items-center gap-2 text-sm">
         <Avatar id={philosopher.id} name={philosopher.name} size={28} />
         <Link href={`/philosophers/${philosopher.id}/`} className="-my-3 inline-block py-3 underline decoration-line underline-offset-4 hover:text-accent">
