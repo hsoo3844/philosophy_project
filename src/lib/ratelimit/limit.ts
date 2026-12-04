@@ -136,6 +136,16 @@ export async function overLimit(db: LimitDb, request: Request, rules: LimitRule[
   return over;
 }
 
+/**
+ * 사이트 전체 하루 상한(누구인지와 무관한 카운터, 해시하지 않음). 오늘 횟수를 1 올리고 max를 넘었으면 true.
+ * 예: 채팅은 비용이 드는 바깥 서버를 부르므로 전체 상한을 둔다(src/lib/chat/relay.ts).
+ */
+export async function overGlobal(db: LimitDb, name: string, max: number, now = new Date()): Promise<boolean> {
+  const day = kstDay(now);
+  await daySalt(db, day); // 지난날 행 지우기를 함께 한다
+  return (await bump(db, `global|${name}|${day}`, day)) > max;
+}
+
 /** 오늘 집계에 1을 더한다(예: 'empathy:ok', 'empathy:card'). 숫자만 남는다. */
 export async function recordStat(db: LimitDb, name: string, now = new Date()) {
   await db

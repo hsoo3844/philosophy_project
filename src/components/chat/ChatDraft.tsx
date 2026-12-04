@@ -4,51 +4,53 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar/Avatar";
 import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
-import { CHAT_MAX, CRISIS_LINES, CRISIS_WORDS, type ChatAnswer, type ChatScenario } from "@/lib/chat/types";
-import { josa } from "@/lib/ko/josa";
+import { CHAT_MAX, CRISIS_LINES, readNdjson, type ChatTurn, type Citation, type ClientEvent } from "@/lib/chat/protocol";
 
 type Person = { id: string; name: string; school: string };
-type Props = { philosophers: Person[]; scenarios: ChatScenario[] };
+type Props = { philosophers: Person[]; chips: { id: string; chip: string }[] };
 
-/** 대화 한 줄. answer는 철학자 답(근거 카드 포함), note는 안내(질문 연결·준비 중), crisis는 고정 위기 안내. */
+/**
+ * 대화 한 줄. answer는 철학자 답(근거 카드 포함, 근거가 하나도 맞지 않으면 hidden), note는 안내(질문 연결·준비 중·오류),
+ * crisis는 고정 위기 안내.
+ */
 type Msg =
   | { id: number; role: "me"; text: string }
   | { id: number; role: "note"; text: string; link?: { title: string; href: string } }
-  | { id: number; role: "answer"; answer: ChatAnswer & { school: string } }
+  | { id: number; role: "answer"; philosopher: string; name: string; school: string; text: string; cites: Citation[]; hidden?: boolean }
   | { id: number; role: "crisis" };
 
 /** id를 뺀 대화 한 줄(종류별로). */
 type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id"> : never) : never;
 
 const STORE = "chat-draft";
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const isCrisis = (t: string) => CRISIS_WORDS.some((w) => t.replace(/\s+/g, " ").includes(w));
-const textOf = (m: Msg) => (m.role === "me" || m.role === "note" ? m.text : m.role === "answer" ? m.answer.text : "");
+const CRISIS_TEXT = "지금 많이 힘들다면 혼자 견디지 마세요. 자살예방상담전화 109, 정신건강위기상담전화 1577-0199";
+const FAIL_TEXT = "지금은 답을 가져오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.";
 
 /**
  * '철학자에게 물어보기' 메신저형 미리보기(초안, 미리보기 빌드에만).
  * - 화면 전체가 대화창: 머리줄(뒤로·제목·철학자 칩·대화 지우기) → 메시지 목록 → 아래 고정 입력창.
- * - AI 연결 전이라 미리 만든 예시 답(실제 승인 카드 근거)을 '입력 중' 뒤 글자 단위로 흘려 보여 준다. 화면 위 배지로 늘 알린다.
- * - 답은 3인칭('~라고 봤어요'), 말풍선 아래 근거 카드 칩(인용 수준·출처·카드 보기)은 접지 않고 늘 보인다.
- * - 위기 표현이면 AI 답 대신 고정 위기 안내 말풍선. 대화는 이 기기에만(sessionStorage).
+ * - 보내면 /api/chat(src/lib/chat/relay.ts)이 NDJSON으로 흘려 주는 답을 그대로 그린다. 친구 서버(AI) 연결 전에는
+ *   서버가 예시 답 모드(실제 승인 카드 근거)로 같은 형식을 보낸다. 화면 위 배지로 늘 알린다.
+ * - 답은 3인칭, 말풍선 아래 근거 카드 칩(인용 수준·출처·카드 보기)은 접지 않고 늘 보인다. 근거가 맞지 않는 답은 숨긴다.
+ * - 위기 표현이면 서버가 철학자 답 대신 고정 위기 안내를 보낸다. 대화는 이 기기에만(sessionStorage).
  */
-export function ChatDraft({ philosophers, scenarios }: Props) {
+export function ChatDraft({ philosophers, chips }: Props) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [who, setWho] = useState("all");
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState<Person | "note" | null>(null);
-  // 지금 흘러나오는 말풍선(id)과 보인 글자 수
-  const [stream, setStream] = useState<{ id: number; shown: number } | null>(null);
+  const [pending, setPending] = useState(false);
   const [live, setLive] = useState("");
   const [vp, setVp] = useState<{ h: number; top: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const gen = useRef(0); // '대화 지우기'로 진행 중인 답을 멈추는 번호
+  const abort = useRef<AbortController | null>(null);
   const nextId = useRef(1);
   const ids = { input: useId(), count: useId(), who: useId() };
   const people = useMemo(() => new Map(philosophers.map((p) => [p.id, p])), [philosophers]);
-  const busy = typing !== null || stream !== null;
+  const busy = pending;
+  const me = useRef<string | undefined>(undefined);
 
   // 처음: 저장된 대화 + 결과에서 #me=<철학자>로 오면 그 철학자를 기본으로(해시라 서버로 안 감)
   // 읽기 전에 저장하면 빈 대화로 덮어쓰므로, 읽은 뒤에만 저장한다(loaded)
@@ -65,8 +67,11 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
       } catch {
         // 저장이 막혀도 무시
       }
-      const me = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("me");
-      if (me && philosophers.some((p) => p.id === me)) setWho(me);
+      const m = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("me");
+      if (m && philosophers.some((p) => p.id === m)) {
+        setWho(m);
+        me.current = m;
+      }
       setLoaded(true);
     });
   }, [philosophers]);
@@ -113,89 +118,120 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
   useLayoutEffect(() => {
     const el = list.current;
     if (el && stick.current) el.scrollTop = el.scrollHeight;
-  }, [msgs, stream, typing, vp]);
+  }, [msgs, typing, vp]);
 
   const push = useCallback((m: NewMsg) => {
     const msg = { ...m, id: nextId.current++ } as Msg;
     setMsgs((xs) => [...xs, msg]);
-    return msg;
+    return msg.id;
   }, []);
-
-  /** 입력 중 표시 → 말풍선을 글자 단위로 흘린다. 동작 줄이기 설정이면 바로 다 보인다. */
-  const reply = useCallback(
-    async (m: NewMsg, by: Person | "note", g: number) => {
-      setTyping(by);
-      await sleep(700);
-      if (gen.current !== g) return;
-      setTyping(null);
-      const msg = push(m);
-      const full = textOf(msg);
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduce && full) {
-        for (let i = 1; i <= full.length; i += 2) {
-          if (gen.current !== g) return;
-          setStream({ id: msg.id, shown: i });
-          await sleep(28);
-        }
-      }
-      setStream(null);
-      // 스크린리더에는 다 흘러나온 뒤 한 번에 알린다(글자마다 읽지 않게)
-      setLive(
-        msg.role === "answer"
-          ? `${msg.answer.name}의 답: ${msg.answer.text} 근거 카드 ${msg.answer.evidence.length}장`
-          : msg.role === "crisis"
-            ? "지금 많이 힘들다면 혼자 견디지 마세요. 자살예방상담전화 109, 정신건강위기상담전화 1577-0199"
-            : full,
-      );
-      await sleep(250);
-    },
-    [push],
-  );
+  const patch = useCallback((id: number, f: (m: Msg) => Msg) => setMsgs((xs) => xs.map((m) => (m.id === id ? f(m) : m))), []);
 
   const send = useCallback(
     async (raw: string) => {
       const text = raw.trim().slice(0, CHAT_MAX);
       if (!text || busy) return;
-      const g = gen.current;
       stick.current = true;
+      // 친구 서버에 넘길 지난 대화(숨긴 답·위기 안내는 빼고)
+      const history: ChatTurn[] = msgs.flatMap((m): ChatTurn[] =>
+        m.role === "me"
+          ? [{ role: "user", content: m.text }]
+          : (m.role === "answer" && !m.hidden) || m.role === "note"
+            ? [{ role: "assistant", content: m.text }]
+            : [],
+      );
       push({ role: "me", text });
       setDraft("");
       setLive(`보낸 고민: ${text}`);
-      if (isCrisis(text)) {
-        await reply({ role: "crisis" }, "note", g);
-        return;
-      }
-      const s = scenarios.find((x) => x.chip === text) ?? scenarios.find((x) => x.keywords.some((k) => text.includes(k)));
-      const pick = who === "all" ? null : people.get(who)!;
-      const answers = s ? s.answers.filter((a) => !pick || a.philosopher === pick.id) : [];
-      if (!s || answers.length === 0) {
-        const name = pick ? josa(pick.name, "은") : "이 고민은";
-        await reply(
-          {
-            role: "note",
-            text: pick
-              ? `${name} 이 고민에 대한 카드가 아직 준비 중이에요. 철학자를 '전체'로 바꾸면 다른 철학자의 생각을 볼 수 있어요.`
-              : `${name} 아직 이어진 카드가 준비 중이에요. 아래 빠른 질문으로 어떻게 답하는지 볼 수 있어요.`,
-          },
-          "note",
-          g,
-        );
-        return;
-      }
-      await reply({ role: "note", text: `이 고민은 사이트의 이 질문과 닿아 있어요. 철학자들의 생각이 이렇게 갈려요.`, link: s.question }, "note", g);
-      for (const a of answers) {
-        if (gen.current !== g) return;
-        await reply({ role: "answer", answer: a }, people.get(a.philosopher)!, g);
+      setPending(true);
+      setTyping("note");
+      const ctrl = new AbortController();
+      abort.current = ctrl;
+      // 지금 말풍선(스크린리더에는 다 흘러나온 뒤 한 번에 알린다)
+      let cur: { id: number; label: string; text: string } | null = null;
+      const finish = () => {
+        if (cur) setLive(`${cur.label}${cur.text}`);
+        cur = null;
+      };
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            messages: [...history, { role: "user", content: text }],
+            philosopher: who,
+            ...(me.current ? { profile: { match: me.current } } : {}),
+          }),
+          signal: ctrl.signal,
+        });
+        if (!res.ok || !res.body) {
+          const { text: t } = (await res.json().catch(() => ({}))) as { text?: string };
+          setTyping(null);
+          push({ role: "note", text: t ?? FAIL_TEXT });
+          setLive(t ?? FAIL_TEXT);
+          return;
+        }
+        for await (const e of readNdjson<ClientEvent>(res.body)) {
+          if (e.type === "message") {
+            finish();
+            setTyping(null);
+            if (e.philosopher && e.name) {
+              const id = push({ role: "answer", philosopher: e.philosopher, name: e.name, school: e.school ?? "", text: "", cites: [] });
+              cur = { id, label: `${e.name}의 답: `, text: "" };
+            } else {
+              const id = push({ role: "note", text: "", ...(e.link ? { link: e.link } : {}) });
+              cur = { id, label: "", text: "" };
+            }
+          } else if (e.type === "delta" && cur) {
+            const c: { id: number; text: string } = cur;
+            c.text += e.text;
+            const t = c.text;
+            patch(c.id, (m) => (m.role === "answer" || m.role === "note" ? { ...m, text: t } : m));
+          } else if (e.type === "citations" && cur) {
+            const id = (cur as { id: number }).id;
+            patch(id, (m) => (m.role === "answer" ? { ...m, cites: [...m.cites, ...e.cards] } : m));
+            (cur as { label: string }).label += `(근거 카드 ${e.cards.length}장) `;
+            finish();
+            setTyping("note"); // 다음 철학자 답을 기다리는 동안
+          } else if (e.type === "unsupported" && cur) {
+            const id = (cur as { id: number }).id;
+            patch(id, (m) => (m.role === "answer" ? { ...m, hidden: true } : m));
+            setLive("근거 카드를 찾지 못한 답 하나를 숨겼어요");
+            cur = null;
+          } else if (e.type === "crisis") {
+            finish();
+            setTyping(null);
+            push({ role: "crisis" });
+            setLive(CRISIS_TEXT);
+          } else if (e.type === "notice") {
+            finish();
+            setTyping(null);
+            push({ role: "note", text: e.text });
+            setLive(e.text);
+          } else if (e.type === "done") {
+            finish();
+          }
+        }
+        finish();
+      } catch {
+        if (!ctrl.signal.aborted) {
+          push({ role: "note", text: FAIL_TEXT });
+          setLive(FAIL_TEXT);
+        }
+      } finally {
+        setTyping(null);
+        setPending(false);
+        abort.current = null;
       }
     },
-    [busy, push, reply, scenarios, who, people],
+    [busy, msgs, push, patch, who],
   );
 
   const clear = () => {
-    gen.current++;
+    abort.current?.abort();
     setMsgs([]);
     setTyping(null);
-    setStream(null);
+    setPending(false);
     setLive("대화를 지웠어요");
     input.current?.focus();
   };
@@ -290,11 +326,11 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
             </div>
           </li>
 
-          {msgs.length === 0 && scenarios.length > 0 && (
+          {msgs.length === 0 && chips.length > 0 && (
             <li>
               <p className="mb-2 pl-10 text-xs text-muted">이렇게 물어볼 수 있어요</p>
               <ul aria-label="빠른 질문" className="flex flex-wrap gap-2 pl-10">
-                {scenarios.map((s) => (
+                {chips.map((s) => (
                   <li key={s.id}>
                     <button
                       type="button"
@@ -311,9 +347,6 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
           )}
 
           {msgs.map((m) => {
-            const shown = stream?.id === m.id ? stream.shown : Infinity;
-            const cut = (t: string) => (shown === Infinity ? t : t.slice(0, shown));
-            const done = shown === Infinity;
             if (m.role === "me")
               return (
                 <li key={m.id} className="flex justify-end">
@@ -328,8 +361,8 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
                 <li key={m.id} className="flex items-end gap-2">
                   <BotMark />
                   <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-line bg-surface px-4 py-2.5 leading-relaxed shadow-sm">
-                    <p>{cut(m.text)}</p>
-                    {done && m.link && (
+                    <p>{m.text}</p>
+                    {m.link && (
                       <Link href={m.link.href} className="mt-1 inline-flex min-h-6 items-center text-sm font-semibold text-accent underline underline-offset-4">
                         질문: {m.link.title}
                       </Link>
@@ -359,7 +392,16 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
                   </div>
                 </li>
               );
-            const a = m.answer;
+            const a = m;
+            if (a.hidden)
+              return (
+                <li key={m.id} className="flex items-end gap-2">
+                  <BotMark />
+                  <p className="max-w-[85%] rounded-2xl rounded-bl-md border border-dashed border-line px-4 py-2.5 text-sm leading-relaxed text-muted">
+                    {a.name}의 답은 근거 카드를 찾지 못해 숨겼어요. 근거 없는 답은 보여 주지 않아요.
+                  </p>
+                </li>
+              );
             return (
               <li key={m.id} className="flex items-start gap-2">
                 <span data-school={a.school} className="mt-5 shrink-0 rounded-full ring-2 ring-sc">
@@ -367,11 +409,11 @@ export function ChatDraft({ philosophers, scenarios }: Props) {
                 </span>
                 <div className="min-w-0 max-w-[85%]">
                   <p className="pl-1 text-xs font-semibold text-muted">{a.name}</p>
-                  <p className="mt-0.5 rounded-2xl rounded-tl-md border border-line bg-surface px-4 py-2.5 leading-relaxed shadow-sm">{cut(a.text)}</p>
+                  <p className="mt-0.5 rounded-2xl rounded-tl-md border border-line bg-surface px-4 py-2.5 leading-relaxed shadow-sm">{a.text}</p>
                   {/* 근거 카드 칩: 접지 않고 늘 보인다(설명 가능성). 흘러나오는 동안은 자리만 비워 둔다 */}
-                  {done && (
+                  {a.cites.length > 0 && (
                     <ul aria-label={`${a.name}의 근거 카드`} className="mt-1.5 flex flex-wrap gap-1.5 pl-1">
-                      {a.evidence.map((e) => (
+                      {a.cites.map((e) => (
                         <li key={e.cardId} className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-bg px-2.5 py-1 text-xs">
                           <QuoteTypeLabel type={e.quoteType} short />
                           <span className="text-muted">
