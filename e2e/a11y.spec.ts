@@ -12,6 +12,7 @@ import {
   track,
   viewButton,
   waitHydrated,
+  fillNickname,
 } from "./fixtures";
 
 /**
@@ -41,8 +42,7 @@ const core: Screen[] = [
     open: async (page) => {
       await page.goto("/test/");
       await waitHydrated(page);
-      await page.getByLabel("닉네임").fill("접근성");
-      await page.getByRole("button", { name: "시작하기" }).click();
+      await (await fillNickname(page, "접근성")).click();
       await page.locator(`input[name="${quiz.questions[0].id}"]`).first().check();
     },
   },
@@ -111,6 +111,7 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme });
     for (const s of scheme === "light" ? [...core, ...others] : core) {
       test(s.name, async ({ page }) => {
+        test.slow(); // axe 전체 검사는 CPU를 많이 써서 바쁜 컴퓨터에서 30초를 넘을 수 있다(2026-12-04 부하 시험)
         await s.open(page);
         await waitHydrated(page);
         await expectNoAxeViolations(page, s.scope);

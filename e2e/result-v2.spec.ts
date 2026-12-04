@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { answersBy, content, nameOf, quiz, rank, resultUrl, schools } from "./content";
-import { expect, test, waitHydrated } from "./fixtures";
+import { expect, test, waitHydrated, fillNickname } from "./fixtures";
 
 /**
  * 회귀 방지:
@@ -195,8 +195,7 @@ for (const scheme of ["light", "dark"] as const) {
     test("비활성 '다음' 버튼 글자 대비 4.5 이상", async ({ page }) => {
       await page.goto("/test/");
       await waitHydrated(page);
-      await page.getByLabel("닉네임").fill("대비");
-      await page.getByRole("button", { name: "시작하기" }).click();
+      await (await fillNickname(page, "대비")).click();
       const next = page.getByRole("button", { name: "다음" });
       await expect(next).toBeDisabled();
       const ratio = await next.evaluate((el) => {
