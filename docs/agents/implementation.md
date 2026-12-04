@@ -5,7 +5,7 @@
 ## 기술 한눈에
 - TypeScript 하나. Next.js 16 App Router **정적 내보내기**(`output: 'export'`, `trailingSlash: true`) + Tailwind 4 + zod 4 + Vitest 5. 서버 렌더링·API 라우트(동적)는 없다. 빌드 때 만들 수 있는 것은 `force-static` 라우트로 파일을 내보낸다(`src/app/empathy-cards.json/`, `src/app/data/q/[file]/`).
 - 실시간 데이터만 Cloudflare Pages Functions(`functions/`) + D1(`philosophy-empathy`, 바인딩 `DB`). 로직은 `src/lib/<기능>/handler.ts`에 두고 가짜 DB로 단위 테스트, `functions/…`는 얇게 부르기만(`functions/api/empathy.ts` 패턴).
-- 기능 켜고 끄기는 빌드 변수: `NEXT_PUBLIC_EMPATHY=1`(공감), `NEXT_PUBLIC_FEEDBACK=1`(의견). CI 배포 빌드와 `npm run deploy`에 들어 있다.
+- 기능 켜고 끄기는 빌드 변수: `NEXT_PUBLIC_EMPATHY=1`(공감), `NEXT_PUBLIC_FEEDBACK=1`(의견). CI 배포 빌드(와 비상용 `npm run deploy`)에 들어 있다.
 - 어드민은 별도 Pages 프로젝트(`philosophy-admin`). `ADMIN_SITE=1` 빌드 + `scripts/deploy-admin.sh`가 `.admin-deploy/`에 루트 미들웨어(`scripts/admin-site-middleware.ts`, 모든 경로 기본 인증)·`functions/admin/api/*`·어드민용 wrangler.toml을 모아 배포. 본 사이트 `wrangler.toml`은 건드리지 않는다.
 
 ## 화면 원칙(설계 문서: `docs/design.md`)
