@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
+import { lastResultHash } from "@/lib/scoring/last-result";
 import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
@@ -19,6 +19,8 @@ function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);
 }
+
+const noSubscribe = () => () => {};
 
 function BrokenLink() {
   return (
@@ -49,16 +51,17 @@ type Props = {
   growth: ResultGrowth;
   /** 이 주소 철학자의 응원 한 문장(승인된 것만, 없으면 null → 생각의 결 공통 문장). */
   cheer?: Cheer | null;
-  /** 답이 없는 링크에서 보여줄 화면(철학자 소개). */
+  /** 답이 없는 링크에서 보여줄 화면(철학자 소개). 정적 HTML·하이드레이션 전에도 쓴다. */
   fallback: React.ReactNode;
+  /** 브라우저에서 주소에 답이 없다고 확인된 뒤(되살릴 결과도 없음) 보여줄 화면. 없으면 fallback. */
+  noAnswer?: React.ReactNode;
 };
 
 /**
  * 결과 링크(`#a=`)의 답으로 결과를 다시 계산해 보여준다. 같은 링크면 누가 열어도 같은 사람과 설명이 나온다.
  * 답이 없거나 잘못된 링크면 fallback을 보여준다.
  */
-export function ResultView({ personId, test, schools, philosophers, cards, growth, cheer = null, fallback }: Props) {
-  const router = useRouter();
+export function ResultView({ personId, test, schools, philosophers, cards, growth, cheer = null, fallback, noAnswer }: Props) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const parsed = useMemo(() => parseResultHash(test, hash), [test, hash]);
   const answers = parsed?.answers ?? null;
@@ -69,18 +72,30 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
     [result, test, schools, philosophers, personId],
   );
   const topId = ranking?.[0].id;
+  // 해시 없이 들어왔는데 이 탭에 같은 철학자 결과가 저장돼 있으면(배포 엇갈림 등으로 해시가 빠짐) 그 해시로 되살린다.
+  // 서버·하이드레이션 때는 null(정적 HTML과 같게), 브라우저에서만 읽는다.
+  const path = `/result/${personId}/`;
+  const restorable = useSyncExternalStore(noSubscribe, () => (hasAnswerCode(hash) ? null : lastResultHash(path)), () => null);
+  const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
+
+  useEffect(() => {
+    // 같은 문서 안의 해시 이동이라 다시 불러오지 않고 hashchange로 결과가 그려진다.
+    if (restorable) window.location.replace(path + restorable);
+  }, [restorable, path]);
 
   // 주소의 철학자와 계산한 1위가 다르면(주소를 손으로 고친 경우 등) 맞는 결과 주소로 옮긴다.
+  // 문서 이동(location.replace): router.replace는 배포가 엇갈리면 해시(답)를 떨어뜨린다(2026-12-04).
   useEffect(() => {
     if (answers && topId && topId !== personId) {
-      router.replace(`/result/${topId}/${resultHash(test, answers, nickname)}`);
+      window.location.replace(`/result/${topId}/${resultHash(test, answers, nickname)}`);
     }
-  }, [answers, topId, personId, router, test, nickname]);
+  }, [answers, topId, personId, test, nickname]);
 
   // 주소에 답 코드(#r= 또는 #a=)가 있는데 풀 수 없으면(테스트가 바뀌었거나 링크가 잘림) '답이 없는 링크'와 구분한다.
   // 이때는 주소의 철학자를 결과처럼 보여 주지 않는다(감사 2차 12/3: 거짓 안내 '답이 담겨 있지 않아').
   if (!answers && hasAnswerCode(hash)) return <BrokenLink />;
-  if (!answers || !result || !ranking) return fallback;
+  if (restorable) return null;
+  if (!answers || !result || !ranking) return isClient && noAnswer ? noAnswer : fallback;
   if (topId !== personId) return null;
   const style = thinkingStyle(result, test, schools);
   const person = philosophers.find((p) => p.id === personId)!;

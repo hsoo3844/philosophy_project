@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { track } from "@/lib/analytics/events";
 import { cleanNickname, decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
+import { saveLastResult } from "@/lib/scoring/last-result";
 import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest, type Answers } from "@/lib/scoring/score";
 import { QuestionStep } from "./QuestionStep";
@@ -42,7 +42,6 @@ function readProgress(test: Test): Progress | null {
  * 답과 닉네임은 서버로 보내지 않고 결과 링크의 '#' 뒤에만 담는다.
  */
 export function TestFlow({ test, schools, philosophers }: Props) {
-  const router = useRouter();
   const [nickname, setNickname] = useState<string | null>(null);
   // 첫 문항에서 '이전'으로 시작 화면에 돌아가도 닉네임을 그대로 채워 둔다(지인 테스트 피드백 12/3)
   const [draftNickname, setDraftNickname] = useState("");
@@ -84,7 +83,12 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     try {
       sessionStorage.removeItem(PROGRESS_KEY);
     } catch {}
-    router.push(`/result/${person}/${resultHash(test, answers, nickname)}`);
+    const path = `/result/${person}/`;
+    const hash = resultHash(test, answers, nickname);
+    saveLastResult(path, hash);
+    // router.push가 아니라 문서 이동: 테스트 도중 새 배포가 나가면 Next가 결과로 가며 해시(답)를 떨어뜨린다
+    // (Next 16 빌드 불일치 → 해시 없는 하드 이동, 2026-12-04 사용자 보고). 문서 이동은 해시를 지키고 늘 최신 빌드를 받는다.
+    window.location.assign(path + hash);
   }
 
   if (!nickname) {
