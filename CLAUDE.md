@@ -26,6 +26,7 @@
 - 테스트 v3(#144·#161): 선지 4개 × 28문항 일상 언어, 화면 순서는 고정 섞기. 결과 링크 4판(#161), 3판은 옛 순서표로 호환, 1·2판·잘린 링크는 '다시 계산할 수 없어요'. 자기 일치 23/24(아퀴나스 → 아리스토텔레스), 무작위 2만 명 24/24·최다 9.0%, echo 95%(빈 6개). 검수 문서 `docs/content/test-v3.md`.
 - 결과: 가장 닮은 철학자(코사인 유사도, `src/lib/scoring/people.ts`, 후보 = 공개 카드 1장 이상 `resultCandidates`). 4묶음: 결론 카드(이름·등급·점수 + 생각 스타일 + 특징 줄 + 공유 버튼, #159) → '{이름}이 당신에게'·'다른 철학자와 비교'(2열 링크 카드) → 홈 + 공유. 펼침은 '왜 이 결과?' 하나(비교 막대: 나 파랑, 철학자 결 색 빗금 #162). 375×812에서 24명 모두 '왜 이 결과?'와 공유 줄까지 첫 화면 안(`e2e/result-fit.spec.ts`). 공유 버튼은 늘 보임. 이 탭에서 끝낸 내 결과(`isOwnResult`)가 아니면 공유 줄 아래 '나도 테스트 해 보기 →'를 더하고 닉네임 없으면 '이 사람과'(C4, #166·#168, `e2e/result-received.spec.ts`).
   - 흔들리는 지점(C1, 사용자 결정 12/4): 서로 당기는 결 짝 6개(`src/lib/scoring/tension.ts`의 `TENSION_PAIRS`·`MIND`) 중 두 결이 모두 평균보다 3%p 이상이면 특징 줄 '이럴 땐 조심' 자리에 '흔들리는 지점: ○○ 마음과 △△ 마음이 함께 있어요'(같은 높이), 근거(부딪힌 내 답 2개)와 조심할 점은 '왜 이 결과?' 안. 무작위 답의 약 40%에서 보임.
+  - 지난 결과와 비교(C2, 사용자 결정 12/4): 이 탭에서 끝낸 내 결과를 localStorage `result-history:v1`에 요약만(철학자·결 비율·날짜·해시 지문, 최근 10개, `src/lib/result-history.ts`). 다시 하면 공유 줄 아래 '지난번(12/20)엔 ○○였어요. 그때보다 ‘결’ +n%p …' + '지난 결과 지우기'. 기록에 있는 결과는 새 탭·다음 날에도 내 결과로 봄(C4 판정 보강). 방침 1번에 기기 저장 한 줄.
 - 철학자 페이지: 소개 → '이 사람도 흔들렸다' → 심화(주장·근거·반론·개념·생애) → '오늘 해 볼 것'. 카드 상세: '왜?' 한 번에 하나, `#카드id` 딥링크, '이미지로 저장'(`public/card/<id>.jpg`), '고친 기록 n건'.
 - 생각의 결(`schools.json`) 7개: 통제와 받아들임(stoic)·소박한 즐거움(epicurean)·선택과 책임(existential)·기대 내려놓기(pessimist)·흐름에 맡기기(taoist)·비움과 알아차림(buddhist)·함께와 관계(community). id는 그대로, 학파는 `roots`로만.
 - 시각: 종이 톤 + 결 7색(`--school-*`, `SchoolChip`, 스토아 회청록 #3f6c6c), 파랑은 '왜?'·링크·고른 답·주요 버튼·근거에만(`docs/design.md`). 초상 3판(`scripts/portraits/sketch.py`, 원효·베유 실루엣). 카드 이미지·OG·공유 이미지(9:16, 응원 한 문장)도 같은 톤.
@@ -33,7 +34,7 @@
 
 ### 운영·배포
 - 사이트 https://philosophy-project.pages.dev (Cloudflare Pages `philosophy-project`, D1 `philosophy-empathy`). 공감·의견 API는 Pages Function + D1, 남용 제한(Origin 검사, 회선당 하루 상한, IP는 그날 솔트의 HMAC만, `src/lib/ratelimit/`).
-- **자동 배포 멈춤**: GitHub secret `CLOUDFLARE_API_TOKEN`이 빈 값이라 CI deploy가 실패로 끝난다(#163부터 '건너뜀' 대신 실패, 로그 `HAS_TOKEN=0`). 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit)으로 다시 등록해야 한다. 그 전까지 사이트에 영향 있는 PR 병합 뒤 `git switch --detach origin/main && fnm exec --using=22 npm run deploy`로 수동 배포. `npm run deploy`와 CI deploy는 끝에 `npm run verify:deploy`(배포 뒤 확인, A2)로 실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지 본다(다르면 실패).
+- 자동 배포: 병합 뒤 CI deploy가 원격 D1 마이그레이션 → 빌드 → Pages 배포 → 배포 뒤 확인까지(12/4 사용자가 토큰 재등록, 수동 배포 불필요). 토큰이 비면 '건너뜀'이 아니라 실패(#163, 로그 `HAS_TOKEN=0/1`) — 그때는 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). `npm run deploy`(수동, 마이그레이션 안 함)와 CI deploy는 끝에 `npm run verify:deploy`(배포 뒤 확인, A2)로 실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지 본다(다르면 실패).
 - CI(#156): `check` 한 작업(검사 → 빌드 → check:built → E2E → 자동 병합) + `deploy`. 문서만 바뀌면 빌드·E2E 건너뜀, main push는 E2E 생략.
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증 키트·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
 - 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`.
