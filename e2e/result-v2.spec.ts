@@ -86,11 +86,19 @@ test.describe("결과 화면 위계(#81)", () => {
     // 홈 이동은 맨 아래 '다음 행동' 묶음의 주요 버튼 하나(12/3 4묶음), 공유도 같은 묶음, '홈으로' 같은 중복 없음
     const homeLinks = page.locator(`main a[href="/#me=${top}"]`);
     await expect(homeLinks).toHaveCount(1);
-    await expect(cta.getByRole("button", { name: "결과 공유" })).toBeVisible();
+    // 결과 공유·이미지 저장은 결론 카드 안(12/4 사용자 지적), 아래 묶음에는 테스트 공유만(중복 없음)
+    const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
+    await expect(card.getByRole("button", { name: "결과 공유" })).toBeVisible();
+    await expect(card.getByRole("button", { name: "이미지 저장" })).toBeVisible();
+    await expect(cta.getByRole("button", { name: "테스트 공유" })).toBeVisible();
+    await expect(cta.getByRole("link", { name: "테스트 다시 하기" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "결과 공유" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "테스트 공유" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "이미지 저장" })).toHaveCount(1);
     await expect(page.getByRole("link", { name: "홈으로" })).toHaveCount(0);
     // 주요 버튼(채움)은 이것 하나: 공유 버튼은 채움이 아님
     await expect(page.locator("main .btn-primary")).toHaveCount(1);
-    for (const name of ["결과 공유", "테스트 공유"]) {
+    for (const name of ["결과 공유", "테스트 공유", "이미지 저장"]) {
       const bg = await page.getByRole("button", { name }).evaluate((el) => getComputedStyle(el).backgroundColor);
       const accent = await page.evaluate(() => {
         const probe = document.createElement("span");
@@ -278,10 +286,10 @@ test.describe("결과 이미지 저장(스토리 9:16, 결론 카드 구성)", (
     await openResult(page);
     page.on("request", (r) => requests.push({ method: r.method(), url: decodeURIComponent(r.url()), body: r.postData() ?? "" }));
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: /결과 이미지 저장/ }).click();
+    await page.getByRole("button", { name: "이미지 저장" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toBe(`galimgil-${nameOf(top)}.png`);
-    await expect(page.getByRole("button", { name: "이미지를 저장했어요" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "저장했어요" })).toBeVisible();
     await expect(page.getByText("이미지를 만들지 못했어요")).toHaveCount(0);
     // 닉네임이 담긴 이미지가 바깥으로 나가지 않는다: 보내는 요청(POST 등)도, 닉네임이 담긴 요청도 없음
     expect(requests.filter((r) => !["GET", "HEAD"].includes(r.method) || r.url.includes("회귀") || r.body.includes("회귀"))).toEqual([]);

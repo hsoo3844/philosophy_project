@@ -87,6 +87,29 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const mainSchool = schools.find((s) => s.id === style.main)!;
   const extraSchool = style.extra ? schools.find((s) => s.id === style.extra)! : null;
   const total = test.questions.length;
+  // 공유 버튼 두 자리(결론 카드 안 '결과', 아래 '테스트')가 같은 값을 쓴다
+  const shareProps = {
+    resultUrl: `${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`,
+    personName: person.name,
+    personId,
+    nickname,
+    school: result.top,
+    questionCount: total,
+    image: {
+      grade: `${closeness(ranking[0].similarity)} · ${ranking[0].similarity}점`,
+      persona: mainSchool.persona,
+      styleLines: [`‘${mainSchool.name}’ 쪽이 가장 두드러져요`, ...(extraSchool ? [`+ ‘${extraSchool.name}’ 한 스푼`] : [])],
+      cheer: cheer?.text ?? mainSchool.strength,
+      // 이미지는 4줄까지: 생각 방식 2줄 + (한 스푼 또는 3번째 생각) + 조심할 점
+      features: (() => {
+        const all = featureLines(mainSchool, extraSchool);
+        const watch = all[all.length - 1];
+        return [...all.slice(0, extraSchool ? 2 : 3), ...(extraSchool ? [all[3]] : []), watch];
+      })(),
+      mainSchool: mainSchool.id,
+      personSchool: person.school,
+    },
+  };
 
   return (
     <ExplainProvider>
@@ -104,31 +127,11 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           style={style}
           test={test}
           answers={answers}
+          share={<ShareButtons part="result" {...shareProps} />}
         />
 
         <HomeCta personId={personId} name={person.name}>
-        <ShareButtons
-          resultUrl={`${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`}
-          personName={philosophers.find((p) => p.id === personId)!.name}
-          personId={personId}
-          nickname={nickname}
-          school={result.top}
-          questionCount={total}
-          image={{
-            grade: `${closeness(ranking[0].similarity)} · ${ranking[0].similarity}점`,
-            persona: mainSchool.persona,
-            styleLines: [`‘${mainSchool.name}’ 쪽이 가장 두드러져요`, ...(extraSchool ? [`+ ‘${extraSchool.name}’ 한 스푼`] : [])],
-            cheer: cheer?.text ?? mainSchool.strength,
-            // 이미지는 4줄까지: 생각 방식 2줄 + (한 스푼 또는 3번째 생각) + 조심할 점
-            features: (() => {
-              const all = featureLines(mainSchool, extraSchool);
-              const watch = all[all.length - 1];
-              return [...all.slice(0, extraSchool ? 2 : 3), ...(extraSchool ? [all[3]] : []), watch];
-            })(),
-            mainSchool: mainSchool.id,
-            personSchool: person.school,
-          }}
-        />
+          <ShareButtons part="test" {...shareProps} />
         </HomeCta>
 
         {feedbackEnabled && (
