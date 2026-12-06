@@ -8,6 +8,7 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-12-04)
+- CI 분 절약(12/7, 이번 달 분 거의 소진): 같은 PR의 이전 실행 자동 취소 · 라벨 이벤트는 `hold` 떼기만 실행(이미 통과한 커밋이면 병합만) · PR → develop E2E는 mobile만, 전체(mobile+desktop)는 승격 직전 `deploy-staging` 게이트 한 번(`E2E_GATE_ARGS` 변수로 범위 조절) · staging 확인 통과 커밋에 상태 `staging-verified`를 남겨 같은 커밋의 승격 PR·main push는 검사·빌드 생략. 팀원 규칙은 `docs/agents/README.md` 'PR 규칙'.
 다음 할 일은 계획서 **"갈림길 추가 고도화 계획 (2026-12)"** https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy (작업 ID A1~K2, 우선순위 P0/P1/P2, 사용자 결정 6장). 공개 2027-02-15, 콘텐츠 동결 2/5, 배포 동결 2/13.
 
 ### 공개 콘텐츠 (main 기준, content/에서 셈)
@@ -48,7 +49,7 @@
   - `check`: 범위 판정(`scripts/ci/site-changed.sh`) → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(**develop 대상 PR만**, 마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). push와 `develop → main` PR은 E2E 생략(급한 수정 main PR은 돈다). 수동 실행(`gh workflow run check.yml --ref main|develop`)은 전부.
   - `deploy-staging`(develop 병합 뒤·develop push·수동): `npm run check` → staging D1 마이그레이션 → 빌드 → 배포 → 확인 3가지 → 승격. 배포부터 승격까지 한 번에 하나(concurrency), 확인한 커밋만 승격(그사이 develop이 움직이면 새 실행이 이어받음).
   - `deploy`(승격 직후·main push·main 수동 실행): 토큰 확인(secret `CLOUDFLARE_API_TOKEN`이 비면 '건너뜀'이 아니라 실패, 로그 `HAS_TOKEN=0/1`, #163) → 본 D1 마이그레이션 → 빌드(공감·의견 켬) → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지, 다르면 실패). 문서만 승격되면 건너뜀.
-- 배포는 자동이다(12/4 사용자가 토큰 재등록): develop에 병합하면 끝, 수동 배포 불필요. 본 사이트만 다시 배포하려면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음).
+- 배포는 자동이다(12/4 사용자가 토큰 재등록): develop에 병합하면 끝, 수동 배포 불필요. 본 사이트만 다시 배포하려면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음). **Actions 분 한도(비공개 저장소 월 2,000분)를 넘기면 CI·배포가 멈추니** 비상 절차는 `docs/launch-checklist.md`의 'Actions 분 한도 초과 시 비상 배포'(D1 마이그레이션 먼저 → 로컬 검사 → `npm run deploy`).
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증(부탁 메시지·응답)·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
 - 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`(수동). preview 환경이라 D1은 staging D1이고, drafts·`<해시>` 주소의 쓰기 API(공감·의견·카운터·지인 검증)는 검사만 하고 쓰지 않는다. 쓰는 미리보기는 staging 주소뿐(`src/lib/deploy-host.ts`의 `isReadOnlyDeployment`, #174의 본 D1 보호는 유지). 남용 제한은 막힌 요청도 D1에 쓰지 않는다(읽기로 판정, 막힘 집계는 1분 묶음, #175). D1 무료 플랜은 DB 하나 최대 500MB, 계정당 10개.
 - AI 채팅(12/4 사용자 결정): 모델·서버는 친구 몫, 우리 쪽 연결부만 완료(#158, 명세 `docs/ai/integration.md`, `/api/chat` 중계, `CHAT_ENABLED` 꺼짐). 화면은 미리보기 빌드 전용(#154). 위치·켜는 시점은 사용자 결정 대기.

@@ -7,6 +7,12 @@ name: check
 #     멈추기: gh variable set AUTO_PROMOTE --body off  (또는 그 develop → main PR에 'hold' 라벨)
 #   사람이 연 develop → main PR은 가벼운 검사(E2E 생략)만 하고 이 작업의 '자동 병합'은 하지 않는다.
 #   급한 수정: main에서 딴 브랜치 → PR → main(E2E 포함, 사람이 병합) → main → develop PR로 반영
+# 분 절약(2026-12-07, 비공개 저장소 무료 월 2,000분이 거의 소진됨):
+#   - 같은 PR의 이전 실행은 새 푸시가 오면 취소(check 작업 concurrency). main·develop push·수동·deploy-staging·deploy는 취소하지 않음.
+#   - 라벨 이벤트는 hold 라벨을 뗐을 때만 실행하고, 그 커밋이 이미 통과한 실행이 있으면 검사·빌드·E2E 없이 병합만 한다.
+#     (다른 라벨·hold를 붙이는 이벤트는 작업 자체를 건너뜀 → 이전의 '열기 + 라벨' 2초 간격 중복 실행이 사라짐)
+#   - PR → develop의 E2E는 mobile 프로젝트만. 전체(mobile+desktop)는 deploy-staging(main 승격 직전 게이트)에서 한 번.
+#   - staging 확인을 통과한 커밋에는 커밋 상태 staging-verified를 남기고, 그 커밋의 승격 PR·main push 실행은 검사·빌드를 건너뛴다.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
@@ -25,16 +31,28 @@ jobs:
   #  - 수동 실행(workflow_dispatch): 전부.
   # 자동 병합은 이 작업의 마지막 단계라, 앞 단계가 하나라도 실패하면 실행되지 않는다(건너뛴 단계는 실패가 아님).
   check:
-    # edited는 PR의 기준 브랜치를 바꿨을 때만(제목·본문 수정에는 돌지 않음)
-    if: github.event.action != 'edited' || github.event.changes.base != null
+    # PR 이벤트는 열기·푸시·다시 열기·Draft 해제, 기준 브랜치 변경(edited), hold 라벨 떼기만 실행한다.
+    # 그 밖의 라벨 이벤트와 제목·본문 수정에는 작업 자체를 건너뛴다(건너뛴 작업은 분이 들지 않음).
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
+      (github.event.action == 'edited' && github.event.changes.base != null) ||
+      (github.event.action == 'unlabeled' && github.event.label.name == 'hold')
+    # 같은 PR에 새 푸시가 오면 이전 실행을 취소한다. hold 라벨을 뗀 실행은 따로(코드 실행을 취소하지 않게).
+    # PR이 아닌 실행(main·develop push, 수동)은 실행마다 다른 묶음이라 절대 취소되지 않는다.
+    concurrency:
+      group: ${{ github.event_name == 'pull_request' && format('check-pr-{0}-{1}', github.event.pull_request.number, github.event.action == 'unlabeled' && 'label' || 'code') || format('check-run-{0}', github.run_id) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
+      actions: read
+      statuses: read
     outputs:
       site: ${{ steps.scope.outputs.site }}
-      merged: ${{ steps.merge.outcome == 'success' }}
+      merged: ${{ steps.merge.outputs.merged == 'true' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,8 +60,16 @@ jobs:
       - name: 범위(문서만 바뀌었나)
         id: scope
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          REF: ${{ github.ref }}
           BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # 문서만 바뀌었는지는 scripts/ci/site-changed.sh(파일 목록이 비면 사이트 영향으로 봄)
           if [ "$EVENT" = "pull_request" ]; then
@@ -56,23 +82,67 @@ jobs:
           site=$(printf '%s' "$files" | bash scripts/ci/site-changed.sh)
           echo "site=$site" >> "$GITHUB_OUTPUT"
           echo "::notice::바뀐 파일 $(printf '%s\n' "$files" | grep -c . || true)개, 사이트 영향: $site"
-      - uses: actions/setup-node@v4
+
+          # 같은 검증을 되풀이하지 않기(reuse=true면 npm ci·검사·빌드·E2E를 건너뛴다. 병합·배포 판단은 그대로).
+          reuse=false
+          if [ "$EVENT" = "pull_request" ] && [ "$ACTION" = "unlabeled" ]; then
+            # hold 라벨을 뗐을 때: 이 커밋이 이미 check 작업을 통과한 실행이 있으면(hold라서 병합만 못 했던 실행) 병합만 한다.
+            for id in $(gh run list --repo "$REPO" --workflow check.yml --event pull_request --commit "$PR_HEAD_SHA" --status success --limit 10 --json databaseId --jq '.[].databaseId'); do
+              ok=$(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "check" and .conclusion == "success")] | length')
+              if [ "${ok:-0}" -gt 0 ]; then reuse=true; echo "::notice::커밋 ${PR_HEAD_SHA:0:7}은 실행 $id 에서 이미 통과 → 검사·빌드·E2E 없이 병합만"; break; fi
+            done
+          elif { [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; } || { [ "$EVENT" = "pull_request" ] && [ "$BASE_REF" = "main" ] && [ "$HEAD_REF" = "develop" ] && [ "$SAME_REPO" = "true" ]; }; then
+            # develop → main 병합(승격 PR의 병합 커밋)이면: 합친 결과가 develop 커밋과 똑같고(main에 더해진 게 없음)
+            # 그 develop 커밋에 staging-verified 상태(staging 배포·확인 3가지·전체 E2E 통과 뒤 deploy-staging이 남김)가 있으면 이미 검증된 것.
+            if p2=$(git rev-parse -q --verify "HEAD^2") && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$p2^{tree}")" ]; then
+              ok=$(gh api "repos/$REPO/commits/$p2/status" --jq '[.statuses[] | select(.context == "staging-verified" and .state == "success")] | length' 2>/dev/null || echo 0)
+              if [ "${ok:-0}" -gt 0 ]; then reuse=true; echo "::notice::develop ${p2:0:7}은 staging 확인을 이미 통과 → 검사·빌드 생략"; fi
+            fi
+          fi
+          echo "reuse=$reuse" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.reuse != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - if: steps.scope.outputs.reuse != 'true'
+        run: npm ci
       # 타입 검사 · 린트 · 단위 테스트 · 콘텐츠 검사(늘 실행, 약 20초)
-      - run: npm run check
+      - if: steps.scope.outputs.reuse != 'true'
+        run: npm run check
       # 정적 내보내기(approved 카드만). 배포와 같게 공감·의견 보내기를 켜서 E2E가 그 화면까지 본다.
-      - if: steps.scope.outputs.site == 'true'
+      - if: steps.scope.outputs.site == 'true' && steps.scope.outputs.reuse != 'true'
         run: npm run build:e2e
       # 빌드된 HTML에 링크 미리보기 meta·구조화 데이터(JSON-LD)·사이트맵이 들어갔는지
-      - if: steps.scope.outputs.site == 'true'
+      - if: steps.scope.outputs.site == 'true' && steps.scope.outputs.reuse != 'true'
         run: npm run check:built
-      # E2E: PR(사이트 영향)·수동 실행에서만. push는 PR에서 이미 통과해 생략, develop → main PR도 생략(급한 수정 PR은 돈다)
+      # E2E 범위(사이트 영향이 있을 때만):
+      #   PR → develop: mobile 프로젝트만(분 절약). desktop까지의 전체는 승격 직전 deploy-staging에서 한 번 돈다.
+      #   PR → main(급한 수정): 전체(develop 게이트를 거치지 않으므로). develop → main 승격 PR: 생략(develop 게이트에서 통과).
+      #   수동 실행: main이면 전체, develop이면 생략(이어지는 deploy-staging이 전체를 돈다). push: 생략(PR·게이트에서 통과).
       - name: E2E 필요 여부
         id: e2e
-        run: echo "run=${{ steps.scope.outputs.site == 'true' && github.event_name != 'push' && !(github.base_ref == 'main' && github.head_ref == 'develop' && github.event.pull_request.head.repo.full_name == github.repository) }}" >> "$GITHUB_OUTPUT"
+        env:
+          SITE: ${{ steps.scope.outputs.site }}
+          REUSE: ${{ steps.scope.outputs.reuse }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          run=false; args=""
+          if [ "$SITE" = "true" ] && [ "$REUSE" != "true" ]; then
+            if [ "$EVENT" = "pull_request" ]; then
+              if [ "$BASE_REF" = "develop" ]; then run=true; args="--project=mobile"
+              elif [ "$BASE_REF" = "main" ] && ! { [ "$HEAD_REF" = "develop" ] && [ "$SAME_REPO" = "true" ]; }; then run=true
+              fi
+            elif [ "$EVENT" = "workflow_dispatch" ] && [ "$REF" != "refs/heads/develop" ]; then run=true
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "::notice::E2E 실행: $run ${args:-(전체)}"
       # 캐시 키는 Playwright 버전만(package-lock 전체로 하면 의존성 하나만 바뀌어도 매번 22초 다시 내려받음)
       - name: Playwright 버전
         if: steps.e2e.outputs.run == 'true'
@@ -101,7 +171,9 @@ jobs:
       - name: E2E
         if: steps.e2e.outputs.run == 'true'
         timeout-minutes: 8
-        run: npm run e2e
+        env:
+          E2E_ARGS: ${{ steps.e2e.outputs.args }}
+        run: npm run e2e -- $E2E_ARGS
       - name: E2E 리포트 업로드(실패 시)
         if: failure() && steps.e2e.outputs.run == 'true'
         uses: actions/upload-artifact@v4
@@ -124,11 +196,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_REF: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
         run: |
+          # 검사하는 동안 붙은 hold 라벨·Draft 전환을 놓치지 않게 병합 직전에 PR 상태를 다시 읽는다(이벤트 값은 실행 시작 때 것).
+          blocked=$(gh pr view "$PR" --repo "$REPO" --json isDraft,labels --jq 'if .isDraft then "Draft" elif ([.labels[].name] | index("hold")) then "hold 라벨" else "" end')
+          if [ -n "$blocked" ]; then
+            echo "::notice title=자동 병합 안 함::검사 중에 PR이 $blocked 상태가 됐습니다."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # 작업 브랜치는 병합하며 지운다. main → develop(급한 수정 반영)처럼 오래 두는 브랜치는 지우지 않는다.
           delete=--delete-branch
           case "$HEAD_REF" in main|develop) delete= ;; esac
-          gh pr merge "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --merge $delete
+          # --match-head-commit: 검사한 커밋과 다른 커밋(그사이 푸시)이면 병합하지 않는다(새 푸시의 실행이 이어서 병합).
+          gh pr merge "$PR" --repo "$REPO" --merge --match-head-commit "$HEAD_SHA" $delete
+          echo "merged=true" >> "$GITHUB_OUTPUT"
 
   # develop에 들어간 내용을 staging(같은 Pages 프로젝트의 develop 브랜치 배포, preview 환경 = staging D1)에 배포하고 확인한 뒤,
   # 모두 통과하면 그 커밋을 main으로 승격한다. 자동 병합은 GITHUB_TOKEN이라 새 push 실행이 뜨지 않으므로 같은 실행에서 이어 간다.
@@ -147,6 +231,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
     outputs:
       promoted: ${{ steps.promote.outputs.promoted }}
       site: ${{ steps.promote.outputs.site }}
@@ -173,57 +258,116 @@ jobs:
       - name: 확인할 커밋 고정
         id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      # 분 절약(2026-12-07): 이 커밋이 이미 staging 확인을 통과했으면(커밋 상태 staging-verified) 같은 확인을 되풀이하지 않고 승격 판단만 한다.
+      # 같은 develop 커밋을 두 실행이 이어받는 경우(문서만 바뀐 병합이 앞 실행을 이어받을 때 등)에 해당한다.
+      # 아직 확인 전이면 verified=false. site = main과 달라진 파일이 사이트에 영향이 있는지(없으면 전체 E2E 생략).
+      - name: 이미 확인한 커밋인가
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/commits/$SHA/status" --jq '[.statuses[] | select(.context == "staging-verified" and .state == "success")] | length' 2>/dev/null || echo 0)
+          verified=false; [ "${n:-0}" -gt 0 ] && verified=true
+          git fetch -q origin main
+          site=$(git diff --name-only origin/main "$SHA" | bash scripts/ci/site-changed.sh)
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "::notice::staging 확인 이미 통과: $verified, main 대비 사이트 영향: $site"
+      - if: steps.gate.outputs.verified != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - if: steps.gate.outputs.verified != 'true'
+        run: npm ci
       # 여러 PR이 합쳐진 develop 자체를 다시 검사(약 20초)
-      - run: npm run check
+      - if: steps.gate.outputs.verified != 'true'
+        run: npm run check
       # staging D1에만 적용(--env preview). 본 D1 마이그레이션은 main 배포에서만.
       - name: staging D1 마이그레이션
+        if: steps.gate.outputs.verified != 'true'
         run: npx --yes wrangler@4 d1 migrations apply philosophy-empathy-staging --remote --env preview
       # 질문 열람 수(views:fetch)는 읽지 않는다 → 홈 질문은 고정 무작위 순서. GA 측정 ID도 주지 않는다.
       - name: 빌드(공감·의견 보내기 켬, 검수 통과 카드만)
+        if: steps.gate.outputs.verified != 'true'
         env:
           NEXT_PUBLIC_EMPATHY: "1"
           NEXT_PUBLIC_FEEDBACK: "1"
           NEXT_PUBLIC_SITE_URL: ${{ env.STAGING_URL }}
         run: npm run build
       - name: 검색 제외·방문 통계 차단
+        if: steps.gate.outputs.verified != 'true'
         run: npm run mark:preview
       - name: staging 배포
+        if: steps.gate.outputs.verified != 'true'
         run: npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch develop --commit-hash "$(git rev-parse HEAD)" --commit-message "$(git log -1 --pretty=%s)"
       - name: staging 확인 1 — 빌드 ID·검색 제외
+        if: steps.gate.outputs.verified != 'true'
         run: |
           SITE_URL="$STAGING_URL" npm run verify:deploy
           curl -sSI "$STAGING_URL/" | grep -i '^x-robots-tag:.*noindex'
       # 브라우저 준비는 check 작업과 같은 방식(같은 캐시 키)
       - name: Playwright 버전
         id: pw-version
+        if: steps.gate.outputs.verified != 'true'
         run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Playwright 브라우저 캐시
         id: pw-cache
+        if: steps.gate.outputs.verified != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.v }}
       - name: apt 빠른 실패 설정
+        if: steps.gate.outputs.verified != 'true'
         run: printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99ci-timeouts
       - name: Playwright 브라우저 설치
-        if: steps.pw-cache.outputs.cache-hit != 'true'
+        if: steps.gate.outputs.verified != 'true' && steps.pw-cache.outputs.cache-hit != 'true'
         timeout-minutes: 6
         run: for i in 1 2; do timeout 150 npx playwright install --with-deps chromium && exit 0; echo "::warning::브라우저 설치 다시 시도($i)"; done; exit 1
       - name: Playwright 시스템 의존성
-        if: steps.pw-cache.outputs.cache-hit == 'true'
+        if: steps.gate.outputs.verified != 'true' && steps.pw-cache.outputs.cache-hit == 'true'
         timeout-minutes: 6
         run: for i in 1 2; do timeout 150 npx playwright install-deps chromium && exit 0; echo "::warning::시스템 의존성 설치 다시 시도($i)"; done; exit 1
+      # 승격 직전 게이트: PR에서는 mobile만 돌았으니(분 절약) 여기서 합쳐진 develop 전체를 mobile+desktop으로 한 번 돈다.
+      # 문서만 바뀌어 main과 사이트 영향이 없는 승격은 건너뜀. E2E 빌드는 위 staging 배포를 마친 뒤라 out/을 덮어써도 된다.
+      # 분이 모자랄 때는 저장소 변수 E2E_GATE_ARGS(예: --project=desktop)로 범위를 줄일 수 있다(PR에서 mobile을 이미 돌렸으니). 비우면 전체.
+      - name: 승격 전 게이트 — E2E용 빌드·빌드 검사
+        if: steps.gate.outputs.verified != 'true' && steps.gate.outputs.site == 'true'
+        run: |
+          npm run build:e2e
+          npm run check:built
+      - name: 승격 전 게이트 — 전체 E2E(mobile+desktop)
+        if: steps.gate.outputs.verified != 'true' && steps.gate.outputs.site == 'true'
+        timeout-minutes: 8
+        env:
+          E2E_GATE_ARGS: ${{ vars.E2E_GATE_ARGS }}
+        run: npm run e2e -- $E2E_GATE_ARGS
+      - name: 승격 전 게이트 — E2E 리포트 업로드(실패 시)
+        if: failure() && steps.gate.outputs.verified != 'true' && steps.gate.outputs.site == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-gate
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
       - name: staging 확인 2 — 핵심 흐름 브라우저 스모크
+        if: steps.gate.outputs.verified != 'true'
         timeout-minutes: 5
         run: npm run smoke:staging
       - name: staging 확인 3 — 쓰기가 staging D1에만
+        if: steps.gate.outputs.verified != 'true'
         run: npm run check:staging-write
-      # 위 확인이 모두 통과해야 여기에 온다.
+      # 위 확인이 모두 통과해야 여기에 온다. 이 커밋에 상태 staging-verified를 남겨, 같은 커밋을 다시 확인하지 않고
+      # 사람이 병합하는 승격 PR·main push 실행도 검사·빌드를 건너뛰게 한다(check 작업의 '범위' 단계).
+      - name: 확인 통과 표시(커밋 상태 staging-verified)
+        if: steps.gate.outputs.verified != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: gh api "repos/${{ github.repository }}/statuses/$SHA" -f state=success -f context=staging-verified -f description="staging 배포·확인 3가지·전체 E2E 통과"
       - name: main 승격(개발 단계 한정, 변수 AUTO_PROMOTE=on일 때만)
         id: promote
         env:
