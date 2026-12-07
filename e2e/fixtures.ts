@@ -117,6 +117,8 @@ export const categoryButton = (page: Page) =>
   page.getByRole("button", { name: /^카테고리/ });
 export const menuButton = (page: Page) => page.getByRole("button", { name: "메뉴" });
 export const siteMenu = (page: Page) => page.getByRole("navigation", { name: "사이트 메뉴" });
+/** 늘 보이는 탭 5개(사용자 12/7): 모바일은 아래 고정 바, 640px 이상은 머리글 아래 줄. */
+export const mainTabs = (page: Page) => page.getByRole("navigation", { name: "주요 메뉴" });
 
 /** 홈을 열고 하이드레이션이 끝날 때까지(카드 표시 '1 / N'이 보이고 버튼이 반응) 기다린다. */
 export async function gotoHome(page: Page) {

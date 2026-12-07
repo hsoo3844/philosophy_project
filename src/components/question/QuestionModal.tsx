@@ -15,6 +15,8 @@ type Props = {
   title: string;
   /** 홈 카드 넘기기의 로빙 tabindex(지금 카드만 0, 나머지 -1). 없으면 기본. */
   tabIndex?: number;
+  /** 뒤로 가기로 돌아왔을 때 다시 열 팝업을 가리키는 이름(같은 화면에 같은 질문 팝업이 둘이면 구분). 기본 "q:<질문 id>". */
+  restoreKey?: string;
 };
 
 /**
@@ -25,8 +27,8 @@ type Props = {
  * - 내용은 열 때 질문별 JSON으로 받아 그린다(홈 HTML·DOM을 줄이려고, 외부 감사 2026-12-03). 닫으면 내용을 내린다.
  *   카드에 마우스를 올리거나 누르기 시작하면 미리 받아 두어 대개 바로 열린다.
  */
-export function QuestionModal({ questionId, href, trigger, triggerClassName, title, tabIndex }: Props) {
-  const dialog = useRouteDialog<true>();
+export function QuestionModal({ questionId, href, trigger, triggerClassName, title, tabIndex, restoreKey }: Props) {
+  const dialog = useRouteDialog<true>(restoreKey ?? `q:${questionId}`);
 
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!plainClick(e)) return;

@@ -6,6 +6,7 @@ import {
   expect,
   gotoHome,
   listToggle,
+  mainTabs,
   menuButton,
   siteMenu,
   test,
@@ -267,40 +268,24 @@ test.describe("머리글 메뉴", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("홈에서 '홈' → 메뉴 닫히고 처음 상태(카드·전체·첫 카드)", async ({ page }) => {
+  test("홈에서 탭 '질문' → 처음 상태(카드·전체·첫 카드)", async ({ page }) => {
     await gotoHome(page);
     await categoryButton(page).click();
     await dialog(page).getByRole("button", { name: /관계/ }).click();
     await track(page).focus();
     await page.keyboard.press("ArrowRight");
     await expect(counter(page)).toHaveText(/^2 \//);
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "홈", exact: true }).click();
-    await expect(siteMenu(page)).toBeHidden();
+    await mainTabs(page).getByRole("link", { name: "질문", exact: true }).click();
     await expect(categoryButton(page)).toContainText("전체");
     await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
   });
 
-  test("다른 페이지에서 '철학자' → 홈 철학자 보기, '홈' → 카드 보기", async ({ page }) => {
-    await page.goto("/about/");
-    await waitHydrated(page);
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "철학자", exact: true }).click();
-    await expect(page).toHaveURL("/");
-    await expect(viewButton(page, "철학자")).toHaveAttribute("aria-pressed", "true");
-    await expect(siteMenu(page)).toBeHidden();
-
-    await page.goto("/privacy/");
-    await waitHydrated(page);
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "홈", exact: true }).click();
-    await expect(page).toHaveURL("/");
-    await expect(viewButton(page, "카드")).toHaveAttribute("aria-pressed", "true");
-  });
-
-  test("홈에서 '질문 전체보기' → 목록, 카테고리 링크 → 이동하며 닫힘", async ({ page }) => {
+  test("메뉴에는 탭에 있는 항목이 없고, '질문 전체보기' → 목록, 카테고리 링크 → 이동하며 닫힘", async ({ page }) => {
     await gotoHome(page);
     await menuButton(page).click();
+    for (const name of ["홈", "질문 카드", "철학자", "나와 닮은 철학자 찾기", "그 말, 진짜?", "개념 사전"])
+      await expect(siteMenu(page).getByRole("link", { name, exact: true })).toHaveCount(0);
+    await expect(siteMenu(page).getByRole("link", { name: "정정 기록" })).toBeVisible();
     await siteMenu(page).getByRole("link", { name: "질문 전체보기" }).click();
     await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
     await expect(siteMenu(page)).toBeHidden();
@@ -308,9 +293,6 @@ test.describe("머리글 메뉴", () => {
     await siteMenu(page).getByRole("link", { name: "관계", exact: true }).click();
     await expect(page).toHaveURL("/topics/relation/");
     await expect(siteMenu(page)).toBeHidden();
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "나와 닮은 철학자 찾기" }).click();
-    await expect(page).toHaveURL("/test/");
   });
 });
 

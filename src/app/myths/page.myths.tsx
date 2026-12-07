@@ -31,7 +31,8 @@ export default function MythsPage() {
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{MYTHS_TITLE}</h1>
       <p className="mt-3 leading-relaxed text-muted">
-        철학자 이름으로 도는 문장을 원전에서 직접 찾아봤어요. 누르면 판정과 실제 원문, 원래 뜻이 나옵니다.
+        철학자 이름으로 도는 문장을 원전 본문과 인용 조사 자료에서 직접 찾아 대조했어요. 누르면 판정과 실제 원문, 원래 뜻,
+        확인한 자료가 나옵니다.
       </p>
       <MythBrowser items={items} />
     </div>

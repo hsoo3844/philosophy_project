@@ -4,6 +4,7 @@ import { Analytics } from "@/components/Analytics";
 import { LogoMark } from "@/components/LogoMark";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
 import { SiteMenu } from "@/components/SiteMenu";
+import { SiteTabs, SiteTabsSpacer } from "@/components/SiteTabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerifyBar } from "@/components/verify/VerifyBar";
 import { JsonLd } from "@/components/JsonLd";
@@ -15,6 +16,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const content = getContent();
+const showMyths = publishedMyths(loadMyths()).length > 0;
 const SITE_DESCRIPTION = `일·관계·불안·죽음 같은 일상의 질문 ${visibleTopics(content).flatMap((t) => t.questions).length}개에 철학자들이 어떻게 답했는지 원문 출처와 함께 나란히 비교하고, 성향 테스트로 나와 닮은 철학자를 찾아봅니다.`;
 
 export const metadata: Metadata = {
@@ -61,7 +63,6 @@ export default function RootLayout({
               <ThemeToggle />
               <SiteMenu
                 showChat={showDrafts()}
-                showMyths={publishedMyths(loadMyths()).length > 0}
                 topics={visibleTopics(getContent()).map((t) => ({
                   id: t.id,
                   name: t.name,
@@ -69,6 +70,8 @@ export default function RootLayout({
               />
             </div>
           </div>
+          {/* 늘 보이는 탭 5개(사용자 12/7): 모바일은 아래 고정 바, 640px 이상은 이 자리(머리글 아래 줄) */}
+          <SiteTabs showMyths={showMyths} />
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">{children}</main>
         <footer className="border-t border-line">
@@ -109,6 +112,7 @@ export default function RootLayout({
           </div>
         </footer>
         <VerifyBar />
+        <SiteTabsSpacer />
         <Analytics />
       </body>
     </html>

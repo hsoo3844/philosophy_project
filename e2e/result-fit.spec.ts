@@ -5,6 +5,7 @@ import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
 import { watchShort } from "../src/lib/scoring/watch";
 import { answersBy, candidates, content, philosophers, quiz, rank, resultUrl, schools } from "./content";
+import type { Page } from "@playwright/test";
 import { expect, expectShareRightBelowCard, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
@@ -38,6 +39,12 @@ function longest() {
 
 test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
   test.use({ viewport: { width: 375, height: 812 } });
+  // 첫 화면 = 화면 아래 끝(결과 화면은 모바일 탭 바를 숨김, SiteTabs 12/7). 탭 바가 보이면 그 위끝까지
+  const visibleBottom = (page: Page) =>
+    page.evaluate(() => {
+      const el = document.querySelector('nav[aria-label="주요 메뉴"]');
+      return el && el.getClientRects().length ? el.getBoundingClientRect().top : window.innerHeight;
+    });
   // 내 결과(이 탭에서 테스트를 끝냄) 기준. 공유받은 결과는 result-received.spec.ts
   test.beforeEach(({ page }) => markOwnResult(page));
 
@@ -47,7 +54,7 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
     await waitHydrated(page);
     const why = page.getByRole("button", { name: "왜 이 결과?" });
     const box = (await why.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(812);
+    expect(box.y + box.height).toBeLessThanOrEqual(await visibleBottom(page));
     await expectShareRightBelowCard(page);
     // 표시만 줄였고 내용은 남아 있다: 특징 줄 개수 그대로
     await expect(page.getByRole("list", { name: "내 생각의 특징" }).getByRole("listitem")).toHaveCount(
@@ -74,7 +81,8 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
       await page.goto(resultUrl(id, answers, "열두글자닉네임"));
       await waitHydrated(page);
       const b = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
-      if (b.y + b.height > 812) over.push(`${id} ${Math.round(b.y + b.height)}px`);
+      const limit = await visibleBottom(page);
+      if (b.y + b.height > limit) over.push(`${id} ${Math.round(b.y + b.height)}px > ${Math.round(limit)}px`);
     }
     expect(over).toEqual([]);
     expect(found.size).toBeGreaterThanOrEqual(candidates.length - 2);

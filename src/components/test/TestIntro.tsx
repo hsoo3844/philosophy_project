@@ -47,7 +47,8 @@ export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Pr
         정답 없는 고민 앞에서, 같은 고민을 먼저 해 본 철학자들의 시선을 빌려 봐요.
       </p>
       <p className="mt-1 text-sm leading-relaxed text-muted">
-        끝나면 나와 가장 닮은 철학자와 그 이유, 내 생각의 결, 그 사람이라면 오늘 해 볼 것을 보여 드려요.
+        답마다 정해 둔 생각의 결 점수를 더해 철학자마다 매긴 성향과 견줘요. 끝나면 나와 가장 닮은 철학자와 그 이유(점수를 준 내
+        답), 내 생각의 결, 그 사람이라면 오늘 해 볼 것을 보여 드려요.
       </p>
 
       <label htmlFor="nickname" className="mt-8 block text-sm font-semibold">

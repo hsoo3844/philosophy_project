@@ -32,7 +32,7 @@ async function expectScrollsToBottom(page: Page) {
 }
 
 test.describe("팝업에서 옮겨 간 페이지의 스크롤", () => {
-  test("홈 질문 팝업 → 카드 이름 링크 → 철학자 페이지, 뒤로 가면 홈도 스크롤된다", mobileOnly, async ({ page }) => {
+  test("홈 질문 팝업 → 카드 이름 링크 → 철학자 페이지, 뒤로 와서 팝업을 닫으면 홈도 스크롤된다", mobileOnly, async ({ page }) => {
     await gotoHome(page);
     await track(page).locator('li[data-active="true"] a').first().click();
     const dlg = page.getByRole("dialog");
@@ -47,8 +47,11 @@ test.describe("팝업에서 옮겨 간 페이지의 스크롤", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectScrollsToBottom(page);
 
+    // 뒤로 오면 팝업이 다시 열리고(12/7, e2e/back-restore.spec.ts) 닫으면 홈이 스크롤된다
     await page.goBack();
-    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL("/");
     await expectScrollsToBottom(page);
   });
 
