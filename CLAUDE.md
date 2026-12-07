@@ -7,17 +7,21 @@
 2. `git fetch && git switch -c feat/<작업명> origin/develop` 으로 최신 develop에서 브랜치를 딴다(브랜치 운영은 아래 '운영·배포').
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
-## 현재 상태 (2026-12-04)
+## 현재 상태 (2026-12-07)
+- 12/7 정리(브랜치 `feat/sweep-1207`): GitHub Actions 공식 action을 Node 24 메이저로(checkout·setup-node v7, cache v6, upload-artifact v7, 입력값 그대로) · 이미지 스크립트(og·card-images·carousel·logo)가 모두 `scripts/launch-chrome.ts`의 `withChrome`(복제 끔 + 오류 나도 정상 종료) · D1 보관·Time Travel 복구 메모 `docs/agents/implementation.md`(I4) · 어드민 결정 기록에 12/7 결정 8건(`deploy:admin` 해야 반영). 보류: C3 실천 카드 이미지·G1 질문 시리즈·G2 개념 풀이는 공개 뒤(지인 검증 결과 보고), I3 소개 페이지 정정 원칙 한 줄은 I1 방침·소개 검토(2월 1주) 때 Draft로.
+- 도메인 gallimgil.com 구매(사용자 12/7). Pages 연결·공식 주소 전환은 미정이라 `NEXT_PUBLIC_SITE_URL`은 그대로.
 - CI 분 절약(12/7, 이번 달 분 거의 소진): 같은 PR의 이전 실행 자동 취소 · 라벨 이벤트는 `hold` 떼기만 실행(이미 통과한 커밋이면 병합만) · PR → develop E2E는 mobile만, 전체(mobile+desktop)는 승격 직전 `deploy-staging` 게이트 한 번(`E2E_GATE_ARGS` 변수로 범위 조절) · staging 확인 통과 커밋에 상태 `staging-verified`를 남겨 같은 커밋의 승격 PR·main push는 검사·빌드 생략. 팀원 규칙은 `docs/agents/README.md` 'PR 규칙'.
 다음 할 일은 계획서 **"갈림길 추가 고도화 계획 (2026-12)"** https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy (작업 ID A1~K2, 우선순위 P0/P1/P2, 사용자 결정 6장). 공개 2027-02-15, 콘텐츠 동결 2/5, 배포 동결 2/13.
 
 ### 공개 콘텐츠 (main 기준, content/에서 셈)
-- 질문 **26개**(일·진로 8 · 관계 9 · 불안·마음 4 · 인생·죽음 5) · 카드 **102장 모두 approved** · 철학자 **24명**(심화·실천·묻는 질문·흔들림 이야기·응원 문장 24명 모두 approved) · 테스트 29문항 · 정정 기록 37건.
-- 1인 카드 5장 상한(`MAX_CARDS_PER_PHILOSOPHER`, 초안 포함)에 닿은 11명: 몽테뉴·에피쿠로스·공자·니체·쇼펜하우어·아리스토텔레스·노자·루소·장자·프로이트·붓다 → 새 카드는 이들을 피하거나 `_excluded/`로 맞바꿈. 적은 사람: 원효·정약용 2장, 아퀴나스·푸코·플라톤·사르트르 3장.
+- 질문 **26개**(일·진로 8 · 관계 9 · 불안·마음 4 · 인생·죽음 5) · 카드 **106장 모두 approved** · 철학자 **24명**(심화·실천·묻는 질문·흔들림 이야기·응원 문장 24명 모두 approved) · 테스트 29문항 · 정정 기록 37건.
+- 1인 카드 5장 상한(`MAX_CARDS_PER_PHILOSOPHER`, 초안 포함)에 닿은 14명: 몽테뉴·에피쿠로스·공자·니체·쇼펜하우어·아리스토텔레스·노자·루소·장자·프로이트·붓다·세네카·키르케고르·칸트 → 새 카드는 이들을 피하거나 `_excluded/`로 맞바꿈. 적은 사람: 원효 2장, 푸코·사르트르 3장(12/7 기준).
 - 원문 대조 화면 문장(12/4 사용자 검수, #191·#193): 마르크스 흔들림 uncertain을 독일어 원문 대조로 갱신, 사르트르·베유 실천과 사르트르 흔들림의 '확인 못 함' 문구 정리. 『닫힌 방』 'les Autres' 대문자는 종이책 확인 뒤로 보류(`docs/content/verification/french-2026-12.md`).
 - 카드 보강 8장(2026-12-04, PR `cards-boost` 초안 → 사용자 12/4 전부 승인, PR `cards-boost-approve`): 결과 비율 대비 카드가 적은 순으로 원효 +1(성공)·루소 +2(혼자·돈)·소크라테스 +2(죽음·용서)·장자·프로이트·붓다 +1(친구·사람의 본성·분노). 기존 갈래에만 넣음. 결과 분포는 그대로(성향 안 바꿈, 무작위 24/24·최다 8.9%). 조사 표·원문 대조는 `docs/content/verification/boost-2026-12-cards.md`(8개 모두 원전 글자 대조). 다음 후보: 아퀴나스·푸코(3장).
 - 콘텐츠 조사·카드 초안 3장(2026-12-07, 브랜치 `feat/content-cards`, 사용자 12/7 전부 승인 → 공개 카드 102장): 정약용 +1(돈, 계획서 E2)·아퀴나스 +1(가족)·세네카 +1(시험, 상한 도달, 갈래 이름 '멈추는 것도 나다, 한 삼태기 더' → '한 걸음 더 간다'). 빈 echo 4개 이음(t10d 쇼펜하우어 고슴도치·t26d 원효 성공·t28d 붓다 불안·t28c 정약용 성공, 110 → 114/116, 점수 그대로). 시대·여성·한국 비율은 콘텐츠 목표 아님(사용자 12/7). 기존 갈래에만, 3장 모두 원전 글자 대조. 분포 조사 표·대조는 `docs/content/verification/content-2026-12-07.md`.
-- 카드 3장 질문 보강 초안 3장(2026-12-07, 브랜치 `feat/content-fill`, 사용자 12/7 결정 (가), draft): 소크라테스 +1(자유 '스스로 정한 법', 크세노폰 『회상』 4.5.3, 상한 도달)·마르크스 +1(기대기 '서로를 위한 일', 1844 수고, 상한 도달)·원효 +1(취업 늦음 '지금을 붙잡아라', 『발심수행장』). 원효 life-human·사르트르는 갈래·원문이 안 맞아 뺌. 대조 `docs/content/verification/fill-2026-12-07.md`.
+- AI와 일 카드 2장(2026-12-07, 사용자 12/7 승인 → 공개 카드 106장, PR `batch-1207b`): 카드 2장뿐이던 `work-ai`에 갈래마다 1장 — 플라톤 +1(쓰는 방식, 『파이드로스』 274e 테우트·타무스)·키르케고르 +1(쓸모 너머, 1847 백합 강화 SKS 8, 265, 상한 도달). 원전 글자 대조·근거는 `docs/content/verification/work-ai-2026-12-07.md`. 질문 OG `work-ai` 다시 그림.
+- 가족·용서 카드 2장(2026-12-07, 사용자 12/7 승인, 정약용 카드가 공자 카드와 같은 장을 다루는 것도 승인. 키르케고르·칸트 5장 상한 수용): 정약용 +1(`relation-family` 공경 갈래, 『논어고금주』 「이인」 幾諫 장 주석)·칸트 +1(`relation-forgive` 곧음 갈래, 「덕론」 §36 AA VI 461, 상한 도달). 아퀴나스는 원죄론(I-II q.85) 때문에 `life-human` 루소 갈래에 넣지 않음. 근거는 `docs/content/verification/family-forgive-2026-12-07.md`.
+- 카드 3장 질문 보강 2장(2026-12-07, 브랜치 `feat/content-fill`, 사용자 12/7 승인): 소크라테스 +1(`life-freedom` '스스로 정한 법', 크세노폰 『회상』 4.5.3, 상한 도달)·원효 +1(`work-late` '지금을 붙잡아라', 『발심수행장』, 갈래 3:1 쏠림 수용). 마르크스 기대기 초안은 원고에서 지운 대목·주어가 '가난'이라 사용자 판단으로 제외. 원효 life-human·사르트르는 갈래·원문이 안 맞아 안 씀. 대조 `docs/content/verification/fill-2026-12-07.md`.
 - 12/3 추가(사용자 결정, 지인 피드백): 시몬 베유·토마스 아퀴나스(공동체)·프로이트(염세, '철학자가 아닌 정신분석가'라고 밝힘)·푸코(실존, 보호 저작물). 원문 대조는 `docs/content/verification/<id>.md`·`docs/content/verification-2026-12.md`. 새 질문 결혼 `relation-marriage`·AI와 일 `work-ai`·시험 `work-exam`·공허함 `anxiety-empty`·기대기 `relation-lean`(#142 두 번째 전체 승인으로 공개).
 - 질문 합침: '남의 시선'+'비교' → `relation-gaze`(옛 `/q/relation-compare/`는 meta refresh, 옛 카드 딥링크도 새 id로). 공개 카드 없는 질문은 배포 목록에서 숨김(`visibleTopics`).
 - 홈 질문 순서(사용자 결정 12/4, PR `home-order-views`) = 질문 열람 수 순: 최근 14일 합계가 질문당 평균 20회를 넘기 전엔 고정 무작위 순서(`src/lib/content/seed-order.json`, 새 질문은 `npm run seed-order`로 뒤에 붙임), 넘으면 많이 연 순(`question-order.ts`). 열람 수는 하루 합계 카운터 `q:<질문 id>`(날짜×질문 숫자만, 같은 탭 같은 질문 1회), 배포 빌드 직전 `npm run views:fetch`가 D1에서 읽음 + 매일 00:05 KST 예약 배포(`daily-order.yml`). 12/3의 `priority`·`priorityReason`은 데이터만 남기고 화면엔 안 씀. 공감 수로 정렬·노출하지 않음.
@@ -43,7 +47,7 @@
 
 ### 운영·배포
 - 운영 다듬기(2026-12-07, 브랜치 `feat/ops-polish`, 계획서 H5·K2·D2·D3): CSP script-src = 이 사이트 + 페이지별 인라인 스크립트 해시 + Cloudflare 비콘(빌드 뒤 HTML `<meta>`, `scripts/csp-lib.ts`, `postbuild`), `_headers`에 `connect-src 'self' https://cloudflareinsights.com` · 어드민 '4주 점검'(`/admin/api/review`, **`npm run deploy:admin` 해야 반영**) · 정약용 0.2% 원인 기록과 빈 echo 6개 후보 표(`docs/content/test-v3.md` 2-5, 콘텐츠는 안 바꿈).
-- 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
+- 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `carousel`·`logo`도 12/7부터 같은 방식(`withChrome`).
 - E2E 중복 정리(2026-12-04, 사용자 승인, PR `e2e-trim`): 데스크톱 반복만 뺌(288 → 220개, 모바일 검증은 그대로). 화면 크기와 무관하거나 375px 고정인 테스트는 `e2e/fixtures.ts`의 `mobileOnly` 태그 → desktop 프로젝트가 `grepInvert`로 제외. 하루 합계·해시 되살림은 `test-flow` 완주 하나에 합침.
 - **브랜치 운영(사용자 승인 12/4)**: `feat/*`(작업마다, 병합 후 삭제) → PR → `develop`(CI 통과 시 자동 병합) → staging https://develop.philosophy-project.pages.dev 배포·확인(빌드 ID·브라우저 스모크 `smoke/`·쓰기가 staging D1에만) → 모두 통과하면 같은 실행이 `develop → main` PR을 만들어 병합하고 본 사이트 배포. 하나라도 실패하면 승격하지 않고 실패로 남는다. 사용자 검수가 필요한 것(콘텐츠 문장·테스트 문항·방침·사용자 몫 결정)은 Draft라 develop에도 들어가지 않는다. 급한 수정은 main에서 브랜치 → PR → main(E2E 포함, 사람이 병합) → `gh pr create --base develop --head main`으로 반영(반영 전에는 승격이 실패함). main·develop에 직접 push하지 않는다. 브랜치 보호는 비공개 저장소 무료 요금제라 못 건다.
   - **자동 승격은 개발 단계 한정**이며 정식 공개 전에 끈다: `gh variable set AUTO_PROMOTE --body off`(값이 `on`일 때만 병합, `scripts/ci/promote.sh`). 이번 것만 멈추려면 `develop → main` PR에 `hold` 라벨. 꺼진 동안은 PR만 만들어지고 사용자가 확인해 병합한다.

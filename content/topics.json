@@ -179,14 +179,16 @@
             "id": "machine-use",
             "name": "기계가 아니라 쓰는 방식을 묻는다",
             "philosophers": [
-              "marx"
+              "marx",
+              "plato"
             ]
           },
           {
             "id": "beyond-price",
             "name": "나는 쓸모로 매겨지는 값이 아니다",
             "philosophers": [
-              "kant"
+              "kant",
+              "kierkegaard"
             ]
           }
         ]
@@ -367,7 +369,8 @@
             "id": "respect-family",
             "name": "공경하며 부드럽게 말하라",
             "philosophers": [
-              "confucius"
+              "confucius",
+              "jeong-yakyong"
             ]
           },
           {
@@ -400,7 +403,8 @@
             "id": "uprightness",
             "name": "원한은 곧음으로 갚아라",
             "philosophers": [
-              "confucius"
+              "confucius",
+              "kant"
             ]
           }
         ]

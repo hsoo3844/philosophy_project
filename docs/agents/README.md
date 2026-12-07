@@ -94,7 +94,7 @@ docs/                       blueprint(기획)·dev-plan(마일스톤)·design(�
 ## 브라우저를 띄울 때(디스크에 Chrome 복제본이 쌓이지 않게)
 macOS의 설치된 Chrome은 실행할 때마다 앱 복제본(`$(dirname "$(getconf DARWIN_USER_TEMP_DIR)")/X/com.google.Chrome.code_sign_clone`)을 만들고, **정상 종료 때만** 지운다. Lighthouse는 Chrome을 강제로 끝내 한 번에 1개씩 남긴다(2026-12-04 실험, 이날 라이트하우스 실행 수와 복제본 수가 거의 같았음).
 - Lighthouse: 항상 `--chrome-flags="--headless=new --disable-features=MacAppCodeSignClone"`.
-- 직접 쓰는 Playwright 스크립트: `chromium.launch()`(headless shell)를 쓴다. 설치된 Chrome이 필요하면 `scripts/launch-chrome.ts`처럼 같은 인자를 붙이고 `browser.close()`까지 간다.
+- 직접 쓰는 Playwright 스크립트: `chromium.launch()`(headless shell)를 쓴다. 설치된 Chrome이 필요하면 `scripts/launch-chrome.ts`의 `withChrome(async (browser) => …)`을 쓴다(복제 끔 인자 + 오류가 나도 `browser.close()`). `og`·`card-images`·`carousel`·`logo`가 모두 이것을 쓴다(12/7).
 - E2E는 headless shell이 기본이라 따로 할 일이 없다.
 - 확인: 실행 전후 그 폴더의 `ls | wc -l`. `du` 합계(개당 약 2.3GB)는 복제 블록을 중복해 센 값이라 실제 점유가 아니다.
 
