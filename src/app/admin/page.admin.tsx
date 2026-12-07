@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { ReviewPanel } from "@/components/admin/ReviewPanel";
 import { VerifyInvite, VerifyResults } from "@/components/admin/VerifyPanel";
-import { COUNT_PERIODS } from "@/lib/admin/dashboard";
+import { COUNT_PERIODS, REVIEW_PERIOD } from "@/lib/admin/dashboard";
 import { getContent } from "@/lib/content/data";
 
 /**
@@ -283,6 +284,7 @@ export default function AdminPage() {
           ["live", "의견·공감"],
           ["kit", "지인 검증"],
           ["criteria", "계속 여부 기준"],
+          ["review", "4주 점검"],
           ["decisions", "결정 기록"],
         ].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="rounded-full border border-line px-3 py-1.5 hover:border-accent hover:text-accent">
@@ -336,6 +338,14 @@ export default function AdminPage() {
           <li><strong>공유 의향</strong>(5번): 평균 3.5점 이상이면 공개 준비로, 미만이면 결과 화면과 공유 이미지부터 손본다.</li>
           <li><strong>막힘</strong>(7번): 같은 곳에서 3명 이상 막히면 그 화면을 최우선으로 고친다.</li>
         </ul>
+      </Section>
+
+      <Section id="review" title={`4주 점검 (${REVIEW_PERIOD.checkOn})`}>
+        <p className="text-sm text-muted">
+          공개 뒤 4주 숫자를 한 장으로 모은다(계획서 K2). &lsquo;청년이 결과까지 갔나&rsquo;는 테스트 완주·결과 공유를 방문 수 옆에 놓고 본다.
+          방문 수와 SNS 숫자는 D1에 없어 직접 적는다. 이 칸이 바뀌어도 어드민은 npm run deploy:admin을 해야 반영된다.
+        </p>
+        <ReviewPanel />
       </Section>
 
       <Section id="decisions" title="결정 기록">
