@@ -82,7 +82,10 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
     await expect(page.getByRole("button", { name: /더 보기|^펼치기/ })).toHaveCount(0);
     await page.getByRole("list", { name: /오늘 이렇게$/ }).getByRole("link").first().click();
     await expect(page).toHaveURL(new RegExp(`/philosophers/${withGrowth}/#practice-title$`));
-    const practiceWhy = page.getByRole("button", { name: /이걸 권했나/ }).first();
+    // 12/7: 결과 화면에서는 철학자 팝업으로 열리고 '오늘 해 볼 것'으로 내려가 있다
+    const dlg = page.getByRole("dialog");
+    await expect(dlg.locator("#practice-title")).toBeInViewport();
+    const practiceWhy = dlg.getByRole("button", { name: /이걸 권했나/ }).first();
     await practiceWhy.click();
     const panel = page.locator(`[id="${await practiceWhy.getAttribute("aria-controls")}"]`);
     await expect(panel).toContainText("이 실천이 놓친 것");

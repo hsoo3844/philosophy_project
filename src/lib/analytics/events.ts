@@ -1,3 +1,5 @@
+import { onRandomResult } from "@/lib/scoring/random-result";
+
 /**
  * GA4 이벤트 래퍼. 이벤트 이름과 파라미터는 이 타입으로만 정한다(오타 방지).
  * gtag는 NEXT_PUBLIC_GA_ID가 있을 때만 붙는다(components/Analytics.tsx). 없으면 아무것도 하지 않는다.
@@ -45,6 +47,8 @@ type Gtag = (command: "event", name: string, params: Record<string, unknown>) =>
 
 export function track<E extends keyof AnalyticsEvent>(name: E, params: AnalyticsEvent[E]) {
   if (typeof window === "undefined") return;
+  // 개발용 랜덤 결과 화면(팝업 포함)에서는 아무것도 남기지 않는다(12/7)
+  if (onRandomResult()) return;
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
   gtag?.("event", name, params);
   const counted = dailyCountName(name, params);

@@ -8,6 +8,7 @@ import type { ResultGrowth } from "@/lib/content/data";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { isOwnResult, lastResultHash } from "@/lib/scoring/last-result";
+import { isRandomResult } from "@/lib/scoring/random-result";
 import { josa } from "@/lib/ko/josa";
 import {
   biggestChanges,
@@ -35,6 +36,31 @@ function subscribeHash(onChange: () => void) {
 }
 
 const noSubscribe = () => () => {};
+
+// 결과 화면의 팝업(12/7)은 주소를 /q/…/#카드, /philosophers/…/로 바꿔 둔다(pushState). 그동안 주소의 해시는 결과 답이 아니므로
+// 결과 주소(/result/…)일 때만 읽고, 아니면 마지막으로 읽은 결과 해시를 그대로 쓴다(팝업을 여닫아도 결과가 사라지지 않게).
+let seenResultHash = "";
+function resultHashSnapshot() {
+  if (window.location.pathname.startsWith("/result/")) seenResultHash = window.location.hash;
+  return seenResultHash;
+}
+
+/** 개발용 랜덤 결과 표시. data-random-result가 있는 동안 이벤트·하루 합계를 보내지 않는다(lib/analytics/events). */
+function RandomNote() {
+  return (
+    <p data-random-result className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
+      <span>랜덤 결과(기록 안 됨)</span>
+      <a href="/test/?dev" className="btn-quiet -my-2.5">
+        <span className="btn-quiet-face">
+          다른 랜덤 결과
+          <span aria-hidden className="btn-quiet-mark">
+            ›
+          </span>
+        </span>
+      </a>
+    </p>
+  );
+}
 
 function BrokenLink() {
   return (
@@ -137,6 +163,8 @@ type Props = {
   cards: ResultCardRef[];
   /** 성장 콘텐츠(승인 항목만): 오늘 해 볼 것·지금 묻는 질문·건네는 한마디. */
   growth: ResultGrowth;
+  /** 질문 id → 제목(결과 화면의 질문 팝업이 내용을 받는 동안 보이는 제목). */
+  questionTitles?: Record<string, string>;
   /** 이 주소 철학자의 응원 한 문장(승인된 것만, 없으면 null → 생각의 결 공통 문장). */
   cheer?: Cheer | null;
   /** 답이 없는 링크에서 보여줄 화면(철학자 소개). 정적 HTML·하이드레이션 전에도 쓴다. */
@@ -149,8 +177,8 @@ type Props = {
  * 결과 링크(`#a=`)의 답으로 결과를 다시 계산해 보여준다. 같은 링크면 누가 열어도 같은 사람과 설명이 나온다.
  * 답이 없거나 잘못된 링크면 fallback을 보여준다.
  */
-export function ResultView({ personId, test, schools, philosophers, cards, growth, cheer = null, fallback, noAnswer }: Props) {
-  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+export function ResultView({ personId, test, schools, philosophers, cards, growth, questionTitles, cheer = null, fallback, noAnswer }: Props) {
+  const hash = useSyncExternalStore(subscribeHash, resultHashSnapshot, () => "");
   const parsed = useMemo(() => parseResultHash(test, hash), [test, hash]);
   const answers = parsed?.answers ?? null;
   const nickname = parsed?.nickname ?? null;
@@ -166,20 +194,22 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const restorable = useSyncExternalStore(noSubscribe, () => (hasAnswerCode(hash) ? null : lastResultHash(path)), () => null);
   const isClient = useSyncExternalStore(noSubscribe, () => true, () => false);
   // 내 결과(이 탭에서 테스트를 끝냄)가 아니면 공유받은 링크로 보고 공유 줄 아래에 '나도 테스트 해 보기'를 더한다(계획서 C4, 12/4).
-  const ownTab = useSyncExternalStore(subscribeHash, () => isOwnResult(path, window.location.hash), () => true);
+  const ownTab = useSyncExternalStore(subscribeHash, () => isOwnResult(path, resultHashSnapshot()), () => true);
   // 지난 결과(C2): 이 기기 localStorage에만. 기록에 있는 결과면 다른 탭·다음 날 다시 열어도 내 결과로 본다.
   const historyRaw = useSyncExternalStore(subscribeHistory, readHistoryRaw, () => null);
   const history = useMemo(() => parseHistory(historyRaw), [historyRaw]);
+  // 개발용 랜덤 결과(12/7): 지난 결과 기록·이벤트·하루 합계에 남기지 않고 '랜덤 결과(기록 안 됨)'만 작게
+  const random = useSyncExternalStore(subscribeHash, () => isRandomResult(path, resultHashSnapshot()), () => false);
   const resultId = fingerprint(hash);
-  const own = ownTab || history.some((x) => x.id === resultId);
+  const own = !random && (ownTab || history.some((x) => x.id === resultId));
   const isTop = !!answers && topId === personId;
 
   // 이 탭에서 방금 끝낸 내 결과만 기록한다(공유받은 결과는 남기지 않음).
   useEffect(() => {
-    if (isTop && ownTab && result && isOwnResult(path, window.location.hash)) {
-      recordResult({ id: fingerprint(window.location.hash), person: personId, percents: result.percents, date: today() });
+    if (isTop && ownTab && !random && result && isOwnResult(path, resultHashSnapshot())) {
+      recordResult({ id: fingerprint(resultHashSnapshot()), person: personId, percents: result.percents, date: today() });
     }
-  }, [isTop, ownTab, result, path, personId]);
+  }, [isTop, ownTab, random, result, path, personId]);
 
   useEffect(() => {
     // 같은 문서 안의 해시 이동이라 다시 불러오지 않고 hashchange로 결과가 그려진다.
@@ -241,14 +271,17 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           philosophers={philosophers}
           cards={cards}
           growth={growth}
+          questionTitles={questionTitles}
           cheer={cheer}
           style={style}
           test={test}
           answers={answers}
-          others={!own}
+          others={!own && !random}
           share={<ShareButtons part="result" {...shareProps} />}
           afterShare={
-            own ? (
+            random ? (
+              <RandomNote />
+            ) : own ? (
               <PastCompare prev={previousOf(history, resultId)} current={result.percents} schools={schools} philosophers={philosophers} />
             ) : (
               <TryItYourself />
