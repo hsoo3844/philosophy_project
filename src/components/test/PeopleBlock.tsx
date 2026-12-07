@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useExplain } from "@/components/explain/ExplainContext";
 import { Avatar } from "@/components/avatar/Avatar";
@@ -15,6 +14,7 @@ import type { ThinkingStyle } from "@/lib/scoring/style";
 import { findTension, tensionSentence } from "@/lib/scoring/tension";
 import { watchShort } from "@/lib/scoring/watch";
 import { CompareBars } from "./CompareBars";
+import { ModalLink, ResultModals, type ModalTarget } from "./ResultModals";
 
 /** 결과 화면에 필요한 카드 정보(공개 카드만 넘어온다. 목록에 없는 카드는 링크하지 않는다). */
 export type ResultCardRef = { id: string; philosopher: string; question: string; hook: string | null };
@@ -40,6 +40,8 @@ type Props = {
   others?: boolean;
   /** 결론 카드 안 '왜 이 결과?' 바로 아래 작은 줄(공유받은 결과의 '나도 테스트 해 보기', 지난 결과 비교 등). */
   afterShare?: React.ReactNode;
+  /** 질문 id → 제목. 질문 팝업이 내용을 받는 동안 제목으로 먼저 보인다. */
+  questionTitles?: Record<string, string>;
 };
 
 /**
@@ -76,12 +78,12 @@ function Emph({ text }: { text: string }) {
  * 결과 화면 본문(2026-12-03 4묶음 재구성, 사용자 요청 "요소 종류가 너무 많다 · 펼치는 액션이 너무 많다 · 2열 직사각형").
  * ① 결론 카드(전체 폭): 가장 닮은 철학자(h1, 등급 먼저) + 생각 스타일(제목 없이 바로: 별명·한 줄·응원 한 문장·특징 줄).
  *    접힘은 '왜 이 결과?' 하나뿐(설명 가능성: 근거는 지우지 않고 접는다). 그 안에서 줄별 근거는 "왜?"로 한 번에 하나.
- * ② '{이름}이 당신에게': 오늘 이렇게·지금 묻는 질문을 2열 링크 카드로(펼침 없음).
- * ③ '다른 철학자와 비교': 그다음 2명 + 가장 먼 1명, 링크 카드.
+ * ② '{이름}이 당신에게': 오늘 이렇게·지금 묻는 질문을 2열 링크 카드로(펼침 없음). 묶음마다 제목(h3) 하나, 카드엔 라벨 없음(12/7).
+ * ③ '다른 철학자와 비교': 그다음 2명 + 가장 먼 1명, 링크 카드. 역시 묶음 제목 h3 두 개.
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
-export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share, others = false, afterShare }: Props) {
+export function PeopleBlock({ result, ranking, nickname, schools, philosophers, cards, test, answers, growth = {}, style, cheer = null, share, others = false, afterShare, questionTitles = {} }: Props) {
   const byId = new Map(philosophers.map((p) => [p.id, p]));
   const schoolById = new Map(schools.map((s) => [s.id, s]));
   const me = nickname ? `${nickname}님` : others ? "이 사람" : "나";
@@ -95,6 +97,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   const word = growth[far.id]?.opposite ?? null;
 
   return (
+    <ResultModals schools={schools} questionTitles={questionTitles}>
     <div className="space-y-8">
       <div>
         <Conclusion
@@ -119,47 +122,59 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         <h2 id="compare-title" className="font-semibold">
           다른 철학자와 비교
         </h2>
-        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {next.map((m) => {
-            const p = byId.get(m.id)!;
-            return (
-              <li key={m.id}>
-                <Tile href={`/philosophers/${p.id}/`} label="그다음으로 닮은 사람" school={p.school}>
+        {/* 카드마다 붙던 같은 라벨은 묶음 제목(h3) 하나로(사용자 12/7). 모바일: 닮은 2명 2열 + 가장 먼 1명 전체 폭, sm 이상: 한 줄 3칸 */}
+        <div className="mt-3 grid gap-4 sm:grid-cols-3 sm:gap-3">
+          <div className="flex flex-col sm:col-span-2">
+            <GroupTitle id="next-title">그다음으로 닮은 사람</GroupTitle>
+            <ul aria-labelledby="next-title" className="mt-2 grid flex-1 grid-cols-2 gap-3">
+              {next.map((m) => {
+                const p = byId.get(m.id)!;
+                return (
+                  <li key={m.id}>
+                    <Tile to={{ kind: "philosopher", id: p.id, name: p.name }} school={p.school}>
+                      <span className="flex items-center gap-2">
+                        <Avatar id={p.id} name={p.name} size={36} />
+                        <span className="font-semibold leading-snug">{p.name}</span>
+                      </span>
+                      <span className="mt-1.5 block text-sm tabular-nums text-muted">
+                        {closeness(m.similarity)} · {m.similarity}점
+                      </span>
+                    </Tile>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div className="flex flex-col">
+            <GroupTitle id="far-title">가장 먼 사람</GroupTitle>
+            <ul aria-labelledby="far-title" className="mt-2 grid flex-1">
+              <li>
+                <Tile to={{ kind: "philosopher", id: far.id, name: far.name }} school={far.school}>
                   <span className="flex items-center gap-2">
-                    <Avatar id={p.id} name={p.name} size={36} />
-                    <span className="font-semibold leading-snug">{p.name}</span>
+                    <Avatar id={far.id} name={far.name} size={36} />
+                    <span className="font-semibold leading-snug">{far.name}</span>
+                    <span className="ml-auto text-sm tabular-nums text-muted">
+                      {closeness(farMatch.similarity)} · {farMatch.similarity}점
+                    </span>
                   </span>
-                  <span className="mt-1.5 block text-sm tabular-nums text-muted">
-                    {closeness(m.similarity)} · {m.similarity}점
-                  </span>
+                  {word ? (
+                    <>
+                      <span className="mt-2 line-clamp-3 text-sm leading-relaxed">&ldquo;{word.text}&rdquo;</span>
+                      <span className="mt-1.5 block text-xs text-muted">
+                        {josa(far.name, "이")} 건네는 한마디 · {QUOTE_LABEL[word.quoteType]} · {word.basis.work}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{far.intro}</span>
+                  )}
                 </Tile>
               </li>
-            );
-          })}
-          <li className="col-span-2 sm:col-span-1">
-            <Tile href={`/philosophers/${far.id}/`} label="가장 먼 사람" school={far.school}>
-              <span className="flex items-center gap-2">
-                <Avatar id={far.id} name={far.name} size={36} />
-                <span className="font-semibold leading-snug">{far.name}</span>
-                <span className="ml-auto text-sm tabular-nums text-muted">
-                  {closeness(farMatch.similarity)} · {farMatch.similarity}점
-                </span>
-              </span>
-              {word ? (
-                <>
-                  <span className="mt-2 line-clamp-3 text-sm leading-relaxed">&ldquo;{word.text}&rdquo;</span>
-                  <span className="mt-1.5 block text-xs text-muted">
-                    {josa(far.name, "이")} 건네는 한마디 · {QUOTE_LABEL[word.quoteType]} · {word.basis.work}
-                  </span>
-                </>
-              ) : (
-                <span className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{far.intro}</span>
-              )}
-            </Tile>
-          </li>
-        </ul>
+            </ul>
+          </div>
+        </div>
       </section>
     </div>
+    </ResultModals>
   );
 }
 
@@ -230,14 +245,14 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               id="top-person"
               className={`min-w-0 flex-1 font-bold leading-tight tracking-tight ${top.name.length > 8 ? "text-xl" : top.name.length > 5 ? "text-2xl" : "text-3xl"}`}
             >
-              <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
+              <ModalLink to={{ kind: "philosopher", id: top.id, name: top.name }} className="hover:text-accent">
                 {top.name}
-              </Link>{" "}
+              </ModalLink>{" "}
               <span className="mt-1 block text-base font-normal tabular-nums text-muted">
                 {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
               </span>
             </h1>
-            <MoreLink href={`/philosophers/${top.id}/`} name={top.name} />
+            <MoreLink to={{ kind: "philosopher", id: top.id, name: top.name }} name={top.name} />
           </div>
         </div>
       </div>
@@ -313,9 +328,9 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
                     {card?.hook && (
                       <>
                         {" "}
-                        <Link href={`/q/${card.question}/#${card.id}`} className="text-accent underline underline-offset-4">
+                        <ModalLink to={{ kind: "question", question: card.question, card: card.id }} className="text-accent underline underline-offset-4">
                           &lsquo;{card.hook}&rsquo; 카드 보기
-                        </Link>
+                        </ModalLink>
                       </>
                     )}
                   </li>
@@ -429,41 +444,70 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
     .slice(0, Math.max(0, 4 - practices.length - asks.length));
   if (practices.length + asks.length + fill.length === 0) return null;
 
+  // 카드마다 붙던 같은 라벨('세네카라면 오늘 이렇게' ×2 등)은 묶음 제목(h3) 하나로 올린다(사용자 12/7). 순서·링크는 그대로.
+  const groups = [
+    {
+      key: "practice",
+      title: `${josa(top.name, "이라면")} 오늘 이렇게`,
+      items: practices.map((it) => (
+        <Tile key={it.id} to={{ kind: "philosopher", id: top.id, name: top.name, section: "practice-title" }}>
+          <span className="block font-semibold leading-snug">{it.title}</span>
+          <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{it.how}</span>
+          {/* 인용 수준은 원문 발췌 옆에만(감사 4차 #2): 행동 지시문 카드에는 근거의 출처만 */}
+          <span className="mt-1.5 block text-xs text-muted">근거: 『{it.source.work}』</span>
+        </Tile>
+      )),
+    },
+    {
+      key: "ask",
+      title: "지금 당신에게 묻는 질문",
+      items: asks.map((q) => (
+        <Tile key={q.id} to={askTarget(q.cardHref, top)}>
+          <span className="line-clamp-3 font-semibold leading-snug">&ldquo;{q.question}&rdquo;</span>
+          {/* 직접 한 질문이 아님을 늘 보이게(근거를 접지 않음) */}
+          <span className="mt-1.5 block text-xs text-muted">{q.basis.work}의 생각을 옮긴 질문</span>
+        </Tile>
+      )),
+    },
+    {
+      key: "card",
+      title: `${top.name}의 카드`,
+      items: fill.map((c) => (
+        <Tile key={c.id} to={{ kind: "question", question: c.question, card: c.id }}>
+          <span className="line-clamp-3 font-semibold leading-snug">&lsquo;{c.hook}&rsquo;</span>
+          {echoIds.has(c.id) && <span className="mt-1.5 block text-xs text-muted">내 답과 이어진 카드</span>}
+        </Tile>
+      )),
+    },
+  ].filter((g) => g.items.length > 0);
+
   return (
     <section aria-labelledby="for-you-title">
       <h2 id="for-you-title" className="font-semibold">
         {josa(top.name, "이")} 당신에게
       </h2>
-      <ul className="mt-3 grid grid-cols-2 gap-3">
-        {practices.map((it) => (
-          <li key={it.id}>
-            <Tile href={`/philosophers/${top.id}/#practice-title`} label={`${josa(top.name, "이라면")} 오늘 이렇게`}>
-              <span className="block font-semibold leading-snug">{it.title}</span>
-              <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{it.how}</span>
-              {/* 인용 수준은 원문 발췌 옆에만(감사 4차 #2): 행동 지시문 카드에는 근거의 출처만 */}
-              <span className="mt-1.5 block text-xs text-muted">근거: 『{it.source.work}』</span>
-            </Tile>
-          </li>
+      <div className="mt-3 space-y-4">
+        {groups.map((g) => (
+          <div key={g.key}>
+            <GroupTitle id={`for-you-${g.key}`}>{g.title}</GroupTitle>
+            <ul aria-labelledby={`for-you-${g.key}`} className="mt-2 grid grid-cols-2 gap-3">
+              {g.items.map((tile) => (
+                <li key={tile.key}>{tile}</li>
+              ))}
+            </ul>
+          </div>
         ))}
-        {asks.map((q) => (
-          <li key={q.id}>
-            <Tile href={q.cardHref ?? `/philosophers/${top.id}/`} label="지금 당신에게 묻는 질문">
-              <span className="line-clamp-3 font-semibold leading-snug">&ldquo;{q.question}&rdquo;</span>
-              {/* 직접 한 질문이 아님을 늘 보이게(근거를 접지 않음) */}
-              <span className="mt-1.5 block text-xs text-muted">{q.basis.work}의 생각을 옮긴 질문</span>
-            </Tile>
-          </li>
-        ))}
-        {fill.map((c) => (
-          <li key={c.id}>
-            <Tile href={`/q/${c.question}/#${c.id}`} label={`${top.name}의 카드`}>
-              <span className="line-clamp-3 font-semibold leading-snug">&lsquo;{c.hook}&rsquo;</span>
-              {echoIds.has(c.id) && <span className="mt-1.5 block text-xs text-muted">내 답과 이어진 카드</span>}
-            </Tile>
-          </li>
-        ))}
-      </ul>
+      </div>
     </section>
+  );
+}
+
+/** 2열 링크 카드 묶음의 제목(h3). 섹션 제목(h2)보다 작고 조용하게: 카드 안 라벨을 대신한다. */
+function GroupTitle({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h3 id={id} className="text-sm font-medium text-muted">
+      {children}
+    </h3>
   );
 }
 
@@ -473,33 +517,40 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
  * ('질문 카드 둘러보기')에만 쓰고, 파랑은 '누를 수 있다'는 표시(화살표·hover 테두리)로만(design.md 2장, Tile의 → 와 같은 규칙).
  * 보이는 크기는 작게 두고 누르는 영역은 44px(위아래 음수 여백이라 이름 줄 높이는 그대로). 모양은 공용 '조용한 버튼'(globals.css `btn-quiet`).
  */
-function MoreLink({ href, name }: { href: string; name: string }) {
+function MoreLink({ to, name }: { to: ModalTarget; name: string }) {
   return (
-    <Link href={href} aria-label={`더 알아보기: ${name}`} className="btn-quiet -my-2.5">
+    <ModalLink to={to} aria-label={`더 알아보기: ${name}`} className="btn-quiet -my-2.5">
       <span className="btn-quiet-face">
         더 알아보기
         <span aria-hidden className="btn-quiet-mark">
           ›
         </span>
       </span>
-    </Link>
+    </ModalLink>
   );
 }
 
-/** 2열 격자의 크지 않은 직사각형 링크 카드(펼침 없음, 누르면 이동). 결 색 자리는 school-tile + data-school. */
-function Tile({ href, label, school, children }: { href: string; label: string; school?: string; children: React.ReactNode }) {
+/** '지금 묻는 질문'의 이어지는 카드 주소(/q/<질문>/#<카드>) → 질문 팝업, 공개 카드가 없으면 철학자 팝업. */
+function askTarget(cardHref: string | null, top: Philosopher): ModalTarget {
+  const m = cardHref?.match(/^\/q\/([^/]+)\/#(.+)$/);
+  return m ? { kind: "question", question: m[1], card: m[2] } : { kind: "philosopher", id: top.id, name: top.name };
+}
+
+/**
+ * 2열 격자의 크지 않은 직사각형 링크 카드(펼침 없음, 누르면 이동). 결 색 자리는 school-tile + data-school.
+ * 무슨 카드인지는 묶음 제목(h3, 목록 이름)이 알려 준다. 링크 이름은 카드 글(실천 제목·질문·철학자 이름)이라 라벨 없이도 뜻이 통한다.
+ */
+function Tile({ to, school, children }: { to: ModalTarget; school?: string; children: React.ReactNode }) {
   return (
-    <Link
-      href={href}
+    <ModalLink
+      to={to}
       data-school={school}
-      className="school-tile flex h-full min-h-32 flex-col rounded-xl border border-line bg-surface p-3.5 shadow-sm transition hover:border-accent"
+      className="school-tile flex h-full min-h-28 flex-col rounded-xl border border-line bg-surface p-3.5 shadow-sm transition hover:border-accent"
     >
-      <span className="text-xs text-muted">{label}</span>
-      <span className="mt-1.5 block flex-1">{children}</span>
+      <span className="block flex-1">{children}</span>
       <span aria-hidden className="mt-2 block text-right text-sm text-accent">
         →
       </span>
-    </Link>
+    </ModalLink>
   );
 }
-

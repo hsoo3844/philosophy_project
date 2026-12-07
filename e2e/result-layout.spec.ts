@@ -67,7 +67,7 @@ test.describe("결과 화면 배치(12/7)", () => {
     });
   }
 
-  test("'더 알아보기'를 누르면 철학자 페이지, 키보드 포커스가 보인다", async ({ page }) => {
+  test("'더 알아보기'를 누르면 철학자 팝업(주소는 철학자 페이지), 키보드 포커스가 보인다", async ({ page }) => {
     await page.goto(resultUrl("michel-foucault", answersFor("michel-foucault")));
     await waitHydrated(page);
     const more = page.getByRole("link", { name: "더 알아보기: 푸코" });
@@ -76,5 +76,7 @@ test.describe("결과 화면 배치(12/7)", () => {
     expect(outline).toBe("solid");
     await more.click();
     await expect(page).toHaveURL(/\/philosophers\/michel-foucault\/$/);
+    // 12/7 사용자 결정: 결과 화면의 철학자 링크는 팝업(뒤에 결과가 그대로)
+    await expect(page.getByRole("dialog", { name: "푸코" })).toBeVisible();
   });
 });
