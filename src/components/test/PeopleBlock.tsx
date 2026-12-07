@@ -34,11 +34,11 @@ type Props = {
   style: ThinkingStyle;
   /** 가장 닮은 철학자의 응원 한 문장(승인된 것만). 없으면 생각의 결 공통 문장(schools[].strength). */
   cheer?: Cheer | null;
-  /** 결론 카드 안 공유 줄(이미지 저장·결과 공유). 남의 결과면 '나도 해 보기'. */
+  /** 결론 카드 바로 아래(카드 바깥) 공유 줄(이미지 저장·결과 공유, 사용자 12/7). */
   share?: React.ReactNode;
   /** 이 기기에서 방금 한 내 결과가 아님(공유받은 링크 등). 닉네임이 없으면 '나' 대신 '이 사람'으로 쓴다(계획서 C4). */
   others?: boolean;
-  /** 결론 카드 공유 줄 바로 아래 작은 줄(공유받은 결과의 '나도 테스트 해 보기', 지난 결과 비교 등). */
+  /** 결론 카드 안 '왜 이 결과?' 바로 아래 작은 줄(공유받은 결과의 '나도 테스트 해 보기', 지난 결과 비교 등). */
   afterShare?: React.ReactNode;
 };
 
@@ -96,9 +96,13 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
 
   return (
     <div className="space-y-8">
-      <Conclusion
-        {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share, afterShare }}
-      />
+      <div>
+        <Conclusion
+          {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, afterShare }}
+        />
+        {/* 공유 줄은 결론 카드(섹션) 바로 아래, 카드 바깥(사용자 12/7 "저장 및 공유는 해당 섹션 바로 밑에 별도의 버튼으로") */}
+        {share && <div className="mt-3">{share}</div>}
+      </div>
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />
 
       <section aria-labelledby="compare-title">
@@ -166,13 +170,11 @@ type ConclusionProps = {
   far: Philosopher;
   farMatch: PersonMatch & { tied: number };
   cheer: Cheer | null;
-  /** 결론 카드 안 '왜 이 결과?' 아래 [이미지 저장][결과 공유](ShareButtons part="result"). */
-  share?: React.ReactNode;
   afterShare?: React.ReactNode;
 };
 
 /** ① 결론 카드. 휴대폰 한 화면(캡처 한 장)에 들어오게 짧게: 수식어(별명) + 이름 → 응원 한 문장 → 특징 줄 → '왜 이 결과?'. */
-function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, share, afterShare }: ConclusionProps) {
+function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, afterShare }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
   const whyButton = useRef<HTMLButtonElement>(null);
@@ -209,20 +211,24 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
       {/* 초상 고리는 그 철학자의 결 색(가까운 data-school이 이긴다), 카드 테두리·별명은 내 생각 스타일의 결 색 */}
       <div className="flex items-center gap-4" data-school={top.school}>
         <Avatar id={top.id} name={top.name} size={72} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-sm text-muted">{josa(me, "과")} 가장 닮은 철학자</p>
-          {/* 첫 화면 안에 '왜 이 결과?'까지(375×812, 결과 전원): 이름은 길이에 따라 한 줄에 들어오는 크기로 */}
-          <h1
-            id="top-person"
-            className={`mt-0.5 font-bold leading-tight tracking-tight ${top.name.length > 8 ? "text-xl" : top.name.length > 5 ? "text-2xl" : "text-3xl"}`}
-          >
-            <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
-              {top.name}
-            </Link>{" "}
-            <span className="mt-1 block text-base font-normal tabular-nums text-muted">
-              {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
-            </span>
-          </h1>
+          {/* 이름 줄 오른쪽 끝에 '더 알아보기'(사용자 12/7). 이름과 같은 기준선, 링크는 줄바꿈 없이 그대로 두고 좁으면 이름이 줄바꿈.
+              첫 화면 안에 '왜 이 결과?'까지(375×812, 결과 전원): 이름은 길이에 따라 크기를 줄인다 */}
+          <div className="mt-0.5 flex items-baseline gap-2">
+            <h1
+              id="top-person"
+              className={`min-w-0 flex-1 font-bold leading-tight tracking-tight ${top.name.length > 8 ? "text-xl" : top.name.length > 5 ? "text-2xl" : "text-3xl"}`}
+            >
+              <Link href={`/philosophers/${top.id}/`} className="hover:text-accent">
+                {top.name}
+              </Link>{" "}
+              <span className="mt-1 block text-base font-normal tabular-nums text-muted">
+                {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
+              </span>
+            </h1>
+            <MoreLink href={`/philosophers/${top.id}/`} name={top.name} />
+          </div>
         </div>
       </div>
       {tied.length > 0 && (
@@ -230,13 +236,8 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 {ranking[0].similarity}점으로 같아요
         </p>
       )}
-      <p className="mt-2.5 flex items-end gap-2 text-sm leading-relaxed text-muted">
-        <span className="line-clamp-2" title={`${top.years} · ${top.intro}`}>
-          {top.years} · {top.intro}.
-        </span>
-        <Link href={`/philosophers/${top.id}/`} className="inline-flex min-h-6 shrink-0 items-center font-semibold text-accent underline underline-offset-4">
-          더 알아보기<span className="sr-only">: {top.name}</span>
-        </Link>
+      <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted" title={`${top.years} · ${top.intro}`}>
+        {top.years} · {top.intro}.
       </p>
 
       {/* 생각 스타일: 제목 없이 바로(사용자 요청 12/3 '이 스타일 자세히' 제목 제거). 수식어 → 이름 → 응원 → 특징 줄 */}
@@ -264,8 +265,8 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </ul>
       </div>
 
-      {/* '왜 이 결과?'와 [이미지 저장][결과 공유]를 한 줄에(첫 화면 안에 들도록, 12/4). 좁으면 공유가 다음 줄로 */}
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      {/* [이미지 저장][결과 공유]는 카드 바깥 바로 아래 따로(사용자 12/7). 카드 안 이 줄은 '왜 이 결과?' 하나 */}
+      <div className="flex items-center">
         <button
           type="button"
           aria-expanded={open}
@@ -279,7 +280,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
             {open ? "▲" : "▼"}
           </span>
         </button>
-        {share}
       </div>
       {afterShare}
       <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
@@ -456,6 +456,25 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * 결론 카드 이름 줄의 '더 알아보기'(사용자 12/7 "하이퍼링크로 두지 말고 버튼 이쁘게"). 철학자 페이지로 가는 이동이라 요소는 링크 그대로, 모양만 작은 버튼.
+ * 모양은 공유 버튼과 같은 계열의 보조 버튼(회색 테두리·은은한 종이 바탕·둥근 모서리) + 파란 화살표 하나: 파란 채움은 화면당 주요 버튼 하나
+ * ('질문 카드 둘러보기')에만 쓰고, 파랑은 '누를 수 있다'는 표시(화살표·hover 테두리)로만(design.md 2장, Tile의 → 와 같은 규칙).
+ * 보이는 크기는 작게 두고 누르는 영역은 44px(위아래 음수 여백이라 이름 줄 높이는 그대로).
+ */
+function MoreLink({ href, name }: { href: string; name: string }) {
+  return (
+    <Link href={href} aria-label={`더 알아보기: ${name}`} className="group -my-2.5 inline-flex min-h-11 shrink-0 items-center whitespace-nowrap focus-visible:outline-none">
+      <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg py-1 pl-3 pr-2.5 text-xs font-semibold text-ink shadow-sm transition-colors group-hover:border-accent group-hover:text-accent group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent group-active:bg-accent-soft">
+        더 알아보기
+        <span aria-hidden className="text-sm leading-none text-accent">
+          ›
+        </span>
+      </span>
+    </Link>
   );
 }
 

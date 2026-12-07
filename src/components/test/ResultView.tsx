@@ -198,7 +198,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const mainSchool = schools.find((s) => s.id === style.main)!;
   const extraSchool = style.extra ? schools.find((s) => s.id === style.extra)! : null;
   const total = test.questions.length;
-  // 공유 버튼 두 자리(결론 카드 안 '결과', 아래 '테스트')가 같은 값을 쓴다
+  // 공유 버튼 두 자리(결론 카드 바로 아래 '결과', 아래 '테스트')가 같은 값을 쓴다
   const shareProps = {
     resultUrl: `${typeof window === "undefined" ? "" : window.location.origin}/result/${personId}/${resultHash(test, answers, nickname)}`,
     personName: person.name,
