@@ -13,6 +13,13 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
   - 확인 2026-12-04: #186 병합 실행(check → deploy 성공, '배포 확인 통과: 주소 5개 모두 빌드 …').
 - [x] 매일 예약 배포 `.github/workflows/daily-order.yml`: 매일 00:05(KST, cron `5 15 * * *` UTC)에 main을 `views:fetch` → 빌드 → 배포 → `verify:deploy`. 홈 질문 순서(최근 14일 열람 수, 사용자 결정 12/4)를 반영. check.yml 배포와 같은 `deploy-production` 묶음이라 겹치지 않음. 수동 `gh workflow run daily-order.yml --ref main` (12/4 수동 실행 성공, 예약 실행은 아직 확인 전). 12/4부터 홈 '오늘의 한 문장'을 빌드한 날 것으로 HTML에 미리 그려서(LCP) 03:00에서 00:05로 당김. 예약이 늦거나 실패해도 브라우저가 방문한 날의 문장으로 바꿈
 - [x] 배포 빌드 변수: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_EMPATHY=1`, `NEXT_PUBLIC_FEEDBACK=1`(CI 배포 단계). 연락처는 `src/lib/site.ts`의 기본값
+- [ ] **Actions 분 한도 초과 시 비상 배포**(12/7 정리, 비공개 저장소 무료 월 2,000분. 한도를 넘으면 `check`·배포·예약 배포가 시작되지 않거나 실패하고 자동 병합·승격도 멈춘다)
+  1. 상태: 저장소 Settings → Billing and plans → Usage(사용자 몫. `gh api` 청구 API는 user 범위 토큰이 필요해 에이전트는 못 읽음). 매월 1일에 분이 초기화된다.
+  2. PR 병합: 자동 병합이 멈추므로 사람이 병합한다(`gh pr merge <번호> --merge`). 검사가 안 돌았으니 먼저 로컬에서 `npm run check`·`npm run build:e2e && npm run check:built`를 통과시킨다. develop → main 승격 PR도 사람이 병합(main 직접 push는 금지 그대로).
+  3. **본 D1 마이그레이션을 먼저**: `npm run deploy`는 원격 D1 마이그레이션을 하지 않는다. `git diff <마지막 배포 커밋> origin/main -- migrations/`에 새 파일이 있으면 배포 전에 `npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote`(이 컴퓨터의 `wrangler login`으로. staging D1은 건드리지 않음). 이미 적용된 것은 건너뛴다. 새 마이그레이션이 없으면 생략.
+  4. 배포(main 최신에서): `git switch main && git pull && fnm exec --using=22 npm ci && fnm exec --using=22 npm run check && fnm exec --using=22 npm run deploy` → 빌드(공감·의견 켬) → `wrangler pages deploy out --branch main` → `verify:deploy`(실사이트 5개 주소가 방금 빌드 ID를 담았는지, 실패하면 주소가 찍힘). CI 배포와 달리 `views:fetch`를 하지 않으므로 홈 질문 순서는 고정 무작위(열람 순 아님)이고 커밋 해시 메타도 없다. 열람 순을 맞추려면 `npm run deploy` 직전에 `npm run views:fetch`(원격 D1 읽기).
+  5. 한계: 예약 배포(`daily-order`, 매일 00:05 KST)도 멈추므로 홈 질문 순서·'오늘의 한 문장'(브라우저가 방문한 날 것으로 바꿔 줌)이 갱신되지 않을 뿐 사이트는 그대로 뜬다. staging 배포·확인·main 승격 흐름은 수동으로 대신할 수 없으니(승격 PR의 사람 병합이 대신) 한도가 풀리면 `gh workflow run check.yml --ref main`으로 CI 배포를 한 번 돌려 상태를 맞춘다.
+  6. 분이 모자라 CI를 못 돌리는 동안 `AUTO_PROMOTE`·`hold`는 바꾸지 않는다(자동 승격은 CI가 돌 때만 동작하니 영향 없음).
 - [x] 어드민 사이트 https://philosophy-admin.pages.dev (기본 인증, 모든 경로·401에도 보안 헤더) (12/2~12/3)
 - [x] staging D1 `philosophy-empathy-staging` 생성(APAC, 무료 플랜, 12/4 사용자 승인) · preview 환경 전체가 이 DB에 바인딩(`wrangler.toml` `[env.preview]`)
 - [x] 검토용 미리보기 https://drafts.philosophy-project.pages.dev (초안 포함, 검색 제외, `npm run deploy:drafts`) (12/3)
@@ -24,7 +31,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 
 ## 콘텐츠
 - [x] 철학자당 카드 5장 상한(12/3), 카뮈는 저작권 확인 전까지 제외(`content/_excluded/`)
-- [x] 질문 26개 모두 공개, 카드 91장 모두 공개, 철학자 24명(12/3 두 번째 전체 승인 뒤: 새 질문 5개·아퀴나스·프로이트·푸코·응원 문장. 같은 날 '남의 시선'·'비교' 질문 합침. 초안은 미리보기에만, 공개 카드가 없는 질문은 배포 목록에서 숨김)
+- [x] 질문 26개 모두 공개, 카드 91장 모두 공개(12/3 기준, 현재 99장은 다음 줄), 철학자 24명(12/3 두 번째 전체 승인 뒤: 새 질문 5개·아퀴나스·프로이트·푸코·응원 문장. 같은 날 '남의 시선'·'비교' 질문 합침. 초안은 미리보기에만, 공개 카드가 없는 질문은 배포 목록에서 숨김)
 - [x] 12/4 기준: 질문 26개·카드 99장 모두 공개(보강 카드 8장 승인 12/4), 철학자 24명
 - [x] 테스트 v3: 29문항 × 선택지 4개(12/3 28문항 일상 언어로 재작성, 12/4 아퀴나스 변별 문항 t29 추가, 선지 화면 순서 고정 섞기·결과 링크 4판). 계열 균형 자동 검사. 자기 일치 24/24, 무작위 최다 8.9%(#167)
 - [x] 원문 대조·정정 기록 페이지 `/corrections/`(12/3)

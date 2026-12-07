@@ -103,6 +103,13 @@ macOS의 설치된 Chrome은 실행할 때마다 앱 복제본(`$(dirname "$(get
 - **PR은 `--base develop` 일반 PR** → CI(`check`) 통과 시 develop에 자동 병합 → staging 배포·확인 → 통과하면 main 승격 → 본 D1 마이그레이션·배포·`verify:deploy`까지 간다. **사용자 검수가 필요하면 Draft**(`gh pr create --draft --base develop …`, 예: 콘텐츠 문장·테스트 문항·방침·사용자 몫 결정). Draft는 develop에도 들어가지 않는다. 자동 병합을 막는 다른 방법은 `hold` 라벨.
 - **자동 승격은 개발 단계 한정**(사용자 12/4): 저장소 변수 `AUTO_PROMOTE`가 `on`일 때만. 정식 공개 전에 끈다(`gh variable set AUTO_PROMOTE --body off`). `develop → main` PR의 `hold` 라벨로도 멈춘다. 에이전트는 사용자 지시 없이 이 변수·라벨을 바꾸지 않고, main 대상 PR을 직접 병합하지 않는다.
 - 급한 수정: `origin/main`에서 브랜치 → PR → main(사용자가 병합) → `gh pr create --base develop --head main`으로 develop에 반영.
+- **Actions 분 절약(12/7, 비공개 저장소 무료 월 2,000분이 거의 소진)**: CI 한 번은 약 4~6분이고 작업마다 분 단위로 올려 센다. 그래서
+  - PR을 올리기 전에 **로컬에서 `npm run check`와 바꾼 spec만**(`E2E_PORT=… npx playwright test e2e/<바꾼>.spec.ts --project=mobile`) 돌린다. 로컬 전체 E2E는 8GB 맥에서도 금지(분이 아니라 메모리 때문).
+  - **CI는 PR당 한 번이 목표**: 같은 브랜치의 푸시는 모아서 한 번에(커밋을 여러 번 만든 뒤 마지막에 push). 새 푸시가 오면 이전 실행은 자동 취소되지만, 취소돼도 이미 쓴 분은 돌아오지 않는다.
+  - **작은 PR 여러 개보다 묶는다**: PR 하나마다 검사+E2E, 병합마다 staging 배포·확인·전체 E2E가 한 번씩 돈다. 같은 파일·같은 목적이면 한 PR로.
+  - `gh pr create` 직후 라벨·제목·본문을 고치며 이벤트를 늘리지 않는다(라벨은 `--label`로 만들 때 함께. `hold` 말고는 CI가 라벨 이벤트를 무시함).
+  - 문서만 바뀐 PR은 가볍게(검사만, 약 2분) 돈다. 문서와 코드를 한 PR에 섞으면 전체가 돈다.
+  - PR → develop의 E2E는 mobile 프로젝트만이고, desktop까지의 전체는 승격 직전(deploy-staging)에서 한 번 돈다. desktop 전용 깨짐은 그때 발견되니 데스크톱 레이아웃을 건드렸다면 로컬에서 그 spec을 `--project=desktop`으로 한 번 확인.
 - 커밋 끝 트레일러(코디네이터가 준 값 그대로):
   ```
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

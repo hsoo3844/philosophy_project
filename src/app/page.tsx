@@ -25,6 +25,12 @@ import { builtDaily } from "@/lib/content/daily-payload";
  * 카드 표면에는 질문과 갈래(누가 어느 편인지)만. 누르면 페이지를 옮기지 않고 상세가 팝업으로 열린다.
  */
 /** 대주제 안 질문 키워드를 최대 4개 '·'로(키워드가 없는 질문은 건너뜀, 다 없으면 첫 질문 제목). */
+/** 빌드한 시각. e2e 빌드만 E2E_DAILY_DAY(YYYY-MM-DD, scripts/e2e-daily-day.ts)로 '오늘의 한 문장' 기준일을 고정한다. 없으면 지금. */
+function buildTime() {
+  const day = process.env.E2E_DAILY_DAY;
+  return day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00+09:00`) : new Date();
+}
+
 function keywordLine(questions: { title: string; keyword?: string }[]) {
   const words = questions.flatMap((q) => (q.keyword ? [q.keyword] : []));
   if (words.length === 0) return questions[0].title;
@@ -127,7 +133,7 @@ export default function Home() {
               .map((p) => ({ id: p.id, name: p.name, count: answeredCount.get(p.id)! }))}
           />
           {/* 빌드한 날(KST)의 문장을 HTML에 미리 그린다(LCP). 매일 00:05 KST 예약 배포(daily-order.yml) */}
-          <DailySentence built={builtDaily(content, new Date())} />
+          <DailySentence built={builtDaily(content, buildTime())} />
         </div>
 
         <HomeBrowser

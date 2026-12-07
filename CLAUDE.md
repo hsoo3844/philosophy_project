@@ -8,10 +8,11 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-12-04)
+- CI 분 절약(12/7, 이번 달 분 거의 소진): 같은 PR의 이전 실행 자동 취소 · 라벨 이벤트는 `hold` 떼기만 실행(이미 통과한 커밋이면 병합만) · PR → develop E2E는 mobile만, 전체(mobile+desktop)는 승격 직전 `deploy-staging` 게이트 한 번(`E2E_GATE_ARGS` 변수로 범위 조절) · staging 확인 통과 커밋에 상태 `staging-verified`를 남겨 같은 커밋의 승격 PR·main push는 검사·빌드 생략. 팀원 규칙은 `docs/agents/README.md` 'PR 규칙'.
 다음 할 일은 계획서 **"갈림길 추가 고도화 계획 (2026-12)"** https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy (작업 ID A1~K2, 우선순위 P0/P1/P2, 사용자 결정 6장). 공개 2027-02-15, 콘텐츠 동결 2/5, 배포 동결 2/13.
 
 ### 공개 콘텐츠 (main 기준, content/에서 셈)
-- 질문 **26개**(일·진로 8 · 관계 9 · 불안·마음 4 · 인생·죽음 5) · 카드 **99장 모두 approved** · 철학자 **24명**(심화·실천·묻는 질문·흔들림 이야기·응원 문장 24명 모두 approved) · 테스트 28문항 · 정정 기록 37건.
+- 질문 **26개**(일·진로 8 · 관계 9 · 불안·마음 4 · 인생·죽음 5) · 카드 **99장 모두 approved** · 철학자 **24명**(심화·실천·묻는 질문·흔들림 이야기·응원 문장 24명 모두 approved) · 테스트 29문항 · 정정 기록 37건.
 - 1인 카드 5장 상한(`MAX_CARDS_PER_PHILOSOPHER`, 초안 포함)에 닿은 11명: 몽테뉴·에피쿠로스·공자·니체·쇼펜하우어·아리스토텔레스·노자·루소·장자·프로이트·붓다 → 새 카드는 이들을 피하거나 `_excluded/`로 맞바꿈. 적은 사람: 원효·정약용 2장, 아퀴나스·푸코·플라톤·사르트르 3장.
 - 원문 대조 화면 문장(12/4 사용자 검수, #191·#193): 마르크스 흔들림 uncertain을 독일어 원문 대조로 갱신, 사르트르·베유 실천과 사르트르 흔들림의 '확인 못 함' 문구 정리. 『닫힌 방』 'les Autres' 대문자는 종이책 확인 뒤로 보류(`docs/content/verification/french-2026-12.md`).
 - 카드 보강 8장(2026-12-04, PR `cards-boost` 초안 → 사용자 12/4 전부 승인, PR `cards-boost-approve`): 결과 비율 대비 카드가 적은 순으로 원효 +1(성공)·루소 +2(혼자·돈)·소크라테스 +2(죽음·용서)·장자·프로이트·붓다 +1(친구·사람의 본성·분노). 기존 갈래에만 넣음. 결과 분포는 그대로(성향 안 바꿈, 무작위 24/24·최다 8.9%). 조사 표·원문 대조는 `docs/content/verification/boost-2026-12-cards.md`(8개 모두 원전 글자 대조). 다음 후보: 아퀴나스·푸코(3장).
@@ -48,14 +49,16 @@
   - `check`: 범위 판정(`scripts/ci/site-changed.sh`) → `npm run check` → `build:e2e` → `check:built` → E2E → 자동 병합(**develop 대상 PR만**, 마지막 단계라 앞이 실패하면 병합 안 됨, Draft·`hold` 라벨 제외). 문서만 바뀐 PR(`docs/`·`out-marketing/`·루트 `.md` 등)은 검사만 하고 빌드·E2E 건너뜀(성공). push와 `develop → main` PR은 E2E 생략(급한 수정 main PR은 돈다). 수동 실행(`gh workflow run check.yml --ref main|develop`)은 전부.
   - `deploy-staging`(develop 병합 뒤·develop push·수동): `npm run check` → staging D1 마이그레이션 → 빌드 → 배포 → 확인 3가지 → 승격. 배포부터 승격까지 한 번에 하나(concurrency), 확인한 커밋만 승격(그사이 develop이 움직이면 새 실행이 이어받음).
   - `deploy`(승격 직후·main push·main 수동 실행): 토큰 확인(secret `CLOUDFLARE_API_TOKEN`이 비면 '건너뜀'이 아니라 실패, 로그 `HAS_TOKEN=0/1`, #163) → 본 D1 마이그레이션 → 빌드(공감·의견 켬) → `wrangler pages deploy` → `npm run verify:deploy`(실사이트 홈·질문·테스트·결과·의견이 방금 빌드 ID를 담았는지, 다르면 실패). 문서만 승격되면 건너뜀.
-- 배포는 자동이다(12/4 사용자가 토큰 재등록): develop에 병합하면 끝, 수동 배포 불필요. 본 사이트만 다시 배포하려면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음).
+- 배포는 자동이다(12/4 사용자가 토큰 재등록): develop에 병합하면 끝, 수동 배포 불필요. 본 사이트만 다시 배포하려면(비밀값 바꾼 뒤 등) `gh workflow run check.yml --ref main`. 토큰이 비어 실패하면 사용자 본인 터미널에서 `gh secret set CLOUDFLARE_API_TOKEN`(대화형, 권한 D1 Edit + Pages Edit). 이 컴퓨터의 `npm run deploy`는 비상용(원격 마이그레이션을 하지 않음). **Actions 분 한도(비공개 저장소 월 2,000분)를 넘기면 CI·배포가 멈추니** 비상 절차는 `docs/launch-checklist.md`의 'Actions 분 한도 초과 시 비상 배포'(D1 마이그레이션 먼저 → 로컬 검사 → `npm run deploy`).
 - 어드민 https://philosophy-admin.pages.dev (기본 인증, 계정은 그 프로젝트 비밀값에만): 현황·지인 검증(부탁 메시지·응답)·결정 기록(`src/app/admin/page.admin.tsx`의 `DECISIONS`)·의견·공감·남용 제한 표. 본 빌드에는 없음. 배포는 수동 `npm run deploy:admin`.
 - 검토용 미리보기(초안 포함, noindex) https://drafts.philosophy-project.pages.dev, `npm run deploy:drafts`(수동). preview 환경이라 D1은 staging D1이고, drafts·`<해시>` 주소의 쓰기 API(공감·의견·카운터·지인 검증)는 검사만 하고 쓰지 않는다. 쓰는 미리보기는 staging 주소뿐(`src/lib/deploy-host.ts`의 `isReadOnlyDeployment`, #174의 본 D1 보호는 유지). 남용 제한은 막힌 요청도 D1에 쓰지 않는다(읽기로 판정, 막힘 집계는 1분 묶음, #175). D1 무료 플랜은 DB 하나 최대 500MB, 계정당 10개.
 - AI 채팅(12/4 사용자 결정): 모델·서버는 친구 몫, 우리 쪽 연결부만 완료(#158, 명세 `docs/ai/integration.md`, `/api/chat` 중계, `CHAT_ENABLED` 꺼짐). 화면은 미리보기 빌드 전용(#154). 위치·켜는 시점은 사용자 결정 대기.
 - 공개 뒤 측정(사용자 결정 12/4): D1 하루 합계 카운터(`/api/count`, 테스트 완주·결과 공유·이미지 저장, 날짜별 숫자만, `daily_count`, 어드민 '하루 합계') + Cloudflare Web Analytics(쿠키 없음, 사용자가 Pages 대시보드에서 켬). 절차·RATE_SECRET 등록은 `docs/launch-checklist.md`.
 - 아직 없는 것: GA4(나중에, 사용자 12/2), 실사용자 검증 0명(지인에게 보낼 링크·응답·확정 기준은 어드민에 있음).
 - 지인 검증 1차 준비(12/4, PR `verify-kit-ops`): 어드민 키트를 최신 화면(29문항·결론 카드·흔들리는 지점·지난 결과 비교·공유 줄)에 맞추고 점수 문항은 질문지 9번, '하루 합계'·'질문별 열람'에 기간 버튼(12/14~27)·날짜 범위(`/admin/api/counts?from=&to=`). 예약 배포 `daily-order.yml`(매일 00:05 KST) 포함 운영 문서는 `docs/launch-checklist.md`·`docs/agents/`.
-- 지인 검증을 링크 방식으로(12/4 사용자 요청, PR `verify-link` 초안): 참여 화면 `/verify/`(검색 제외·메뉴 없음) → 카드·테스트(참여 중에만 아래 띠 '테스트 하기/설문 하기') → 설문 8문항 `/verify/survey/` → D1 `verify_response`(`/api/verify`, 답·받은 시각만, 1년, 미리보기는 저장 안 함). 어드민은 부탁 메시지·응답·기준 대비(기록 양식·질문지·관찰 목록 삭제, 통과 기준 값은 그대로, 설명 가능성은 1번 답을 사람이 읽고 판단).
+- 지인 검증을 링크 방식으로(12/4 사용자 요청, #199 병합): 참여 화면 `/verify/`(검색 제외·메뉴 없음) → 카드·테스트(참여 중에만 아래 띠 '테스트 하기/설문 하기') → 설문 8문항 `/verify/survey/` → D1 `verify_response`(`/api/verify`, 답·받은 시각만, 1년, 미리보기는 저장 안 함). 어드민은 부탁 메시지·응답·기준 대비(기록 양식·질문지·관찰 목록 삭제, 통과 기준 값은 그대로, 설명 가능성은 1번 답을 사람이 읽고 판단).
+  - 참여 띠 점검(12/7, PR `verify-ready`): 결과 후보 24명 모두 375×812·390×844 첫 화면에서 [이미지 저장][결과 공유]가 띠에 안 가려지고 360×740도 스크롤하면 눌림(`e2e/verify-bar.spec.ts`, 코드 변경 없음). 참여 표시는 탭 sessionStorage에만 있어 카카오톡 인앱 → 다른 브라우저·새 탭이면 띠가 사라진다(안내 `/verify/`·설문 `/verify/survey/` 주소는 그대로 열림). 그래서 어드민 부탁 메시지 끝에 설문 직접 링크 한 줄을 더함(사용자 승인 12/7, `VerifyInvite`). 같은 답 24시간 안 중복 저장 안 함·한 회선 하루 10건(`handler.ts`)은 지인 5~10명 검증에 문제 없음(PR 설명).
+  - e2e '오늘의 한 문장' CLS 테스트가 빌드 날짜의 문장 쌍에 따라 Linux CI에서만 0.01을 넘어(12/7) `build:e2e`가 기준일을 고정(`E2E_DAILY_DAY`, `scripts/e2e-daily-day.ts`: 기준일·+1일·+5일 문장이 모두 40자 이상·출처 40자 이하인 첫 날, 본 빌드는 영향 없음).
 
 ### 결정 기록 요약 (전체는 어드민 '결정 기록')
 - 서비스 최종 목적(사용자 12/3): 혼란스러운 청년이 내 상태·와닿는 철학자·내 성향과의 맞음을 깨닫고 삶을 이끌어 갈 기반과 힘을 얻는 것.
