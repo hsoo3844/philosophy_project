@@ -182,5 +182,15 @@
     "basis": "PD-old-80-expired: 사진가 1940년 사망(사후 80년 넘음), 1921년경 촬영. 같은 사진이 미 의회도서관 소장본(Sigmund_Freud_LIFE.jpg)으로도 PD 공개",
     "died": "1940",
     "source": "https://commons.wikimedia.org/wiki/File:Sigmund_Freud,_by_Max_Halberstadt_(cropped).jpg"
+  },
+  "michel-foucault": {
+    "file": "Photo of Michel Foucault on 1970 dustjacket of The Order of Things.jpg",
+    "artist": "제리 바우어(Jerry Bauer, 1934–2010, 미국 사진가) · 『The Order of Things』 미국 초판(Pantheon Books, 1970) 표지 사진",
+    "license": "미국에서만 퍼블릭 도메인(PD-US-dust-jacket)",
+    "basis": "사용자 지정(12/7). 원 출처: 1970년 미국판 책 표지(저작권 표시 없이 발행돼 미국에서만 PD). 권리 상태: 확정 PD 아님 — 한국·프랑스 등에서는 사진가 사후 70년(2080년까지) 보호될 수 있음. 이 사진을 바탕으로 같은 연필 소묘로 바꿔 씀(2차적 저작물). 위험 중간: 권리자(바우어 유족·대리인) 연락이 오면 재확인·교체",
+    "died": "2010(사진가, 위키데이터 Q136388625)",
+    "source": "https://commons.wikimedia.org/wiki/File:Photo_of_Michel_Foucault_on_1970_dustjacket_of_The_Order_of_Things.jpg",
+    "userApproved": "2026-12-07",
+    "risk": "중간 — 미국 밖에서는 보호 중일 수 있는 사진의 소묘. 사용자 지정으로 씀, 권리자 연락 시 재확인"
   }
 }

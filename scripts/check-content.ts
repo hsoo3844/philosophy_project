@@ -71,7 +71,10 @@ try {
   for (const [id, v] of Object.entries(portraits as Record<string, Record<string, string>>)) {
     if (!content.philosophers.some((p) => p.id === id)) errors.push(`content/portraits.json: 철학자 목록에 없는 id ${id}`);
     for (const k of ["file", "artist", "license", "basis", "source"]) if (!v[k]?.trim()) errors.push(`content/portraits.json ${id}: ${k} 없음`);
-    if (v.license && !["Public domain", "CC0"].includes(v.license)) errors.push(`content/portraits.json ${id}: 라이선스 ${v.license}(퍼블릭 도메인·CC0만, 아니면 출처 표기가 필요)`);
+    // 예외: 사용자가 직접 지정한 원본(userApproved = 지정 날짜)은 위험 메모(risk)가 있으면 PD·CC0가 아니어도 통과(12/7 푸코).
+    const userApproved = /^\d{4}-\d{2}-\d{2}$/.test(v.userApproved ?? "") && !!v.risk?.trim();
+    if (v.userApproved !== undefined && !userApproved) errors.push(`content/portraits.json ${id}: userApproved는 날짜(YYYY-MM-DD)와 risk(위험 메모)가 함께 있어야 함`);
+    if (v.license && !userApproved && !["Public domain", "CC0"].includes(v.license)) errors.push(`content/portraits.json ${id}: 라이선스 ${v.license}(퍼블릭 도메인·CC0만, 아니면 출처 표기가 필요)`);
     if (/Unknown author|Unknown artist/i.test(v.artist ?? "")) errors.push(`content/portraits.json ${id}: 작가 칸 정리 필요(${v.artist})`);
   }
   // 질문 페이지 링크 미리보기(public/og/q/). 질문을 새로 넣으면 npm run og로 함께 그린다.
