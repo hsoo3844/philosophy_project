@@ -4,7 +4,7 @@ import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
 import { cardImage, getQuestion, H, W } from "./card-sheet";
 import { CARD_MANIFEST, hashHtml, readManifest, writeManifest } from "./image-manifest";
-import { launchChrome } from "./launch-chrome";
+import { withChrome } from "./launch-chrome";
 
 /**
  * npm run card-images — 공개(approved) 카드마다 '원문 한 장' 이미지 1080×1350을 public/card/<카드id>.jpg에 그린다.
@@ -35,21 +35,21 @@ async function main() {
   const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${sections.join("")}`;
 
   mkdirSync(OUT, { recursive: true });
-  const browser = await launchChrome();
-  const page = await browser.newPage({ viewport: { width: W, height: H } });
-  await page.setContent(html);
   const overflow: string[] = [];
   let bytes = 0;
-  for (const k of cards) {
-    const el = page.locator(`#card-${k.id}`);
-    // 글이 길어 한 장을 넘치면 잘리므로 실패로 알린다(이미지를 일일이 열지 않아도 되게).
-    if (await el.evaluate((s) => s.scrollHeight > s.clientHeight)) overflow.push(k.id);
-    const path = `${OUT}/${k.id}.jpg`;
-    await el.screenshot({ path, type: "jpeg", quality: QUALITY });
-    manifest[k.id] = hashHtml(sections[cards.indexOf(k)]);
-    bytes += statSync(path).size;
-  }
-  await browser.close();
+  await withChrome(async (browser) => {
+    const page = await browser.newPage({ viewport: { width: W, height: H } });
+    await page.setContent(html);
+    for (const k of cards) {
+      const el = page.locator(`#card-${k.id}`);
+      // 글이 길어 한 장을 넘치면 잘리므로 실패로 알린다(이미지를 일일이 열지 않아도 되게).
+      if (await el.evaluate((s) => s.scrollHeight > s.clientHeight)) overflow.push(k.id);
+      const path = `${OUT}/${k.id}.jpg`;
+      await el.screenshot({ path, type: "jpeg", quality: QUALITY });
+      manifest[k.id] = hashHtml(sections[cards.indexOf(k)]);
+      bytes += statSync(path).size;
+    }
+  });
 
   // 전부 그릴 때만: 공개가 아니게 된 카드의 이미지는 지운다(배포에 남지 않게).
   if (!picked.length) {
