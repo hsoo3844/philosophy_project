@@ -109,7 +109,8 @@
             "name": "지금 이 시간을 붙잡아라",
             "philosophers": [
               "seneca",
-              "jeong-yakyong"
+              "jeong-yakyong",
+              "wonhyo"
             ]
           }
         ]
@@ -480,7 +481,8 @@
             "name": "기대는 것도 서로를 위한 일",
             "philosophers": [
               "montaigne",
-              "simone-weil"
+              "simone-weil",
+              "marx"
             ]
           },
           {
@@ -760,7 +762,8 @@
             "id": "self-law",
             "name": "스스로 정한 법을 따르는 것",
             "philosophers": [
-              "rousseau"
+              "rousseau",
+              "socrates"
             ]
           },
           {
