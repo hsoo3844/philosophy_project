@@ -1,16 +1,17 @@
 import { cheerLine } from "../src/lib/content/data";
-import { tiedWithTop } from "../src/lib/scoring/people";
+import { selfAnswers, tiedWithTop } from "../src/lib/scoring/people";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
 import { watchShort } from "../src/lib/scoring/watch";
 import { answersBy, candidates, content, philosophers, quiz, rank, resultUrl, schools } from "./content";
 import type { Page } from "@playwright/test";
-import { expect, expectShareRightBelowCard, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
+import { expect, expectShareRightBelowCard, mainTabs, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 회귀 방지(2026-12-04 테스트 팀 측정: '왜 이 결과?'가 결과에 따라 첫 화면 밖으로 나감 — 아우렐리우스 901px).
- * 결론 카드는 휴대폰 한 화면 설계: 375×812에서 '왜 이 결과?' 버튼의 아래 끝이 화면 안.
+ * 결론 카드는 휴대폰 한 화면 설계: 375×812에서 '왜 이 결과?' 버튼의 아래 끝이 아래 고정 탭 바 위끝보다 8px 이상 위
+ * (결과 화면에서도 탭 바는 늘 보임, 사용자 12/7 결정 C. 리눅스 CI 글꼴은 E2E_TEXT_SCALE=115로 흉내).
  * 공유 줄([이미지 저장][결과 공유])은 사용자 12/7 요청으로 결론 카드 바깥 바로 아래로 옮겨 첫 화면 단언에서 뺐다(카드 바로 아래·44px만 확인).
  * 답을 바꿔 가며 결론 카드 글이 가장 길어지는 결과(이름·별명·응원 문장·특징 줄·동점 안내)를 찾아 그 링크로 잰다.
  */
@@ -39,14 +40,19 @@ function longest() {
 
 test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  // 첫 화면 = 화면 아래 끝(결과 화면은 모바일 탭 바를 숨김, SiteTabs 12/7). 탭 바가 보이면 그 위끝까지
-  const visibleBottom = (page: Page) =>
-    page.evaluate(() => {
-      const el = document.querySelector('nav[aria-label="주요 메뉴"]');
-      return el && el.getClientRects().length ? el.getBoundingClientRect().top : window.innerHeight;
-    });
+  // 첫 화면 = 아래 고정 탭 바(SiteTabs) 위끝에서 여유 8px 위까지. 결과 화면에서도 탭 바는 늘 보인다(사용자 12/7 결정 C)
+  const MARGIN = 8;
+  const visibleBottom = async (page: Page) => {
+    await expect(mainTabs(page)).toBeVisible();
+    return (await mainTabs(page).evaluate((el) => el.getBoundingClientRect().top)) - MARGIN;
+  };
   // 내 결과(이 탭에서 테스트를 끝냄) 기준. 공유받은 결과는 result-received.spec.ts
-  test.beforeEach(({ page }) => markOwnResult(page));
+  test.beforeEach(async ({ page }) => {
+    await markOwnResult(page);
+    // E2E_TEXT_SCALE=115 처럼 글자를 키워, 글자가 더 넓은 리눅스 CI 글꼴을 이 컴퓨터에서 흉내 낸다(12/7 CI 777px vs 755px)
+    const scale = Number(process.env.E2E_TEXT_SCALE ?? 100);
+    if (scale !== 100) await page.addInitScript((p) => document.addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = `${p}%`)), scale);
+  });
 
   test("글이 가장 긴 결과에서도 375×812 첫 화면 안에 '왜 이 결과?', 공유 줄은 카드 바로 아래", async ({ page }) => {
     const { answers, top } = longest();
@@ -86,5 +92,21 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
     }
     expect(over).toEqual([]);
     expect(found.size).toBeGreaterThanOrEqual(candidates.length - 2);
+  });
+
+  // 그 사람처럼 답한 답(self-match, npm run self-match와 같은 selfAnswers)으로도 24명 모두
+  test("그 사람처럼 답한 결과도 375×812 첫 화면 안에 '왜 이 결과?'까지", async ({ page }) => {
+    test.setTimeout(120_000);
+    const over: string[] = [];
+    for (const p of candidates) {
+      const answers = selfAnswers(p, quiz);
+      const id = rank(answers)[0].id;
+      await page.goto(resultUrl(id, answers, "열두글자닉네임"));
+      await waitHydrated(page);
+      const b = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
+      const limit = await visibleBottom(page);
+      if (b.y + b.height > limit) over.push(`${id} ${Math.round(b.y + b.height)}px > ${Math.round(limit)}px`);
+    }
+    expect(over).toEqual([]);
   });
 });

@@ -261,7 +261,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
 
   return (
     <ExplainProvider>
-      <div className="space-y-8">
+      {/* 모바일은 위 여백을 조금 줄여 결론 카드가 '왜 이 결과?'까지 아래 탭 바 위에 들어오게(사용자 12/7 결정 C) */}
+      <div className="space-y-8 max-sm:-mt-2">
         {/* 4묶음(12/3): 결론 카드 → 이 사람이 당신에게 → 다른 철학자와 비교 → 다음 행동(홈 + 공유) */}
         <PeopleBlock
           result={result}
