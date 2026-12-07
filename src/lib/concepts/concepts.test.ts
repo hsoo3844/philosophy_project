@@ -27,15 +27,16 @@ describe("표시 위치", () => {
 });
 
 describe("content/concepts.json", () => {
-  it("15~20개, 모두 초안(사용자 검수 전)", () => {
+  it("15~20개, approved는 검수일이 있다(사용자 12/7 20개 승인)", () => {
     expect(concepts.length).toBeGreaterThanOrEqual(15);
     expect(concepts.length).toBeLessThanOrEqual(20);
-    expect(concepts.every((c) => c.status === "draft")).toBe(true);
+    for (const c of concepts) if (c.status === "approved") expect(c.reviewedAt, c.id).toBeTruthy();
   });
 
-  it("배포 빌드(초안 숨김)에는 하나도 안 나오고, 미리보기에서는 cards마다 표시가 있다", () => {
+  it("배포 빌드는 approved만(초안 숨김), 미리보기에서는 cards마다 표시가 있다", () => {
     expect(shownConcepts(content, false).filter((c) => c.status !== "approved")).toEqual([]);
-    expect(cardConcepts(content, content.cards, false)).toEqual({});
+    const pub = cardConcepts(content, content.cards, false);
+    for (const views of Object.values(pub)) for (const v of views) expect(concepts.find((c) => c.id === v.id)?.status, v.id).toBe("approved");
     const all = cardConcepts(content, content.cards, true);
     for (const c of concepts) for (const id of c.cards) expect(all[id]?.some((v) => v.id === c.id), `${c.id} → ${id}`).toBe(true);
     for (const views of Object.values(all)) expect(views.length).toBeLessThanOrEqual(CONCEPT_LIMITS.perCard);
