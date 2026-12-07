@@ -23,7 +23,7 @@ export function VerifyBar() {
   return (
     <>
       {/* 띠에 꼬리말이 가리지 않게 같은 높이를 비운다 */}
-      <div aria-hidden className="h-16 print:hidden" />
+      <div aria-hidden className="h-[calc(4rem+env(safe-area-inset-bottom))] print:hidden" />
       <aside
         aria-label="지인 검증 참여 중"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-lg print:hidden"

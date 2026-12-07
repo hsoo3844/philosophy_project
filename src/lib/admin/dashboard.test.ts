@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 import { kstDay } from "@/lib/ratelimit/limit";
 import { sqliteD1 } from "@/lib/testing/sqlite-d1";
 import { areaOfPath, FEEDBACK_AREAS } from "@/lib/feedback/page";
-import { AREA_PATH_PATTERNS, countsRange, handleAdminCounts, handleAdminEmpathy, handleAdminFeedback, handleAdminLimits, type ReadOnlyDb } from "./dashboard";
+import {
+  AREA_PATH_PATTERNS,
+  countsRange,
+  handleAdminCounts,
+  handleAdminEmpathy,
+  handleAdminFeedback,
+  handleAdminLimits,
+  handleAdminReview,
+  REVIEW_PERIOD,
+  summarizeLimits,
+  type ReadOnlyDb,
+} from "./dashboard";
 
 function fakeDb(results: unknown[] | Error) {
   const seen: string[] = [];
@@ -133,5 +144,76 @@ describe("어드민 대시보드 API", () => {
       expect(Object.hasOwn(FEEDBACK_AREAS, area)).toBe(true);
       for (const p of patterns) expect(areaOfPath(toPath(p))).toBe(area);
     }
+  });
+});
+
+describe("4주 점검(계획서 K2)", () => {
+  it("기본 기간은 공개 4주, 기간 안 숫자만 한 장으로 모은다(실제 SQLite)", async () => {
+    const { db } = sqliteD1();
+    await db
+      .prepare(
+        "INSERT INTO daily_count (day, name, n) VALUES ('2027-02-14', 'test_complete', 99), ('2027-02-15', 'test_complete', 3), ('2027-03-14', 'test_complete', 2), " +
+          "('2027-02-20', 'result_share', 4), ('2027-02-20', 'q:work-late', 5), ('2027-02-21', 'q:relation-gaze', 6), ('2027-03-15', 'image_save', 7)",
+      )
+      .run();
+    // 2/14 23:30 KST = 2/14 14:30Z(기간 밖), 2/15 00:30 KST = 2/14 15:30Z(기간 안)
+    await db
+      .prepare(
+        "INSERT INTO feedback (created_at, page, body) VALUES ('2027-02-14T14:30:00.000Z', '', 'x'), ('2027-02-14T15:30:00.000Z', 'area:idea', 'y'), ('2027-03-01T00:00:00.000Z', '/q/a/', 'z')",
+      )
+      .run();
+    await db.prepare("INSERT INTO empathy (card, kind, count) VALUES ('a-b', 'near', 3), ('a-b', 'far', 1), ('c-d', 'near', 2), ('e-f', 'far', 0)").run();
+    await db
+      .prepare(
+        "INSERT INTO rate_stats (day, name, n) VALUES ('2027-03-10', 'empathy:ok', 5), ('2027-03-11', 'empathy:ok', 1), ('2027-03-11', 'empathy:card', 2), " +
+          "('2027-03-12', 'feedback:ok', 2), ('2027-03-12', 'count:network', 4), ('2027-03-12', 'surge:a-b', 1), ('2027-03-13', 'surge:a-b', 1)",
+      )
+      .run();
+    const res = await handleAdminReview(req("/admin/api/review"), db);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      summary: {
+        from: REVIEW_PERIOD.from,
+        to: REVIEW_PERIOD.to,
+        counts: { test_complete: 5, result_share: 4, q: 11 },
+        feedback: { total: 2, idea: 1 },
+        empathy: { near: 5, far: 1, cards: 2 },
+        limits: { ok: { empathy: 6, feedback: 2 }, blocked: { empathy: 2, count: 4 }, surgeCards: 1, firstDay: "2027-03-10" },
+      },
+    });
+  });
+
+  it("빈 DB도 0으로 답하고, 기간을 지정할 수 있다", async () => {
+    const { db } = sqliteD1();
+    const res = await handleAdminReview(req("/admin/api/review?from=2026-12-14&to=2026-12-27"), db);
+    expect(await res.json()).toEqual({
+      summary: {
+        from: "2026-12-14",
+        to: "2026-12-27",
+        counts: {},
+        feedback: { total: 0, idea: 0 },
+        empathy: { near: 0, far: 0, cards: 0 },
+        limits: { ok: {}, blocked: {}, surgeCards: 0, firstDay: null },
+      },
+    });
+  });
+
+  it("잘못된 기간·GET 아님·DB 없음·DB 실패", async () => {
+    const { db, seen } = fakeDb([]);
+    expect((await handleAdminReview(req("/admin/api/review?from=2027-03-14&to=2027-02-15"), db)).status).toBe(400);
+    expect(seen).toEqual([]);
+    expect((await handleAdminReview(req("/admin/api/review", "POST"), db)).status).toBe(405);
+    expect((await handleAdminReview(req("/admin/api/review"), undefined)).status).toBe(503);
+    expect((await handleAdminReview(req("/admin/api/review"), fakeDb(new Error("no table")).db)).status).toBe(500);
+  });
+
+  it("남용 집계 이름을 통과·막힘·급증으로 나눈다", () => {
+    expect(
+      summarizeLimits([
+        { name: "verify:ok", n: 2 },
+        { name: "count-q:network", n: 3 },
+        { name: "surge:x-y", n: 1 },
+      ]),
+    ).toEqual({ ok: { verify: 2 }, blocked: { "count-q": 3 }, surgeCards: 1, firstDay: null });
   });
 });

@@ -14,7 +14,7 @@ const pill =
 
 /** 보낼 링크와 부탁 메시지(복사). */
 export function VerifyInvite({ url }: { url: string }) {
-  const message = `부탁 하나만! 내가 만든 '갈림길'(같은 질문, 다른 철학자)을 휴대폰으로 혼자 써 보고 짧은 설문 남겨 줄래? 15분 안팎이고 이름·이메일은 안 받아.\n${url}`;
+  const message = `부탁 하나만! 내가 만든 '갈림길'(같은 질문, 다른 철학자)을 휴대폰으로 혼자 써 보고 짧은 설문 남겨 줄래? 15분 안팎이고 이름·이메일은 안 받아.\n${url}\n(중간에 화면이 바뀌어도 다 써 본 뒤엔 여기서 바로 설문: ${url}survey/)`;
   const [copied, setCopied] = useState<"message" | "url" | "fail" | null>(null);
   async function copy(what: "message" | "url") {
     try {
