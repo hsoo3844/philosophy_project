@@ -32,12 +32,12 @@ const DECISIONS: Decision[] = [
   {
     date: "2026-12-07",
     who: "사용자",
-    text: "Actions 분 절약안 (가) 채택, 저장소 변수 E2E_GATE_ARGS=--project=desktop: 승격 직전 게이트 E2E를 desktop만 돈다(mobile은 PR에서 이미 돎).",
+    text: "Actions 분 절약안 (가) 채택: 이번 달 남은 분이 빠듯해 아껴 쓰기 — PR에서는 mobile E2E만, 승격 직전 게이트는 desktop만(저장소 변수 E2E_GATE_ARGS=--project=desktop), 같은 PR의 이전 실행 취소·라벨/본문 수정 이벤트는 0분, PR은 묶어서 올림.",
     why: "비공개 저장소 무료 월 2,000분이 거의 소진됨. 같은 검증을 두 번 돌리지 않는다.",
   },
   {
     date: "2026-12-07",
-    who: "메인",
+    who: "사용자",
     text: "'오늘의 한 문장' 날짜 교체 CLS 기준을 0.02로, e2e 빌드는 기준일 고정(E2E_DAILY_DAY).",
     why: "빌드 날짜의 문장 쌍에 따라 Linux CI에서만 0.01을 넘는 흔들림이 있었다. 본 빌드는 영향 없음.",
   },
@@ -55,7 +55,7 @@ const DECISIONS: Decision[] = [
   },
   {
     date: "2026-12-07",
-    who: "메인",
+    who: "사용자",
     text: "정약용 결과 비율(무작위 약 0.2%)은 그대로 둔다. 원인 기록은 test-v3.md 2-5.",
     why: "억지로 성향을 바꾸면 다른 철학자가 끌려온다. 카드 보강(돈 질문 +1)으로 근거만 늘림.",
   },
