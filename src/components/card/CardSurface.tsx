@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useContext, useState, useSyncExternalStore } from "react";
+import { RestoredOpenCards } from "@/components/modal/restored";
 import { Avatar } from "@/components/avatar/Avatar";
 import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
 import { track } from "@/lib/analytics/events";
@@ -40,7 +41,9 @@ export function CardSurface({
 }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const [toggled, setToggled] = useState<boolean | null>(null);
-  const open = toggled ?? cardIdFromHash(hash) === card.id;
+  // 팝업 안 링크로 갔다가 뒤로 와 다시 연 팝업이면 그때 펼쳐 두었던 카드도 펼친 채로(RouteDialog, 12/7)
+  const restored = useContext(RestoredOpenCards);
+  const open = toggled ?? (cardIdFromHash(hash) === card.id || !!restored?.has(card.id));
   const toggle = () => {
     if (!open) track("card_open", { card: card.id });
     setToggled(!open);

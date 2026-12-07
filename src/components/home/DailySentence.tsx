@@ -149,6 +149,7 @@ export function DailySentence({ built }: { built: BuiltDaily }) {
             questionId={item.question}
             href={`/q/${item.question}/`}
             title={item.questionTitle}
+            restoreKey={`daily:${item.question}`}
             triggerClassName="btn-quiet"
             trigger={
               <span className="btn-quiet-face">

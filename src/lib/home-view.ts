@@ -52,3 +52,19 @@ export function useSessionState<T extends string>(key: string, fallback: T, allo
   );
   return [value, set] as const;
 }
+
+/**
+ * 홈을 처음 상태로(카드 보기·전체·첫 카드). 탭 '질문'을 누를 때(예전 메뉴 '홈', 사용자 제보 2026-12-02: 홈에서 눌러도 반응이 없었다).
+ * 이동은 링크에 맡기고 값만 먼저 넣는다. 이미 홈이면 맨 위로.
+ */
+export function resetHome(onHome: boolean) {
+  try {
+    sessionStorage.removeItem("home-card");
+  } catch {
+    // 무시
+  }
+  setSessionValue("home-topic", "all");
+  setSessionValue("home-view", "cards");
+  window.dispatchEvent(new Event("home-reset")); // 이미 홈이면 카드 넘기기도 첫 카드로
+  if (onHome) window.scrollTo({ top: 0, behavior: "smooth" });
+}

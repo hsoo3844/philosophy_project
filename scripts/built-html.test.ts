@@ -311,3 +311,26 @@ describe.skipIf(!hasOut)("'그 말, 진짜?'(/myths/): 공개 항목만, 하나�
     expect(leaks, `초안 가짜 명언이 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
   });
 });
+
+describe.skipIf(!hasOut || process.env.SHOW_DRAFTS === "1")("개념 사전(/concepts/, 12/7): 공개 개념만, 탭·정식 주소·사이트맵", () => {
+  const cardIds = new Set(approved.map((x) => x.id));
+  const shown = (c.concepts ?? []).filter((x) => x.status === "approved" && [...x.cards, ...x.related].some((id) => cardIds.has(id)));
+  const drafts = (c.concepts ?? []).filter((x) => x.status !== "approved");
+  const xml = () => readFileSync(`${OUT}/sitemap.xml`, "utf8");
+
+  it("목록: 모든 페이지의 탭에서 들어가고, 정식 주소·사이트맵, 공개 개념만", () => {
+    expect(html("/")).toContain('href="/concepts/"');
+    const doc = html("/concepts/");
+    expect(doc).toContain(`<link rel="canonical" href="${SITE_URL}/concepts/"/>`);
+    expect(xml()).toContain(`<loc>${SITE_URL}/concepts/</loc>`);
+    for (const x of shown) expect(doc).toContain(x.definition);
+    for (const x of drafts) expect(existsSync(`${OUT}/concepts/${x.id}/index.html`), `초안 주소: ${x.id}`).toBe(false);
+  });
+
+  it.each(shown.map((x) => [x.id, x] as const))("항목 %s: 단독 페이지·설명·정식 주소·사이트맵", (id, x) => {
+    const doc = html(`/concepts/${id}/`);
+    expect(meta(doc, "description")[0]).toBe(x.definition);
+    expect(doc).toContain(`<link rel="canonical" href="${SITE_URL}/concepts/${id}/"/>`);
+    expect(xml()).toContain(`<loc>${SITE_URL}/concepts/${id}/</loc>`);
+  });
+});
