@@ -46,8 +46,9 @@ export function loadPhilosopher(id: string): Promise<PhilosopherPayload> {
 const prefetch = (t: ModalTarget) => void (t.kind === "question" ? loadQuestion(t.question) : loadPhilosopher(t.id)).catch(() => {});
 
 export function ResultModals({ schools, questionTitles, children }: { schools: School[]; questionTitles: Record<string, string>; children: React.ReactNode }) {
-  const q = useRouteDialog<Opened>();
-  const p = useRouteDialog<Opened>();
+  // 이름을 주면 팝업 안 링크로 옮겨 갔다가 뒤로 와도 팝업이 다시 열린다(RouteDialog).
+  const q = useRouteDialog<Opened>("result:q");
+  const p = useRouteDialog<Opened>("result:p");
   const { show: showQ } = q;
   const { show: showP } = p;
   const open = useCallback(

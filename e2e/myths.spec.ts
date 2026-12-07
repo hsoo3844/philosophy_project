@@ -1,10 +1,10 @@
 import { loadMyths } from "../src/lib/content/myths-data";
 import { MYTH_VERDICTS, MYTHS_TITLE, mythHref } from "../src/lib/content/myth-labels";
 import { nameOf } from "./content";
-import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, menuButton, mobileOnly, test, waitHydrated } from "./fixtures";
+import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, mainTabs, mobileOnly, test, waitHydrated } from "./fixtures";
 
 /**
- * '그 말, 진짜?'(가짜 명언 팩트체크, 사용자 12/7): 메뉴 → 목록 → 항목 팝업(주소 /myths/<id>/) → 원어·자료 펼침 → 닫기.
+ * '그 말, 진짜?'(가짜 명언 팩트체크, 사용자 12/7): 탭 '명언 출처' → 목록 → 항목 팝업(주소 /myths/<id>/) → 원어·자료 펼침 → 닫기.
  * build:e2e는 예시(content/_examples/myths.json, approved 1·초안 1)를 함께 넣는다. 실제 항목은 승인 전이라 초안이다.
  * 375×812(모바일 우선) 한 화면 기준.
  */
@@ -17,11 +17,10 @@ test.use({ viewport: { width: 375, height: 812 } });
 test.describe("그 말, 진짜?", () => {
   test.skip(shown.length === 0, "공개 항목이 없어 페이지가 없음");
 
-  test("메뉴에서 목록으로, 항목은 팝업(주소 바뀜·뒤로 닫힘), 원어·자료는 접혀 있다", mobileOnly, async ({ page }) => {
+  test("탭 '명언 출처'에서 목록으로, 항목은 팝업(주소 바뀜·뒤로 닫힘), 원어·자료는 접혀 있다", mobileOnly, async ({ page }) => {
     await page.goto("/");
     await waitHydrated(page);
-    await menuButton(page).click();
-    await page.getByRole("navigation", { name: "사이트 메뉴" }).getByRole("link", { name: MYTHS_TITLE }).click();
+    await mainTabs(page).getByRole("link", { name: "명언 출처" }).click();
     await expect(page).toHaveURL(/\/myths\/$/);
     await expect(page.getByRole("heading", { level: 1, name: MYTHS_TITLE })).toBeVisible();
     await waitHydrated(page);

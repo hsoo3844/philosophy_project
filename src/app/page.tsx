@@ -241,8 +241,8 @@ export default function Home() {
 
         {/* 읽는 법: 한 줄로 */}
         <p className="text-xs leading-relaxed text-muted">
-          <span className="font-semibold">읽는 법</span> 질문 하나 → 어디서 갈리나(생각이 갈라지는 지점과 갈래마다 선
-          철학자) → 철학자 카드(한 줄 요약, 직접 인용·의역·해석 표시, 원문과 위치)
+          <span className="font-semibold">읽는 법</span> 질문을 열면 먼저 생각이 어디서 갈리는지와 갈래마다 선 철학자가
+          보이고, 그 아래 철학자 카드에 한 줄 요약과 인용 수준(직접 인용·의역·해석), 원문과 위치가 있어요.
         </p>
       </div>
     </ExplainProvider>

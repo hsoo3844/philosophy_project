@@ -4,15 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
-import { MYTHS_TITLE } from "@/lib/content/myth-labels";
 import { setSessionValue } from "@/lib/home-view";
 
 type Props = {
   topics: { id: string; name: string }[];
   /** 초안 화면 '물어보기(준비 중)' 항목(미리보기 빌드에서만, 2026-12-04). */
   showChat?: boolean;
-  /** '그 말, 진짜?'(/myths/) 항목: 보여 줄 가짜 명언 항목이 있을 때만(사용자 12/7). */
-  showMyths?: boolean;
 };
 
 /** 주소창 경로는 페이지 이동 때 usePathname이 바뀌며 다시 그려지므로 따로 구독하지 않는다. */
@@ -21,9 +18,9 @@ const noSubscribe = () => () => {};
 /**
  * 머리글 오른쪽 위 햄버거 메뉴(사용자 요청 2026-12-02). 누르면 드롭다운.
  * 바깥 누르기·Esc·페이지 이동으로 닫히고, Esc면 포커스가 ☰ 버튼으로 돌아간다.
- * '질문 카드·전체보기·철학자'는 홈의 그 보기로 바로 연다(홈 보기 기억과 같은 값).
+ * 주요 화면 5개는 늘 보이는 탭(SiteTabs)에 있고, 메뉴는 질문 전체보기·카테고리·소개·정정 기록·방침·의견 같은 부수 길만(사용자 12/7).
  */
-export function SiteMenu({ topics, showChat = false, showMyths = false }: Props) {
+export function SiteMenu({ topics, showChat = false }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -62,20 +59,6 @@ export function SiteMenu({ topics, showChat = false, showMyths = false }: Props)
   }, [open]);
 
   // 홈 보기 값을 먼저 넣고 이동은 Link에 맡긴다(홈에 있으면 그 자리에서 보기만 바뀐다)
-  // '홈': 홈을 처음 상태로(사용자 제보 2026-12-02: 홈에서 눌러도 반응이 없었다)
-  const goHome = () => {
-    try {
-      sessionStorage.removeItem("home-card");
-    } catch {
-      // 무시
-    }
-    setSessionValue("home-topic", "all");
-    setSessionValue("home-view", "cards");
-    setOpen(false);
-    window.dispatchEvent(new Event("home-reset")); // 이미 홈이면 카드 넘기기도 첫 카드로
-    if (pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const homeView = (view: "cards" | "list" | "people") => () => {
     setSessionValue("home-view", view);
     setOpen(false);
@@ -110,34 +93,16 @@ export function SiteMenu({ topics, showChat = false, showMyths = false }: Props)
         hidden={!open}
         className="animate-rise absolute right-0 top-full z-30 mt-2 max-h-[80dvh] w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-2 shadow-2xl"
       >
-        <p className={label}>둘러보기</p>
-        <Link href="/" onClick={goHome} className={item}>
-          홈
-        </Link>
-        <Link href="/" onClick={homeView("cards")} className={item}>
-          질문 카드
-        </Link>
+        {/* 질문·테스트·명언 출처·철학자·개념 사전은 늘 보이는 탭(SiteTabs, 사용자 12/7)이라 메뉴에서 뺐다. 메뉴는 탭에 없는 길만 */}
+        <p className={label}>질문 찾기</p>
         <Link href="/" onClick={homeView("list")} className={item}>
           질문 전체보기
         </Link>
-        <Link href="/" onClick={homeView("people")} className={item}>
-          철학자
-        </Link>
-        {showMyths && (
-          <Link href="/myths/" className={item}>
-            {MYTHS_TITLE}
-          </Link>
-        )}
-        <p className={label}>카테고리</p>
         {topics.map((t) => (
           <Link key={t.id} href={`/topics/${t.id}/`} className={item}>
             {t.name}
           </Link>
         ))}
-        <p className={label}>테스트</p>
-        <Link href="/test/" className={`${item} font-semibold text-accent`}>
-          나와 닮은 철학자 찾기
-        </Link>
         {showChat && (
           <Link href="/chat/" className={item}>
             물어보기(준비 중)
@@ -146,6 +111,9 @@ export function SiteMenu({ topics, showChat = false, showMyths = false }: Props)
         <p className={label}>기타</p>
         <Link href="/about/" className={item}>
           소개·번역 원칙
+        </Link>
+        <Link href="/corrections/" className={item}>
+          정정 기록
         </Link>
         <Link href="/privacy/" className={item}>
           개인정보처리방침

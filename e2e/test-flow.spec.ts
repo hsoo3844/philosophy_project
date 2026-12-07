@@ -12,7 +12,7 @@ test.describe("성향 테스트", () => {
     const n = quiz.questions.length;
     await expect(page.getByText(new RegExp(`^${n}문항 · 약 \\d+분`))).toBeVisible();
     await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
-    await expect(page.getByText(/가장 닮은 철학자와 그 이유, 내 생각의 결, 그 사람이라면 오늘 해 볼 것/)).toBeVisible();
+    await expect(page.getByText(/가장 닮은 철학자와 그 이유\(점수를 준 내 답\), 내 생각의 결, 그 사람이라면 오늘 해 볼 것/)).toBeVisible();
     await (await fillNickname(page, "이전")).click();
 
     await expect(page.locator("main").getByText("나와 닮은 철학자 찾기")).toBeVisible();

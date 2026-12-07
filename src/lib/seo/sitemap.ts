@@ -1,3 +1,4 @@
+import { conceptEntries, conceptHref } from "@/lib/concepts/catalog";
 import { visibleCorrections } from "@/lib/content/corrections-data";
 import { publishedCards, publishedThinker, visibleTopics } from "@/lib/content/data";
 import type { Correction } from "@/lib/content/corrections";
@@ -15,7 +16,7 @@ const latest = (dates: (string | null | undefined)[]) =>
  * 사이트맵에 넣을 주소와 마지막 수정일(lastmod).
  *
  * 넣는 것: 홈, 성향 테스트 시작, 소개, 정정 기록(lastmod = 공개 대상 정정의 가장 늦은 날), 철학자 목록, 공개 카드가 있는 대주제·질문, 철학자 페이지,
- *          '그 말, 진짜?' 목록·항목(approved가 있을 때만, lastmod = 검수일).
+ *          '그 말, 진짜?' 목록·항목(approved가 있을 때만, lastmod = 검수일), 개념 사전 목록·항목(공개 카드가 있는 approved, lastmod = 검수일).
  * 빼는 것: 결과(/result/, 답이 해시(#a=)에 있어 주소마다 내용이 같다), 어드민, 의견 보내기(noindex),
  *          개인정보처리방침(검색 유입 가치가 없다), 카드가 모두 초안인 질문·대주제.
  *
@@ -52,6 +53,7 @@ export function sitemapEntries(content: Content, drafts = false, corrections: Co
     ...topics.flatMap((t) => t.questions.map((q) => ({ path: `/q/${q.id}/`, lastModified: questionDate.get(q.id) }))),
     ...people.map((p) => ({ path: `/philosophers/${p.id}/`, lastModified: p.date })),
     ...mythEntries(myths, drafts),
+    ...conceptSitemap(content, drafts),
   ];
 }
 
@@ -62,5 +64,15 @@ function mythEntries(myths: Myth[], drafts: boolean): SitemapEntry[] {
   return [
     { path: "/myths/", lastModified: latest(shown.map((m) => m.reviewedAt)) },
     ...shown.map((m) => ({ path: mythHref(m.id), lastModified: m.reviewedAt ?? undefined })),
+  ];
+}
+
+/** 개념 사전 목록·항목. */
+function conceptSitemap(content: Content, drafts: boolean): SitemapEntry[] {
+  const shown = conceptEntries(content, drafts);
+  if (shown.length === 0) return [];
+  return [
+    { path: "/concepts/", lastModified: latest(shown.map((e) => e.reviewedAt)) },
+    ...shown.map((e) => ({ path: conceptHref(e.id), lastModified: e.reviewedAt ?? undefined })),
   ];
 }
