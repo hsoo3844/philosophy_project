@@ -40,8 +40,9 @@ test.describe("결과 화면 배치(12/7)", () => {
       const p = (await pill.boundingBox())!;
       const n = (await name.boundingBox())!;
       const grade = (await name.locator("span").last().boundingBox())!;
-      // 오른쪽 끝: 카드 안쪽 여백(20px) 경계에 붙는다
-      expect(Math.abs(c.x + c.width - 20 - (p.x + p.width)), "오른쪽 끝 정렬").toBeLessThanOrEqual(2);
+      // 오른쪽 끝: 카드 안쪽 여백(모바일 14px·640px 이상 20px, 12/7 결정 C로 모바일을 줄임) 경계에 붙는다
+      const pad = await card.evaluate((el) => parseFloat(getComputedStyle(el).paddingRight) + parseFloat(getComputedStyle(el).borderRightWidth));
+      expect(Math.abs(c.x + c.width - pad - (p.x + p.width)), "오른쪽 끝 정렬").toBeLessThanOrEqual(2);
       // 이름 줄: 이름(h1) 오른쪽에 겹치지 않고, 등급 줄보다 위(이름 첫 줄 안)
       expect(p.x, "이름과 겹치지 않음").toBeGreaterThanOrEqual(n.x + n.width);
       expect(p.y + p.height / 2, "이름 줄 높이").toBeLessThan(grade.y);

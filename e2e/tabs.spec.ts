@@ -74,12 +74,11 @@ test.describe("늘 보이는 탭", () => {
     expect(b.y + b.height).toBeLessThanOrEqual(verify.y);
   });
 
-  test("모바일: 결과 화면은 아래 탭 바를 숨긴다(결론 카드 한 화면)", mobileOnly, async ({ page }) => {
+  test("모바일: 결과 화면에서도 아래 탭 바가 보인다(사용자 12/7 결정 C, 결론 카드는 result-fit)", mobileOnly, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/test/");
-    await expect(mainTabs(page)).toBeVisible();
     await page.goto("/result/seneca/");
-    await expect(mainTabs(page)).toBeHidden();
+    await expect(mainTabs(page)).toBeVisible();
+    await expect(mainTabs(page).getByRole("link", { name: "테스트" })).toHaveAttribute("aria-current", "page");
   });
 
   test("모바일: 팝업이 열리면 팝업이 탭 바를 덮는다(탭 바 자리를 누르면 팝업이 받음)", mobileOnly, async ({ page }) => {

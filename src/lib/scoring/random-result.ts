@@ -1,18 +1,10 @@
-import { isPreviewDeployment } from "@/lib/deploy-host";
-
 /**
- * 개발용 랜덤 결과(사용자 12/7 "결과 페이지 보려고 계속 답변 누르는 거 귀찮음").
- * 테스트 시작 화면의 '랜덤 결과' 버튼은 주소에 `?dev`가 있거나 미리보기 배포(develop·drafts·<해시> 주소)에서만 보인다.
+ * 랜덤 결과(사용자 12/7 "결과 페이지 보려고 계속 답변 누르는 거 귀찮음" → 같은 날 "걍 메인에 배포하셈").
+ * 테스트 시작 화면 맨 아래 '랜덤 결과' 버튼은 모든 환경에서 쿼리 없이 보인다.
  * 답은 무작위지만 결과는 실제 계산 그대로다. 이 탭에서 이 경로로 만든 결과 주소를 sessionStorage에 표시해 두고,
  * 결과 화면은 그 결과를 지난 결과 기록·이벤트·하루 합계(D1)에 남기지 않는다(화면에 '랜덤 결과(기록 안 됨)').
  */
 const KEY = "random-result:v1";
-
-/** 랜덤 결과 버튼을 보일지(브라우저에서만 판단). */
-export function devToolsVisible(href: string): boolean {
-  const url = new URL(href);
-  return url.searchParams.has("dev") || isPreviewDeployment(url);
-}
 
 /** 이번에 만든 랜덤 결과 주소(경로 + `#r=…`)를 표시한다. */
 export function markRandomResult(path: string, hash: string) {

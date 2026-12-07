@@ -92,7 +92,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     window.location.assign(path + hash);
   }
 
-  // 개발용 랜덤 결과(12/7): 문항마다 무작위로 고른 답을 실제 계산 그대로. 내 결과로 저장하지 않고(saveLastResult 없음)
+  // 랜덤 결과(12/7): 문항마다 무작위로 고른 답을 실제 계산 그대로. 내 결과로 저장하지 않고(saveLastResult 없음)
   // test_complete도 세지 않는다. 결과 화면은 표시를 보고 기록·이벤트를 남기지 않는다.
   function randomResult() {
     const random: Answers = Object.fromEntries(
