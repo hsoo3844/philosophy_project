@@ -8,6 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SHOW_DRAFTS=1 npx next build
+npx tsx scripts/csp-inline.ts
 
 npx tsx scripts/mark-preview.ts
 
