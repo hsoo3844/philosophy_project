@@ -9,6 +9,7 @@
 
 ## 현재 상태 (2026-12-07)
 - 12/7 정리(브랜치 `feat/sweep-1207`): GitHub Actions 공식 action을 Node 24 메이저로(checkout·setup-node v7, cache v6, upload-artifact v7, 입력값 그대로) · 이미지 스크립트(og·card-images·carousel·logo)가 모두 `scripts/launch-chrome.ts`의 `withChrome`(복제 끔 + 오류 나도 정상 종료) · D1 보관·Time Travel 복구 메모 `docs/agents/implementation.md`(I4) · 어드민 결정 기록에 12/7 결정 8건(`deploy:admin` 해야 반영). 보류: C3 실천 카드 이미지·G1 질문 시리즈·G2 개념 풀이는 공개 뒤(지인 검증 결과 보고), I3 소개 페이지 정정 원칙 한 줄은 I1 방침·소개 검토(2월 1주) 때 Draft로.
+- 팝업 배경 스크롤 잠금은 `src/lib/scroll-lock.ts`의 `useScrollLock(열림)` 하나로(12/7 신고 "카드 -> 철학자 들어가면 스크롤 안 됨": 홈 질문 팝업 안 이름 링크로 옮겨 가면 html `overflow: hidden`이 남았음). 홈 질문 팝업·'그 말, 진짜?' 팝업이 씀, 회귀 `e2e/scroll-lock.spec.ts`.
 - 도메인 gallimgil.com 구매(사용자 12/7). Pages 연결·공식 주소 전환은 미정이라 `NEXT_PUBLIC_SITE_URL`은 그대로.
 - CI 분 절약(12/7, 이번 달 분 거의 소진): 같은 PR의 이전 실행 자동 취소 · 라벨 이벤트는 `hold` 떼기만 실행(이미 통과한 커밋이면 병합만) · PR → develop E2E는 mobile만, 전체(mobile+desktop)는 승격 직전 `deploy-staging` 게이트 한 번(`E2E_GATE_ARGS` 변수로 범위 조절) · staging 확인 통과 커밋에 상태 `staging-verified`를 남겨 같은 커밋의 승격 PR·main push는 검사·빌드 생략. 팀원 규칙은 `docs/agents/README.md` 'PR 규칙'.
 다음 할 일은 계획서 **"갈림길 추가 고도화 계획 (2026-12)"** https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy (작업 ID A1~K2, 우선순위 P0/P1/P2, 사용자 결정 6장). 공개 2027-02-15, 콘텐츠 동결 2/5, 배포 동결 2/13.

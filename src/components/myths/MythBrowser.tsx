@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mythHref } from "@/lib/content/myth-labels";
+import { useScrollLock } from "@/lib/scroll-lock";
 import type { Myth } from "@/lib/content/myths";
 import { MythDetail, VerdictChip, type MythLink } from "./MythDetail";
 
@@ -23,7 +24,6 @@ export function MythBrowser({ items }: { items: MythItem[] }) {
 
   const hide = useCallback(() => {
     ref.current?.close();
-    document.documentElement.style.overflow = "";
     pushed.current = false;
     setOpenId(null);
     opener.current?.focus();
@@ -40,12 +40,11 @@ export function MythBrowser({ items }: { items: MythItem[] }) {
       if (ref.current?.open) hide();
     };
     window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      // 팝업 안 링크(카드·철학자 페이지)로 옮겨 가면 이 목록이 내려간다: 스크롤 잠금을 풀어 둔다
-      document.documentElement.style.overflow = "";
-    };
+    return () => window.removeEventListener("popstate", onPop);
   }, [hide]);
+
+  // 열린 동안 뒤 페이지 스크롤 잠금. 팝업 안 링크(카드·철학자 페이지)로 옮겨 가 목록이 내려갈 때도 풀린다
+  useScrollLock(openId !== null);
 
   const open = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -53,7 +52,6 @@ export function MythBrowser({ items }: { items: MythItem[] }) {
     opener.current = e.currentTarget;
     window.history.pushState(window.history.state, "", mythHref(id));
     pushed.current = true;
-    document.documentElement.style.overflow = "hidden";
     setOpenId(id);
     ref.current?.showModal();
     ref.current?.scrollTo(0, 0);

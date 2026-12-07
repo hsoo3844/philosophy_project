@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TrackQuestionView } from "@/components/TrackView";
+import { useScrollLock } from "@/lib/scroll-lock";
 import { LazyQuestionDetail, loadQuestion } from "./LazyQuestionDetail";
 
 type Props = {
@@ -32,10 +33,12 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, tit
 
   const hide = useCallback(() => {
     ref.current?.close();
-    document.documentElement.style.overflow = "";
     pushed.current = false;
     setOpen(false);
   }, []);
+
+  // 열린 동안 뒤 페이지 스크롤 잠금. 팝업 안 링크로 옮겨 가 내려갈 때도 풀린다(12/7 신고)
+  useScrollLock(open);
 
   // 닫기 요청: 주소를 바꿔 열었으면 뒤로 가기로 닫는다(popstate에서 hide). 그래야 기록이 쌓이지 않는다.
   const requestClose = useCallback(() => {
@@ -56,7 +59,6 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, tit
     e.preventDefault();
     window.history.pushState(window.history.state, "", href);
     pushed.current = true;
-    document.documentElement.style.overflow = "hidden";
     ref.current?.showModal();
     ref.current?.scrollTo(0, 0);
     setOpen(true);
