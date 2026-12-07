@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
 import { cleanNickname, NICKNAME_MAX } from "@/lib/scoring/answers";
+import { devToolsVisible } from "@/lib/scoring/random-result";
 import { minutesFor } from "./minutes";
 
 type Props = {
@@ -12,15 +13,21 @@ type Props = {
   onStart: (nickname: string) => void;
   /** '이전'으로 돌아왔을 때 이미 적은 닉네임. */
   initialNickname?: string;
+  /** 개발용 랜덤 결과(?dev·미리보기 배포에서만 버튼이 보임). */
+  onRandom?: () => void;
 };
+
+const noSubscribe = () => () => {};
 
 /**
  * 테스트 시작 화면: 닉네임 + 안내 한 줄(2026-12-02 결정은 동의 체크였으나, 외부 감사 12/3 지적을 사용자가 받아들여
  * 필수 동의를 없앰: 테스트 답은 서버로 가지 않아 동의가 필요한 처리가 없고, 필수 아닌 처리에 동의를 강제하면 안 됨).
  * 흐름을 늘리지 않도록 한 화면에 모으고, 왜 묻는지는 접힌 설명 하나로만 둔다.
  */
-export function TestIntro({ total, onStart, initialNickname = "" }: Props) {
+export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Props) {
   const [nickname, setNickname] = useState(initialNickname);
+  // 정적 HTML·하이드레이션 때는 숨기고 브라우저에서 주소를 보고 정한다(맨 아래라 나타나도 위 내용이 밀리지 않음)
+  const dev = useSyncExternalStore(noSubscribe, () => devToolsVisible(window.location.href), () => false);
   const clean = cleanNickname(nickname);
   const ready = clean !== null;
 
@@ -86,6 +93,19 @@ export function TestIntro({ total, onStart, initialNickname = "" }: Props) {
       >
         시작하기
       </button>
+      {dev && onRandom && (
+        <div className="mt-6 border-t border-dashed border-line pt-3">
+          <button type="button" onClick={onRandom} className="btn-quiet">
+            <span className="btn-quiet-face">
+              랜덤 결과<span className="sr-only">(개발용, 기록 안 됨)</span>
+              <span aria-hidden className="btn-quiet-mark">
+                ›
+              </span>
+            </span>
+          </button>
+          <p className="text-xs text-muted">개발용 · 무작위 답으로 바로 결과를 봐요(기록 안 됨)</p>
+        </div>
+      )}
     </form>
   );
 }
