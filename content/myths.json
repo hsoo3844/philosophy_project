@@ -1,0 +1,310 @@
+[
+  {
+    "id": "socrates-bad-law",
+    "philosopher": "socrates",
+    "claim": "악법도 법이다.",
+    "verdict": "distorted",
+    "summary": "소크라테스가 탈옥을 거절한 건 맞지만, 이유로 이 말을 하지는 않았어요. 플라톤 『크리톤』에서 법은 오히려 '너는 법이 아니라 사람들에게 부당한 일을 당했다'고 말합니다.",
+    "quote": {
+      "text": "ἀλλὰ νῦν μὲν ἠδικημένος ἄπει, ἐὰν ἀπίῃς, οὐχ ὑφ᾽ ἡμῶν τῶν νόμων ἀλλὰ ὑπ᾽ ἀνθρώπων",
+      "lang": "grc",
+      "ko": "지금 떠난다면 너는 부당한 일을 당하고 떠나는 것이다. 우리 법에게가 아니라 사람들에게.",
+      "where": "플라톤, 『크리톤』 54b–c (법이 소크라테스에게 하는 말)"
+    },
+    "meaning": "소크라테스가 탈옥하지 않은 이유는 '나쁜 법도 법이라서'가 아니었어요. 부당한 일을 당해도 부당하게 되갚아선 안 되고(49b–c), 70년 동안 떠날 자유가 있었는데도 이 나라 법을 따르기로 약속해 놓고 불리할 때 어기는 건 약속을 깨는 일이라서였습니다(52e). 판결이 잘못됐다는 건 법의 입으로도 인정해요. 헌법재판소도 2004년 이 일화를 준법정신의 예로 드는 건 바람직하지 않다고 교과서 개선을 권고했습니다.",
+    "sources": [
+      {
+        "label": "플라톤 『크리톤』 54b 그리스어 원문(Perseus)",
+        "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Crito:section=54b"
+      },
+      {
+        "label": "플라톤 『크리톤』 49b 그리스어 원문(Perseus)",
+        "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0169:text=Crito:section=49b"
+      },
+      {
+        "label": "한국교육신문 2004.11.8 「헌재, '악법도 법'은 준법사례 아니다」",
+        "url": "https://hangyo.com/mobile/article.html?no=9443"
+      }
+    ],
+    "cards": [
+      "relation-forgive-socrates"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "socrates-know-thyself",
+    "philosopher": "socrates",
+    "claim": "너 자신을 알라.",
+    "verdict": "other",
+    "speaker": "델포이 아폴론 신전의 글귀(일곱 현인의 격언으로 전해짐)",
+    "summary": "소크라테스보다 먼저 델포이 아폴론 신전에 새겨져 있던 글귀예요. 플라톤 『프로타고라스』는 옛 현인 일곱 명이 이 말을 신전에 바쳤다고 전합니다.",
+    "quote": {
+      "text": "γράψαντες ταῦτα ἃ δὴ πάντες ὑμνοῦσιν, γνῶθι σαυτόν καὶ μηδὲν ἄγαν",
+      "lang": "grc",
+      "ko": "모두가 노래처럼 되뇌는 이 말, '너 자신을 알라'와 '무엇이든 지나치지 말라'를 새겨 바쳤다.",
+      "where": "플라톤, 『프로타고라스』 343a–b"
+    },
+    "meaning": "소크라테스는 이 글귀를 자기 가르침으로 내세우지 않고 아직 못 푼 숙제로 인용했어요. 『파이드로스』에서 그는 신화를 따질 여유가 없다며 '나는 아직 델포이 글귀대로 나 자신을 알지 못한다'(229e)고 말합니다. 남의 일을 따지기 전에 나부터 살피는 태도가 소크라테스의 것이고, 문장 자체는 그보다 오래된 격언이에요.",
+    "sources": [
+      {
+        "label": "플라톤 『프로타고라스』 343b 그리스어 원문(Perseus)",
+        "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0177:text=Prot.:section=343b"
+      },
+      {
+        "label": "플라톤 『파이드로스』 229e 그리스어 원문(Perseus)",
+        "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0173:text=Phaedrus:section=229e"
+      },
+      {
+        "label": "Wikiquote 「Socrates」 Misattributed",
+        "url": "https://en.wikiquote.org/wiki/Socrates#Misattributed"
+      }
+    ],
+    "cards": [
+      "life-death-socrates"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "socrates-kids-these-days",
+    "philosopher": "socrates",
+    "claim": "요즘 아이들은 사치를 좋아하고 버릇이 없으며, 권위를 무시하고 어른을 공경하지 않는다.",
+    "verdict": "other",
+    "speaker": "케네스 존 프리먼(영국 케임브리지 학생, 1907년 책)",
+    "summary": "옛 그리스 문헌 속 불평을 1907년 영국 학생 케네스 존 프리먼이 자기 말로 정리한 문장이에요. 소크라테스 이름이 붙은 가장 이른 예는 1922년 미국 신문입니다.",
+    "quote": {
+      "text": "The counts of the indictment are luxury, bad manners, contempt for authority, disrespect to elders, and a love for chatter in place of exercise.",
+      "lang": "en",
+      "ko": "고발 항목은 사치, 나쁜 버릇, 권위 무시, 어른을 공경하지 않음, 그리고 운동 대신 수다를 좋아함이다.",
+      "where": "K. J. 프리먼, 『Schools of Hellas』(1907) 74쪽"
+    },
+    "meaning": "프리먼은 이 요약 바로 앞에 실제 고대 문헌을 인용했어요. 그중 하나가 플라톤 『국가』 8권인데, 소크라테스는 '이런 나라에서는 선생이 학생을 두려워해 비위를 맞추고, 학생은 선생을 하찮게 여긴다'(563a)고 말합니다. 다만 이건 요즘 아이들 흉이 아니라, 자유가 지나친 민주정이 어떻게 무너지는지 설명하는 대목이에요.",
+    "sources": [
+      {
+        "label": "Quote Investigator 「Misbehaving Children in Ancient Times」",
+        "url": "https://quoteinvestigator.com/2010/05/01/misbehaving-children-in-ancient-times/"
+      },
+      {
+        "label": "프리먼 『Schools of Hellas』 원문(Internet Archive)",
+        "url": "https://archive.org/details/schoolsofhellasa008878mbp"
+      },
+      {
+        "label": "플라톤 『국가』 563a 그리스어 원문(Perseus)",
+        "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0167:book=8:section=563a"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "plato-be-kind",
+    "philosopher": "plato",
+    "claim": "친절하라. 당신이 만나는 모든 사람은 힘든 싸움을 하고 있다.",
+    "verdict": "other",
+    "speaker": "이언 매클래런(스코틀랜드 목사 존 왓슨의 필명)",
+    "summary": "플라톤의 글에는 없는 문장이에요. 가장 이른 형태는 1898년 스코틀랜드 목사 이언 매클래런(본명 존 왓슨)의 성탄 인사입니다.",
+    "quote": {
+      "text": "Be pitiful, for every man is fighting a hard battle.",
+      "lang": "en",
+      "ko": "불쌍히 여겨라. 모든 사람이 힘든 싸움을 하고 있으니.",
+      "where": "이언 매클래런의 성탄 인사(『Congregationalist』 1898년 1월 6일 보도)"
+    },
+    "meaning": "'친절하라(kind)'로 바뀐 문장은 조사로 찾은 가장 이른 예가 1957년 신문이고, 플라톤 이름이 붙은 예로는 1992년 자기계발서가 있어요. 겉으로 멀쩡해 보여도 저마다 버거운 싸움을 하고 있으니 너그러워지자는 뜻은 그대로 좋은 말이지만, 플라톤의 권위를 빌릴 근거는 없습니다.",
+    "sources": [
+      {
+        "label": "Quote Investigator 「Be Kind; Everyone You Meet is Fighting a Hard Battle」",
+        "url": "https://quoteinvestigator.com/2010/06/29/be-kind/"
+      },
+      {
+        "label": "Wikiquote 「Plato」 Misattributed",
+        "url": "https://en.wikiquote.org/wiki/Plato#Misattributed"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "aristotle-excellence-habit",
+    "philosopher": "aristotle",
+    "claim": "우리가 반복해서 하는 일이 곧 우리다. 그러므로 탁월함은 행동이 아니라 습관이다.",
+    "verdict": "other",
+    "speaker": "윌 듀런트(미국 작가, 『철학 이야기』 1926)",
+    "summary": "미국 작가 윌 듀런트가 『철학 이야기』(1926)에서 아리스토텔레스의 생각을 자기 말로 요약한 문장이에요. 요약이 인용으로 잘못 옮겨졌습니다.",
+    "quote": {
+      "text": "τὰ μὲν δίκαια πράττοντες δίκαιοι γινόμεθα, τὰ δὲ σώφρονα σώφρονες, τὰ δ᾽ ἀνδρεῖα ἀνδρεῖοι.",
+      "lang": "grc",
+      "ko": "정의로운 일을 하면서 정의로운 사람이 되고, 절제하는 일을 하면서 절제하는 사람이, 용감한 일을 하면서 용감한 사람이 된다.",
+      "where": "아리스토텔레스, 『니코마코스 윤리학』 2권 1장 (1103a34–b2)"
+    },
+    "meaning": "요약의 뜻은 크게 틀리지 않아요. 아리스토텔레스는 성품의 탁월함(덕)이 타고나는 게 아니라 습관으로 생기고, 비슷한 활동이 되풀이되어 성향이 된다(1103b21)고 썼습니다. 다만 매끈한 두 문장은 듀런트의 것이라, 옮길 땐 '듀런트가 정리한 아리스토텔레스'라고 적는 게 정확해요.",
+    "sources": [
+      {
+        "label": "Wikiquote 「Aristotle」 Misattributed(듀런트 『철학 이야기』 76쪽)",
+        "url": "https://en.wikiquote.org/wiki/Aristotle#Misattributed"
+      },
+      {
+        "label": "『니코마코스 윤리학』 1103b 그리스어 원문(Perseus)",
+        "url": "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0053:bekker%20page=1103b"
+      }
+    ],
+    "cards": [
+      "life-happiness-aristotle"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "confucius-job-love",
+    "philosopher": "confucius",
+    "claim": "좋아하는 일을 직업으로 삼으면 평생 하루도 일하지 않아도 된다.",
+    "verdict": "unsourced",
+    "summary": "『논어』 20편 전체에 이런 말이 없어요. 영어로 처음 보이는 건 1982년 미국 대학 동문지의 '어느 노인의 말'이고, 공자 이름은 1985년 잡지에서 붙었습니다.",
+    "quote": {
+      "text": "知之者，不如好之者，好之者，不如樂之者。",
+      "lang": "zh-Hant",
+      "ko": "아는 사람은 좋아하는 사람만 못하고, 좋아하는 사람은 즐기는 사람만 못하다.",
+      "where": "『논어』 「옹야」 18장(판본에 따라 20장)"
+    },
+    "meaning": "『논어』에서 가장 가까운 구절은 직업이 아니라 배움과 도(道)를 두고 한 이 말이에요. 아는 것보다 좋아하는 게, 좋아하는 것보다 즐기는 게 깊다는 뜻이지, 좋아하는 일을 고르면 힘들지 않다는 약속은 아닙니다.",
+    "sources": [
+      {
+        "label": "Quote Investigator 「Choose a Job You Love…」",
+        "url": "https://quoteinvestigator.com/2014/09/02/job-love/"
+      },
+      {
+        "label": "Wikiquote 「Confucius」 Misattributed",
+        "url": "https://en.wikiquote.org/wiki/Confucius#Misattributed"
+      },
+      {
+        "label": "『논어』 「옹야」 원문(위키문헌)",
+        "url": "https://zh.wikisource.org/wiki/%E8%AB%96%E8%AA%9E/%E9%9B%8D%E4%B9%9F%E7%AC%AC%E5%85%AD"
+      }
+    ],
+    "cards": [
+      "work-exam-confucius"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "nietzsche-stronger",
+    "philosopher": "nietzsche",
+    "claim": "나를 죽이지 못하는 것은 나를 더 강하게 만든다.",
+    "verdict": "original",
+    "summary": "니체 『우상의 황혼』(1889) 「잠언과 화살」 8번에 거의 그대로 있어요. 앞에 '삶이라는 전쟁 학교에서'라는 머리말이 붙어 있습니다.",
+    "quote": {
+      "text": "Aus der Kriegsschule des Lebens. – Was mich nicht umbringt, macht mich stärker.",
+      "lang": "de",
+      "ko": "삶이라는 전쟁 학교에서. — 나를 죽이지 않는 것은 나를 더 강하게 만든다.",
+      "where": "니체, 『우상의 황혼』 「잠언과 화살」 8"
+    },
+    "meaning": "모두에게 하는 약속은 아니에요. 니체는 『이 사람을 보라』에서 같은 말을 다시 쓰며 조건을 붙입니다. 잘 자란 사람은 나쁜 일도 자기에게 이롭게 쓸 줄 알아서 '그를 죽이지 않는 것이 그를 강하게 만든다', 그러나 '전형적으로 병든 존재는 건강해질 수 없다'고요(「나는 왜 이렇게 현명한가」 2). 고통이 저절로 사람을 키운다는 말보다 고통을 재료로 쓰는 힘에 대한 말에 가까워요.",
+    "sources": [
+      {
+        "label": "『우상의 황혼』 독일어 원문(Project Gutenberg)",
+        "url": "https://www.gutenberg.org/ebooks/7203"
+      },
+      {
+        "label": "『이 사람을 보라』 독일어 원문(Project Gutenberg)",
+        "url": "https://www.gutenberg.org/ebooks/7202"
+      }
+    ],
+    "cards": [
+      "anxiety-meaning-nietzsche"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "marx-opium",
+    "philosopher": "marx",
+    "claim": "종교는 인민의 아편이다.",
+    "verdict": "distorted",
+    "summary": "문장은 마르크스가 1844년에 쓴 게 맞아요. 하지만 앞을 자르면 '종교는 해롭다'만 남습니다. 원문은 종교를 짓눌린 사람의 '한숨'이라고 먼저 말해요.",
+    "quote": {
+      "text": "Die Religion ist der Seufzer der bedrängten Kreatur, das Gemüth einer herzlosen Welt, wie sie der Geist geistloser Zustände ist. Sie ist das Opium des Volks.",
+      "lang": "de",
+      "ko": "종교는 짓눌린 피조물의 한숨이요, 무정한 세상의 정(情)이며, 정신 없는 상태의 정신이다. 종교는 민중의 아편이다.",
+      "where": "마르크스, 「헤겔 법철학 비판 서설」, 『독불연보』(파리, 1844) 71–72쪽"
+    },
+    "meaning": "마르크스는 바로 앞에서 종교적 비참이 '현실 비참의 표현이자 그에 대한 항의'라고 썼고, 바로 뒤에서 '환상의 행복인 종교를 없애라는 요구는 진짜 행복을 요구하는 것'이라고 이어 갑니다. 과녁은 믿는 사람이 아니라, 사람에게 아편 같은 위로가 필요하게 만드는 현실이었어요.",
+    "sources": [
+      {
+        "label": "「헤겔 법철학 비판 서설」 독일어 원문(위키문헌, 『독불연보』 1844)",
+        "url": "https://de.wikisource.org/wiki/Zur_Kritik_der_Hegel%E2%80%99schen_Rechtsphilosophie"
+      }
+    ],
+    "cards": [
+      "work-meaning-marx"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "schopenhauer-three-stages",
+    "philosopher": "schopenhauer",
+    "claim": "모든 진리는 세 단계를 거친다. 처음엔 조롱당하고, 다음엔 격렬한 반대에 부딪히고, 마지막엔 당연한 것으로 받아들여진다.",
+    "verdict": "distorted",
+    "summary": "쇼펜하우어의 책에 '세 단계'는 없어요. 실제 서문은 진리가 긴 두 시기 사이에 '짧은 승리'를 누린다고 썼고, 마지막은 받아들여짐이 아니라 하찮게 여겨짐이에요.",
+    "quote": {
+      "text": "der Wahrheit zu Theil ward, der nur ein kurzes Siegesfest beschieden ist, zwischen den beiden langen Zeiträumen, wo sie als paradox verdammt und als trivial geringgeschätzt wird.",
+      "lang": "de",
+      "ko": "진리에게는 짧은 승리의 잔치만 허락된다. 역설이라며 단죄받는 긴 시기와, 뻔한 소리라며 업신여겨지는 긴 시기 사이에서.",
+      "where": "쇼펜하우어, 『의지와 표상으로서의 세계』 초판(1819) 서문 XVI쪽"
+    },
+    "meaning": "격려처럼 퍼진 세 단계와 달리 원문은 씁쓸해요. 새 생각은 처음엔 이상하다고 욕먹고, 잠깐 인정받았다가, 곧 '누구나 아는 얘기'로 취급된다는 것. 쇼펜하우어는 자기 책도 그렇게 될 거라 내다보면서 '인생은 짧고 진리는 멀리, 오래 간다. 진리를 말하자'로 서문을 끝냅니다.",
+    "sources": [
+      {
+        "label": "『의지와 표상으로서의 세계』 1819년 초판(Internet Archive)",
+        "url": "https://archive.org/details/bub_gb_0HsPAAAAQAAJ"
+      },
+      {
+        "label": "Wikiquote 「Arthur Schopenhauer」(서문 항목의 잘못된 인용 설명)",
+        "url": "https://en.wikiquote.org/wiki/Arthur_Schopenhauer"
+      }
+    ],
+    "cards": [
+      "anxiety-meaning-schopenhauer"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "laozi-thousand-li",
+    "philosopher": "laozi",
+    "claim": "천 리 길도 한 걸음부터.",
+    "verdict": "original",
+    "summary": "『도덕경』 64장에 '千里之行 始於足下'(천 리 길도 발밑에서 시작된다)로 있어요.",
+    "quote": {
+      "text": "合抱之木，生於毫末；九層之臺，起於累土；千里之行，始於足下。",
+      "lang": "zh-Hant",
+      "ko": "아름드리나무도 털끝만 한 싹에서 자라고, 아홉 층 누대도 흙을 쌓는 데서 올라가며, 천 리 길도 발밑에서 시작된다.",
+      "where": "『도덕경』(왕필본) 64장"
+    },
+    "meaning": "흔히 '일단 시작하라'는 응원으로 쓰지만 64장의 앞뒤는 조금 달라요. 바로 앞은 '아직 일이 생기기 전에 하고, 어지러워지기 전에 다스려라', 바로 뒤는 '억지로 하는 자는 그르치고, 움켜쥐는 자는 잃는다'예요. 큰일은 작을 때 미리 살피고, 억지로 밀어붙이지 말라는 쪽에 가깝습니다.",
+    "sources": [
+      {
+        "label": "『도덕경』 왕필본 원문(위키문헌, 64장)",
+        "url": "https://zh.wikisource.org/wiki/%E9%81%93%E5%BE%B7%E7%B6%93_(%E7%8E%8B%E5%BC%BC%E6%9C%AC)"
+      }
+    ],
+    "cards": [
+      "work-exam-laozi"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  }
+]
