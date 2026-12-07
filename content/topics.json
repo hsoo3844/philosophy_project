@@ -368,7 +368,8 @@
             "id": "respect-family",
             "name": "공경하며 부드럽게 말하라",
             "philosophers": [
-              "confucius"
+              "confucius",
+              "jeong-yakyong"
             ]
           },
           {
@@ -401,7 +402,8 @@
             "id": "uprightness",
             "name": "원한은 곧음으로 갚아라",
             "philosophers": [
-              "confucius"
+              "confucius",
+              "kant"
             ]
           }
         ]
