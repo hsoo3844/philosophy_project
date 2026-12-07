@@ -30,8 +30,8 @@
       "relation-forgive-socrates"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "socrates-know-thyself",
@@ -65,8 +65,8 @@
       "life-death-socrates"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "socrates-kids-these-days",
@@ -98,8 +98,8 @@
     ],
     "cards": [],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "plato-be-kind",
@@ -127,8 +127,8 @@
     ],
     "cards": [],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "aristotle-excellence-habit",
@@ -158,8 +158,8 @@
       "life-happiness-aristotle"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "confucius-job-love",
@@ -192,8 +192,8 @@
       "work-exam-confucius"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "nietzsche-stronger",
@@ -222,8 +222,8 @@
       "anxiety-meaning-nietzsche"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "marx-opium",
@@ -248,8 +248,8 @@
       "work-meaning-marx"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "schopenhauer-three-stages",
@@ -278,8 +278,8 @@
       "anxiety-meaning-schopenhauer"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "laozi-thousand-li",
@@ -304,7 +304,7 @@
       "work-exam-laozi"
     ],
     "checkedAt": "2026-12-07",
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   }
 ]

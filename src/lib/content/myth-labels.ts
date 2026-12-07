@@ -8,7 +8,7 @@ export type MythVerdict = (typeof MYTH_VERDICT_IDS)[number];
 
 export const MYTH_VERDICTS: Record<MythVerdict, { text: string; meaning: string }> = {
   original: { text: "원문 있음", meaning: "그 사람의 글에 거의 그대로 있는 문장입니다" },
-  distorted: { text: "왜곡", meaning: "비슷한 문장은 있지만 잘리거나 바뀌어 뜻이 달라졌습니다" },
+  distorted: { text: "뜻이 바뀜", meaning: "비슷한 문장은 있지만 잘리거나 바뀌어 뜻이 달라졌습니다" },
   unsourced: { text: "출처 없음", meaning: "그 사람의 글 전체를 찾아봐도 없고, 처음 나온 곳도 분명하지 않습니다" },
   other: { text: "다른 사람 말", meaning: "실제로는 다른 사람이 쓴 문장입니다" },
 };

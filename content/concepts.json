@@ -21,8 +21,8 @@
       "anxiety-control-nietzsche"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "god-is-dead",
@@ -45,8 +45,8 @@
       "anxiety-meaning-nietzsche"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "ressentiment",
@@ -71,8 +71,8 @@
       "relation-gaze-nietzsche"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "existence-precedes-essence",
@@ -97,8 +97,8 @@
     "related": [
       "relation-family-sartre"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "ataraxia",
@@ -125,8 +125,8 @@
     "related": [
       "life-death-epicurus"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "wuwei",
@@ -152,8 +152,8 @@
       "work-late-laozi",
       "work-exam-laozi"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "xiaoyao",
@@ -176,8 +176,8 @@
       "work-rest-zhuangzi"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "eudaimonia",
@@ -200,8 +200,8 @@
       "life-happiness-aristotle"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "philia",
@@ -226,8 +226,8 @@
     "related": [
       "relation-friends-aristotle"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "caritas",
@@ -252,8 +252,8 @@
     "related": [
       "relation-love-aristotle"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "tanha",
@@ -276,8 +276,8 @@
       "relation-love-buddha"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "panopticon",
@@ -303,8 +303,8 @@
     "related": [
       "work-success-michel-foucault"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "normalization",
@@ -329,8 +329,8 @@
     "related": [
       "relation-gaze-michel-foucault"
     ],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "unsocial-sociability",
@@ -353,8 +353,8 @@
       "life-human-kant"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "dignity",
@@ -377,8 +377,8 @@
       "work-ai-kant"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "general-will",
@@ -401,8 +401,8 @@
       "life-freedom-rousseau"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "state-of-nature",
@@ -427,8 +427,8 @@
       "relation-gaze-rousseau"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "alienation",
@@ -452,8 +452,8 @@
       "work-quit-marx"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "mourning-work",
@@ -476,8 +476,8 @@
       "relation-breakup-sigmund-freud"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   },
   {
     "id": "attention",
@@ -501,7 +501,7 @@
       "work-meaning-simone-weil"
     ],
     "related": [],
-    "status": "draft",
-    "reviewedAt": null
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
   }
 ]

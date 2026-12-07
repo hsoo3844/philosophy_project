@@ -13,7 +13,7 @@ export function generateMetadata(): Metadata {
   const n = publishedMyths(loadMyths()).length;
   return pageMeta({
     title: MYTHS_TITLE,
-    description: `철학자 이름으로 도는 명언 ${n}개를 원전에서 직접 찾아 판정했습니다. 원문 있음·왜곡·출처 없음·다른 사람 말, 그리고 실제 원문과 뜻.`,
+    description: `철학자 이름으로 도는 명언 ${n}개를 원전에서 직접 찾아 판정했습니다. 원문 있음·뜻이 바뀜·출처 없음·다른 사람 말, 그리고 실제 원문과 뜻.`,
     path: "/myths/",
     ...DEFAULT_OG,
   });
