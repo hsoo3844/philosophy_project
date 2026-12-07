@@ -128,8 +128,13 @@ export function SurveyForm() {
           보냈어요. 고마워요!
         </h2>
         <p className="mt-2 text-sm leading-relaxed">이 창은 닫아도 돼요. 더 둘러보고 싶으면 아래로.</p>
-        <Link href="/" className="mt-3 inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4">
-          홈으로
+        <Link href="/" className="btn-quiet mt-3">
+          <span className="btn-quiet-face">
+            홈으로
+            <span aria-hidden className="btn-quiet-mark">
+              ›
+            </span>
+          </span>
         </Link>
       </section>
     );

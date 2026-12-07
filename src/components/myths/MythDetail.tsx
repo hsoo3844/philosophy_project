@@ -58,13 +58,15 @@ export function MythDetail({
           <figcaption className="mt-2 text-xs leading-relaxed text-muted">{myth.quote.where} · 원어에서 옮김</figcaption>
           {/* 원어와 확인한 자료는 접어 둔다(근거는 한 번에 하나, 자바스크립트 없이도 열림) */}
           <details className="group mt-2">
-            <summary className="inline-flex min-h-6 cursor-pointer list-none items-center gap-1 text-xs text-accent underline decoration-dotted underline-offset-4 hover:decoration-solid [&::-webkit-details-marker]:hidden">
-              원어 · 확인한 자료
-              <span aria-hidden className="text-[0.7em] group-open:hidden">
-                ▼
-              </span>
-              <span aria-hidden className="hidden text-[0.7em] group-open:inline">
-                ▲
+            <summary className="btn-quiet -my-2.5">
+              <span className="btn-quiet-face">
+                원어 · 확인한 자료
+                <span aria-hidden className="btn-quiet-mark text-[0.625rem] group-open:hidden">
+                  ▼
+                </span>
+                <span aria-hidden className="btn-quiet-mark hidden text-[0.625rem] group-open:inline">
+                  ▲
+                </span>
               </span>
             </summary>
             <div className="mt-2 rounded-lg border-l-2 border-accent bg-accent-soft px-3 py-2 text-sm leading-relaxed">

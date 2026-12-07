@@ -109,8 +109,13 @@ export function CardDetail({
                 </li>
               ))}
             </ul>
-            <Link href="/corrections/" className="mt-2 inline-flex min-h-6 items-center text-xs text-accent underline underline-offset-4">
-              모든 정정 기록
+            <Link href="/corrections/" className="btn-quiet mt-1 -mb-2.5">
+              <span className="btn-quiet-face">
+                모든 정정 기록
+                <span aria-hidden className="btn-quiet-mark">
+                  ›
+                </span>
+              </span>
             </Link>
           </ExplainPanel>
         </div>
@@ -121,9 +126,9 @@ export function CardDetail({
         <a
           href={cardImagePath(card.id)}
           download={`${SITE_NAME}-${card.id}.jpg`}
-          className="inline-flex min-h-6 items-center text-sm text-accent underline underline-offset-4"
+          className="btn-quiet -my-2.5"
         >
-          이미지로 저장
+          <span className="btn-quiet-face">이미지로 저장</span>
         </a>
       )}
     </div>

@@ -55,7 +55,7 @@ const core: Screen[] = [
     open: async (page) => {
       await page.goto(resultUrl(topPerson, answers, "접근성"));
       await expect(page.locator("#top-person")).toBeVisible();
-      // 근거 묶음('왜 이 결과?', 결과 화면의 유일한 펼침)을 연 상태로 검사
+      // 근거 묶음('왜 이 결과?')을 연 상태로 검사. 막대 섹션은 12/7부터 처음부터 보인다
       await waitHydrated(page);
       await page.getByRole("button", { name: "왜 이 결과?" }).click();
       await expect(page.locator("#why-result")).toBeVisible();

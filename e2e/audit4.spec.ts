@@ -25,7 +25,7 @@ test.describe("감사 4차", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("이 결과 링크는 다시 계산할 수 없어요");
   });
 
-  test("'왜 이 결과?'는 Esc로 닫히고 포커스가 버튼으로, 안쪽 '왜?'가 열려 있으면 그것부터", async ({ page, isMobile }) => {
+  test("'왜 이 결과?'는 Esc로 닫히고 포커스가 버튼으로, 열린 '왜?'(막대 줄)가 있으면 그것부터", async ({ page, isMobile }) => {
     await page.goto(resultUrl(top, answers));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await waitHydrated(page);
@@ -34,8 +34,8 @@ test.describe("감사 4차", () => {
     await why.click();
     await expect(panel).toBeVisible();
 
-    // 안쪽 "왜?" 하나를 연다 → Esc 한 번은 그것만, 두 번째 Esc가 묶음을 닫는다
-    const inner = panel.locator("button[aria-expanded][aria-controls]").first();
+    // 열린 "왜?" 하나(막대 줄, 12/7부터 묶음 밖 별도 섹션)가 있으면 Esc 한 번은 그것만, 두 번째 Esc가 묶음을 닫는다
+    const inner = page.locator("#result-bars button[aria-expanded][aria-controls]").first();
     await inner.click();
     await expect(inner).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
@@ -46,13 +46,8 @@ test.describe("감사 4차", () => {
     await expect(why).toHaveAttribute("aria-expanded", "false");
     await expect(why).toBeFocused();
 
-    // 안쪽을 연 채로 묶음을 닫았다 다시 열면 안쪽은 접혀 있다
+    // 묶음을 다시 연 상태의 접근성 검사는 모바일에서만(데스크톱 반복 제거)
     await why.click();
-    await inner.click();
-    await why.click();
-    await why.click();
-    await expect(inner).toHaveAttribute("aria-expanded", "false");
-    // 안쪽을 접은 채 다시 연 상태의 접근성 검사는 모바일에서만(데스크톱 반복 제거)
     if (isMobile) await expectNoAxeViolations(page);
   });
 

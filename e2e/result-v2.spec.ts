@@ -56,9 +56,13 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(page.locator("#style-detail")).toHaveCount(0);
   });
 
-  test("펼침은 '왜 이 결과?' 하나: 스타일 근거(%p)·닮음 막대·고른 방법·가장 먼 사람 이유가 그 안에", async ({ page }) => {
+  test("펼침은 '왜 이 결과?' 하나: 스타일 근거(%p)·고른 방법·가장 먼 사람 이유가 그 안에, 막대는 밖 별도 섹션에 처음부터(12/7)", async ({ page }) => {
     await openResult(page);
-    await expect(page.locator("main button[aria-expanded]:visible")).toHaveCount(1);
+    // 막대 섹션(줄마다 근거 펼침)은 사용자 12/7 결정으로 펼침 밖에 늘 보인다. 그 밖의 펼침은 '왜 이 결과?' 하나
+    await expect(page.locator("main button[aria-expanded]:visible:not(#result-bars *)")).toHaveCount(1);
+    const bars = page.locator("#result-bars");
+    await expect(bars.getByRole("heading", { name: "생각의 결 비율" })).toBeVisible();
+    await expect(bars.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) })).toBeVisible();
     const why = page.getByRole("button", { name: "왜 이 결과?" });
     // 결론 카드 길이는 결과 사람(별명·특징 줄)마다 달라 휴대폰 첫 화면 끝에 걸치기도 한다(12/4: 735~901px).
     // 특정 결과의 위치에 기대지 않도록, 스크롤해서 보이는지만 확인한다.
@@ -72,7 +76,7 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(panel).toContainText("%p");
     await expect(panel).toContainText("어떻게 골랐나요?");
     await expect(panel).toContainText("가장 먼 사람");
-    await expect(panel.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) })).toBeVisible();
+    await expect(panel.getByRole("list", { name: /생각의 결 비율/ })).toHaveCount(0);
     // 다른 묶음(이 사람이 당신에게·비교)은 펼침 없는 링크 카드
     await expect(page.getByRole("button", { name: /^펼치기|더 보기/ })).toHaveCount(0);
   });
@@ -116,7 +120,9 @@ test.describe("결과 화면 위계(#81)", () => {
     await openResult(page);
     const h2 = await page.locator("main h2:visible").allInnerTexts();
     expect(h2.slice(-2)).toEqual(["다른 철학자와 비교", "다른 철학자들의 생각도 궁금하다면"]);
-    expect(h2.length).toBeLessThanOrEqual(3);
+    // 12/7 사용자 결정: 막대 섹션 '생각의 결 비율'이 결론 카드 아래 따로 늘 보인다(제목 하나 더)
+    expect(h2).toContain("생각의 결 비율");
+    expect(h2.length).toBeLessThanOrEqual(4);
     // 비교 묶음: 그다음 2명 + 가장 먼 1명, 모두 철학자 페이지로 가는 링크(펼침 아님)
     const compare = page.getByRole("region", { name: "다른 철학자와 비교" });
     const tiles = compare.getByRole("link");

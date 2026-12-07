@@ -13,8 +13,13 @@ export function VerifyActions() {
         시작하기: 질문 고르러 가기 →
       </Link>
       <p className="text-center">
-        <Link href="/verify/survey/" className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-ink">
-          다 해 봤어요, 설문 하기
+        <Link href="/verify/survey/" className="btn-quiet">
+          <span className="btn-quiet-face">
+            다 해 봤어요, 설문 하기
+            <span aria-hidden className="btn-quiet-mark">
+              ›
+            </span>
+          </span>
         </Link>
       </p>
     </div>

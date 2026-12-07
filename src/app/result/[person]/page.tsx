@@ -100,8 +100,13 @@ export default async function ResultPage({ params }: Props) {
             <Link href="/test/" className="btn-primary">
               테스트 하기
             </Link>
-            <Link href={`/philosophers/${p.id}/`} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
-              {p.name} 더 알아보기
+            <Link href={`/philosophers/${p.id}/`} className="btn-quiet">
+              <span className="btn-quiet-face">
+                {p.name} 더 알아보기
+                <span aria-hidden className="btn-quiet-mark">
+                  ›
+                </span>
+              </span>
             </Link>
           </div>
         </section>
@@ -129,8 +134,13 @@ export default async function ResultPage({ params }: Props) {
           <Link href="/test/" className="btn-primary">
             나도 테스트 하기
           </Link>
-          <Link href={`/philosophers/${p.id}/`} className="text-sm text-muted underline underline-offset-4 hover:text-ink">
-            {p.name} 더 알아보기
+          <Link href={`/philosophers/${p.id}/`} className="btn-quiet">
+            <span className="btn-quiet-face">
+              {p.name} 더 알아보기
+              <span aria-hidden className="btn-quiet-mark">
+                ›
+              </span>
+            </span>
           </Link>
         </div>
       </section>

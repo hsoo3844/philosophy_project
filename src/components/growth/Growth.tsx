@@ -92,8 +92,13 @@ export function AskList({ items, name }: { items: AskItem[]; name: string }) {
                   왜 이 질문?
                 </WhyButton>
                 {q.cardHref && (
-                  <Link href={q.cardHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">
-                    이 질문의 카드 →
+                  <Link href={q.cardHref} className="btn-quiet">
+                    <span className="btn-quiet-face">
+                      이 질문의 카드
+                      <span aria-hidden className="btn-quiet-mark">
+                        ›
+                      </span>
+                    </span>
                   </Link>
                 )}
               </div>
