@@ -123,16 +123,14 @@ test.describe("결과 화면 팝업(12/7)", () => {
   });
 });
 
-test.describe("개발용 랜덤 결과(12/7)", () => {
-  test("?dev에서만 버튼이 보이고, 누르면 실제 결과 화면 + '랜덤 결과(기록 안 됨)', 지난 결과·하루 합계에 남지 않음", async ({ page }) => {
+test.describe("랜덤 결과(12/7 사용자 결정: 테스트 시작 화면에 항상)", () => {
+  test("쿼리 없이도 버튼이 보이고, 누르면 실제 결과 화면 + '랜덤 결과(기록 안 됨)', 지난 결과·하루 합계에 0건", async ({ page }) => {
     const counts: string[] = [];
     page.on("request", (r) => r.url().includes("/api/count") && counts.push(r.url()));
     await page.goto("/test/");
     await waitHydrated(page);
     await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /랜덤 결과/ })).toHaveCount(0);
-
-    await page.goto("/test/?dev");
+    await expect(page.getByText("답하지 않고 무작위 결과 구경하기 · 기록 안 됨")).toBeVisible();
     const btn = page.getByRole("button", { name: /랜덤 결과/ });
     await waitHydrated(page, btn);
     await btn.click();

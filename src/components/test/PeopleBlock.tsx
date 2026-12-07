@@ -240,10 +240,10 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   );
 
   return (
-    <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-5 pb-5 pt-4 shadow-sm">
+    <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-3.5 pb-5 pt-3 shadow-sm sm:px-5 sm:pt-4">
       {/* 초상 고리는 그 철학자의 결 색(가까운 data-school이 이긴다), 카드 테두리·별명은 내 생각 스타일의 결 색 */}
-      <div className="flex items-center gap-4" data-school={top.school}>
-        <Avatar id={top.id} name={top.name} size={72} />
+      <div className="flex items-center gap-2.5 sm:gap-4" data-school={top.school}>
+        <Avatar id={top.id} name={top.name} size={56} />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted">{josa(me, "과")} 가장 닮은 철학자</p>
           {/* 이름 줄 오른쪽 끝에 '더 알아보기'(사용자 12/7). 이름과 같은 기준선, 링크는 줄바꿈 없이 그대로 두고 좁으면 이름이 줄바꿈.
@@ -265,32 +265,32 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </div>
       </div>
       {tied.length > 0 && (
-        <p className="mt-2 truncate text-xs text-muted">
+        <p className="mt-1.5 truncate text-xs text-muted">
           {tied.length > 2 ? `${tied.slice(0, 2).join(", ")} 외 ${tied.length - 2}명` : tied.join(", ")}도 {ranking[0].similarity}점으로 같아요
         </p>
       )}
-      <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted" title={`${top.years} · ${top.intro}`}>
+      <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-muted" title={`${top.years} · ${top.intro}`}>
         {top.years} · {top.intro}.
       </p>
 
       {/* 생각 스타일: 제목 없이 바로(사용자 요청 12/3 '이 스타일 자세히' 제목 제거). 수식어 → 이름 → 응원 → 특징 줄 */}
-      <div className="mt-3 border-t border-line pt-3">
+      <div className="mt-2.5 border-t border-line pt-2.5">
         <p className="text-sm text-muted">{me}의 생각 스타일</p>
-        <p className="mt-1">
-          <span className="school-chip text-2xl font-bold leading-snug tracking-tight text-sc">{main.persona}</span>
+        <p className="mt-0.5">
+          <span className="school-chip text-2xl font-bold leading-tight tracking-tight text-sc">{main.persona}</span>
         </p>
-        <p className="mt-1 text-sm">
+        <p className="mt-0.5 text-sm">
           <strong className="font-semibold">&lsquo;{main.name}&rsquo;</strong> 쪽이 가장 두드러져요
           {/* '한 스푼'은 아래 특징 줄('‘△△’ 한 스푼: …')에 있다 */}
         </p>
         {/* 응원 한 문장: 그 철학자의 승인된 문장이 있으면 그것(인용 수준 라벨은 늘 보임), 없으면 생각의 결 공통 문장 */}
-        <p className="mt-2 line-clamp-2 leading-relaxed">
+        <p className="mt-1.5 line-clamp-2 leading-snug">
           <Emph text={cheer?.text ?? main.strength} />
           {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
         </p>
-        <ul className="mt-2 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
+        <ul className="mt-1.5 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
           {lines.map((l) => (
-            <li key={l.key} className="line-clamp-2 py-1 text-sm leading-relaxed">
+            <li key={l.key} className="line-clamp-2 py-0.5 text-sm leading-snug">
               {l.lead && <strong className="font-semibold">{l.lead}: </strong>}
               <Emph text={l.text} />
             </li>
@@ -527,7 +527,7 @@ function GroupTitle({ id, children }: { id: string; children: React.ReactNode })
  */
 function MoreLink({ to, name }: { to: ModalTarget; name: string }) {
   return (
-    <ModalLink to={to} aria-label={`더 알아보기: ${name}`} className="btn-quiet -my-2.5">
+    <ModalLink to={to} aria-label={`더 알아보기: ${name}`} className="btn-quiet -my-2.5 [&_.btn-quiet-face]:px-2">
       <span className="btn-quiet-face">
         더 알아보기
         <span aria-hidden className="btn-quiet-mark">
