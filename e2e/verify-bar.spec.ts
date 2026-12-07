@@ -52,19 +52,23 @@ test.describe("참여 띠가 켜진 결과 화면", mobileOnly, () => {
         for (const name of ["이미지 저장", "결과 공유"]) {
           const button = page.getByRole("button", { name });
           if (!size.firstScreen) {
-            // 짧은 한도(5초): 띠에 가려 눌리지 않으면 180초를 기다리지 않고 어느 후보인지 남긴다
-            try {
-              // 화면 안(띠 뒤)에 이미 있으면 Playwright가 스크롤하지 않고 기다리기만 한다 → 사용자가 하듯 화면 가운데로 스크롤한 뒤 눌러 본다
-              await button.evaluate((el) => el.scrollIntoView({ block: "center" }));
-              await button.click({ trial: true, timeout: 5_000 });
-            } catch (e) {
-              const geo = await button.evaluate((el) => {
-                const r = el.getBoundingClientRect();
-                const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-                return `버튼 y ${Math.round(r.y)}~${Math.round(r.y + r.height)}, 화면 ${innerHeight}, 스크롤 ${Math.round(scrollY)}/${document.documentElement.scrollHeight}, 그 자리 ${hit?.tagName}${hit?.getAttribute("aria-label") ?? ""}`;
-              });
-              hidden.push(`${id} ${name} 스크롤해도 띠에 가려 눌리지 않음(${geo})`);
-            }
+            // 사용자가 하듯 화면 가운데로 스크롤한 뒤, ① 버튼 하단이 띠 위 ② 버튼 상단이 고정 머리글 아래 ③ 가운데를 누르면 이 버튼이 받는지를 직접 본다
+            // (Playwright trial click은 스크롤을 다시 맞추다 머리글 쪽으로 밀려 180초를 기다린 적이 있다, 12/7 CI)
+            const problem = await button.evaluate((el) => {
+              el.scrollIntoView({ block: "center" });
+              const r = el.getBoundingClientRect();
+              const bar = document.querySelector('aside[aria-label="지인 검증 참여 중"]')!.getBoundingClientRect();
+              const header = document.querySelector("header");
+              const fixed = header && ["fixed", "sticky"].includes(getComputedStyle(header).position);
+              const headerBottom = fixed ? header.getBoundingClientRect().bottom : 0;
+              const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+              const issues: string[] = [];
+              if (r.bottom > bar.top) issues.push(`하단 ${Math.round(r.bottom)} > 띠 상단 ${Math.round(bar.top)}`);
+              if (r.top < headerBottom) issues.push(`상단 ${Math.round(r.top)} < 머리글 하단 ${Math.round(headerBottom)}`);
+              if (!(el === hit || el.contains(hit))) issues.push(`가운데를 받는 요소 ${hit?.tagName}${hit?.getAttribute("aria-label") ?? ""}`);
+              return issues.join(", ");
+            });
+            if (problem) hidden.push(`${id} ${name} 스크롤해도 가려짐: ${problem}`);
             continue;
           }
           const b = (await button.boundingBox())!;
