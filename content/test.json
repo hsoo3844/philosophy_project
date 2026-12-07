@@ -429,7 +429,7 @@
             "epicurean": 1,
             "pessimist": 1
           },
-          "echo": null,
+          "echo": "relation-friends-schopenhauer",
           "reason": "부딪힘을 피해 마음 편함을 지킴(에피쿠로스), 사람들에게 기대를 낮춤(염세)"
         },
         {
@@ -1110,7 +1110,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null,
+          "echo": "work-success-wonhyo",
           "reason": "올라오는 감정을 판단 없이 알아차리고 흘려보냄(불교)"
         },
         {
@@ -1198,7 +1198,7 @@
             "buddhist": 1,
             "epicurean": 1
           },
-          "echo": null,
+          "echo": "anxiety-anxiety-buddha",
           "reason": "생각을 붙잡지 않고 흘려보내며(불교), 우선 몸과 마음을 편하게 돌본다(에피쿠로스)"
         },
         {
@@ -1225,7 +1225,7 @@
           "scores": {
             "community": 2
           },
-          "echo": null,
+          "echo": "work-success-jeong-yakyong",
           "reason": "삶의 이유를 함께 사는 사람들과의 관계에서 찾는다(공동체)"
         }
       ]
