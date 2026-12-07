@@ -61,8 +61,13 @@ function BrokenLink() {
 function TryItYourself() {
   return (
     <p className="mt-2 border-t border-line pt-2 text-sm">
-      <Link href="/test/" className="inline-flex min-h-6 items-center font-semibold text-accent underline underline-offset-4">
-        나도 테스트 해 보기 →
+      <Link href="/test/" className="btn-quiet -my-2.5">
+        <span className="btn-quiet-face">
+          나도 테스트 해 보기
+          <span aria-hidden className="btn-quiet-mark">
+            ›
+          </span>
+        </span>
       </Link>
     </p>
   );
@@ -113,9 +118,11 @@ function PastCompare({
       <button
         type="button"
         onClick={clearHistory}
-        className="inline-flex min-h-6 items-center text-xs underline underline-offset-4 hover:text-ink"
+        className="btn-quiet -my-2.5"
       >
-        지난 결과 지우기<span className="sr-only">(이 기기에만 저장돼 있어요)</span>
+        <span className="btn-quiet-face">
+          지난 결과 지우기<span className="sr-only">(이 기기에만 저장돼 있어요)</span>
+        </span>
       </button>
     </div>
   );

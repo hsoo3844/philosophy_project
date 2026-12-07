@@ -29,13 +29,13 @@ export function VerifyBar() {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-lg print:hidden"
       >
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-1.5">
-          <Link href="/verify/" className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4">
-            안내
+          <Link href="/verify/" className="btn-quiet">
+            <span className="btn-quiet-face">안내</span>
           </Link>
           <div className="flex items-center gap-3">
             {!done && (
-              <Link href="/verify/survey/" className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4">
-                바로 설문
+              <Link href="/verify/survey/" className="btn-quiet">
+                <span className="btn-quiet-face">바로 설문</span>
               </Link>
             )}
             <Link

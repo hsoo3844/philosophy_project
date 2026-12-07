@@ -21,7 +21,7 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     await expect(card.getByText("이 사람과 가장 닮은 철학자")).toBeVisible();
     await expect(card.getByText("이 사람의 생각 스타일")).toBeVisible();
     await expectShareRightBelowCard(page);
-    const go = card.getByRole("link", { name: "나도 테스트 해 보기 →" });
+    const go = card.getByRole("link", { name: "나도 테스트 해 보기" });
     await expect(go).toBeVisible();
     expect((await go.boundingBox())!.height).toBeGreaterThanOrEqual(24);
     await go.click();
@@ -33,7 +33,7 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     await waitHydrated(page);
     await expect(page.getByText("친구님과 가장 닮은 철학자")).toBeVisible();
     await expect(page.getByRole("button", { name: "결과 공유" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "나도 테스트 해 보기 →" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "나도 테스트 해 보기" })).toBeVisible();
     // 공유받은 결과는 기기에 기록하지 않고 지난 결과 비교도 없음(C2, result-history.spec.ts)
     await expect(page.getByLabel("지난 결과와 비교")).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem("result-history:v1"))).toBeNull();
@@ -45,7 +45,7 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     await waitHydrated(page);
     await expect(page.getByText("나와 가장 닮은 철학자")).toBeVisible();
     await expect(page.getByRole("button", { name: "결과 공유" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "나도 테스트 해 보기 →" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "나도 테스트 해 보기" })).toHaveCount(0);
   });
 
   // 남의 결과: 결과 후보 모두 '왜 이 결과?'는 첫 화면(375×812) 안, '나도 테스트 해 보기'는 그 바로 아래(카드 안),
@@ -66,7 +66,7 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
       await waitHydrated(page);
       const w = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
       if (w.y + w.height > 812) over.push(`${id} ${Math.round(w.y + w.height)}px`);
-      const t = (await page.getByRole("link", { name: "나도 테스트 해 보기 →" }).boundingBox())!;
+      const t = (await page.getByRole("link", { name: "나도 테스트 해 보기" }).boundingBox())!;
       if (t.y < w.y + w.height || t.y > w.y + w.height + 40) over.push(`${id} 해 보기 위끝 ${Math.round(t.y)}px('왜 이 결과?' 아래 끝 ${Math.round(w.y + w.height)}px)`);
       const s = (await page.getByRole("button", { name: "결과 공유" }).boundingBox())!;
       if (s.y < t.y + t.height) over.push(`${id} 공유 줄이 해 보기보다 위`);

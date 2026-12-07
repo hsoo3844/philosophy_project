@@ -55,6 +55,6 @@ test.describe("지난 결과와 비교", mobileOnly, () => {
     await tab.goto(resultUrl(a, first));
     await waitHydrated(tab);
     await expect(tab.getByText("나와 가장 닮은 철학자")).toBeVisible();
-    await expect(tab.getByRole("link", { name: "나도 테스트 해 보기 →" })).toHaveCount(0);
+    await expect(tab.getByRole("link", { name: "나도 테스트 해 보기" })).toHaveCount(0);
   });
 });

@@ -103,6 +103,16 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         {/* 공유 줄은 결론 카드(섹션) 바로 아래, 카드 바깥(사용자 12/7 "저장 및 공유는 해당 섹션 바로 밑에 별도의 버튼으로") */}
         {share && <div className="mt-3">{share}</div>}
       </div>
+      {/* 그래프는 '왜 이 결과?' 펼침 밖 별도 섹션으로 처음부터(사용자 12/7 "펼쳐서 보이는 거 말고 처음부터, 다른 섹션으로").
+          줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로). */}
+      <section id="result-bars" aria-labelledby="bars-title">
+        <h2 id="bars-title" className="font-semibold">
+          생각의 결 비율
+        </h2>
+        <div className="mt-3">
+          <CompareBars result={result} schools={schools} test={test} style={style} me={me} person={top} />
+        </div>
+      </section>
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />
 
       <section aria-labelledby="compare-title">
@@ -273,11 +283,13 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           aria-controls="why-result"
           ref={whyButton}
           onClick={toggleWhy}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-accent"
+          className="btn-quiet"
         >
-          왜 이 결과?
-          <span aria-hidden className="text-[0.7em]">
-            {open ? "▲" : "▼"}
+          <span className="btn-quiet-face">
+            왜 이 결과?
+            <span aria-hidden className="btn-quiet-mark text-[0.625rem]">
+              {open ? "▲" : "▼"}
+            </span>
           </span>
         </button>
       </div>
@@ -316,10 +328,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               ? `응원 문장은 ${top.name}의 『${cheer.basis.work}』 ${cheer.basis.locus}에 기댄 문장이에요(${QUOTE_LABEL[cheer.quoteType]}).`
               : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
           </p>
-          <div className="mt-3">
-            {/* 줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로) */}
-            <CompareBars result={result} schools={schools} test={test} style={style} me={me} person={top} />
-          </div>
         </div>
 
         <div>
@@ -463,14 +471,14 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
  * 결론 카드 이름 줄의 '더 알아보기'(사용자 12/7 "하이퍼링크로 두지 말고 버튼 이쁘게"). 철학자 페이지로 가는 이동이라 요소는 링크 그대로, 모양만 작은 버튼.
  * 모양은 공유 버튼과 같은 계열의 보조 버튼(회색 테두리·은은한 종이 바탕·둥근 모서리) + 파란 화살표 하나: 파란 채움은 화면당 주요 버튼 하나
  * ('질문 카드 둘러보기')에만 쓰고, 파랑은 '누를 수 있다'는 표시(화살표·hover 테두리)로만(design.md 2장, Tile의 → 와 같은 규칙).
- * 보이는 크기는 작게 두고 누르는 영역은 44px(위아래 음수 여백이라 이름 줄 높이는 그대로).
+ * 보이는 크기는 작게 두고 누르는 영역은 44px(위아래 음수 여백이라 이름 줄 높이는 그대로). 모양은 공용 '조용한 버튼'(globals.css `btn-quiet`).
  */
 function MoreLink({ href, name }: { href: string; name: string }) {
   return (
-    <Link href={href} aria-label={`더 알아보기: ${name}`} className="group -my-2.5 inline-flex min-h-11 shrink-0 items-center whitespace-nowrap focus-visible:outline-none">
-      <span className="inline-flex items-center gap-1 rounded-full border border-line bg-bg py-1 pl-3 pr-2.5 text-xs font-semibold text-ink shadow-sm transition-colors group-hover:border-accent group-hover:text-accent group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent group-active:bg-accent-soft">
+    <Link href={href} aria-label={`더 알아보기: ${name}`} className="btn-quiet -my-2.5">
+      <span className="btn-quiet-face">
         더 알아보기
-        <span aria-hidden className="text-sm leading-none text-accent">
+        <span aria-hidden className="btn-quiet-mark">
           ›
         </span>
       </span>

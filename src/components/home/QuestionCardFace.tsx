@@ -86,8 +86,9 @@ export function QuestionCardFace({
           ))}
         </span>
 
-        {/* mt-auto: 카드가 덱의 가장 긴 카드 높이로 늘어나면 남는 높이는 갈래와 이 줄 사이에 들어간다(위: 질문·갈래, 아래: 철학자 한 줄·하단) */}
-        <span role="list" aria-label="철학자 한 줄" className="blur-side mt-auto space-y-1.5 pt-3">
+        {/* 철학자 한 줄은 갈래 바로 아래. 카드가 덱의 가장 긴 카드 높이로 늘어나면 남는 높이는 이 줄과 하단 사이(하단 mt-auto)에 들어간다
+            (12/7 다듬기: 예전엔 갈래와 이 줄 사이가 비어 카드 가운데에 구멍처럼 보였다) */}
+        <span role="list" aria-label="철학자 한 줄" className="blur-side space-y-1.5 pt-3">
           {axes.map(
             (axis) =>
               axis.lead && (
@@ -103,7 +104,7 @@ export function QuestionCardFace({
           )}
         </span>
 
-        <span className="blur-side flex items-center justify-between pt-4 text-xs text-muted">
+        <span className="blur-side mt-auto flex items-center justify-between pt-4 text-xs text-muted">
           {/* 사용자용 문구(외부 감사 2026-12-03: '공개된 카드 n/m장'은 운영 용어) */}
           <span className="tabular-nums">
             {open < total ? `철학자 ${total}명 · ${total - open}명은 준비 중` : `철학자 ${total}명`}

@@ -72,8 +72,18 @@ export default function AboutPage() {
           연필 소묘처럼 바꾼 것입니다. 권리가 확실하지 않거나 본인 초상이 아닌 원본만 있는 철학자는 실루엣으로 둡니다.
           원본과 퍼블릭 도메인 근거는 아래와 같습니다.
         </p>
-        <details className="text-sm">
-          <summary className="cursor-pointer text-accent">이미지 출처 {Object.keys(portraits).length}건 보기</summary>
+        <details className="group text-sm">
+          <summary className="btn-quiet">
+            <span className="btn-quiet-face">
+              이미지 출처 {Object.keys(portraits).length}건 보기
+              <span aria-hidden className="btn-quiet-mark text-[0.625rem] group-open:hidden">
+                ▼
+              </span>
+              <span aria-hidden className="btn-quiet-mark hidden text-[0.625rem] group-open:inline">
+                ▲
+              </span>
+            </span>
+          </summary>
           <ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted">
             {Object.entries(portraits as Record<string, { file: string; artist: string; license: string; basis: string; source: string }>).map(
               ([id, v]) => (

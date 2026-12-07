@@ -104,12 +104,14 @@ export function CardSurface({
         aria-expanded={open}
         aria-controls={detailId}
         onClick={toggle}
-        className="mt-2 -mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+        className="btn-quiet mt-2 -mb-2"
       >
-        {open ? "접기" : "자세히"}
-        <span className="sr-only">: {philosopher.name} 카드</span>
-        <span aria-hidden className="text-[0.7em]">
-          {open ? "▲" : "▼"}
+        <span className="btn-quiet-face">
+          {open ? "접기" : "자세히"}
+          <span className="sr-only">: {philosopher.name} 카드</span>
+          <span aria-hidden className="btn-quiet-mark text-[0.625rem]">
+            {open ? "▲" : "▼"}
+          </span>
         </span>
       </button>
 
@@ -121,11 +123,13 @@ export function CardSurface({
           aria-expanded={open}
           aria-controls={detailId}
           onClick={foldFromBottom}
-          className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          className="btn-quiet mt-3"
         >
-          접기<span className="sr-only">: {philosopher.name} 카드</span>
-          <span aria-hidden className="text-[0.7em]">
-            ▲
+          <span className="btn-quiet-face">
+            접기<span className="sr-only">: {philosopher.name} 카드</span>
+            <span aria-hidden className="btn-quiet-mark text-[0.625rem]">
+              ▲
+            </span>
           </span>
         </button>
         {open && empathyEnabled && card.status === "approved" && <EmpathyButtons card={card.id} />}

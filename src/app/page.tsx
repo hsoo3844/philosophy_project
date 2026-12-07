@@ -160,7 +160,7 @@ export default function Home() {
         {/* 순서 안내는 사실대로 한 줄(사용자 결정 2026-12-04): 처음엔 고정 무작위, 열람이 쌓이면 최근 2주 많이 연 순 */}
         <p className="text-xs text-muted">
           {order.mode === "views" ? "최근 2주 동안 많이 열어 본 질문부터예요." : "순서는 무작위로 정해 두었어요."}{" "}
-          <WhyButton panelId="home-order" kind="sort">
+          <WhyButton panelId="home-order" kind="sort" inline>
             왜?
           </WhyButton>
         </p>
@@ -196,7 +196,7 @@ export default function Home() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             답 {nq}개로 철학자 {resultCandidates(content).length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
-            <WhyButton panelId="home-method" kind="method">
+            <WhyButton panelId="home-method" kind="method" inline>
               어떻게 계산하나?
             </WhyButton>
           </p>

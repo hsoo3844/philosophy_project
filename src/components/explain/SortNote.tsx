@@ -7,7 +7,7 @@ export function SortNote({ id = "sort-why" }: { id?: string }) {
     <div>
       <p className="text-xs text-muted">
         카드 순서는 공감 수와 상관없어요.{" "}
-        <WhyButton panelId={id} kind="sort">
+        <WhyButton panelId={id} kind="sort" inline>
           왜 이 순서?
         </WhyButton>
       </p>

@@ -158,12 +158,10 @@ export default async function PhilosopherPage({ params }: Props) {
               <h2 id="concepts-title" className="text-lg font-bold">
                 핵심 개념
               </h2>
-              <dl className="mt-3 space-y-3">
+              {/* 개념마다 상자를 따로 두지 않고 한 목록에 구분선(12/7 다듬기: 같은 상자 반복 줄이기) */}
+              <dl className="mt-3 divide-y divide-line border-y border-line">
                 {thinker.concepts.map((c) => (
-                  <div
-                    key={c.term}
-                    className="rounded-xl border border-line bg-surface px-4 py-3"
-                  >
+                  <div key={c.term} className="py-3">
                     <dt className="font-semibold">{c.term}</dt>
                     <dd className="mt-1 text-sm leading-relaxed text-muted">
                       {c.meaning}
