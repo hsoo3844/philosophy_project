@@ -6,6 +6,7 @@ import { TrackQuestionView } from "@/components/TrackView";
 import { QuestionDetail } from "@/components/question/QuestionDetail";
 import { JsonLd } from "@/components/JsonLd";
 import { findQuestion, getContent, philosopherById, publishedCards, visibleQuestionIds, visibleTopics } from "@/lib/content/data";
+import { cardConcepts } from "@/lib/concepts/concepts";
 import { cardCorrections } from "@/lib/content/corrections";
 import { loadCorrections } from "@/lib/content/corrections-data";
 import { questionLd } from "@/lib/seo/jsonld";
@@ -87,6 +88,7 @@ export default async function QuestionPage({ params }: Props) {
           cards={cards}
           people={people}
           corrections={cardCorrections(loadCorrections(), cards.map((c) => c.id))}
+          concepts={cardConcepts(content, cards)}
         />
       </div>
     </ExplainProvider>
