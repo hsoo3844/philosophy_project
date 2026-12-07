@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { loadCorrections, visibleCorrections } from "../src/lib/content/corrections-data";
 import { loadContent } from "../src/lib/content/load";
 import { INSTAGRAM, SITE_URL } from "../src/lib/site";
+import { scriptSrc } from "./csp-lib";
 
 /**
  * 빌드 결과(out/) 검사: 링크 미리보기 meta와 구조화 데이터(JSON-LD)가 실제 HTML에 들어갔는지.
@@ -216,5 +217,31 @@ describe.skipIf(!hasOut)("성장 콘텐츠: 초안 문구는 배포 빌드 어�
     const doc = body(html(`/philosophers/${id}/`));
     for (const h of hows) expect(doc).toContain(h);
     if (story) expect(doc).toContain(story);
+  });
+});
+
+describe.skipIf(!hasOut)("CSP script-src(계획서 H5): 인라인 스크립트는 해시로만", () => {
+  it("모든 HTML에 script-src <meta>가 하나, 그 페이지의 실행되는 인라인 스크립트 해시가 모두 들어 있다", () => {
+    const bad: string[] = [];
+    for (const f of walk(OUT)) {
+      if (!f.endsWith(".html")) continue;
+      const doc = readFileSync(`${OUT}/${f}`, "utf8");
+      const metas = [...doc.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"\/>/g)];
+      if (metas.length !== 1) {
+        bad.push(`${f}: CSP <meta> ${metas.length}개`);
+        continue;
+      }
+      const policy = metas[0][1];
+      if (doc.indexOf(metas[0][0]) > doc.indexOf("<script")) bad.push(`${f}: CSP <meta>가 첫 스크립트보다 뒤`);
+      if (policy !== scriptSrc(doc.replace(metas[0][0], ""))) bad.push(`${f}: 해시가 지금 HTML과 다름(빌드 뒤 HTML을 고쳤나?)`);
+      if (/unsafe-inline|unsafe-eval|\*/.test(policy)) bad.push(`${f}: 너무 넓은 허용`);
+    }
+    expect(bad, bad.join("\n")).toEqual([]);
+  });
+
+  it("응답 헤더의 connect-src는 이 사이트와 Cloudflare Web Analytics 수집 주소뿐", () => {
+    const csp = /Content-Security-Policy:([^\n]*)/.exec(readFileSync(`${OUT}/_headers`, "utf8"))?.[1] ?? "";
+    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com");
+    expect(csp).not.toMatch(/connect-src[^;]*\*/);
   });
 });

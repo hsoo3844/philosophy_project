@@ -39,6 +39,7 @@
 - 그 밖: 의견 보내기 `/feedback/`(새 질문 제안 항목 포함, 저장 최소), 정정 기록 `/corrections/`, 소개·개인정보처리방침(시행일 2027-02-15), 404·sitemap·robots·JSON-LD, 보안 헤더 `public/_headers`.
 
 ### 운영·배포
+- 운영 다듬기(2026-12-07, 브랜치 `feat/ops-polish`, 계획서 H5·K2·D2·D3): CSP script-src = 이 사이트 + 페이지별 인라인 스크립트 해시 + Cloudflare 비콘(빌드 뒤 HTML `<meta>`, `scripts/csp-lib.ts`, `postbuild`), `_headers`에 `connect-src 'self' https://cloudflareinsights.com` · 어드민 '4주 점검'(`/admin/api/review`, **`npm run deploy:admin` 해야 반영**) · 정약용 0.2% 원인 기록과 빈 echo 6개 후보 표(`docs/content/test-v3.md` 2-5, 콘텐츠는 안 바꿈).
 - 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
 - E2E 중복 정리(2026-12-04, 사용자 승인, PR `e2e-trim`): 데스크톱 반복만 뺌(288 → 220개, 모바일 검증은 그대로). 화면 크기와 무관하거나 375px 고정인 테스트는 `e2e/fixtures.ts`의 `mobileOnly` 태그 → desktop 프로젝트가 `grepInvert`로 제외. 하루 합계·해시 되살림은 `test-flow` 완주 하나에 합침.
 - **브랜치 운영(사용자 승인 12/4)**: `feat/*`(작업마다, 병합 후 삭제) → PR → `develop`(CI 통과 시 자동 병합) → staging https://develop.philosophy-project.pages.dev 배포·확인(빌드 ID·브라우저 스모크 `smoke/`·쓰기가 staging D1에만) → 모두 통과하면 같은 실행이 `develop → main` PR을 만들어 병합하고 본 사이트 배포. 하나라도 실패하면 승격하지 않고 실패로 남는다. 사용자 검수가 필요한 것(콘텐츠 문장·테스트 문항·방침·사용자 몫 결정)은 Draft라 develop에도 들어가지 않는다. 급한 수정은 main에서 브랜치 → PR → main(E2E 포함, 사람이 병합) → `gh pr create --base develop --head main`으로 반영(반영 전에는 승격이 실패함). main·develop에 직접 push하지 않는다. 브랜치 보호는 비공개 저장소 무료 요금제라 못 건다.
