@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerifyBar } from "@/components/verify/VerifyBar";
 import { JsonLd } from "@/components/JsonLd";
 import { getContent, showDrafts, visibleTopics } from "@/lib/content/data";
+import { loadMyths, publishedMyths } from "@/lib/content/myths-data";
 import { websiteLd } from "@/lib/seo/jsonld";
 import { INSTAGRAM, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -60,6 +61,7 @@ export default function RootLayout({
               <ThemeToggle />
               <SiteMenu
                 showChat={showDrafts()}
+                showMyths={publishedMyths(loadMyths()).length > 0}
                 topics={visibleTopics(getContent()).map((t) => ({
                   id: t.id,
                   name: t.name,

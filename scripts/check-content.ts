@@ -3,6 +3,7 @@ import portraits from "../content/portraits.json";
 import { portraitPath } from "../src/components/avatar/Avatar";
 import { loadCorrections, validateCorrections } from "../src/lib/content/corrections-data";
 import { visibleQuestionIds } from "../src/lib/content/data";
+import { loadMyths, validateMyths } from "../src/lib/content/myths-data";
 import { pendingSchema, validatePending } from "./approve-lib";
 import { staleImageErrors } from "./image-manifest";
 import { loadContent, visibleCards } from "../src/lib/content/load";
@@ -83,6 +84,8 @@ try {
   }
   // 정정 기록(content/corrections.json): 대상이 콘텐츠에 있어야 한다.
   errors.push(...validateCorrections(content, loadCorrections()));
+  // '그 말, 진짜?'(content/myths.json): 철학자·카드가 있는지, 글자 수
+  errors.push(...validateMyths(content, loadMyths()));
   // 승인되면 함께 적용할 변경(npm run approve가 적용·삭제)
   if (existsSync("content/pending-on-approve.json")) {
     const pending = pendingSchema.parse(JSON.parse(readFileSync("content/pending-on-approve.json", "utf8")));
