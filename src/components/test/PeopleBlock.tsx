@@ -7,7 +7,7 @@ import { QUOTE_LABEL } from "@/components/growth/Growth";
 import { track } from "@/lib/analytics/events";
 import { josa, josaOnly } from "@/lib/ko/josa";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
-import { tiedWithTop, contrastFor, echoesFor, farthestPerson, sharedHigh, selfPercents, type PersonMatch, closeness } from "@/lib/scoring/people";
+import { tiedWithTop, contrastFor, echoesFor, farthestPerson, sharedHigh, type PersonMatch, closeness } from "@/lib/scoring/people";
 import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { ThinkingStyle } from "@/lib/scoring/style";
@@ -108,7 +108,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
       </div>
       {/* 그래프는 '왜 이 결과?' 펼침 밖 별도 섹션으로 처음부터(사용자 12/7 "펼쳐서 보이는 거 말고 처음부터, 다른 섹션으로").
           줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로).
-          철학자 막대 = 그 사람이 이 테스트를 직접 풀었다면 나올 비율(같은 자로 재기, 사용자 12/7). 닮은 순서는 성향 프로필 그대로. */}
+          철학자 막대 = 그 사람이 이 테스트를 성향대로 답했을 때의 기대 비율(bars, 사용자 12/7). 닮은 순서는 대표 성향(profile) 그대로. */}
       <section id="result-bars" aria-labelledby="bars-title">
         <h2 id="bars-title" className="font-semibold">
           생각의 결 비율
@@ -120,7 +120,7 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
             test={test}
             style={style}
             me={me}
-            person={{ name: top.name, school: top.school, profile: selfPercents(top, test, schools) }}
+            person={{ name: top.name, school: top.school, profile: top.bars }}
           />
         </div>
       </section>

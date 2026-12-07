@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
 import type { Philosopher } from "@/lib/content/schema";
 import { simulateDistribution } from "./distribution";
-import { contrastFor, echoesFor, expectedTotals, farthestPerson, rankPeople, selfPercents, sharedHigh, tiedWithTop } from "./people";
-import { scoreTest } from "./score";
+import { contrastFor, echoesFor, expectedTotals, farthestPerson, expectedBars, rankPeople, selfAnswers, sharedHigh, tiedWithTop } from "./people";
+import { scoreTest, toPercents } from "./score";
 
 const c = loadContent();
 const person = (id: string, profile: Record<string, number>): Philosopher => ({
-  id, name: id, years: "", school: Object.keys(profile)[0], copyright: "expired", intro: "", profile, profileNote: "", ideas: [0, 1, 2].map(() => ({ text: "", source: "" })),
+  id, name: id, years: "", school: Object.keys(profile)[0], copyright: "expired", intro: "", profile, bars: profile, profileNote: "", ideas: [0, 1, 2].map(() => ({ text: "", source: "" })),
 });
 
 // 스토아만 고르는 사람: 문항마다 스토아 점수가 가장 큰 선택지
@@ -96,12 +96,26 @@ describe("결과 분포(무작위 답 3천 명)", () => {
   });
 });
 
-describe("결과 그래프의 철학자 막대(같은 자로 재기)", () => {
-  it("그 사람이 직접 풀었다면 나올 비율: 합 100, 가장 큰 결은 성향 프로필의 가장 큰 결", () => {
-    const seneca = c.philosophers.find((p) => p.id === "seneca")!;
-    const pct = selfPercents(seneca, c.test, c.schools);
-    expect(Object.values(pct).reduce((a, b) => a + b, 0)).toBe(100);
-    const top = (r: Record<string, number>) => Object.entries(r).sort((a, b) => b[1] - a[1])[0][0];
-    expect(top(pct)).toBe(top(seneca.profile));
+describe("철학자 막대 = 성향대로 답했을 때의 기대 비율(12/7)", () => {
+  const seneca = c.philosophers.find((p) => p.id === "seneca")!;
+  const top = (r: Record<string, number>) => Object.entries(r).sort((a, b) => b[1] - a[1])[0][0];
+  it("loadContent가 bars를 붙임: expectedBars(profile)와 같고 합 100, 가장 큰 결은 대표 성향의 가장 큰 결", () => {
+    for (const p of c.philosophers) {
+      expect(p.bars).toEqual(expectedBars(p.profile, c.test, c.schools));
+      expect(Object.values(p.bars).reduce((a, b) => a + b, 0)).toBe(100);
+      expect(top(p.bars)).toBe(top(p.profile));
+    }
+  });
+  it("대표 성향보다 덜 뾰족하고, 고르기만 하는 답(selfAnswers)보다도 덜 뾰족하다", () => {
+    const greedy = scoreTest(c.test, c.schools, selfAnswers(seneca, c.test)).percents;
+    expect(seneca.bars.stoic).toBeLessThan(seneca.profile.stoic);
+    expect(seneca.bars.stoic).toBeLessThan(greedy.stoic);
+  });
+  it("선지가 모두 맞음 0이면 균등하게 고른다", () => {
+    const zero = Object.fromEntries(c.schools.map((s) => [s.id, 0]));
+    const avg = Object.fromEntries(
+      c.schools.map((s) => [s.id, c.test.questions.reduce((t, q) => t + q.options.reduce((u, o) => u + (o.scores[s.id] ?? 0), 0) / q.options.length, 0)]),
+    );
+    expect(expectedBars(zero, c.test, c.schools)).toEqual(toPercents(avg, c.schools.map((s) => s.id)));
   });
 });
