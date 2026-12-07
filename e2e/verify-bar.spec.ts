@@ -37,6 +37,9 @@ test.describe("참여 띠가 켜진 결과 화면", mobileOnly, () => {
       test.setTimeout(180_000);
       await page.setViewportSize(size);
       await page.addInitScript(() => sessionStorage.setItem("verify:v1", "start"));
+      // E2E_TEXT_SCALE=115 처럼 글자를 키워, 글자가 더 넓은 리눅스 CI 글꼴을 이 컴퓨터에서 흉내 낸다
+      const scale = Number(process.env.E2E_TEXT_SCALE ?? 100);
+      if (scale !== 100) await page.addInitScript((p) => document.addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = `${p}%`)), scale);
       const found = answersPerCandidate(withTension);
       expect(found.size).toBeGreaterThanOrEqual(candidates.length - 2);
       const hidden: string[] = [];
@@ -49,7 +52,19 @@ test.describe("참여 띠가 켜진 결과 화면", mobileOnly, () => {
         for (const name of ["이미지 저장", "결과 공유"]) {
           const button = page.getByRole("button", { name });
           if (!size.firstScreen) {
-            await button.click({ trial: true });
+            // 짧은 한도(5초): 띠에 가려 눌리지 않으면 180초를 기다리지 않고 어느 후보인지 남긴다
+            try {
+              // 화면 안(띠 뒤)에 이미 있으면 Playwright가 스크롤하지 않고 기다리기만 한다 → 사용자가 하듯 화면 가운데로 스크롤한 뒤 눌러 본다
+              await button.evaluate((el) => el.scrollIntoView({ block: "center" }));
+              await button.click({ trial: true, timeout: 5_000 });
+            } catch (e) {
+              const geo = await button.evaluate((el) => {
+                const r = el.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                return `버튼 y ${Math.round(r.y)}~${Math.round(r.y + r.height)}, 화면 ${innerHeight}, 스크롤 ${Math.round(scrollY)}/${document.documentElement.scrollHeight}, 그 자리 ${hit?.tagName}${hit?.getAttribute("aria-label") ?? ""}`;
+              });
+              hidden.push(`${id} ${name} 스크롤해도 띠에 가려 눌리지 않음(${geo})`);
+            }
             continue;
           }
           const b = (await button.boundingBox())!;
