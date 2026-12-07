@@ -7,12 +7,11 @@ import { expect, mobileOnly, test, waitHydrated, markOwnResult } from "./fixture
 /**
  * 지인 검증 참여 띠(아래 고정)가 결과 화면의 [이미지 저장][결과 공유]를 가리지 않는다.
  * 결과 후보 24명 모두(흔들리는 지점 있음·없음 두 벌).
- * - 375×812·390×844: 스크롤 없이 첫 화면에서 두 버튼이 띠 위에 보이고 가운데를 누르면 그 버튼이 받는다.
- * - 360×740(첫 화면 한 장 규칙 밖의 작은 화면): 첫 화면에선 띠에 걸릴 수 있어서, 스크롤하면 눌리는지(trial click)만 본다.
+ * - 공유 줄은 사용자 12/7 요청으로 결론 카드 바깥 바로 아래라 첫 화면 밖일 수 있다: 모든 크기에서 스크롤하면 띠·머리글에 안 가려지고 눌리는지 본다.
  */
 const SIZES = [
-  { width: 375, height: 812, firstScreen: true },
-  { width: 390, height: 844, firstScreen: true },
+  { width: 375, height: 812, firstScreen: false },
+  { width: 390, height: 844, firstScreen: false },
   { width: 360, height: 740, firstScreen: false },
 ];
 

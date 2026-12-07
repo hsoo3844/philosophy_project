@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { answersBy, content, nameOf, quiz, rank, resultUrl, schools } from "./content";
-import { expect, fillNickname, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
+import { expect, expectShareRightBelowCard, fillNickname, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 회귀 방지:
@@ -87,10 +87,8 @@ test.describe("결과 화면 위계(#81)", () => {
     // 홈 이동은 맨 아래 '다음 행동' 묶음의 주요 버튼 하나(12/3 4묶음), 공유도 같은 묶음, '홈으로' 같은 중복 없음
     const homeLinks = page.locator(`main a[href="/#me=${top}"]`);
     await expect(homeLinks).toHaveCount(1);
-    // 결과 공유·이미지 저장은 결론 카드 안(12/4 사용자 지적), 아래 묶음은 '테스트 다시 하기'만(12/4 '테스트 공유' 삭제)
-    const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
-    await expect(card.getByRole("button", { name: "결과 공유" })).toBeVisible();
-    await expect(card.getByRole("button", { name: "이미지 저장" })).toBeVisible();
+    // 결과 공유·이미지 저장은 결론 카드 바깥 바로 아래(12/7 사용자 요청), 아래 묶음은 '테스트 다시 하기'만(12/4 '테스트 공유' 삭제)
+    await expectShareRightBelowCard(page);
     await expect(cta.getByRole("link", { name: "테스트 다시 하기" })).toBeVisible();
     await expect(page.getByRole("button", { name: "결과 공유" })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "테스트 공유" })).toHaveCount(0);

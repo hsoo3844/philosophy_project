@@ -1,9 +1,9 @@
 import { answersBy, nameOf, rank, resultUrl, schools } from "./content";
-import { expect, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
+import { expect, expectShareRightBelowCard, markOwnResult, mobileOnly, test, waitHydrated } from "./fixtures";
 
 /**
  * 지난 결과와 비교(계획서 C2, 사용자 결정 2026-12-04): 이 기기(localStorage)에만 결과 요약을 남기고,
- * 다시 하면 결론 카드 공유 줄 아래 한 줄로 지난번 철학자와 크게 바뀐 결(±%p)을 보여 준다. '지난 결과 지우기'로 바로 지움.
+ * 다시 하면 결론 카드 '왜 이 결과?' 아래 한 줄로 지난번 철학자와 크게 바뀐 결(±%p)을 보여 준다. '지난 결과 지우기'로 바로 지움.
  * (공유받은 결과를 기록하지 않는 것은 result-received.spec.ts의 '닉네임 있는 남의 결과'에서 본다)
  */
 const first = answersBy((i, n) => (i * 3 + 2) % n);
@@ -34,9 +34,11 @@ test.describe("지난 결과와 비교", mobileOnly, () => {
     await waitHydrated(page);
     await expect(past).toBeVisible();
     await expect(past).toContainText(new RegExp(`지난번\\(\\d+/\\d+\\)엔 ${nameOf(a)}`));
-    // 공유 줄은 그대로 첫 화면 안, 비교 줄은 그 바로 아래
-    const share = (await page.getByRole("button", { name: "결과 공유" }).boundingBox())!;
-    expect(share.y + share.height).toBeLessThanOrEqual(812);
+    // 비교 줄은 결론 카드 안 '왜 이 결과?' 바로 아래, 공유 줄은 카드 바깥 바로 아래(12/7)
+    const why = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
+    const pastBox = (await past.boundingBox())!;
+    expect(pastBox.y).toBeGreaterThanOrEqual(why.y + why.height - 1);
+    await expectShareRightBelowCard(page);
 
     await past.getByRole("button", { name: /지난 결과 지우기/ }).click();
     await expect(past).toHaveCount(0);
