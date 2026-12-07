@@ -55,9 +55,28 @@ export function CardSurface({
     });
   };
   const detailId = `${card.id}-detail`;
+  // 카드 머리(라벨·굵은 한 줄·초상·이름 줄)를 눌러도 펼치고 접는다(사용자 12/7). 마우스·터치용 보조 동작이라
+  // 키보드·스크린리더 컨트롤은 '자세히' 버튼 하나 그대로(article에 role·tabindex를 주지 않아 중첩 인터랙티브가 없다).
+  // 펼친 본문 안은 읽기·글자 선택·개념어·원문 펼치기·공감 자리라 눌러도 접지 않는다(접기는 머리 또는 '접기' 버튼).
+  const onCardClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as Element;
+    // 카드 안의 링크·버튼 등은 그 동작만(카드를 감싼 질문 팝업 <dialog> 같은 바깥 요소는 보지 않는다)
+    const control = target.closest("a, button, input, select, textarea, summary, label, dialog, [role='button']");
+    if (control && e.currentTarget.contains(control)) return;
+    const detail = document.getElementById(detailId);
+    // 본문 안, 그리고 펼쳤을 때 본문 아래 여백(카드 안쪽 여백)도 본문 쪽으로 본다
+    if (detail && (detail.contains(target) || (open && e.clientY >= detail.getBoundingClientRect().top))) return;
+    if ((window.getSelection()?.toString() ?? "") !== "") return; // 글자 드래그 선택 중
+    toggle();
+  };
 
   return (
-    <article id={card.id} data-school={philosopher.school} className="scroll-mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <article
+      id={card.id}
+      data-school={philosopher.school}
+      onClick={onCardClick}
+      className="scroll-mt-6 cursor-pointer rounded-2xl border border-line bg-surface p-5 shadow-sm"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <QuoteTypeLabel type={card.quoteType} />
         {card.status !== "approved" && (
@@ -66,10 +85,14 @@ export function CardSurface({
       </div>
       <h3 className="mt-3 text-lg font-bold leading-snug tracking-tight [text-wrap:balance]">{card.hook}</h3>
       <p className="mt-3 flex items-center gap-2 text-sm">
-        <Avatar id={philosopher.id} name={philosopher.name} size={28} />
-        <Link href={`/philosophers/${philosopher.id}/`} className="-my-3 inline-block py-3 underline decoration-line underline-offset-4 hover:text-accent">
-          {philosopher.name}
-        </Link>{" "}
+        {/* 초상과 이름을 링크 하나로(사용자 12/7: 사진을 눌러도 철학자 페이지로). 초상은 alt=""라 링크 이름은 철학자 이름 그대로 */}
+        <Link
+          href={`/philosophers/${philosopher.id}/`}
+          className="-my-3 inline-flex items-center gap-2 py-3 hover:text-accent"
+        >
+          <Avatar id={philosopher.id} name={philosopher.name} size={28} />
+          <span className="underline decoration-line underline-offset-4">{philosopher.name}</span>
+        </Link>
         <span className="text-muted">· {philosopher.years}</span>
       </p>
       {/* 해시태그(card.tags)는 표면에 보이지 않음(12/4 사용자 결정: 누를 수 없는 장식이라 덜어냄). 데이터는 유지 */}
@@ -90,7 +113,7 @@ export function CardSurface({
         </span>
       </button>
 
-      <div id={detailId} hidden={!open} className="mt-4 border-t border-line pt-5">
+      <div id={detailId} hidden={!open} className="mt-4 cursor-auto border-t border-line pt-5">
         <CardDetail card={card} axis={axis} corrections={corrections} concepts={concepts} />
         {/* 근거 끝(공감 버튼 위)에서도 접을 수 있게 */}
         <button
