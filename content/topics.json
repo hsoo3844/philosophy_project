@@ -135,7 +135,8 @@
             "id": "wealth-as-means",
             "name": "부는 좋은 삶의 수단이다",
             "philosophers": [
-              "aristotle"
+              "aristotle",
+              "jeong-yakyong"
             ]
           }
         ]
@@ -201,7 +202,8 @@
             "id": "one-more-basket",
             "name": "멈추는 것도 나다, 한 삼태기 더",
             "philosophers": [
-              "confucius"
+              "confucius",
+              "seneca"
             ]
           },
           {
@@ -371,7 +373,8 @@
             "id": "own-plan",
             "name": "내 길은 내가 선택한다",
             "philosophers": [
-              "sartre"
+              "sartre",
+              "thomas-aquinas"
             ]
           }
         ]
