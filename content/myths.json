@@ -306,5 +306,324 @@
     "checkedAt": "2026-12-07",
     "status": "approved",
     "reviewedAt": "2026-12-07"
+  },
+  {
+    "id": "plato-dead-end-of-war",
+    "philosopher": "plato",
+    "claim": "죽은 자만이 전쟁의 끝을 보았다.",
+    "verdict": "other",
+    "speaker": "조지 산타야나(스페인 태생 미국 철학자, 1922년 책)",
+    "summary": "플라톤의 글에는 없는 문장이에요. 조지 산타야나가 1922년 책 『영국 독백』에 쓴 말이고, 1962년 맥아더 장군이 웨스트포인트 연설에서 '플라톤의 말'로 인용했어요.",
+    "quote": {
+      "text": "Only the dead are safe; only the dead have seen the end of war.",
+      "lang": "en",
+      "ko": "죽은 자만이 안전하다. 죽은 자만이 전쟁의 끝을 보았다.",
+      "where": "조지 산타야나, 『영국 독백(Soliloquies in England)』(1922) 「티퍼레리」 102쪽"
+    },
+    "meaning": "1918년 휴전 소식이 들린 날 옥스퍼드의 한 찻집에서, 다시는 전선에 안 가도 되는 부상 장교들이 아침부터 샴페인을 들고 행진곡 '티퍼레리'를 부르는 걸 보고 쓴 글이에요. 산타야나는 이들이 '어쩌면 마지막 전쟁'이 끝났다고 믿지만, 사람은 경험에서 배우지 못해 세대마다 같은 길을 간다고 봤어요. 바로 뒤에 '그렇다고 존재하지 않음을 평화라 부를 수는 없다'고 덧붙여, 죽음을 미화하는 말도 아닙니다.",
+    "sources": [
+      {
+        "label": "산타야나 『Soliloquies in England』(1922) 원문(Internet Archive, 코넬대 소장본)",
+        "url": "https://archive.org/details/cu31924014314946"
+      },
+      {
+        "label": "Wikiquote 「Plato」 Misattributed",
+        "url": "https://en.wikiquote.org/wiki/Plato#Misattributed"
+      },
+      {
+        "label": "Bernard Suzanne 「Plato and his dialogues」 FAQ: Did Plato write \"Only the dead have seen the end of war\"?",
+        "url": "https://www.plato-dialogues.org/faq/faq008.htm"
+      },
+      {
+        "label": "맥아더 1962년 5월 12일 웨스트포인트 연설 「Duty, Honor, Country」 전문(American Rhetoric)",
+        "url": "https://www.americanrhetoric.com/speeches/douglasmacarthurthayeraward.html"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "seneca-luck-preparation",
+    "philosopher": "seneca",
+    "claim": "행운은 준비가 기회를 만날 때 찾아온다.",
+    "verdict": "unsourced",
+    "summary": "세네카의 라틴어 저작 전체를 검색해도 이런 문장이 없어요. 비슷한 영어 문장이 1912년 미국 잡지에 이름 없이 실렸고, 세네카 이름은 1990년대 책부터 보입니다.",
+    "quote": {
+      "text": "magnus luctator est, non qui omnes numeros nexusque perdidicit, quorum usus sub adversario rarus est, sed qui in uno se aut altero bene ac diligenter exercuit et eorum occasiones intentus expectat",
+      "lang": "la",
+      "ko": "훌륭한 레슬링 선수는 실제 상대 앞에선 거의 쓸 일 없는 기술과 잡기를 모두 익힌 사람이 아니라, 한두 가지를 잘, 꼼꼼히 익혀 두고 그것을 쓸 기회를 눈여겨 기다리는 사람이다.",
+      "where": "세네카, 『선행에 대하여』 7권 1장(견유학자 데메트리오스의 말을 옮김)"
+    },
+    "meaning": "Wikiquote는 이 대목을 떠도는 문장의 뿌리로 추정해요. 하지만 여기엔 '행운'이 없고, 말한 사람도 세네카가 존경한 데메트리오스예요. 뜻도 '준비하면 운이 온다'가 아니라 '지혜는 많이 아는 것보다 몇 가지를 손에 익혀 두는 것'이라는 이야기입니다. 세네카가 '기회'를 말한 문장으로는 '재난은 덕의 기회다'(『섭리에 대하여』 4.6)가 있어요.",
+    "sources": [
+      {
+        "label": "Wikiquote 「Seneca the Younger」 Disputed",
+        "url": "https://en.wikiquote.org/wiki/Seneca_the_Younger#Disputed"
+      },
+      {
+        "label": "세네카 라틴어 저작 원문(The Latin Library)",
+        "url": "https://www.thelatinlibrary.com/sen.html"
+      },
+      {
+        "label": "『선행에 대하여』 7권 라틴어 원문(위키문헌)",
+        "url": "https://la.wikisource.org/wiki/De_beneficiis/Liber_VII"
+      },
+      {
+        "label": "『섭리에 대하여』 라틴어 원문(The Latin Library)",
+        "url": "https://www.thelatinlibrary.com/sen/sen.prov.shtml"
+      }
+    ],
+    "cards": [
+      "work-exam-seneca"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "kant-three-happiness",
+    "philosopher": "kant",
+    "claim": "행복의 세 가지 조건은 할 일, 사랑할 사람, 그리고 희망이다.",
+    "verdict": "other",
+    "speaker": "조지 워싱턴 버냅(미국 목사, 1841년 강연집)",
+    "summary": "칸트 인용 모음(Wikiquote)에 없는 문장이에요. 확인한 가장 이른 원문은 미국 볼티모어의 목사 조지 워싱턴 버냅이 1841년에 펴낸 여성 강연집입니다.",
+    "quote": {
+      "text": "The grand essentials to happiness in this life are something to do, something to love, and something to hope for.",
+      "lang": "en",
+      "ko": "이 세상에서 행복에 꼭 필요한 것은 할 일, 사랑할 것, 그리고 바랄 것이다.",
+      "where": "G. W. 버냅, 『여성의 영역과 의무에 관한 강연』(볼티모어, 1841) 4강 102–103쪽"
+    },
+    "meaning": "버냅은 이 말을 '여성은 아내·주부로 살 때 가장 행복하다'는 주장의 근거로 썼어요(바로 뒤가 '여성은 남성보다 사랑할 능력이 훨씬 크다'). 칸트는 오히려 행복을 '이성이 아니라 상상력의 이상'이라 무엇이 사람을 행복하게 하는지 확실히 정할 수 없다고 봤습니다(『도덕 형이상학의 기초 놓기』 AA IV 418). 칸트에게 '희망'이 나오는 유명한 대목은 '나는 무엇을 바랄 수 있는가?'라는 물음이지만, 행복의 조건 목록은 아니에요.",
+    "sources": [
+      {
+        "label": "버냅 『Lectures on the Sphere and Duties of Woman』(1841) 원문(Internet Archive)",
+        "url": "https://archive.org/details/lecturesonspher00burngoog"
+      },
+      {
+        "label": "Wikiquote 「Immanuel Kant」",
+        "url": "https://en.wikiquote.org/wiki/Immanuel_Kant"
+      },
+      {
+        "label": "칸트 『도덕 형이상학의 기초 놓기』 AA IV 418(Korpora)",
+        "url": "https://korpora.org/kant/aa04/418.html"
+      },
+      {
+        "label": "칸트 『순수이성비판』 B833, AA III 522(Korpora)",
+        "url": "https://korpora.org/kant/aa03/522.html"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "epicurus-pleasure",
+    "philosopher": "epicurus",
+    "claim": "쾌락이 인생의 목적이다. 그러니 마음껏 즐겨라.",
+    "verdict": "distorted",
+    "summary": "에피쿠로스가 쾌락을 삶의 목적이라 한 건 맞아요. 하지만 같은 편지에서 그 쾌락은 먹고 마시는 방탕이 아니라 '몸에 고통이 없고 마음이 흔들리지 않는 것'이라고 못 박습니다.",
+    "quote": {
+      "text": "Ὅταν οὖν λέγωμεν ἡδονὴν τέλος ὑπάρχειν, οὐ τὰς τῶν ἀσώτων ἡδονὰς καὶ τὰς ἐν ἀπολαύσει κειμένας λέγομεν … ἀλλὰ τὸ μήτε ἀλγεῖν κατὰ σῶμα μήτε ταράττεσθαι κατὰ ψυχήν.",
+      "lang": "grc",
+      "ko": "우리가 쾌락이 목적이라고 말할 때, 그것은 방탕한 자들의 쾌락이나 향락 속의 쾌락이 아니라, 몸에 고통이 없고 마음이 어지럽지 않은 것을 말한다.",
+      "where": "에피쿠로스, 「메노이케우스에게 보낸 편지」(디오게네스 라에르티오스 『철학자 열전』 10권 131)"
+    },
+    "meaning": "바로 뒤에서 그는 '술자리와 잔치, 호화로운 식탁이 즐거운 삶을 낳는 게 아니라 맑은 정신의 헤아림이 낳는다'고 이어 가요(132). 보리빵과 물도 배고플 때 먹으면 가장 큰 즐거움을 준다며 소박하게 먹는 습관을 권했고(131), 슬기롭고 아름답고 올바르게 살지 않으면 즐겁게 살 수도 없다고 했습니다. '쾌락주의'라는 말이 주는 인상과는 거의 반대예요.",
+    "sources": [
+      {
+        "label": "디오게네스 라에르티오스 『철학자 열전』 10권 128–132 그리스어 원문(Perseus Digital Library, GitHub)",
+        "url": "https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0004/tlg001/tlg0004.tlg001.perseus-grc2.xml"
+      }
+    ],
+    "cards": [
+      "life-happiness-epicurus",
+      "work-money-epicurus"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "sartre-hell-others",
+    "philosopher": "sartre",
+    "claim": "타인은 지옥이다.",
+    "verdict": "distorted",
+    "summary": "사르트르의 희곡 『닫힌 방』(1944) 마지막 장면의 대사가 맞아요. 하지만 사르트르는 1964년 대담에서 이 말이 '남과의 관계는 늘 해롭다'는 뜻으로 오해받아 왔다고 직접 말했습니다.",
+    "quote": {
+      "text": "l'enfer, c'est les Autres.",
+      "lang": "fr",
+      "ko": "지옥, 그건 타인들이야.",
+      "where": "사르트르, 『닫힌 방(Huis clos)』 5장, 가르생의 대사(Folio판 92쪽)"
+    },
+    "meaning": "죽은 세 사람이 고문 도구 하나 없는 방에 갇혀, 서로의 시선과 판단에서 벗어나지 못하는 게 벌이라는 걸 깨닫는 장면이에요. 사르트르의 설명(1964년 대담)에 따르면, 우리는 남이 내린 판단으로 자신을 알기 때문에 남과의 관계가 뒤틀리면 남에게 완전히 매이게 되고, 그때 남은 지옥이 됩니다. 남이 그만큼 중요하다는 말이지, 남과 다른 관계를 맺을 수 없다는 말이 아니라고 그는 덧붙였어요.",
+    "sources": [
+      {
+        "label": "fr.wikiquote 「Jean-Paul Sartre」 『Huis clos』(Folio 92쪽)",
+        "url": "https://fr.wikiquote.org/wiki/Jean-Paul_Sartre"
+      },
+      {
+        "label": "fr.wikipedia 「Huis clos (Sartre)」 1964년 모셰 나임 대담 인용",
+        "url": "https://fr.wikipedia.org/wiki/Huis_clos_(Sartre)"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "kierkegaard-backwards",
+    "philosopher": "kierkegaard",
+    "claim": "인생은 뒤돌아볼 때 이해되지만, 살기는 앞을 향해 살아야 한다.",
+    "verdict": "original",
+    "summary": "키르케고르의 1843년 일기(JJ:167)에 있는 말이에요. 다만 '철학이 말하듯'이라며 남의 말로 시작하고, 뒤에 중요한 한 문장을 더 붙였습니다.",
+    "quote": {
+      "text": "Det er ganske sandt, hvad Philosophien siger, at Livet maa forstaaes baglænds. Men derover glemmer man den anden Sætning, at det maa leves forlænds.",
+      "lang": "da",
+      "ko": "철학이 하는 말은 아주 옳다. 삶은 거꾸로, 뒤를 보며 이해해야 한다는 것. 그러나 그 때문에 사람들은 다른 명제를 잊는다. 삶은 앞을 향해 살아야 한다는 것을.",
+      "where": "키르케고르, 일기 JJ:167(1843), 『키르케고르 저작집(SKS)』 18권"
+    },
+    "meaning": "이어지는 문장이 핵심이에요. '이 명제를 깊이 생각할수록, 시간 속의 삶은 결코 제대로 이해될 수 없다는 결론에 이른다. 뒤를 돌아보는 자리에 설 만큼 온전히 쉴 수 있는 순간이 내게는 한순간도 없기 때문이다.' 그러니 '나중엔 다 이해된다'는 위로보다, 다 이해하지 못한 채로 살아야 한다는 쪽에 가까운 말입니다.",
+    "sources": [
+      {
+        "label": "『키르케고르 저작집(SKS)』 일기 JJ 덴마크어 원문(덴마크 왕립도서관, PDF)",
+        "url": "https://tekster.kb.dk/text/sks-jj-txt-root.pdf"
+      },
+      {
+        "label": "Wikiquote 「Søren Kierkegaard」 1843",
+        "url": "https://en.wikiquote.org/wiki/S%C3%B8ren_Kierkegaard"
+      }
+    ],
+    "cards": [
+      "anxiety-meaning-kierkegaard"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "marcus-aurelius-opinion",
+    "philosopher": "marcus-aurelius",
+    "claim": "우리가 듣는 모든 것은 사실이 아니라 의견이고, 보는 모든 것은 진실이 아니라 관점이다.",
+    "verdict": "distorted",
+    "summary": "『명상록』에 이 문장은 없어요. '모든 것은 판단이다'라는 짧은 말은 여러 번 나오지만, 남의 말을 의심하라는 뜻이 아니라 내 판단을 다스리라는 뜻입니다.",
+    "quote": {
+      "text": "Ὅτι πάντα ὑπόληψις καὶ αὕτη ἐπὶ σοί. ἆρον οὖν ὅτε θέλεις τὴν ὑπόληψιν καὶ ὥσπερ κάμψαντι τὴν ἄκραν γαλήνη, σταθερὰ πάντα καὶ κόλπος ἀκύμων.",
+      "lang": "grc",
+      "ko": "모든 것은 판단이고, 그 판단은 너에게 달려 있다. 그러니 원할 때 판단을 거둬라. 그러면 곶을 돌아 나온 배처럼 고요해져 모든 것이 잔잔하고, 물결 없는 만이 된다.",
+      "where": "마르쿠스 아우렐리우스, 『명상록』 12권 22"
+    },
+    "meaning": "Wikiquote는 이 영어 문장을 『명상록』에 없는 오인용으로 분류해요. 마르쿠스가 '모든 것은 판단'이라고 쓸 때는(2.15, 4.3, 12.22 등) '일 자체는 마음에 닿지 못하고, 괴로움은 오직 안의 판단에서 생긴다'(4.3)는 스토아의 생각을 스스로 되새기는 거예요. 들은 말이 가짜일 수 있다는 경고가 아니라, 내 해석을 내려놓으면 마음이 잔잔해진다는 말입니다.",
+    "sources": [
+      {
+        "label": "Wikiquote 「Marcus Aurelius」 Misattributed",
+        "url": "https://en.wikiquote.org/wiki/Marcus_Aurelius#Misattributed"
+      },
+      {
+        "label": "『명상록』 그리스어 원문(Perseus Digital Library, GitHub)",
+        "url": "https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0562/tlg001/tlg0562.tlg001.perseus-grc2.xml"
+      }
+    ],
+    "cards": [
+      "anxiety-control-marcus-aurelius"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "rousseau-patience",
+    "philosopher": "rousseau",
+    "claim": "인내는 쓰다. 그러나 그 열매는 달다.",
+    "verdict": "original",
+    "summary": "루소의 소설 『신엘로이즈』(1761) 1부 46번째 편지에 그대로 있어요. 다만 공부 격언이 아니라, 쥘리가 연인에게 몰래 만날 날을 기다려 달라며 쓴 말입니다.",
+    "quote": {
+      "text": "O mon bon ami ! la patience est amère, mais son fruit est doux.",
+      "lang": "fr",
+      "ko": "오, 나의 다정한 친구여! 인내는 쓰지만 그 열매는 달아요.",
+      "where": "루소, 『쥘리 또는 신엘로이즈』 1부 편지 46(쥘리가 생프뢰에게)"
+    },
+    "meaning": "편지에서 쥘리는 몸종 팡숑의 결혼 잔치가 떠들썩할 테니 그 틈에 둘이 만날 수 있지 않겠냐고 넌지시 말하고, 들뜬 연인에게 이 말을 덧붙여요. 루소가 처음 만든 생각도 아닙니다. 3세기 무렵 디오게네스 라에르티오스는 아리스토텔레스가 '교육의 뿌리는 쓰지만 열매는 달다'고 했다고 전해요(『철학자 열전』 5권 18).",
+    "sources": [
+      {
+        "label": "『쥘리 또는 신엘로이즈』 1부 프랑스어 원문(위키문헌)",
+        "url": "https://fr.wikisource.org/wiki/Julie_ou_la_Nouvelle_H%C3%A9lo%C3%AFse/Premi%C3%A8re_partie"
+      },
+      {
+        "label": "디오게네스 라에르티오스 『철학자 열전』 그리스어 원문(Perseus Digital Library, GitHub)",
+        "url": "https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0004/tlg001/tlg0004.tlg001.perseus-grc2.xml"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "wonhyo-all-mind",
+    "philosopher": "wonhyo",
+    "claim": "일체유심조(一切唯心造), 모든 것은 오직 마음이 지어낸다.",
+    "verdict": "other",
+    "speaker": "『화엄경』의 게송(80권본 19권, 각림보살)",
+    "summary": "원효의 해골 물 이야기와 함께 도는 말이지만, 원래는 『화엄경』 게송의 마지막 구절이에요. 원효의 깨달음을 전하는 가장 이른 기록에는 이 네 글자가 없습니다.",
+    "quote": {
+      "text": "若人欲了知，三世一切佛，應觀法界性，一切唯心造。",
+      "lang": "zh-Hant",
+      "ko": "누구든 과거·현재·미래의 모든 부처를 알고자 한다면, 법계의 본성을 살펴보라. 모든 것은 오직 마음이 짓는다.",
+      "where": "『대방광불화엄경』(실차난타 역 80권본) 19권 「야마궁중게찬품」 각림보살 게송"
+    },
+    "meaning": "원효 이야기는 송나라 찬녕의 『송고승전』(988) 「의상전」에 있어요. 비 오는 밤 토굴인 줄 알고 잔 곳이 무덤이었고, 다음 날 밤 귀신에 시달리자 원효는 '마음이 일어나면 갖가지 법이 일어나고, 마음이 사라지면 토굴과 무덤이 둘이 아니다. 삼계는 오직 마음, 만법은 오직 식이다'라며 당나라 유학을 접습니다. 뜻은 통하지만 문장은 다르고, 이 기록엔 해골 물을 마시는 장면도 없어요.",
+    "sources": [
+      {
+        "label": "『대방광불화엄경』 80권본 19권 원문(위키문헌)",
+        "url": "https://zh.wikisource.org/wiki/%E5%A4%A7%E6%96%B9%E5%BB%A3%E4%BD%9B%E8%8F%AF%E5%9A%B4%E7%B6%93%E5%85%AB%E5%8D%81%E5%8D%B7/19"
+      },
+      {
+        "label": "찬녕 『송고승전』 4권 「의상전」 원문(위키문헌)",
+        "url": "https://zh.wikisource.org/wiki/%E5%AE%8B%E9%AB%98%E5%83%A7%E5%82%B3/%E5%8D%B704"
+      }
+    ],
+    "cards": [
+      "anxiety-anxiety-wonhyo",
+      "work-success-wonhyo"
+    ],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "freud-cigar",
+    "philosopher": "sigmund-freud",
+    "claim": "때로는 시가는 그냥 시가일 뿐이다.",
+    "verdict": "unsourced",
+    "summary": "프로이트가 이렇게 말했다는 기록은 없어요. 가장 이른 예는 그가 죽고 11년 뒤인 1950년 미국 학술지의 각주이고, 심리학자 앨런 엠스는 거의 확실히 지어낸 말이라고 봅니다.",
+    "quote": {
+      "text": "An derselben Stelle möchte ich aber nachdrücklich davor warnen, die Bedeutung der Symbole für die Traumdeutung zu überschätzen",
+      "lang": "de",
+      "ko": "그러나 같은 자리에서, 꿈 해석에서 상징이 갖는 의미를 지나치게 높이 치지 말라고 힘주어 경고해 두고 싶다.",
+      "where": "프로이트, 『꿈의 해석』 6장 E절(8판, 1930, 246쪽)"
+    },
+    "meaning": "'무엇이든 성적 상징으로 읽는 프로이트'를 프로이트 자신이 비꼬는 농담처럼 쓰이는 말이에요. 실제 프로이트도 상징 풀이만으로 꿈을 해석하지 말라고 했어요. 이 경고 바로 뒤에서 그는 두 방법이 서로 보완해야 하지만, 꿈꾼 사람이 떠올린 말을 해석하는 방법이 이론에서도 실제에서도 먼저라고 적었습니다. 다만 시가를 두고 한 말은 그의 글이나 확인된 증언에 남아 있지 않아요.",
+    "sources": [
+      {
+        "label": "Quote Investigator 「Sometimes a Cigar Is Just a Cigar」",
+        "url": "https://quoteinvestigator.com/2011/08/12/just-a-cigar/"
+      },
+      {
+        "label": "Wikiquote 「Sigmund Freud」 Misattributed",
+        "url": "https://en.wikiquote.org/wiki/Sigmund_Freud#Misattributed"
+      },
+      {
+        "label": "프로이트 『Die Traumdeutung』 8판(1930) 원문(Internet Archive)",
+        "url": "https://archive.org/details/freud1930traumdeutung8"
+      }
+    ],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
   }
 ]
