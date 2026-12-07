@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
 import { hashHtml, OG_MANIFEST, writeManifest } from "./image-manifest";
-import { launchChrome } from "./launch-chrome";
+import { withChrome } from "./launch-chrome";
 import { ogSections } from "./og-sheet";
 
 /**
@@ -24,13 +24,13 @@ const sections = ogSections(c);
 const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${sections.map((s) => s.html).join("")}`;
 
 async function main() {
-  const browser = await launchChrome();
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  await page.setContent(html);
-  for (const s of sections) {
-    await page.locator(s.selector).screenshot({ path: `${out}/${s.key}.jpg`, type: "jpeg", quality: s.quality });
-  }
-  await browser.close();
+  await withChrome(async (browser) => {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+    await page.setContent(html);
+    for (const s of sections) {
+      await page.locator(s.selector).screenshot({ path: `${out}/${s.key}.jpg`, type: "jpeg", quality: s.quality });
+    }
+  });
   // 전부 다시 그리므로 장부도 통째로 새로 쓴다.
   writeManifest(OG_MANIFEST, Object.fromEntries(sections.map((s) => [s.key, hashHtml(s.html)])));
   const q = sections.filter((s) => s.key.startsWith("q/")).length;

@@ -45,6 +45,17 @@
 4. 브라우저(띄우는 법은 [README](README.md) '브라우저를 띄울 때' 먼저): `playwright-core`(프로젝트 devDependency) + 이 컴퓨터 Chrome(`executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`). 375px·1024px, `colorScheme` light·dark. axe-core는 `/Users/hsoo3844/.claude/jobs/9ae08647/tmp/node_modules/axe-core/axe.min.js`를 `addScriptTag`로 넣는다. axe 위반 0, 콘솔 에러 0이 기준.
 5. 임시 점검 스크립트는 `.wrangler/` 같은 git 무시 폴더에 두고, 끝나면 지운다. 빌드 결과 복사본을 저장소 안에 두면 린트가 그걸 검사하니 `/tmp`에.
 
+## D1 데이터 보관·복구(계획서 I4, 2026-12-07 코드 대조)
+- 지우는 곳: 각 인스턴스가 그날(KST) 처음 받은 쓰기 요청 때 `src/lib/ratelimit/limit.ts`의 정리 → `rate_limit`·`rate_salt` 지난날 것, `rate_stats` 14일 지난 것, `feedback`·`verify_response` 365일 지난 것(`FEEDBACK_RETENTION_DAYS`·`VERIFY_RETENTION_DAYS`). 의견·검증 응답을 새로 받을 때도 같은 기준으로 한 번 더 지운다(`feedback/handler.ts`·`verify/handler.ts`). 방침 2번(1년)과 같다.
+- 지우지 않는 곳(식별자 없는 숫자라 방침상 기간 없음): `empathy`(카드별 공감 수), `daily_count`(날짜×이름 숫자, 4주 점검·지인 검증 기간 비교에 씀).
+- 한계: 정리는 쓰기 요청이 와야 돈다. 사이트에 쓰기가 하루도 없으면 그날은 안 지워지고, 다음 쓰기 때 한꺼번에 지워진다(쓰기가 없으면 새로 쌓이는 것도 없음).
+- 복구: D1 Time Travel은 늘 켜져 있고 추가 비용 없음. 무료 플랜은 최근 7일(유료 30일) 안의 어느 분으로든 되돌린다. 되돌리기는 DB를 그 자리에서 덮어쓰므로 **메인 담당만, 사용자 확인 뒤**:
+  1. 시점 책갈피: `npx --yes wrangler@4 d1 time-travel info philosophy-empathy --timestamp=<유닉스 초 또는 RFC3339>`(지금 책갈피는 `--timestamp` 없이)
+  2. 되돌리기: `npx --yes wrangler@4 d1 time-travel restore philosophy-empathy --bookmark=<책갈피>`(또는 `--timestamp=…`). 진행 중 쿼리는 취소된다.
+  3. 되돌린 것을 취소: restore가 찍어 주는 '이전 책갈피'로 다시 restore(보관 기간 안에서만). 10분에 10번까지.
+  4. 전제: `wrangler d1 info philosophy-empathy`에 `version: production`(새 저장소). staging은 `philosophy-empathy-staging`으로 같은 명령.
+  - 근거: Cloudflare 문서 D1 Time Travel·Limits(2026-11 갱신본, 12/7 확인).
+
 ## 하지 말 것
 - `npm run deploy`, `npm run deploy:admin`, `wrangler … --remote` 실행(메인 담당 몫). 마이그레이션 파일은 만들되 원격 적용은 병합 시 CI가 한다.
 - 사용자 검수가 필요한 변경(콘텐츠 문장·테스트 문항·사용자 몫 결정)을 일반 PR로 올리기(자동 병합·자동 배포됨 → Draft로).
