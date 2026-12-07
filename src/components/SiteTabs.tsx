@@ -16,6 +16,9 @@ type Tab = { href: string; label: string; match: (path: string) => boolean };
 export function SiteTabs({ showMyths }: { showMyths: boolean }) {
   const path = usePathname() ?? "/";
   if (path.startsWith("/verify")) return null;
+  // 결과 화면은 모바일에서 아래 탭 바를 숨긴다: 결론 카드가 375×812 한 화면('왜 이 결과?'까지, 사용자 결정)이라
+  // 56px 바가 '왜 이 결과?'를 가린다(리눅스 CI 글꼴에서 777px > 바 위끝 755px, 12/7). 머리글·'질문 카드 둘러보기'로 나간다.
+  const hideMobile = path.startsWith("/result/");
   const tabs: Tab[] = [
     {
       href: "/",
@@ -51,7 +54,7 @@ export function SiteTabs({ showMyths }: { showMyths: boolean }) {
   return (
     <nav
       aria-label="주요 메뉴"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden sm:static sm:border-t-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none"
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden sm:static sm:border-t-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none ${hideMobile ? "max-sm:hidden" : ""}`}
     >
       <ul className="mx-auto flex max-w-3xl sm:gap-1 sm:px-2">
         {tabs.map((t) => {
@@ -84,6 +87,6 @@ export function SiteTabs({ showMyths }: { showMyths: boolean }) {
 /** 고정 탭 바 높이만큼의 빈칸(모바일만). 레이아웃 맨 끝에 둔다. 참여 화면에서는 탭이 없어 비우지 않는다. */
 export function SiteTabsSpacer() {
   const path = usePathname() ?? "/";
-  if (path.startsWith("/verify")) return null;
+  if (path.startsWith("/verify") || path.startsWith("/result/")) return null;
   return <div aria-hidden className="h-(--tabbar-h) print:hidden sm:hidden" />;
 }
