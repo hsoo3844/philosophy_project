@@ -357,6 +357,63 @@ dialog[open].animate-sheet {
   filter: blur(1.5px);
 }
 
+/* 1단계 테스트(스와이프 카드, 12/8 초안): 위쪽 띠의 연필선 풍경이 한 걸음씩 흐르고, 인물은 한 걸음(팔다리 흔들기 두 번) 걷는다.
+   transform만 움직여 합성 층에서 끝난다. 동작 줄이기면 아래 전역 규칙이 모두 끈다(즉시 이동). */
+.quick-land {
+  transition: transform 0.7s cubic-bezier(0.35, 0.1, 0.25, 1);
+  will-change: transform;
+}
+.quick-limb {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+.quick-walk .quick-swing-a {
+  animation: quick-swing 0.7s ease-in-out;
+}
+.quick-walk .quick-swing-b {
+  animation: quick-swing-back 0.7s ease-in-out;
+}
+.quick-walk .quick-body {
+  animation: quick-bob 0.7s ease-in-out;
+}
+@keyframes quick-swing {
+  25% {
+    transform: rotate(24deg);
+  }
+  75% {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes quick-swing-back {
+  25% {
+    transform: rotate(-24deg);
+  }
+  75% {
+    transform: rotate(24deg);
+  }
+}
+@keyframes quick-bob {
+  25%,
+  75% {
+    transform: translateY(-1.5px);
+  }
+}
+.quick-card-in {
+  animation: quick-card-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes quick-card-in {
+  from {
+    transform: translateY(8px) scale(0.97);
+    opacity: 0;
+  }
+}
+.quick-fly {
+  transition: transform 0.24s ease-in;
+}
+.quick-back {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
