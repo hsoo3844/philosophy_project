@@ -1,5 +1,5 @@
+import { withChrome } from "./launch-chrome";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { chromium } from "playwright-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PencilDefs } from "../src/components/avatar/PencilDefs";
 import { loadContent } from "../src/lib/content/load";
@@ -428,26 +428,26 @@ async function main() {
   const sections = list.flatMap((j) => j.inners.map((inner, i) => sheet(`${j.id}-${i + 1}`, inner, `${SNS_HANDLE} · ${i + 1} / ${j.inners.length}`)));
   const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${profile ? profileHtml : ""}${sections.join("")}`;
 
-  const browser = await chromium.launch({ channel: "chrome" });
-  const page = await browser.newPage({ viewport: { width: W, height: H } });
-  await page.setContent(html);
   mkdirSync(OUT, { recursive: true });
-  if (profile) {
-    await page.locator("#profile").screenshot({ path: `${OUT}/profile.png`, type: "png" });
-    console.log(`프로필 이미지 1080×1080 → ${OUT}/profile.png`);
-  }
-  for (const j of list) {
-    const dir = `${OUT}/${j.id}`;
-    mkdirSync(dir, { recursive: true });
-    for (let n = 1; n <= j.inners.length; n++) {
-      const el = page.locator(`#${j.id}-${n}`);
-      // 글이 길어 한 장을 넘치면 잘리므로 알려 준다(이미지를 일일이 열지 않아도 되게).
-      if (await el.evaluate((s) => s.scrollHeight > s.clientHeight)) console.warn(`주의: ${j.id} ${n}장 글이 넘칩니다`);
-      await el.screenshot({ path: `${dir}/${String(n).padStart(2, "0")}.png`, type: "png" });
+  await withChrome(async (browser) => {
+    const page = await browser.newPage({ viewport: { width: W, height: H } });
+    await page.setContent(html);
+    if (profile) {
+      await page.locator("#profile").screenshot({ path: `${OUT}/profile.png`, type: "png" });
+      console.log(`프로필 이미지 1080×1080 → ${OUT}/profile.png`);
     }
-    console.log(`${j.id} (${j.label}) ${j.inners.length}장 → ${dir}/`);
-  }
-  await browser.close();
+    for (const j of list) {
+      const dir = `${OUT}/${j.id}`;
+      mkdirSync(dir, { recursive: true });
+      for (let n = 1; n <= j.inners.length; n++) {
+        const el = page.locator(`#${j.id}-${n}`);
+        // 글이 길어 한 장을 넘치면 잘리므로 알려 준다(이미지를 일일이 열지 않아도 되게).
+        if (await el.evaluate((s) => s.scrollHeight > s.clientHeight)) console.warn(`주의: ${j.id} ${n}장 글이 넘칩니다`);
+        await el.screenshot({ path: `${dir}/${String(n).padStart(2, "0")}.png`, type: "png" });
+      }
+      console.log(`${j.id} (${j.label}) ${j.inners.length}장 → ${dir}/`);
+    }
+  });
   if (args.includes("upload")) collectUploads(list, profile);
 }
 

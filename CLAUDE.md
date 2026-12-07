@@ -7,7 +7,9 @@
 2. `git fetch && git switch -c feat/<작업명> origin/develop` 으로 최신 develop에서 브랜치를 딴다(브랜치 운영은 아래 '운영·배포').
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
-## 현재 상태 (2026-12-04)
+## 현재 상태 (2026-12-07)
+- 12/7 정리(브랜치 `feat/sweep-1207`): GitHub Actions 공식 action을 Node 24 메이저로(checkout·setup-node v7, cache v6, upload-artifact v7, 입력값 그대로) · 이미지 스크립트(og·card-images·carousel·logo)가 모두 `scripts/launch-chrome.ts`의 `withChrome`(복제 끔 + 오류 나도 정상 종료) · D1 보관·Time Travel 복구 메모 `docs/agents/implementation.md`(I4) · 어드민 결정 기록에 12/7 결정 8건(`deploy:admin` 해야 반영). 보류: C3 실천 카드 이미지·G1 질문 시리즈·G2 개념 풀이는 공개 뒤(지인 검증 결과 보고), I3 소개 페이지 정정 원칙 한 줄은 I1 방침·소개 검토(2월 1주) 때 Draft로.
+- 도메인 gallimgil.com 구매(사용자 12/7). Pages 연결·공식 주소 전환은 미정이라 `NEXT_PUBLIC_SITE_URL`은 그대로.
 - CI 분 절약(12/7, 이번 달 분 거의 소진): 같은 PR의 이전 실행 자동 취소 · 라벨 이벤트는 `hold` 떼기만 실행(이미 통과한 커밋이면 병합만) · PR → develop E2E는 mobile만, 전체(mobile+desktop)는 승격 직전 `deploy-staging` 게이트 한 번(`E2E_GATE_ARGS` 변수로 범위 조절) · staging 확인 통과 커밋에 상태 `staging-verified`를 남겨 같은 커밋의 승격 PR·main push는 검사·빌드 생략. 팀원 규칙은 `docs/agents/README.md` 'PR 규칙'.
 다음 할 일은 계획서 **"갈림길 추가 고도화 계획 (2026-12)"** https://claude.ai/artifact/Y6Xs2xsDvtZuoZCtbkB1wy (작업 ID A1~K2, 우선순위 P0/P1/P2, 사용자 결정 6장). 공개 2027-02-15, 콘텐츠 동결 2/5, 배포 동결 2/13.
 
@@ -44,7 +46,7 @@
 
 ### 운영·배포
 - 운영 다듬기(2026-12-07, 브랜치 `feat/ops-polish`, 계획서 H5·K2·D2·D3): CSP script-src = 이 사이트 + 페이지별 인라인 스크립트 해시 + Cloudflare 비콘(빌드 뒤 HTML `<meta>`, `scripts/csp-lib.ts`, `postbuild`), `_headers`에 `connect-src 'self' https://cloudflareinsights.com` · 어드민 '4주 점검'(`/admin/api/review`, **`npm run deploy:admin` 해야 반영**) · 정약용 0.2% 원인 기록과 빈 echo 6개 후보 표(`docs/content/test-v3.md` 2-5, 콘텐츠는 안 바꿈).
-- 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `scripts/carousel.tsx`는 로고 작업과 겹쳐 아직 그대로.
+- 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `carousel`·`logo`도 12/7부터 같은 방식(`withChrome`).
 - E2E 중복 정리(2026-12-04, 사용자 승인, PR `e2e-trim`): 데스크톱 반복만 뺌(288 → 220개, 모바일 검증은 그대로). 화면 크기와 무관하거나 375px 고정인 테스트는 `e2e/fixtures.ts`의 `mobileOnly` 태그 → desktop 프로젝트가 `grepInvert`로 제외. 하루 합계·해시 되살림은 `test-flow` 완주 하나에 합침.
 - **브랜치 운영(사용자 승인 12/4)**: `feat/*`(작업마다, 병합 후 삭제) → PR → `develop`(CI 통과 시 자동 병합) → staging https://develop.philosophy-project.pages.dev 배포·확인(빌드 ID·브라우저 스모크 `smoke/`·쓰기가 staging D1에만) → 모두 통과하면 같은 실행이 `develop → main` PR을 만들어 병합하고 본 사이트 배포. 하나라도 실패하면 승격하지 않고 실패로 남는다. 사용자 검수가 필요한 것(콘텐츠 문장·테스트 문항·방침·사용자 몫 결정)은 Draft라 develop에도 들어가지 않는다. 급한 수정은 main에서 브랜치 → PR → main(E2E 포함, 사람이 병합) → `gh pr create --base develop --head main`으로 반영(반영 전에는 승격이 실패함). main·develop에 직접 push하지 않는다. 브랜치 보호는 비공개 저장소 무료 요금제라 못 건다.
   - **자동 승격은 개발 단계 한정**이며 정식 공개 전에 끈다: `gh variable set AUTO_PROMOTE --body off`(값이 `on`일 때만 병합, `scripts/ci/promote.sh`). 이번 것만 멈추려면 `develop → main` PR에 `hold` 라벨. 꺼진 동안은 PR만 만들어지고 사용자가 확인해 병합한다.

@@ -30,10 +30,10 @@ jobs:
             echo "::error title=예약 배포 실패: Cloudflare 토큰 없음::저장소 secret CLOUDFLARE_API_TOKEN이 비어 있습니다."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
