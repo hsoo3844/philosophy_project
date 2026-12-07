@@ -120,8 +120,12 @@ export default async function ResultPage({ params }: Props) {
         <h2 className="text-sm font-semibold">생각의 성향</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>
         <div className="mt-4">
-          <ProfileBars schools={content.schools} profile={p.profile} label={p.name} />
+          <ProfileBars schools={content.schools} profile={p.bars} label={p.name} />
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          막대는 {josa(p.name, "이")} 성향 테스트 {content.test.questions.length}문항을 성향대로 답했을 때 평균적으로 나올 비율이에요(대표 성향은 더
+          뾰족해요).
+        </p>
       </section>
       {!(noAnswer && candidate) && (
       <section className="rounded-xl border border-line bg-surface p-5">

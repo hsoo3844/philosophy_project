@@ -6,6 +6,7 @@ import { IdeaList } from "@/components/IdeaList";
 import { ProfileBars } from "@/components/ProfileBars";
 import type { PhilosopherPayload } from "@/lib/content/philosopher-payload";
 import type { School } from "@/lib/content/schema";
+import { josa } from "@/lib/ko/josa";
 
 const COPYRIGHT: Record<string, string> = {
   expired: "저작권이 끝난 원전이라 원어에서 직접 옮겨 인용합니다.",
@@ -128,11 +129,11 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
         )}
         <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>
         <div className="mt-4">
-          <ProfileBars schools={schools} profile={p.profile} label={p.name} />
+          <ProfileBars schools={schools} profile={p.bars} label={p.name} />
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          생각의 결 {schools.length}가지에 100점을 나눠 본 것으로, 성향 테스트에서 내 답과 견줄 때 씁니다. 한 사람의 사상을 숫자로 줄인 것이라 거칠
-          수밖에 없습니다.
+          막대는 {josa(p.name, "이")} 성향 테스트 {data.questions}문항을 성향대로 답했을 때 평균적으로 나올 비율이에요(대표 성향은 더 뾰족해요).
+          결과 화면의 내 막대와 같은 자로 잰 값이고, 한 사람의 사상을 숫자로 줄인 것이라 거칠 수밖에 없습니다.
         </p>
       </section>
 

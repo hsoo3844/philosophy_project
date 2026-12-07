@@ -107,13 +107,21 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
         {share && <div className="mt-3">{share}</div>}
       </div>
       {/* 그래프는 '왜 이 결과?' 펼침 밖 별도 섹션으로 처음부터(사용자 12/7 "펼쳐서 보이는 거 말고 처음부터, 다른 섹션으로").
-          줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로). */}
+          줄을 누르면 그 점수를 준 내 답(한 번에 하나, Esc로 그 줄로).
+          철학자 막대 = 그 사람이 이 테스트를 성향대로 답했을 때의 기대 비율(bars, 사용자 12/7). 닮은 순서는 대표 성향(profile) 그대로. */}
       <section id="result-bars" aria-labelledby="bars-title">
         <h2 id="bars-title" className="font-semibold">
           생각의 결 비율
         </h2>
         <div className="mt-3">
-          <CompareBars result={result} schools={schools} test={test} style={style} me={me} person={top} />
+          <CompareBars
+            result={result}
+            schools={schools}
+            test={test}
+            style={style}
+            me={me}
+            person={{ name: top.name, school: top.school, profile: top.bars }}
+          />
         </div>
       </section>
       <ForYou top={top} growth={growth} cards={cards} test={test} answers={answers} />

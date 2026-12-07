@@ -15,6 +15,8 @@ export type PhilosopherPayload = {
   crisis: Crisis | null;
   practices: Practice[];
   appearances: Appearance[];
+  /** 성향 테스트 문항 수(막대 설명 "N문항을 성향대로 답했을 때"). */
+  questions: number;
 };
 
 export function philosopherPayload(content: Content, id: string, drafts?: boolean): PhilosopherPayload | null {
@@ -39,6 +41,7 @@ export function philosopherPayload(content: Content, id: string, drafts?: boolea
     crisis: publishedCrisis(content, p.id, drafts),
     practices: publishedPractices(content, p.id, drafts),
     appearances,
+    questions: content.test.questions.length,
   };
 }
 

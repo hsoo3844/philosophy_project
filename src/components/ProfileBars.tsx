@@ -2,7 +2,7 @@ import type { School } from "@/lib/content/schema";
 
 type Props = {
   schools: School[];
-  /** 철학자 성향(계열마다 0~10, 합 10). %로 바꿔 그린다. */
+  /** 결별 %(철학자 막대는 Philosopher.bars: 테스트를 성향대로 답했을 때의 기대 비율). */
   profile: Record<string, number>;
   label: string;
   /** 함께 견줄 값(%, 예: 내 테스트 비율). 있으면 막대 두 줄로 나란히 그린다. */
