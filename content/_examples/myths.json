@@ -1,0 +1,35 @@
+[
+  {
+    "id": "example-seneca",
+    "philosopher": "seneca",
+    "claim": "[예시] 화면 확인용 떠도는 문장입니다.",
+    "verdict": "distorted",
+    "summary": "[예시] 판정 이유 자리. 실제 항목은 콘텐츠 팀이 원전을 열어 확인해 씁니다.",
+    "quote": {
+      "text": "[exemplum] Textus originalis.",
+      "lang": "la",
+      "ko": "[예시] 원어에서 옮긴 문장 자리.",
+      "where": "[예시] 책·위치 자리"
+    },
+    "meaning": "[예시] 실제 뜻 자리.",
+    "sources": [{ "label": "[예시] 확인한 자료", "url": "https://example.com/" }],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "approved",
+    "reviewedAt": "2026-12-07"
+  },
+  {
+    "id": "example-marx-draft",
+    "philosopher": "marx",
+    "claim": "[예시-초안] 이 문장은 배포 빌드에 나오면 안 됩니다.",
+    "verdict": "unsourced",
+    "summary": "[예시-초안] 초안",
+    "quote": { "text": "[Beispiel]", "lang": "de", "ko": "[예시-초안] 초안 원문", "where": "[예시-초안]" },
+    "meaning": "[예시-초안] 초안 뜻",
+    "sources": [{ "label": "[예시-초안]", "url": "https://example.com/" }],
+    "cards": [],
+    "checkedAt": "2026-12-07",
+    "status": "draft",
+    "reviewedAt": null
+  }
+]

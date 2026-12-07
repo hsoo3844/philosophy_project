@@ -5,6 +5,7 @@ import {
   cheersSchema,
   askSchema,
   cardSchema,
+  conceptSchema,
   crisisSchema,
   philosopherSchema,
   practicesSchema,
@@ -43,6 +44,13 @@ function growthFiles(dir: string, kind: string) {
   return [...real, ...jsonFiles(path.join(dir, "_examples", kind)).filter((f) => !names.has(path.basename(f)))];
 }
 
+/** 개념 풀이: content/concepts.json + (GROWTH_EXAMPLES=1, build:e2e만) content/_examples/concepts.json의 화면 확인용 예시. */
+function conceptFiles(dir: string) {
+  const files = [path.join(dir, "concepts.json")];
+  if (process.env.GROWTH_EXAMPLES === "1") files.push(path.join(dir, "_examples", "concepts.json"));
+  return files.filter((f) => fs.existsSync(f));
+}
+
 export function loadContent(dir: string = CONTENT_DIR): Content {
   const cardDir = path.join(dir, "cards");
   const cardFiles = fs.existsSync(cardDir)
@@ -60,6 +68,7 @@ export function loadContent(dir: string = CONTENT_DIR): Content {
     asks: growthFiles(dir, "ask").map((f) => readJson(f, askSchema)),
     crises: growthFiles(dir, "crisis").map((f) => readJson(f, crisisSchema)),
     cheers: fs.existsSync(path.join(dir, "cheer.json")) ? readJson(path.join(dir, "cheer.json"), cheersSchema) : [],
+    concepts: conceptFiles(dir).flatMap((f) => readJson(f, z.array(conceptSchema))),
   };
 }
 

@@ -109,7 +109,8 @@
             "name": "지금 이 시간을 붙잡아라",
             "philosophers": [
               "seneca",
-              "jeong-yakyong"
+              "jeong-yakyong",
+              "wonhyo"
             ]
           }
         ]
@@ -623,6 +624,68 @@
             ]
           }
         ]
+      },
+      {
+        "id": "anxiety-sad",
+        "title": "슬플 때는 실컷 울어야 할까, 빨리 추슬러야 할까?",
+        "keyword": "슬픔",
+        "priority": 240,
+        "priorityReason": "청년 고민 조사에서 슬픔·울음 관련 수치를 찾지 못함",
+        "divide": "슬픔을 밖으로 꺼내야 풀린다고 보느냐, 슬픔에 머물기보다 다음 할 일이나 견디는 내 쪽으로 눈을 돌려야 한다고 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "let-it-out",
+            "name": "울어야 풀린다",
+            "philosophers": [
+              "thomas-aquinas"
+            ]
+          },
+          {
+            "id": "next-move",
+            "name": "슬퍼하기보다 다음 수를 둔다",
+            "philosophers": [
+              "plato"
+            ]
+          },
+          {
+            "id": "bear-well",
+            "name": "일어난 일보다 견디는 나를 본다",
+            "philosophers": [
+              "marcus-aurelius"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "anxiety-effort",
+        "title": "지칠 때까지 해야 열심히 한 걸까?",
+        "keyword": "노력",
+        "priority": 230,
+        "priorityReason": "번아웃 32.2%와 이어짐(간접) — 청년의 삶 실태조사 2024",
+        "divide": "할 일을 미루지 않는 부지런함이 사람을 지킨다고 보느냐, 지칠 만큼 힘주는 것과 실제로 해낸 일은 다르다고 보느냐, 지칠 때까지 일하게 만드는 것은 내 의지가 아니라 일의 조건이라고 보느냐에서 갈린다.",
+        "axes": [
+          {
+            "id": "no-delay",
+            "name": "오늘 할 일을 미루지 않는다",
+            "philosophers": [
+              "jeong-yakyong"
+            ]
+          },
+          {
+            "id": "attention-not-strain",
+            "name": "힘주기보다 주의를 모은다",
+            "philosophers": [
+              "simone-weil"
+            ]
+          },
+          {
+            "id": "conditions",
+            "name": "지침은 내 탓이 아니라 일의 조건이다",
+            "philosophers": [
+              "marx"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -764,7 +827,8 @@
             "id": "self-law",
             "name": "스스로 정한 법을 따르는 것",
             "philosophers": [
-              "rousseau"
+              "rousseau",
+              "socrates"
             ]
           },
           {

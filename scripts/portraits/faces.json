@@ -122,5 +122,33 @@
     0.5,
     0.2,
     0.27
-  ]
+  ],
+  "wonhyo": {
+    "face": [
+      0.54,
+      0.268,
+      0.135
+    ],
+    "tune": {
+      "nlm_min": 18,
+      "nlm_max": 18,
+      "unsharp": 1.2,
+      "ink_gamma": 2.6,
+      "clahe": 3.5,
+      "shade_from": 230,
+      "bust_w": 0.48
+    }
+  },
+  "jeong-yakyong": {
+    "face": [
+      0.415,
+      0.49,
+      0.37
+    ],
+    "tune": {
+      "shade": 0.1,
+      "ink_gamma": 0.8,
+      "nlm_min": 10
+    }
+  }
 }
