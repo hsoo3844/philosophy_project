@@ -5,28 +5,16 @@ import { WhyButton } from "@/components/explain/WhyButton";
 import Link from "next/link";
 import type { CardCorrection } from "@/lib/content/corrections";
 import { correctionMeta } from "@/lib/content/corrections-label";
+import type { ConceptView } from "@/lib/concepts/marks";
 import type { Axis, Card } from "@/lib/content/schema";
+import { ConceptScope, ConceptText } from "./Concepts";
+import { langName } from "@/lib/lang";
 import { SITE_NAME } from "@/lib/site";
 
 /** 공개 카드의 '원문 한 장' 이미지(npm run card-images가 public/card/에 미리 그림). 초안은 이미지가 없다. */
 export const cardImagePath = (id: string) => `/card/${id}.jpg`;
 
-const LANG_NAMES: Record<string, string> = {
-  grc: "고대 그리스어",
-  la: "라틴어",
-  lzh: "고전 중국어",
-  zh: "중국어",
-  pi: "팔리어",
-  sa: "산스크리트어",
-  de: "독일어",
-  fr: "프랑스어",
-  da: "덴마크어",
-  en: "영어",
-};
-
-export function langName(lang: string) {
-  return LANG_NAMES[lang] ?? lang;
-}
+export { langName };
 
 const COPYRIGHT_NOTES: Record<Card["copyright"], string> = {
   expired: "저작권이 끝난 원전입니다. 번역본을 옮기지 않고 원어에서 직접 옮겼습니다.",
@@ -35,11 +23,23 @@ const COPYRIGHT_NOTES: Record<Card["copyright"], string> = {
 };
 
 /** 카드 상세: 왜 이 관점인지, 배경, 풀이, 원문 발췌와 위치, 이 요약이 놓친 것. */
-export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis: Axis; corrections?: CardCorrection[] }) {
+export function CardDetail({
+  card,
+  axis,
+  corrections = [],
+  concepts = [],
+}: {
+  card: Card;
+  axis: Axis;
+  corrections?: CardCorrection[];
+  /** 이 카드 본문에서 누를 수 있는 개념 풀이(카드마다 최대 2개, src/lib/concepts). */
+  concepts?: ConceptView[];
+}) {
   const axisPanel = `${card.id}-axis`;
   const correctionPanel = `${card.id}-corrections`;
   const excerptPanel = `${card.id}-excerpt`;
   return (
+    <ConceptScope cardId={card.id} concepts={concepts}>
     <div className="space-y-5">
       <div>
         <WhyButton panelId={axisPanel} kind="axis" card={card.id}>
@@ -50,12 +50,16 @@ export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis:
 
       <section>
         <h4 className="text-xs font-semibold text-muted">어떤 사람이었나</h4>
-        <p className="mt-1 text-sm leading-relaxed">{card.background}</p>
+        <p className="mt-1 text-sm leading-relaxed">
+          <ConceptText text={card.background} field="background" concepts={concepts} />
+        </p>
       </section>
 
       <section>
         <h4 className="text-xs font-semibold text-muted">무슨 말인가</h4>
-        <p className="mt-1 leading-relaxed">{card.explanation}</p>
+        <p className="mt-1 leading-relaxed">
+          <ConceptText text={card.explanation} field="explanation" concepts={concepts} />
+        </p>
       </section>
 
       <section>
@@ -83,7 +87,9 @@ export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis:
         </div>
       </section>
 
-      <LimitsNote>{card.limits}</LimitsNote>
+      <LimitsNote>
+        <ConceptText text={card.limits} field="limits" concepts={concepts} />
+      </LimitsNote>
 
       {corrections.length > 0 && (
         // 이 카드를 고친 내역. 기본 접힘, 다른 "왜?"와 함께 한 번에 하나만 열린다.
@@ -121,5 +127,6 @@ export function CardDetail({ card, axis, corrections = [] }: { card: Card; axis:
         </a>
       )}
     </div>
+    </ConceptScope>
   );
 }

@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
+import { MYTHS_TITLE } from "@/lib/content/myth-labels";
 import { setSessionValue } from "@/lib/home-view";
 
 type Props = {
   topics: { id: string; name: string }[];
   /** 초안 화면 '물어보기(준비 중)' 항목(미리보기 빌드에서만, 2026-12-04). */
   showChat?: boolean;
+  /** '그 말, 진짜?'(/myths/) 항목: 보여 줄 가짜 명언 항목이 있을 때만(사용자 12/7). */
+  showMyths?: boolean;
 };
 
 /** 주소창 경로는 페이지 이동 때 usePathname이 바뀌며 다시 그려지므로 따로 구독하지 않는다. */
@@ -20,7 +23,7 @@ const noSubscribe = () => () => {};
  * 바깥 누르기·Esc·페이지 이동으로 닫히고, Esc면 포커스가 ☰ 버튼으로 돌아간다.
  * '질문 카드·전체보기·철학자'는 홈의 그 보기로 바로 연다(홈 보기 기억과 같은 값).
  */
-export function SiteMenu({ topics, showChat = false }: Props) {
+export function SiteMenu({ topics, showChat = false, showMyths = false }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -120,6 +123,11 @@ export function SiteMenu({ topics, showChat = false }: Props) {
         <Link href="/" onClick={homeView("people")} className={item}>
           철학자
         </Link>
+        {showMyths && (
+          <Link href="/myths/" className={item}>
+            {MYTHS_TITLE}
+          </Link>
+        )}
         <p className={label}>카테고리</p>
         {topics.map((t) => (
           <Link key={t.id} href={`/topics/${t.id}/`} className={item}>

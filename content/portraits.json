@@ -31,6 +31,14 @@
     "died": "기원전 2세기 이전(조각)",
     "source": "https://commons.wikimedia.org/wiki/File:Epikouros_BM_1843.jpg"
   },
+  "jeong-yakyong": {
+    "file": "초등대한역사 제4편 10.jpg",
+    "artist": "정인호(鄭寅琥) 편 '초등대한역사'(1908) 삽화 · 국사편찬위원회 우리역사넷 디지털화",
+    "license": "Public domain",
+    "basis": "PD-old-70-expired: 1908년 출판, 편찬자 1945년 사망(한국 저작권법상 1962년 이전 사망 저작자 보호기간 만료) · 국사편찬위원회 공개 자료(상업 이용 가능)",
+    "died": "1945",
+    "source": "https://commons.wikimedia.org/wiki/File:%EC%B4%88%EB%93%B1%EB%8C%80%ED%95%9C%EC%97%AD%EC%82%AC_%EC%A0%9C4%ED%8E%B8_10.jpg"
+  },
   "kant": {
     "file": "Immanuel_Kant_-_Gemaelde_1.jpg",
     "artist": "요한 고틀리프 베커(Johann Gottlieb Becker), 1768",
@@ -134,6 +142,14 @@
     "basis": "조각 PD-old · 사진 PD-self(촬영자가 퍼블릭 도메인으로 공개)",
     "died": "고대(조각)",
     "source": "https://commons.wikimedia.org/wiki/File:Socrates_Pio-Clementino_Inv314.jpg"
+  },
+  "wonhyo": {
+    "file": "원효대사 영정.JPG",
+    "artist": "고잔지(高山寺, 교토) 소장 '원효상(元暁像)', 가마쿠라 시대 13세기 비단 채색 · 작자 미상",
+    "license": "Public domain",
+    "basis": "PD-Art(PD-old-100): 평면 회화의 충실한 복제, 원작 13세기(작자 사망 수백 년)",
+    "died": "13세기(원작)",
+    "source": "https://commons.wikimedia.org/wiki/File:%EC%9B%90%ED%9A%A8%EB%8C%80%EC%82%AC_%EC%98%81%EC%A0%95.JPG"
   },
   "zhuangzi": {
     "file": "玄門十子圖 莊子.jpg",

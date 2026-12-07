@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadCorrections, visibleCorrections } from "../src/lib/content/corrections-data";
 import { loadContent } from "../src/lib/content/load";
+import { mythHref } from "../src/lib/content/myth-labels";
+import { loadMyths } from "../src/lib/content/myths-data";
 import { INSTAGRAM, SITE_URL } from "../src/lib/site";
 import { scriptSrc } from "./csp-lib";
 
@@ -243,5 +245,69 @@ describe.skipIf(!hasOut)("CSP script-src(계획서 H5): 인라인 스크립트�
     const csp = /Content-Security-Policy:([^\n]*)/.exec(readFileSync(`${OUT}/_headers`, "utf8"))?.[1] ?? "";
     expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com");
     expect(csp).not.toMatch(/connect-src[^;]*\*/);
+  });
+});
+
+describe.skipIf(!hasOut || process.env.SHOW_DRAFTS === "1")("개념 풀이: 초안은 배포 빌드에 없음", () => {
+  it("초안 풀이의 정의 문장이 쟁점 페이지·질문 JSON 어디에도 없고, 승인된 것(build:e2e 예시)은 질문 JSON에 있다", () => {
+    const drafts = (c.concepts ?? []).filter((x) => x.status !== "approved");
+    const shown = (c.concepts ?? []).filter((x) => x.status === "approved");
+    const files = [
+      ...readdirSync(`${OUT}/q`).map((d) => `${OUT}/q/${d}/index.html`),
+      ...readdirSync(`${OUT}/data/q`).map((f) => `${OUT}/data/q/${f}`),
+    ].filter(existsSync);
+    const all = files.map((f) => readFileSync(f, "utf8")).join("\n");
+    // 따옴표는 HTML·JSON에서 바뀔 수 있어 따옴표 없는 가장 긴 토막으로 찾는다
+    const probe = (t: string) => t.split(/['"‘’“”]/).sort((a, b) => b.length - a.length)[0];
+    for (const x of drafts) expect(all.includes(probe(x.definition)), `초안 새어 나옴: ${x.id}`).toBe(false);
+    for (const x of shown) {
+      const q = c.cards.find((card) => card.id === x.cards[0])!.question;
+      expect(readFileSync(`${OUT}/data/q/${q}.json`, "utf8")).toContain(x.definition);
+    }
+  });
+});
+
+describe.skipIf(!hasOut)("'그 말, 진짜?'(/myths/): 공개 항목만, 하나도 없으면 페이지·메뉴·사이트맵에도 없음", () => {
+  const myths = loadMyths();
+  const drafts = process.env.SHOW_DRAFTS === "1";
+  const shown = myths.filter((m) => m.status === "approved" || drafts);
+  const xml = () => readFileSync(`${OUT}/sitemap.xml`, "utf8");
+
+  it.skipIf(shown.length > 0)("공개 항목이 없으면 out/myths/·메뉴 항목·사이트맵 주소가 없다", () => {
+    expect(existsSync(`${OUT}/myths`)).toBe(false);
+    expect(html("/")).not.toContain('href="/myths/"');
+    expect(xml()).not.toContain("/myths/");
+  });
+
+  it.skipIf(shown.length === 0)("목록: 메뉴에서 들어가고, 설명·정식 주소·사이트맵, 공개 항목의 문장이 모두 있다", () => {
+    expect(html("/")).toContain('href="/myths/"');
+    const doc = html("/myths/");
+    expect(meta(doc, "description")[0]).toMatch(/^철학자 이름으로 도는 명언 \d+개/);
+    expect(doc).toContain(`<link rel="canonical" href="${SITE_URL}/myths/"/>`);
+    for (const m of shown) expect(body(doc)).toContain(m.claim);
+    // 사이트맵은 늘 배포 기준(approved)이라 초안 미리보기 빌드에서는 비어 있을 수 있다
+    if (!drafts) expect(xml()).toContain(`<loc>${SITE_URL}/myths/</loc>`);
+  });
+
+  it.skipIf(shown.length === 0).each(shown.map((m) => [m.id, m] as const))("항목 %s: 단독 페이지·설명·OG·정식 주소·사이트맵", (id, m) => {
+    const doc = html(mythHref(id));
+    expect(meta(doc, "description")[0]).toBe(m.summary);
+    expect(meta(doc, "og:image")).toContain(`${SITE_URL}/og/default.jpg`);
+    expect(doc).toContain(`<link rel="canonical" href="${SITE_URL}${mythHref(id)}"/>`);
+    const shownText = body(doc);
+    for (const t of [m.claim, m.summary, m.quote.ko, m.quote.text, m.meaning]) expect(shownText).toContain(t);
+    if (!drafts) expect(xml()).toContain(`<loc>${SITE_URL}${mythHref(id)}</loc>`);
+  });
+
+  const hidden = drafts ? [] : myths.filter((m) => m.status !== "approved");
+  it.skipIf(hidden.length === 0)("초안 항목의 문장·주소는 배포 빌드 어디에도 없다", () => {
+    const leaks: string[] = [];
+    for (const f of walk(OUT)) {
+      for (const m of hidden) if (f.includes(`myths/${m.id}`)) leaks.push(`${f} (경로에 ${m.id})`);
+      if (!/\.(html|txt|json|xml|js|rsc)$/.test(f)) continue;
+      const text = readFileSync(`${OUT}/${f}`, "utf8");
+      for (const m of hidden) for (const t of [m.summary, m.meaning, m.quote.ko]) if (text.includes(t)) leaks.push(`${f}: ${t.slice(0, 30)}`);
+    }
+    expect(leaks, `초안 가짜 명언이 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
   });
 });

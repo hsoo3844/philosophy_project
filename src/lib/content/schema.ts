@@ -115,6 +115,39 @@ export const cardSchema = z
     path: ["reviewedAt"],
   });
 
+/**
+ * 개념 풀이(사용자 승인 2026-12-07, 계획서 G2 · 백로그 DEV-4): 카드 본문에 이미 나오는 개념어를 누르면 작은 창으로
+ * 한 줄 정의 + 쉬운 예시 한 줄 + 누구의 말인지·원어·출처 + 관련 카드를 보여 준다. 파일은 content/concepts.json 하나.
+ * - match: 카드 본문(어떤 사람이었나 → 무슨 말인가 → 이 요약이 놓친 것 순서)에서 찾을 글자. 카드마다 처음 나온 곳 한 군데만 누를 수 있다.
+ * - cards: 그 글자를 누를 수 있게 할 카드(본문에 match가 실제로 있어야 함, validate.ts가 검사).
+ * - related: 본문에 그 말은 없지만 같은 생각을 다루는 카드(풀이 창의 '관련 카드'에 함께 보임).
+ * - 카드처럼 approved일 때만 배포 빌드에 나온다(SHOW_DRAFTS면 전부). 글자 수는 CONCEPT_LIMITS.
+ */
+export const CONCEPT_LIMITS = { term: 16, definition: 80, example: 70, note: 40, perCard: 2 } as const;
+
+export const conceptSchema = z
+  .strictObject({
+    id,
+    term: z.string().min(1),
+    /** 원어 표기와 언어 코드(카드 excerpt.lang과 같은 코드). */
+    original: z.strictObject({ text: z.string().min(1), lang: z.string().min(2) }),
+    philosopher: id,
+    /** 누구의 말인지 한 줄을 더 밝혀야 할 때만(예: 벤담이 설계, 푸코가 분석). */
+    note: z.string().min(1).optional(),
+    definition: z.string().min(1),
+    example: z.string().min(1),
+    source: z.strictObject({ book: z.string().min(1), location: z.string().min(1) }),
+    match: z.array(z.string().min(1)).min(1),
+    cards: z.array(id).min(1),
+    related: z.array(id).default([]),
+    status: z.enum(["draft", "approved"]),
+    reviewedAt: z.iso.date().nullable(),
+  })
+  .refine((x) => x.status !== "approved" || x.reviewedAt !== null, {
+    message: "approved는 reviewedAt(검수일)이 있어야 한다",
+    path: ["reviewedAt"],
+  });
+
 /** 문항마다 선택지 수(짧은 결과 링크 3판 진법 = 이 값 + 1). */
 export const TEST_OPTION_COUNT = 4;
 
@@ -310,6 +343,7 @@ export type Axis = z.infer<typeof axisSchema>;
 export type Question = z.infer<typeof questionSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Card = z.infer<typeof cardSchema>;
+export type Concept = z.infer<typeof conceptSchema>;
 export type TestQuestion = z.infer<typeof testQuestionSchema>;
 export type TestOption = z.infer<typeof testOptionSchema>;
 export type Test = z.infer<typeof testSchema>;
@@ -328,4 +362,6 @@ export type Content = {
   crises: Crisis[];
   /** 철학자별 응원 한 문장(content/cheer.json, 없으면 생략). */
   cheers?: Cheer[];
+  /** 개념 풀이(content/concepts.json, 없으면 생략). */
+  concepts?: Concept[];
 };

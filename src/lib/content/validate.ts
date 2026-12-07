@@ -1,4 +1,5 @@
-import { GROWTH_LIMITS as G, LIMITS, type Content } from "./schema";
+import { findMark, overlaps, type ConceptMark } from "../concepts/marks";
+import { CONCEPT_LIMITS, GROWTH_LIMITS as G, LIMITS, type Content } from "./schema";
 
 export type ValidationResult = { errors: string[]; warnings: string[] };
 
@@ -300,6 +301,46 @@ export function validateContent(c: Content): ValidationResult {
     warnings.push(
       `테스트 문항 ${nq}개 (${TEST_QUESTION_TARGET}~${TEST_QUESTION_MAX}개여야 균형 검사)`,
     );
+  }
+
+  // 개념 풀이(content/concepts.json): 가리키는 카드·철학자가 있는지, 본문에 그 말이 실제로 있는지, 카드마다 개수·겹침
+  const conceptList = c.concepts ?? [];
+  const cardById = new Map(c.cards.map((card) => [card.id, card]));
+  for (const d of duplicates(conceptList.map((x) => x.id))) errors.push(`개념 풀이 id 중복: ${d}`);
+  const marksByCard = new Map<string, { id: string; mark: ConceptMark }[]>();
+  for (const x of conceptList) {
+    const where = `개념 풀이 ${x.id}`;
+    if (!philosopherById.has(x.philosopher)) errors.push(`${where}: 없는 철학자 ${x.philosopher}`);
+    for (const [field, max] of [
+      ["term", CONCEPT_LIMITS.term],
+      ["definition", CONCEPT_LIMITS.definition],
+      ["example", CONCEPT_LIMITS.example],
+      ["note", CONCEPT_LIMITS.note],
+    ] as const) {
+      const v = x[field];
+      if (v && charCount(v) > max) errors.push(`${where}: ${field} ${charCount(v)}자 (최대 ${max}자)`);
+    }
+    for (const id of x.cards) {
+      const card = cardById.get(id);
+      if (!card) {
+        errors.push(`${where}: 없는 카드 ${id}`);
+        continue;
+      }
+      const mark = findMark(card, x.match);
+      if (!mark) errors.push(`${where}: 카드 ${id} 본문(배경·해설·놓친 것)에 ${x.match.map((m) => `'${m}'`).join("·")}이 없음`);
+      else marksByCard.set(id, [...(marksByCard.get(id) ?? []), { id: x.id, mark }]);
+    }
+    for (const id of x.related) {
+      if (!cardIds.has(id)) errors.push(`${where}: 없는 관련 카드 ${id}`);
+      if (x.cards.includes(id)) errors.push(`${where}: ${id}가 cards와 related에 모두 있음`);
+    }
+  }
+  for (const [id, list] of marksByCard) {
+    if (list.length > CONCEPT_LIMITS.perCard)
+      errors.push(`카드 ${id}: 개념 풀이 ${list.length}개 (카드 한 장에 최대 ${CONCEPT_LIMITS.perCard}개, 본문이 어수선해지지 않게)`);
+    for (const [i, a] of list.entries())
+      for (const b of list.slice(i + 1))
+        if (overlaps(a.mark, b.mark)) errors.push(`카드 ${id}: 개념 풀이 ${a.id}와 ${b.id}의 표시 글자가 겹침`);
   }
 
   return { errors, warnings };
