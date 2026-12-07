@@ -100,12 +100,14 @@ export function DailySentence({ built }: { built: BuiltDaily }) {
           onClick={toggleMore}
           aria-expanded={more}
           aria-controls="daily-body"
-          className="-my-2.5 inline-flex shrink-0 items-center gap-1 rounded py-2.5 text-xs font-semibold text-accent sm:hidden"
+          className="btn-quiet -my-2.5 sm:hidden"
         >
-          {more ? "접기" : "더 보기"}
-          <span className="sr-only">: 오늘의 한 문장 원어·이 질문</span>
-          <span aria-hidden className="text-[0.7em]">
-            {more ? "▲" : "▼"}
+          <span className="btn-quiet-face">
+            {more ? "접기" : "더 보기"}
+            <span className="sr-only">: 오늘의 한 문장 원어·이 질문</span>
+            <span aria-hidden className="btn-quiet-mark text-[0.625rem]">
+              {more ? "▲" : "▼"}
+            </span>
           </span>
         </button>
       </div>
@@ -147,12 +149,14 @@ export function DailySentence({ built }: { built: BuiltDaily }) {
             questionId={item.question}
             href={`/q/${item.question}/`}
             title={item.questionTitle}
-            triggerClassName="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline"
+            triggerClassName="btn-quiet"
             trigger={
-              <>
+              <span className="btn-quiet-face">
                 이 질문 보기<span className="sr-only">: {item.questionTitle}</span>
-                <span aria-hidden>&nbsp;→</span>
-              </>
+                <span aria-hidden className="btn-quiet-mark">
+                  ›
+                </span>
+              </span>
             }
           />
         </div>

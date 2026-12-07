@@ -91,8 +91,13 @@ export function QuestionModal({ questionId, href, trigger, triggerClassName, tit
         className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-bg p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:max-w-3xl sm:rounded-2xl sm:border sm:border-line"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-1 backdrop-blur sm:px-6">
-          <a href={href} className="flex min-h-11 items-center text-xs text-muted underline underline-offset-4 hover:text-ink">
-            페이지로 열기
+          <a href={href} className="btn-quiet">
+            <span className="btn-quiet-face">
+              페이지로 열기
+              <span aria-hidden className="btn-quiet-mark">
+                ›
+              </span>
+            </span>
           </a>
           <button
             type="button"

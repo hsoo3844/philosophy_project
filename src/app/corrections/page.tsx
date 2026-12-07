@@ -49,8 +49,13 @@ export default function CorrectionsPage() {
                   · {correctionMeta(x)}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed">{x.summary}</p>
-                <Link href={target.href} className="mt-1 inline-flex min-h-6 items-center text-sm text-accent underline underline-offset-4">
-                  {target.label}
+                <Link href={target.href} className="btn-quiet mt-1 -mb-2.5">
+                  <span className="btn-quiet-face">
+                    {target.label}
+                    <span aria-hidden className="btn-quiet-mark">
+                      ›
+                    </span>
+                  </span>
                 </Link>
               </li>
             );

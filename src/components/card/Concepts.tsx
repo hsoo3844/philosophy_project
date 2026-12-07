@@ -98,9 +98,14 @@ export function ConceptScope({ cardId, concepts, children }: { cardId: string; c
           ) : (
             <a
               href={`/philosophers/${current.philosopher}/`}
-              className="mt-3 inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
+              className="btn-quiet mt-3"
             >
-              {current.who} 더 보기
+              <span className="btn-quiet-face">
+                {current.who} 더 보기
+                <span aria-hidden className="btn-quiet-mark">
+                  ›
+                </span>
+              </span>
             </a>
           )}
         </dialog>

@@ -89,8 +89,13 @@ export function MythBrowser({ items }: { items: MythItem[] }) {
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg/95 px-4 py-1 backdrop-blur sm:px-6">
           {current ? (
-            <a href={mythHref(current.myth.id)} className="flex min-h-11 items-center text-xs text-muted underline underline-offset-4 hover:text-ink">
-              페이지로 열기
+            <a href={mythHref(current.myth.id)} className="btn-quiet">
+              <span className="btn-quiet-face">
+                페이지로 열기
+                <span aria-hidden className="btn-quiet-mark">
+                  ›
+                </span>
+              </span>
             </a>
           ) : (
             <span />

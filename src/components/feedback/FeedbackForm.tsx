@@ -67,8 +67,13 @@ export function FeedbackForm() {
         <p className="mt-2 text-sm leading-relaxed">
           운영자가 하나하나 읽고 콘텐츠와 화면을 고칠 때 참고할게요. 누가 보냈는지 알 수 없어 따로 답장은 드리지 못해요.
         </p>
-        <Link href={from ?? "/"} className="mt-4 inline-block text-sm text-accent underline underline-offset-4">
-          {from ? "보던 화면으로 돌아가기" : "홈으로"}
+        <Link href={from ?? "/"} className="btn-quiet mt-2 -mb-2.5">
+          <span className="btn-quiet-face">
+            {from ? "보던 화면으로 돌아가기" : "홈으로"}
+            <span aria-hidden className="btn-quiet-mark">
+              ›
+            </span>
+          </span>
         </Link>
       </section>
     );
