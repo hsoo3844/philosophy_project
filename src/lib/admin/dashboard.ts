@@ -119,3 +119,83 @@ export function handleAdminCounts(request: Request, db: ReadOnlyDb | undefined) 
   if (range === "default") return list(request, db, COUNTS_SQL);
   return list(request, db, COUNTS_RANGE_SQL, [range.from, range.to]);
 }
+
+/**
+ * 4주 점검(계획서 K2): 공개 뒤 4주 숫자를 한 장으로. GET /admin/api/review[?from=&to=] → { summary: ReviewSummary }
+ * 기본 기간은 공개일부터 4주(점검일 전날까지). 기간 형식·길이 규칙은 하루 합계와 같다(countsRange).
+ * - 하루 합계(daily_count)·의견(feedback)은 기간 그대로. 의견 created_at은 UTC ISO라 한국 날짜로 바꿔 거른다.
+ * - 공감(empathy)은 날짜 없이 누적만 있어 '지금까지 합계'.
+ * - 남용 집계(rate_stats)는 14일만 보관(src/lib/ratelimit/limit.ts STATS_DAYS)이라 기간 중 남아 있는 날만 더한다.
+ */
+export const REVIEW_PERIOD = { label: "공개 4주", from: "2027-02-15", to: "2027-03-14", checkOn: "2027-03-15" } as const;
+
+export type ReviewSummary = {
+  from: string;
+  to: string;
+  /** test_complete·result_share·image_save + q = 질문 열람 합계 */
+  counts: Record<string, number>;
+  feedback: { total: number; idea: number };
+  empathy: { near: number; far: number; cards: number };
+  /** 이름 앞부분(empathy·feedback·verify·count·count-q)별 통과·막힘 합계, 급증한 카드 수 */
+  limits: { ok: Record<string, number>; blocked: Record<string, number>; surgeCards: number; firstDay: string | null };
+};
+
+const REVIEW_COUNTS_SQL =
+  "SELECT CASE WHEN name LIKE 'q:%' THEN 'q' ELSE name END AS name, SUM(n) AS n FROM daily_count WHERE day >= ? AND day <= ? GROUP BY 1";
+const REVIEW_FEEDBACK_SQL =
+  "SELECT COUNT(*) AS total, COALESCE(SUM(page = 'area:idea'), 0) AS idea FROM feedback " +
+  "WHERE date(created_at, '+9 hours') >= ? AND date(created_at, '+9 hours') <= ?";
+const REVIEW_EMPATHY_SQL =
+  "SELECT COALESCE(SUM(CASE WHEN kind = 'near' THEN count END), 0) AS near, COALESCE(SUM(CASE WHEN kind = 'far' THEN count END), 0) AS far, " +
+  "COUNT(DISTINCT card) AS cards FROM empathy WHERE count > 0";
+const REVIEW_LIMITS_SQL = "SELECT name, SUM(n) AS n, MIN(day) AS first FROM rate_stats WHERE day >= ? AND day <= ? GROUP BY name";
+
+type NameN = { name: string; n: number };
+
+/** 남용 집계 행 → 통과·막힘 합계(순수 함수). */
+export function summarizeLimits(rows: (NameN & { first?: string })[]): ReviewSummary["limits"] {
+  const ok: Record<string, number> = {};
+  const blocked: Record<string, number> = {};
+  let surgeCards = 0;
+  let firstDay: string | null = null;
+  for (const { name, n, first } of rows) {
+    if (first && (!firstDay || first < firstDay)) firstDay = first;
+    const api = name.slice(0, name.indexOf(":"));
+    if (api === "surge") surgeCards += 1;
+    else if (name.endsWith(":ok")) ok[api] = (ok[api] ?? 0) + n;
+    else blocked[api] = (blocked[api] ?? 0) + n;
+  }
+  return { ok, blocked, surgeCards, firstDay };
+}
+
+export async function handleAdminReview(request: Request, db: ReadOnlyDb | undefined) {
+  if (request.method !== "GET") return new Response(null, { status: 405, headers: { allow: "GET" } });
+  const q = new URL(request.url).searchParams;
+  const asked = countsRange(q.get("from"), q.get("to"));
+  if (asked === null) return json({ error: "bad range" }, 400);
+  const { from, to } = asked === "default" ? REVIEW_PERIOD : asked;
+  if (!db) return json({ error: "no db" }, 503);
+  try {
+    const rows = <T>(sql: string, ...binds: string[]) => {
+      const stmt = db.prepare(sql);
+      return (binds.length ? stmt.bind(...binds) : stmt).all<T>().then((r) => r.results);
+    };
+    const [counts, feedback, empathy, limits] = await Promise.all([
+      rows<NameN>(REVIEW_COUNTS_SQL, from, to),
+      rows<ReviewSummary["feedback"]>(REVIEW_FEEDBACK_SQL, from, to),
+      rows<ReviewSummary["empathy"]>(REVIEW_EMPATHY_SQL),
+      rows<NameN & { first: string }>(REVIEW_LIMITS_SQL, from, to),
+    ]);
+    const summary: ReviewSummary = {
+      from,
+      to,
+      counts: Object.fromEntries(counts.map((r) => [r.name, Number(r.n)])),
+      feedback: { total: Number(feedback[0]?.total ?? 0), idea: Number(feedback[0]?.idea ?? 0) },
+      empathy: { near: Number(empathy[0]?.near ?? 0), far: Number(empathy[0]?.far ?? 0), cards: Number(empathy[0]?.cards ?? 0) },
+      limits: summarizeLimits(limits.map((r) => ({ ...r, n: Number(r.n) }))),
+    };
+    return json({ summary });
+  } catch {
+    return json({ error: "db" }, 500);
+  }
+}

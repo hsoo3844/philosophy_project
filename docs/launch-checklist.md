@@ -1,6 +1,6 @@
 # 공개 체크리스트 (2027-02-15)
 
-M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담당) 표시가 없으면 Claude가 한다. 마지막 갱신 2026-12-04.
+M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담당) 표시가 없으면 Claude가 한다. 마지막 갱신 2026-12-07.
 
 ## 계정·배포
 - [x] Cloudflare 계정·`wrangler login` (12/2)
@@ -89,6 +89,7 @@ GA4는 나중에(12/2). 그 대신 개인정보를 늘리지 않는 두 가지�
 - 켜는 조건: 공감과 같은 `NEXT_PUBLIC_EMPATHY=1` 빌드(= CI 배포).
 - 질문 열람(12/4): 같은 표에 `q:<질문 id>`(같은 탭의 같은 질문은 한 번), 회선당 하루 질문 합쳐 200번까지. 홈 질문 순서에 쓴다.
 - 보는 곳: 어드민 '의견·공감' → '하루 합계'·'질문별 열람'(기본 최근 30일 / 열람은 최근 14일, `/admin/api/counts`). 기간 버튼('지인 검증 1차 12/14~12/27')이나 날짜 두 개로 지난 기간(최대 92일)도 본다(`?from=&to=`, 12/4). 행은 지우지 않으므로 기간이 지나도 볼 수 있다. 어드민은 `npm run deploy:admin`으로 갱신.
+- 4주 점검(K2, 2026-12-07): 어드민 '4주 점검' 섹션이 공개 4주(2027-02-15 ~ 03-14) 숫자를 한 장으로 모은다(`/admin/api/review`): 하루 합계·질문 열람 합계, 의견·새 질문 제안 수, 공감 누적(날짜 없음), 남용 제한 통과·막힘(14일만 보관). 방문 수(Web Analytics)·SNS 숫자는 직접 적는 칸. '보고서용 글 복사'로 3/15 점검 문서에 붙인다. **어드민은 본 사이트 배포와 따로라 `npm run deploy:admin`(메인 담당)을 해야 이 섹션이 생긴다.**
 - 원격 D1 마이그레이션은 CI 배포가 자동으로 한다(비상용 수동 `npm run deploy`는 하지 않으니 그때만 `npx --yes wrangler@4 d1 migrations apply philosophy-empathy --remote` 먼저).
 
 **(b) Cloudflare Web Analytics(쿠키 없음)** — 사용자가 대시보드에서 켬, 코드 변경 없음. **완료 2026-12-04**(재배포 뒤 비콘 주입 확인)
@@ -96,7 +97,8 @@ GA4는 나중에(12/2). 그 대신 개인정보를 늘리지 않는 두 가지�
    (Pages가 다음 배포부터 비콘 스크립트 `static.cloudflareinsights.com/beacon.min.js`를 HTML에 자동으로 넣는다.)
 2. 켠 뒤 한 번 다시 배포(`gh workflow run check.yml --ref main`)해 HTML에 비콘이 들어가게 한다.
 3. 확인: 실사이트 HTML에 `cloudflareinsights` 가 있는지(`curl -s https://philosophy-project.pages.dev/ | grep -c cloudflareinsights`), 몇 분 뒤 대시보드 Web Analytics에 방문이 보이는지.
-- 보안 헤더(`public/_headers`)의 CSP는 스크립트를 제한하지 않아 비콘이 막히지 않는다. 나중에 H5(CSP script-src)를 넣으면 `static.cloudflareinsights.com`(script-src)과 `cloudflareinsights.com`(connect-src)을 허용해야 한다.
+- CSP(H5, 2026-12-07): 스크립트는 이 사이트 + 페이지마다 인라인 스크립트 해시 + `https://static.cloudflareinsights.com`만 실행된다(빌드 뒤 HTML의 `<meta>` CSP, `scripts/csp-lib.ts`, `npm run build`·`build:e2e` 뒤 자동). 브라우저 연결은 `public/_headers`의 `connect-src 'self' https://cloudflareinsights.com`(비콘 수집 주소). `npm run check:built`가 모든 HTML의 해시·허용 범위를 확인한다. 새 바깥 스크립트·연결을 붙이면 `SCRIPT_SOURCES`·`_headers`에 정확한 호스트만 더한다.
+- H5 첫 배포 뒤 한 번 확인: 실사이트 개발자 도구 콘솔에 CSP 위반이 없고, 몇 분 뒤 Web Analytics에 방문이 계속 들어오는지.
 - 어드민(`philosophy-admin`)에는 켜지 않는다.
 
 ## 비밀값 RATE_SECRET (사용자 결정 12/4: 등록)
