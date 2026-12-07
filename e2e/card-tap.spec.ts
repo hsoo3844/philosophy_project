@@ -78,7 +78,8 @@ test.describe("카드 탭 펼침", () => {
     await expect(page).toHaveURL(/\/philosophers\/marcus-aurelius\/$/);
   });
 
-  test("사진 탭도 철학자 페이지로 이동(실루엣 초상 포함)", mobileOnly, async ({ page }) => {
+  // 12/7 푸코 초상이 생겨 실루엣인 철학자가 없다. 마지막으로 소묘가 생긴 푸코로 확인.
+  test("사진 탭도 철학자 페이지로 이동(푸코 초상 포함)", mobileOnly, async ({ page }) => {
     await page.goto("/q/anxiety-control/");
     const photo = page.locator(`article#${CARD} a[href="/philosophers/marcus-aurelius/"] img`);
     await waitHydrated(page, photo);
@@ -86,10 +87,10 @@ test.describe("카드 탭 펼침", () => {
     await expect(page).toHaveURL(/\/philosophers\/marcus-aurelius\/$/);
 
     await page.goto("/q/life-freedom/");
-    const silhouette = page.locator('article#life-freedom-michel-foucault a[href="/philosophers/michel-foucault/"] img');
-    await expect(silhouette).toHaveAttribute("src", "/portraits/silhouette.webp");
-    await waitHydrated(page, silhouette);
-    await silhouette.tap();
+    const foucault = page.locator('article#life-freedom-michel-foucault a[href="/philosophers/michel-foucault/"] img');
+    await expect(foucault).toHaveAttribute("src", "/portraits/michel-foucault.webp");
+    await waitHydrated(page, foucault);
+    await foucault.tap();
     await expect(page).toHaveURL(/\/philosophers\/michel-foucault\/$/);
   });
 
