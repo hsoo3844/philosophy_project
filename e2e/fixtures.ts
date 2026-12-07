@@ -51,6 +51,26 @@ export async function expectNoAxeViolations(page: Page, sel?: string) {
   expect(summary, "axe 위반 없음").toEqual([]);
 }
 
+/**
+ * 결과 화면 공유 줄(사용자 12/7): [이미지 저장][결과 공유]는 결론 카드(섹션) 바깥, 카드 아래 끝 바로 밑(24px 안)에 한 줄로 나란히, 누르는 높이 44px 이상.
+ */
+export async function expectShareRightBelowCard(page: Page) {
+  const card = page.locator("section", { has: page.locator("#top-person") }).first();
+  const c = (await card.boundingBox())!;
+  const boxes = [];
+  for (const name of ["이미지 저장", "결과 공유"]) {
+    const button = page.getByRole("button", { name });
+    await expect(card.getByRole("button", { name }), `${name}은 카드 바깥`).toHaveCount(0);
+    const b = (await button.boundingBox())!;
+    expect(b.height, name).toBeGreaterThanOrEqual(44);
+    expect(b.y - (c.y + c.height), `${name}은 카드 바로 아래`).toBeGreaterThanOrEqual(0);
+    expect(b.y - (c.y + c.height), `${name}은 카드 바로 아래`).toBeLessThanOrEqual(24);
+    expect(b.x + b.width, `${name}은 카드 폭 안`).toBeLessThanOrEqual(c.x + c.width + 1);
+    boxes.push(b);
+  }
+  expect(Math.abs(boxes[0].y - boxes[1].y), "두 버튼은 한 줄").toBeLessThanOrEqual(1);
+}
+
 /** 화면이 가로로 넘치지 않는다(가로 스크롤 없음). */
 export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(

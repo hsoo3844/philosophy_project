@@ -1,11 +1,11 @@
 import { answersBy, candidates, nameOf, rank, resultUrl } from "./content";
-import { expect, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
+import { expect, expectShareRightBelowCard, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
 
 /**
  * 공유받은 결과 링크(계획서 C4, 2026-12-04): 친구 결과로 들어온 사람이 '남의 결과'임을 알고 바로 내 테스트로 가게.
- * - 이 탭에서 테스트를 끝낸 내 결과가 아니면: 공유 줄 아래에 '나도 테스트 해 보기 →'(/test/)를 더하고,
+ * - 이 탭에서 테스트를 끝낸 내 결과가 아니면: 결론 카드 안 '왜 이 결과?' 아래에 '나도 테스트 해 보기 →'(/test/)를 더하고,
  *   닉네임이 없으면 '나' 대신 '이 사람'으로.
- * - [이미지 저장][결과 공유]는 늘 보인다(내 결과를 새 탭·다른 기기에서 다시 열 때도, 12/4 사용자 지적).
+ * - [이미지 저장][결과 공유]는 늘 있다(내 결과를 새 탭·다른 기기에서 다시 열 때도, 12/4 사용자 지적). 자리는 카드 바깥 바로 아래(12/7).
  */
 const answers = answersBy((i, n) => (i * 5 + 1) % n);
 const top = rank(answers)[0].id;
@@ -20,10 +20,7 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     await expect(page.locator("#top-person")).toContainText(nameOf(top));
     await expect(card.getByText("이 사람과 가장 닮은 철학자")).toBeVisible();
     await expect(card.getByText("이 사람의 생각 스타일")).toBeVisible();
-    for (const name of ["이미지 저장", "결과 공유"]) {
-      const b = (await card.getByRole("button", { name }).boundingBox())!;
-      expect(b.y + b.height, name).toBeLessThanOrEqual(812);
-    }
+    await expectShareRightBelowCard(page);
     const go = card.getByRole("link", { name: "나도 테스트 해 보기 →" });
     await expect(go).toBeVisible();
     expect((await go.boundingBox())!.height).toBeGreaterThanOrEqual(24);
@@ -51,10 +48,9 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     await expect(page.getByRole("link", { name: "나도 테스트 해 보기 →" })).toHaveCount(0);
   });
 
-  // 남의 결과: 결과 후보 모두 공유 줄은 첫 화면(375×812) 안, '나도 테스트 해 보기'는 공유 줄 바로 아래(결론 카드 끝).
-  // 해 보기 링크까지 첫 화면에 넣으려 했으나 CI(리눅스 글꼴)에서 5명이 820~844px라(로컬 macOS는 778px까지),
-  // 메인 지시(12/4)대로 첫 화면 단언은 공유 줄까지, 링크는 바로 아래 위치만 확인한다.
-  test("결과 후보 모두: 남의 결과의 공유 줄은 첫 화면 안, '나도 테스트 해 보기'는 그 바로 아래", async ({ page }) => {
+  // 남의 결과: 결과 후보 모두 '왜 이 결과?'는 첫 화면(375×812) 안, '나도 테스트 해 보기'는 그 바로 아래(카드 안),
+  // 공유 줄은 카드 바깥 바로 아래(사용자 12/7).
+  test("결과 후보 모두: 남의 결과의 '왜 이 결과?'는 첫 화면 안, '나도 테스트 해 보기'는 그 바로 아래, 공유 줄은 카드 밑", async ({ page }) => {
     test.setTimeout(120_000);
     const found = new Map<string, ReturnType<typeof answersBy>>();
     let seed = 5;
@@ -68,10 +64,12 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     for (const [id, a] of found) {
       await page.goto(resultUrl(id, a, "열두글자닉네임"));
       await waitHydrated(page);
-      const s = (await page.getByRole("button", { name: "결과 공유" }).boundingBox())!;
-      if (s.y + s.height > 812) over.push(`${id} ${Math.round(s.y + s.height)}px`);
+      const w = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
+      if (w.y + w.height > 812) over.push(`${id} ${Math.round(w.y + w.height)}px`);
       const t = (await page.getByRole("link", { name: "나도 테스트 해 보기 →" }).boundingBox())!;
-      if (t.y < s.y + s.height || t.y > s.y + s.height + 40) over.push(`${id} 해 보기 위끝 ${Math.round(t.y)}px(공유 줄 아래 끝 ${Math.round(s.y + s.height)}px)`);
+      if (t.y < w.y + w.height || t.y > w.y + w.height + 40) over.push(`${id} 해 보기 위끝 ${Math.round(t.y)}px('왜 이 결과?' 아래 끝 ${Math.round(w.y + w.height)}px)`);
+      const s = (await page.getByRole("button", { name: "결과 공유" }).boundingBox())!;
+      if (s.y < t.y + t.height) over.push(`${id} 공유 줄이 해 보기보다 위`);
     }
     expect(over).toEqual([]);
     expect(found.size).toBeGreaterThanOrEqual(candidates.length - 2);
