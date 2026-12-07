@@ -178,14 +178,16 @@
             "id": "machine-use",
             "name": "기계가 아니라 쓰는 방식을 묻는다",
             "philosophers": [
-              "marx"
+              "marx",
+              "plato"
             ]
           },
           {
             "id": "beyond-price",
             "name": "나는 쓸모로 매겨지는 값이 아니다",
             "philosophers": [
-              "kant"
+              "kant",
+              "kierkegaard"
             ]
           }
         ]
