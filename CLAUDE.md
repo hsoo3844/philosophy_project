@@ -52,6 +52,7 @@
 - 그 밖: 의견 보내기 `/feedback/`(새 질문 제안 항목 포함, 저장 최소), 정정 기록 `/corrections/`, 소개·개인정보처리방침(시행일 2027-02-15), 404·sitemap·robots·JSON-LD, 보안 헤더 `public/_headers`.
 
 ### 운영·배포
+- 테스트 선지 비슷함 검수(2026-12-07, 브랜치 `feat/test-options-audit`, **사용자 검수 대기·PR 없음**): 같은 문항 안에서 태도가 겹치던 12문항 16선지 문구만 다시 씀(점수·echo·순서 그대로 → 무작위 분포·자기 일치 24/24·echo 114/116 전후 같음). 표·그대로 둔 쌍은 `docs/content/test-v3.md` 2-6.
 - 운영 다듬기(2026-12-07, 브랜치 `feat/ops-polish`, 계획서 H5·K2·D2·D3): CSP script-src = 이 사이트 + 페이지별 인라인 스크립트 해시 + Cloudflare 비콘(빌드 뒤 HTML `<meta>`, `scripts/csp-lib.ts`, `postbuild`), `_headers`에 `connect-src 'self' https://cloudflareinsights.com` · 어드민 '4주 점검'(`/admin/api/review`, **`npm run deploy:admin` 해야 반영**) · 정약용 0.2% 원인 기록과 빈 echo 6개 후보 표(`docs/content/test-v3.md` 2-5, 콘텐츠는 안 바꿈).
 - 로컬 브라우저 실행(2026-12-04, PR `chrome-clone`): 설치된 Chrome이 남기는 앱 복제본 누적을 막음. E2E는 headless shell, `og`·`card-images`는 복제 끔(`scripts/launch-chrome.ts`), Lighthouse는 `--disable-features=MacAppCodeSignClone` 필수. `carousel`·`logo`도 12/7부터 같은 방식(`withChrome`).
 - E2E 중복 정리(2026-12-04, 사용자 승인, PR `e2e-trim`): 데스크톱 반복만 뺌(288 → 220개, 모바일 검증은 그대로). 화면 크기와 무관하거나 375px 고정인 테스트는 `e2e/fixtures.ts`의 `mobileOnly` 태그 → desktop 프로젝트가 `grepInvert`로 제외. 하루 합계·해시 되살림은 `test-flow` 완주 하나에 합침.
