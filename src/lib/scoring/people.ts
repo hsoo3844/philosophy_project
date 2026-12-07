@@ -1,5 +1,5 @@
 import type { Card, Philosopher, School, Test } from "@/lib/content/schema";
-import type { Answers, ScoreResult } from "./score";
+import { toPercents, type Answers, type ScoreResult } from "./score";
 
 /**
  * 테스트 결과를 '사람'으로(사용자 결정 2026-12-02).
@@ -155,6 +155,39 @@ export function contrastFor(person: Philosopher, test: Test, answers: Answers) {
     }
   }
   return best && { prompt: best.prompt, chosenText: best.chosenText, altText: best.altText };
+}
+
+/**
+ * '그 사람처럼 답하기': 문항마다 이 사람 성향과 가장 잘 맞는 선지(점수 × 성향의 합이 가장 큰 것, 같으면 선지 id 순서로 앞).
+ * npm run self-match와 결과 그래프의 철학자 막대가 같이 쓴다.
+ */
+export function selfAnswers(person: Pick<Philosopher, "profile">, test: Test): Answers {
+  const fit = (scores: Record<string, number>) =>
+    Object.entries(scores).reduce((s, [id, pts]) => s + pts * (person.profile[id] ?? 0), 0);
+  return Object.fromEntries(
+    test.questions.map((q) => [q.id, [...q.options].sort((a, b) => fit(b.scores) - fit(a.scores) || a.id.localeCompare(b.id))[0].id]),
+  );
+}
+
+/**
+ * 표시용 철학자 막대(사용자 12/7 결정 "막대는 ①′ 기대 비율로 통일"): 그 사람이 29문항을 성향대로 답했을 때 평균적으로 나올 결별 %.
+ * 문항마다 선지를 고를 확률 = 그 선지의 '성향 맞음'(선지 점수 × 성향의 합)에 비례, 모두 0이면 균등(임의 매개변수 없음).
+ * 그 확률로 낸 기대 점수를 내 막대와 같은 식(toPercents: 정수 %, 합 100)으로 바꾼다.
+ * 대표 성향(profile)은 사람이 정한 값으로 닮은 순서(rankPeople)·점수 계산에 그대로 쓰고, 이 값은 화면 막대에만 쓴다.
+ * loadContent가 빌드 때 철학자마다 한 번 계산해 `bars`로 붙인다.
+ */
+export function expectedBars(profile: Record<string, number>, test: Test, schools: Pick<School, "id">[]): Record<string, number> {
+  const order = schools.map((s) => s.id);
+  const totals: Record<string, number> = Object.fromEntries(order.map((id) => [id, 0]));
+  for (const q of test.questions) {
+    const fit = q.options.map((o) => Math.max(0, Object.entries(o.scores).reduce((a, [id, pts]) => a + pts * (profile[id] ?? 0), 0)));
+    const sum = fit.reduce((a, b) => a + b, 0);
+    q.options.forEach((o, i) => {
+      const prob = sum > 0 ? fit[i] / sum : 1 / q.options.length;
+      for (const [id, pts] of Object.entries(o.scores)) if (id in totals) totals[id] += prob * pts;
+    });
+  }
+  return toPercents(totals, order);
 }
 
 /**

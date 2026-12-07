@@ -338,7 +338,12 @@ export type Crisis = z.infer<typeof crisisSchema>;
 
 export type Thinker = z.infer<typeof thinkerSchema>;
 export type School = z.infer<typeof schoolSchema>;
-export type Philosopher = z.infer<typeof philosopherSchema>;
+export type PhilosopherInput = z.infer<typeof philosopherSchema>;
+/**
+ * bars: 화면 막대용 결별 %(그 사람이 테스트를 성향대로 답했을 때의 기대 비율, scoring/people.ts expectedBars).
+ * 파일에 쓰지 않고 loadContent가 빌드 때 계산해 붙인다(사용자 12/7). profile은 대표 성향으로 닮은 순서 계산에만.
+ */
+export type Philosopher = PhilosopherInput & { bars: Record<string, number> };
 export type Axis = z.infer<typeof axisSchema>;
 export type Question = z.infer<typeof questionSchema>;
 export type Topic = z.infer<typeof topicSchema>;

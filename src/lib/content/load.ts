@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { expectedBars } from "../scoring/people";
 import {
   cheersSchema,
   askSchema,
@@ -57,12 +58,18 @@ export function loadContent(dir: string = CONTENT_DIR): Content {
     ? fs.readdirSync(cardDir).filter((f) => f.endsWith(".json")).sort()
     : [];
 
+  const schools = readJson(path.join(dir, "schools.json"), z.array(schoolSchema));
+  const test = readJson(path.join(dir, "test.json"), testSchema);
   return {
-    schools: readJson(path.join(dir, "schools.json"), z.array(schoolSchema)),
-    philosophers: readJson(path.join(dir, "philosophers.json"), z.array(philosopherSchema)),
+    schools,
+    // 막대 표시값(bars)은 빌드 때 한 번 계산해 붙인다(런타임 계산 없음, 사용자 12/7 "막대는 기대 비율로 통일")
+    philosophers: readJson(path.join(dir, "philosophers.json"), z.array(philosopherSchema)).map((p) => ({
+      ...p,
+      bars: expectedBars(p.profile, test, schools),
+    })),
     topics: readJson(path.join(dir, "topics.json"), z.array(topicSchema)),
     cards: cardFiles.map((f) => readJson(path.join(cardDir, f), cardSchema)),
-    test: readJson(path.join(dir, "test.json"), testSchema),
+    test,
     thinkers: jsonFiles(path.join(dir, "thinkers")).map((f) => readJson(f, thinkerSchema)),
     practices: growthFiles(dir, "practices").map((f) => readJson(f, practicesSchema)),
     asks: growthFiles(dir, "ask").map((f) => readJson(f, askSchema)),

@@ -1,7 +1,7 @@
 import { publishedCards, resultCandidates } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
 import { testBalance } from "../src/lib/content/validate";
-import { CENTERING, expectedTotals } from "../src/lib/scoring/people";
+import { CENTERING, expectedTotals, selfAnswers } from "../src/lib/scoring/people";
 import { scoreTest, type Answers } from "../src/lib/scoring/score";
 
 /**
@@ -36,12 +36,7 @@ function similarities(answers: Answers) {
 let ok = 0;
 const gaps: { name: string; gap: number; second: string }[] = [];
 for (const p of candidates) {
-  const fit = (scores: Record<string, number>) => Object.entries(scores).reduce((s, [k, v]) => s + v * (p.profile[k] ?? 0), 0);
-  const answers: Answers = {};
-  for (const q of c.test.questions) {
-    const best = [...q.options].sort((a, b) => fit(b.scores) - fit(a.scores) || a.id.localeCompare(b.id))[0];
-    answers[q.id] = best.id;
-  }
+  const answers = selfAnswers(p, c.test);
   const ranking = similarities(answers);
   // WHO=<철학자id>: 그 사람처럼 답했을 때 상위 3명과 닮음 점수(반올림 전)
   if (process.env.WHO === p.id) console.log(`  ${p.name}처럼 답하면: ${ranking.slice(0, 3).map((m) => `${m.p.name} ${m.s.toFixed(3)}`).join(" · ")}`);
