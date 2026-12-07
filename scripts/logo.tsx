@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { chromium } from "playwright-core";
+import { withChrome } from "./launch-chrome";
 import { iconSvg, LOGO_COLORS, logoFileSvg, logoInline } from "../src/lib/logo";
 
 /**
@@ -30,19 +30,19 @@ function ico(images: { size: number; png: Buffer }[]) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ channel: "chrome" });
-  const page = await browser.newPage();
-  const shot = async (size: number, inner: string, background: string) => {
-    await page.setViewportSize({ width: size, height: size });
-    await page.setContent(`<body style="margin:0;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;background:${background}">${inner}</body>`);
-    return page.screenshot({ omitBackground: background === "transparent" });
-  };
-  const icon = (size: number) => iconSvg().replace("<svg ", `<svg width="${size}" height="${size}" style="display:block" `);
-  const images = [];
-  for (const size of [16, 32, 48]) images.push({ size, png: await shot(size, icon(size), "transparent") });
-  writeFileSync("src/app/favicon.ico", ico(images));
-  writeFileSync("src/app/apple-icon.png", await shot(180, logoInline(94), LOGO_COLORS.paper));
-  await browser.close();
+  await withChrome(async (browser) => {
+    const page = await browser.newPage();
+    const shot = async (size: number, inner: string, background: string) => {
+      await page.setViewportSize({ width: size, height: size });
+      await page.setContent(`<body style="margin:0;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;background:${background}">${inner}</body>`);
+      return page.screenshot({ omitBackground: background === "transparent" });
+    };
+    const icon = (size: number) => iconSvg().replace("<svg ", `<svg width="${size}" height="${size}" style="display:block" `);
+    const images = [];
+    for (const size of [16, 32, 48]) images.push({ size, png: await shot(size, icon(size), "transparent") });
+    writeFileSync("src/app/favicon.ico", ico(images));
+    writeFileSync("src/app/apple-icon.png", await shot(180, logoInline(94), LOGO_COLORS.paper));
+  });
   console.log("로고 파일: public/logo.svg, src/app/{icon.svg,favicon.ico,apple-icon.png}");
 }
 
