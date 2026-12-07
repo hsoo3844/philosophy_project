@@ -30,6 +30,8 @@
 - 성장 콘텐츠 스키마 `docs/content/growth-schema.md`(`content/practices|ask|crisis/<id>.json`, 예시는 `content/_examples/`, GROWTH_EXAMPLES=1은 build:e2e만). **콘텐츠를 고치면 `content/corrections.json`에 한 건 추가**, 카드를 승인·수정하면 `npm run card-images`·`og` 후 커밋(빠지면 검사 실패).
 - 마일스톤(`docs/dev-plan.md`): M0~M5 완료, M6 코드 완료(GA4 제외), M7·M8 일부(남은 것은 계획서).
 
+- 개념 풀이 초안 20개(2026-12-07, 브랜치 `feat/concepts`, 계획서 G2, 사용자 검수 대기): `content/concepts.json`(모두 draft → 배포 빌드에 없음, 승인은 status·reviewedAt을 직접 바꿈). 카드 상세 본문의 개념어(점선 밑줄)를 누르면 작은 창(모바일 아래 시트): 정의 한 줄·예시 한 줄·누구의 말·원어·출처·관련 카드. 카드당 최대 2개·처음 나온 곳 한 군데(`CONCEPT_LIMITS`, `npm run check`). 근거 `docs/content/verification/concepts-2026-12-07.md`. e2e는 `content/_examples/concepts.json` 예시로(`e2e/concepts.spec.ts`).
+
 ### 화면 (구조, 자세한 경과는 PR 기록)
 - 홈: 히어로(부제만) → 오늘의 한 문장(`DailySentence`, 한국 날짜로 같은 발췌. 빌드한 날(KST) 문장을 HTML에 미리 그리고 방문 날짜가 다르면 하이드레이션 뒤 `/data/daily.json`에서 골라 교체, LCP) → 카드 넘기기(갈래 대표 카드, 지금 카드 ±2장만 겉면 전체, DOM 777개) → 생각 스타일 7가지 → 테스트(홈의 유일한 테스트 진입, 아래쪽) → 읽는 법. 결과에서 온 `/#me=<철학자>`면 '{철학자}가 답한 질문 n개' 띠. 질문 상세는 팝업(`/data/q/<id>.json` 지연 로딩, 주소 `/q/<id>/`).
 - 테스트 v3(#144·#161·#167): 선지 4개 × 29문항 일상 언어, 화면 순서는 고정 섞기. #167(12/4 사용자 승인): 29번째 문항 t29('다 잘 풀렸는데 마음 한구석이 비어 있다', `life-happiness`, 아퀴나스 함께1+비움1 · 아리스토텔레스 함께1+즐거움1) + 아퀴나스 성향 공동체 52→38·비움 10→24(『신학대전』 2부 1편 2문 8항·3문 5항, 정정 기록 1건). 결과 링크 5판, 3·4판은 28문항 세트(`legacy-order-v4.ts`)로 읽고 28문항 결과를 다시 적을 때도 4판, 3판 선지 순서는 옛 순서표, 1·2판·잘린 링크는 '다시 계산할 수 없어요'. 성향 조정으로 옛 3·4판 링크 약 4.6% 결과가 바뀌는 것은 사용자 수용(12/4, 옛 성향표 고정 안 함). 자기 일치 24/24(아퀴나스 1·2위 차 2.85점, 시몬 베유는 0.21점), 무작위 2만 명 24/24·최다 8.9%, echo 114/116(12/7 빈 echo 4개 이음). 측정 `npm run self-match`(`WHO=<id>`), 새 문항만 섞기 `shuffle-test-options.ts --only <id>`. 검수 문서 `docs/content/test-v3.md`.

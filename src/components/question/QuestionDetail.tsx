@@ -2,6 +2,7 @@ import { CardSurface, type PersonRef } from "@/components/card/CardSurface";
 import { SortNote } from "@/components/explain/SortNote";
 import { QuestionViewCount } from "./QuestionViewCount";
 import type { CardCorrection } from "@/lib/content/corrections";
+import type { ConceptView } from "@/lib/concepts/marks";
 import type { Card, Question } from "@/lib/content/schema";
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
   people: Map<string, PersonRef>;
   /** 카드 id → 그 카드의 정정 기록(카드 상세의 '고친 기록'). */
   corrections?: Record<string, CardCorrection[]>;
+  /** 카드 id → 그 카드 본문에서 누를 수 있는 개념 풀이(src/lib/concepts/concepts.ts). */
+  concepts?: Record<string, ConceptView[]>;
   /** 쟁점 페이지는 h1, 홈 팝업은 h2. */
   as?: "h1" | "h2";
 };
@@ -19,7 +22,7 @@ type Props = {
  * 질문 하나의 본문: 질문 → 어디서 갈리나 → 갈래별 철학자 카드.
  * 쟁점 페이지(/q/[id]/)와 홈 팝업(LazyQuestionDetail, 열 때 질문별 JSON을 받아 브라우저에서 그림)이 같이 쓴다. 한 화면에 여러 개가 있어도 id가 겹치지 않게 질문 id를 붙인다.
  */
-export function QuestionDetail({ question, cards, people, corrections, as: Heading = "h1" }: Props) {
+export function QuestionDetail({ question, cards, people, corrections, concepts, as: Heading = "h1" }: Props) {
   // 제목 순서를 건너뛰지 않게: 질문이 h1이면 관점은 h2, h2면 h3
   const AxisHeading = Heading === "h1" ? "h2" : "h3";
   return (
@@ -53,7 +56,13 @@ export function QuestionDetail({ question, cards, people, corrections, as: Headi
                 return (
                   <li key={pid}>
                     {card ? (
-                      <CardSurface card={card} philosopher={philosopher} axis={axis} corrections={corrections?.[card.id]} />
+                      <CardSurface
+                        card={card}
+                        philosopher={philosopher}
+                        axis={axis}
+                        corrections={corrections?.[card.id]}
+                        concepts={concepts?.[card.id]}
+                      />
                     ) : (
                       <div className="rounded-xl border border-dashed border-line p-5 text-sm text-muted">
                         {philosopher.name} 카드 준비 중

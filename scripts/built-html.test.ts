@@ -245,3 +245,22 @@ describe.skipIf(!hasOut)("CSP script-src(계획서 H5): 인라인 스크립트�
     expect(csp).not.toMatch(/connect-src[^;]*\*/);
   });
 });
+
+describe.skipIf(!hasOut || process.env.SHOW_DRAFTS === "1")("개념 풀이: 초안은 배포 빌드에 없음", () => {
+  it("초안 풀이의 정의 문장이 쟁점 페이지·질문 JSON 어디에도 없고, 승인된 것(build:e2e 예시)은 질문 JSON에 있다", () => {
+    const drafts = (c.concepts ?? []).filter((x) => x.status !== "approved");
+    const shown = (c.concepts ?? []).filter((x) => x.status === "approved");
+    const files = [
+      ...readdirSync(`${OUT}/q`).map((d) => `${OUT}/q/${d}/index.html`),
+      ...readdirSync(`${OUT}/data/q`).map((f) => `${OUT}/data/q/${f}`),
+    ].filter(existsSync);
+    const all = files.map((f) => readFileSync(f, "utf8")).join("\n");
+    // 따옴표는 HTML·JSON에서 바뀔 수 있어 따옴표 없는 가장 긴 토막으로 찾는다
+    const probe = (t: string) => t.split(/['"‘’“”]/).sort((a, b) => b.length - a.length)[0];
+    for (const x of drafts) expect(all.includes(probe(x.definition)), `초안 새어 나옴: ${x.id}`).toBe(false);
+    for (const x of shown) {
+      const q = c.cards.find((card) => card.id === x.cards[0])!.question;
+      expect(readFileSync(`${OUT}/data/q/${q}.json`, "utf8")).toContain(x.definition);
+    }
+  });
+});

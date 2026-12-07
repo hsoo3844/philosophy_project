@@ -7,6 +7,7 @@ import { QuoteTypeLabel } from "@/components/explain/QuoteTypeLabel";
 import { track } from "@/lib/analytics/events";
 import { cardIdFromHash } from "@/lib/explain/state";
 import type { CardCorrection } from "@/lib/content/corrections";
+import type { ConceptView } from "@/lib/concepts/marks";
 import type { Axis, Card, Philosopher } from "@/lib/content/schema";
 
 /** 카드에 필요한 철학자 정보만(홈 팝업이 질문별 JSON으로 받을 때 크기를 줄인다). */
@@ -29,11 +30,13 @@ export function CardSurface({
   philosopher,
   axis,
   corrections,
+  concepts,
 }: {
   card: Card;
   philosopher: PersonRef;
   axis: Axis;
   corrections?: CardCorrection[];
+  concepts?: ConceptView[];
 }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
   const [toggled, setToggled] = useState<boolean | null>(null);
@@ -88,7 +91,7 @@ export function CardSurface({
       </button>
 
       <div id={detailId} hidden={!open} className="mt-4 border-t border-line pt-5">
-        <CardDetail card={card} axis={axis} corrections={corrections} />
+        <CardDetail card={card} axis={axis} corrections={corrections} concepts={concepts} />
         {/* 근거 끝(공감 버튼 위)에서도 접을 수 있게 */}
         <button
           type="button"
