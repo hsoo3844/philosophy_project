@@ -45,12 +45,12 @@ function resultHashSnapshot() {
   return seenResultHash;
 }
 
-/** 개발용 랜덤 결과 표시. data-random-result가 있는 동안 이벤트·하루 합계를 보내지 않는다(lib/analytics/events). */
+/** 랜덤 결과 표시. data-random-result가 있는 동안 이벤트·하루 합계를 보내지 않는다(lib/analytics/events). */
 function RandomNote() {
   return (
     <p data-random-result className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
       <span>랜덤 결과(기록 안 됨)</span>
-      <a href="/test/?dev" className="btn-quiet -my-2.5">
+      <a href="/test/" className="btn-quiet -my-2.5">
         <span className="btn-quiet-face">
           다른 랜덤 결과
           <span aria-hidden className="btn-quiet-mark">
@@ -198,7 +198,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   // 지난 결과(C2): 이 기기 localStorage에만. 기록에 있는 결과면 다른 탭·다음 날 다시 열어도 내 결과로 본다.
   const historyRaw = useSyncExternalStore(subscribeHistory, readHistoryRaw, () => null);
   const history = useMemo(() => parseHistory(historyRaw), [historyRaw]);
-  // 개발용 랜덤 결과(12/7): 지난 결과 기록·이벤트·하루 합계에 남기지 않고 '랜덤 결과(기록 안 됨)'만 작게
+  // 랜덤 결과(12/7): 지난 결과 기록·이벤트·하루 합계에 남기지 않고 '랜덤 결과(기록 안 됨)'만 작게
   const random = useSyncExternalStore(subscribeHash, () => isRandomResult(path, resultHashSnapshot()), () => false);
   const resultId = fingerprint(hash);
   const own = !random && (ownTab || history.some((x) => x.id === resultId));

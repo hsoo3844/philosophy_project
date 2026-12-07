@@ -47,7 +47,7 @@ type Gtag = (command: "event", name: string, params: Record<string, unknown>) =>
 
 export function track<E extends keyof AnalyticsEvent>(name: E, params: AnalyticsEvent[E]) {
   if (typeof window === "undefined") return;
-  // 개발용 랜덤 결과 화면(팝업 포함)에서는 아무것도 남기지 않는다(12/7)
+  // 랜덤 결과 화면(팝업 포함)에서는 아무것도 남기지 않는다(12/7)
   if (onRandomResult()) return;
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
   gtag?.("event", name, params);
