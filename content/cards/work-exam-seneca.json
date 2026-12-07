@@ -1,0 +1,29 @@
+{
+  "id": "work-exam-seneca",
+  "question": "work-exam",
+  "axis": "one-more-basket",
+  "philosopher": "seneca",
+  "copyright": "expired",
+  "axisReason": "거듭된 실패를 그만둘 신호가 아니라 사람을 단련하는 기회로 보기 때문에, 멈추지 않고 한 걸음 더 가는 쪽에 선다.",
+  "hook": "바람을 자주 맞은 나무가 뿌리 깊다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "시련",
+    "단련",
+    "실패"
+  ],
+  "background": "친구 루킬리우스가 세네카에게 물었다. 세상이 섭리로 움직인다면, 왜 좋은 사람에게 나쁜 일이 그렇게 많이 일어나는가. 『섭리에 대하여』는 이 질문에 답한 짧은 글이다.",
+  "explanation": "세네카는 불행이 덕을 드러낼 기회라고 답한다. 늘 일이 잘 풀리기만 한 사람은 자기가 얼마나 버틸 수 있는지 알 길이 없다. 신병은 상처가 날까 하는 생각만으로도 얼굴이 하얘지지만, 노병은 피를 흘리고도 이겨 본 적이 많아 담담하다. 나무도 그렇다. 바람이 자주 들이치는 나무라야 단단하고, 볕 잘 드는 골짜기에서 편하게 자란 나무는 쉽게 부러진다. 그러니 떨어졌다는 사실만으로 내가 이 길에 맞지 않는다고 결론 내릴 필요는 없다. 흔들리는 동안 뿌리가 깊어지고 있을 수 있다.",
+  "limits": "세네카는 신이 좋은 사람을 일부러 단련한다는 스토아의 섭리관 위에서 말한다. 시험 제도의 불공정이나 생계 부담 같은 바깥 조건까지 '단련'으로 덮으면 안 되고, 그만두는 선택을 약함으로 보라는 말도 아니다.",
+  "source": {
+    "book": "섭리에 대하여",
+    "location": "4장 16절"
+  },
+  "excerpt": {
+    "ko": "바람이 자주 들이치지 않는 나무는 단단하지도 굳세지도 않다. 흔들리며 조여지고 뿌리를 더 깊이 박는다.",
+    "original": "non est arbor solida nec fortis nisi in quam frequens uentus incursat; ipsa enim uexatione constringitur et radices certius figit",
+    "lang": "la"
+  },
+  "status": "approved",
+  "reviewedAt": "2026-12-07"
+}

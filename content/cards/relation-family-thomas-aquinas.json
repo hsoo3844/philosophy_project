@@ -1,0 +1,29 @@
+{
+  "id": "relation-family-thomas-aquinas",
+  "question": "relation-family",
+  "axis": "own-plan",
+  "philosopher": "thomas-aquinas",
+  "copyright": "expired",
+  "axisReason": "결혼할지, 혼자 살지처럼 삶의 길을 정하는 일은 부모의 명령이 닿지 않는 곳이라고 보기 때문에, 내 길은 내가 선택하는 쪽에 선다. 다만 집안 살림의 일에서는 부모를 따르라고 했다.",
+  "hook": "결혼은 부모 말을 따를 일이 아니다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "가족",
+    "순종",
+    "선택"
+  ],
+  "background": "토마스는 열아홉 살에 가족이 바라지 않던 탁발 수도회인 도미니코회에 들어갔다. 형들이 그를 붙잡아 집에 1년쯤 가뒀지만, 그는 뜻을 꺾지 않았다.",
+  "explanation": "『신학대전』에서 토마스는 아랫사람이 윗사람에게 모든 일에서 복종해야 하는지 묻고, 아니라고 답한다. 마음속 뜻은 어떤 사람에게도 매여 있지 않다. 몸의 본성에 속한 일에서도 사람은 본래 모두 같다. 그래서 결혼을 할지, 결혼하지 않고 살지 같은 일에서는 자식이 부모에게 복종할 의무가 없다고 했다. 대신 생활의 규율이나 집안 살림 같은 일에서는 자식이 아버지를 따라야 한다고 했다. 부모의 권한이 닿는 곳과 닿지 않는 곳을 나눈 것이다.",
+  "limits": "그가 부모 말을 따르지 않아도 된다고 한 것은 결혼과 독신 같은 일뿐이고, 진로 전체를 말한 것은 아니다. 근거도 '사람이 아니라 신에게만 따른다'는 신학이고, 같은 문장에서 종이 주인을 따르는 질서를 당연하게 여긴다.",
+  "source": {
+    "book": "신학대전",
+    "location": "2부 2편 104문 5항 본문 (II-II q.104 a.5 co.)"
+  },
+  "excerpt": {
+    "ko": "자식은 결혼을 하는 일이나 동정을 지키는 일에서 부모에게 복종할 의무가 없다.",
+    "original": "non tenentur … filii parentibus obedire de matrimonio contrahendo vel virginitate servanda",
+    "lang": "la"
+  },
+  "status": "approved",
+  "reviewedAt": "2026-12-07"
+}
