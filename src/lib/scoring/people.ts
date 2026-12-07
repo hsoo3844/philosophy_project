@@ -1,5 +1,5 @@
 import type { Card, Philosopher, School, Test } from "@/lib/content/schema";
-import type { Answers, ScoreResult } from "./score";
+import { scoreTest, type Answers, type ScoreResult } from "./score";
 
 /**
  * 테스트 결과를 '사람'으로(사용자 결정 2026-12-02).
@@ -155,6 +155,26 @@ export function contrastFor(person: Philosopher, test: Test, answers: Answers) {
     }
   }
   return best && { prompt: best.prompt, chosenText: best.chosenText, altText: best.altText };
+}
+
+/**
+ * '그 사람처럼 답하기': 문항마다 이 사람 성향과 가장 잘 맞는 선지(점수 × 성향의 합이 가장 큰 것, 같으면 선지 id 순서로 앞).
+ * npm run self-match와 결과 그래프의 철학자 막대가 같이 쓴다.
+ */
+export function selfAnswers(person: Pick<Philosopher, "profile">, test: Test): Answers {
+  const fit = (scores: Record<string, number>) =>
+    Object.entries(scores).reduce((s, [id, pts]) => s + pts * (person.profile[id] ?? 0), 0);
+  return Object.fromEntries(
+    test.questions.map((q) => [q.id, [...q.options].sort((a, b) => fit(b.scores) - fit(a.scores) || a.id.localeCompare(b.id))[0].id]),
+  );
+}
+
+/**
+ * 결과 그래프의 철학자 막대(사용자 12/7 "결과 그래프랑 철학자 그래프 수치가 너무 차이"): 그 사람이 이 테스트를
+ * 직접 풀었다면(selfAnswers) 내 막대와 같은 식(scoreTest 비율)으로 나올 결별 %. 닮은 사람 순서(rankPeople)는 성향 프로필 그대로 쓴다.
+ */
+export function selfPercents(person: Pick<Philosopher, "profile">, test: Test, schools: School[]): Record<string, number> {
+  return scoreTest(test, schools, selfAnswers(person, test)).percents;
 }
 
 /**

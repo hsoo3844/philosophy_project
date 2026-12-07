@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
 import type { Philosopher } from "@/lib/content/schema";
 import { simulateDistribution } from "./distribution";
-import { contrastFor, echoesFor, expectedTotals, farthestPerson, rankPeople, sharedHigh, tiedWithTop } from "./people";
+import { contrastFor, echoesFor, expectedTotals, farthestPerson, rankPeople, selfPercents, sharedHigh, tiedWithTop } from "./people";
 import { scoreTest } from "./score";
 
 const c = loadContent();
@@ -93,5 +93,15 @@ describe("결과 분포(무작위 답 3천 명)", () => {
   });
   it("결과로 나오는 사람이 명단의 80% 이상", () => {
     expect(rows.length - never.length).toBeGreaterThanOrEqual(Math.ceil(rows.length * 0.8));
+  });
+});
+
+describe("결과 그래프의 철학자 막대(같은 자로 재기)", () => {
+  it("그 사람이 직접 풀었다면 나올 비율: 합 100, 가장 큰 결은 성향 프로필의 가장 큰 결", () => {
+    const seneca = c.philosophers.find((p) => p.id === "seneca")!;
+    const pct = selfPercents(seneca, c.test, c.schools);
+    expect(Object.values(pct).reduce((a, b) => a + b, 0)).toBe(100);
+    const top = (r: Record<string, number>) => Object.entries(r).sort((a, b) => b[1] - a[1])[0][0];
+    expect(top(pct)).toBe(top(seneca.profile));
   });
 });

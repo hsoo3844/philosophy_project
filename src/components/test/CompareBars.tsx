@@ -16,7 +16,7 @@ type Props = {
   test: Test;
   style: ThinkingStyle;
   me: string;
-  /** 견줄 철학자(가장 닮은 사람). profile = 계열별 100점. */
+  /** 견줄 철학자(가장 닮은 사람). profile = 그 사람이 이 테스트를 직접 풀었다면 나올 결별 %(selfPercents, 내 막대와 같은 식). */
   person: { name: string; school: string; profile: Record<string, number> };
 };
 
@@ -49,7 +49,7 @@ export function CompareBars({ result, schools, test, style, me, person }: Props)
             <span className="inline-block h-2 w-3 rounded-sm bg-accent" /> {me}
           </span>
           <span className="flex items-center gap-1" data-school={person.school}>
-            <span className="inline-block h-2 w-3 rounded-sm" style={{ background: theirFill }} /> {person.name}
+            <span className="inline-block h-2 w-3 rounded-sm" style={{ background: theirFill }} /> {person.name}(직접 풀었다면)
           </span>
           <span className="flex items-center gap-1">
             <span className="inline-block h-3 w-0.5 bg-ink" /> 평균적인 답
@@ -62,7 +62,7 @@ export function CompareBars({ result, schools, test, style, me, person }: Props)
       <ExplainPanel id="result-order">
         고른 답마다 2점이 가까운 생각의 결에 들어가고, 비율은 전체 {sum}점 중 각 결의 점수예요. 누구나 고르기 쉬운 답 때문에 원래
         높게 나오는 결이 있어서, 비율이 아니라 평균적인 답(세로선)보다 얼마나 높은지(%p) 순서로 놓았어요. 파란 막대가 나, 빗금
-        막대가 {person.name}이고, 맨 위 줄이 생각 스타일의 바탕이 된 결이에요. 줄을 누르면 그 점수를 준 내 답이 나와요.
+        막대가 {person.name}이고, 맨 위 줄이 생각 스타일의 바탕이 된 결이에요. 철학자 막대는 그 사람이 이 테스트를 직접 풀었다면 나올 비율이에요. 줄을 누르면 그 점수를 준 내 답이 나와요.
       </ExplainPanel>
 
       <ol className="mt-2 space-y-1" aria-label={`${josa(me, "과")} ${person.name}의 생각의 결 비율`}>
