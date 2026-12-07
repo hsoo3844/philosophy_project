@@ -131,7 +131,11 @@ test.describe("결과 화면 위계(#81)", () => {
       await expect(t).toHaveAttribute("href", /^\/philosophers\/[\w-]+\/$/);
       expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(compare).toContainText("가장 먼 사람");
+    // 묶음 제목은 h3 하나씩(12/7: 카드마다 붙던 같은 라벨을 올림), 카드 안에는 라벨 없음
+    await expect(compare.getByRole("heading", { level: 3 })).toHaveText(["그다음으로 닮은 사람", "가장 먼 사람"]);
+    await expect(compare.getByRole("list", { name: "그다음으로 닮은 사람" }).getByRole("link")).toHaveCount(2);
+    await expect(compare.getByRole("list", { name: "가장 먼 사람" }).getByRole("link")).toHaveCount(1);
+    for (const t of await tiles.all()) await expect(t).not.toContainText(/그다음으로 닮은 사람|가장 먼 사람/);
     await expect(compare).toContainText(GRADE);
     // 모바일에서도 2열: 첫 두 카드가 같은 줄
     const [a, b] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
