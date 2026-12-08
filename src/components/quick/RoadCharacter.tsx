@@ -9,19 +9,20 @@ import type { WalkerItem, WalkerState } from "@/lib/quick/flow";
  * - 나이: 아이 → 학생 → 어른 → 노인(굽은 등·지팡이).
  * - 소지품: 지금까지 기대보다 높아진 결 위 1~2개(우산·도시락·배낭·가벼운 가방·챙 넓은 모자·목도리), 단정한 코트(통제와 받아들임).
  * - 동행: 짝(손을 잡음) · 친구(작은 실루엣) · 없음.
- * 걸음(steps가 바뀔 때)마다 다리·팔 2프레임을 번갈아(quick-walking, CSS steps). 모습이 바뀌면 잠깐 반짝(opacity만).
+ * 상반신 구도(사용자 12/8 "상반신만 보여도 됨"): 화면 아래 가장자리에 걸쳐 허리 아래는 잘림.
+ * 걸음(steps가 바뀔 때)마다 어깨·머리 위아래 흔들림 두 번 + 팔 2프레임 번갈아(quick-walking, 1.15초). 모습이 바뀌면 잠깐 반짝(opacity만).
  * 동작 줄이기면 서 있는 모습만, 반짝임도 없음(전역 규칙).
  */
 
 type Body = { hr: number; head: number; sh: number; hip: number; sw: number; hunch?: boolean };
 const BODY: Record<WalkerState["age"], Body> = {
-  0: { hr: 10, head: 50, sh: 62, hip: 80, sw: 6 },
+  0: { hr: 10, head: 45, sh: 56, hip: 72, sw: 6 },
   1: { hr: 9.5, head: 34, sh: 46, hip: 70, sw: 7.5 },
   2: { hr: 9, head: 20, sh: 32, hip: 63, sw: 9 },
   3: { hr: 9, head: 27, sh: 38, hip: 66, sw: 9, hunch: true },
 };
 
-const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const line = { fill: "none", stroke: "currentColor", strokeWidth: 0.85, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const paper = { ...line, fill: "var(--bg)" } as const;
 const lead = { ...line, fill: "currentColor", fillOpacity: 0.28 } as const;
 
@@ -43,7 +44,7 @@ function Limbs({ b, frame, x, armless }: { b: Body; frame: 0 | 1 | 2; x: number;
   );
 }
 
-/** 사람 하나(뒷모습). x는 가운데, 발은 y=100. */
+/** 사람 하나(뒷모습). x는 가운데, 발은 y=100(화면에선 허리 아래가 잘려 상반신만). */
 function Figure({ age, x = 0, items = [], coat = false, cane = false, holdL = false, mirror = false, hair = "cap" }: {
   age: WalkerState["age"];
   x?: number;
@@ -94,7 +95,7 @@ function Figure({ age, x = 0, items = [], coat = false, cane = false, holdL = fa
       {/* 머리(뒷모습: 머리카락이 덮음) */}
       <circle {...paper} cx={x} cy={b.head} r={b.hr} />
       {age === 3 ? (
-        <path {...line} d={`M${x - 6} ${b.head - 4} q6 -4 12 0 M${x - 7} ${b.head + 1} q7 -3 14 0`} strokeWidth={1.1} />
+        <path {...line} d={`M${x - 6} ${b.head - 4} q6 -4 12 0 M${x - 7} ${b.head + 1} q7 -3 14 0`} strokeWidth={0.6} />
       ) : hair === "short" ? (
         <path {...lead} d={`M${x - b.hr} ${b.head + 1} q0 -${b.hr + 1} ${b.hr} -${b.hr + 1} q${b.hr} 0 ${b.hr} ${b.hr + 1} q-${b.hr} -3 -${b.hr * 2} 0z`} />
       ) : (
@@ -110,9 +111,9 @@ function Figure({ age, x = 0, items = [], coat = false, cane = false, holdL = fa
       {cane && <path {...line} d={`M${x + b.sw} ${b.sh + 2} L${x + b.sw + 8} ${b.hip - 4} M${x + b.sw + 6} ${b.hip - 6} q4 -3 6 1 L${x + b.sw + 13} 100`} />}
       {held.map(({ item, at: [hx, hy] }) =>
         item === "umbrella" ? (
-          <path key={item} {...paper} d={`M${hx} ${hy} q-3 -3 -5 0 M${hx} ${hy} l0 4 l-3 16 l3 5 l3 -5 l-3 -16`} />
+          <path key={item} {...paper} d={`M${hx} ${hy + 2} q1 4 -3 4 M${hx} ${hy + 2} L${hx + (hx > x ? 5 : -5)} ${hy - 30} M${hx + (hx > x ? 2.5 : -2.5)} ${hy - 15} l${hx > x ? 0.5 : -3.5} -14 l2.5 -3 l2.5 3 l${hx > x ? -3.5 : 0.5} 14z`} />
         ) : (
-          <path key={item} {...paper} d={`M${hx - 5} ${hy + 3} h10 v8 h-10z M${hx - 2} ${hy + 3} q2 -5 4 0`} />
+          <path key={item} {...paper} d={`M${hx - 5} ${hy} h10 v7 h-10z M${hx - 2} ${hy} q2 -4 4 0`} />
         ),
       )}
     </g>
@@ -142,7 +143,8 @@ export function RoadCharacter({ state, steps, className = "" }: { state: WalkerS
   const coat = state.schools.includes("stoic");
   return (
     <div ref={root} aria-hidden className={`pointer-events-none ${className}`} data-walker={key}>
-      <svg viewBox="-60 -6 120 108" className="h-full w-auto overflow-visible text-ink">
+      {/* 상반신 구도(사용자 12/8): 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점 */}
+      <svg viewBox="-60 4 120 76" preserveAspectRatio="xMidYMax meet" className="h-full w-auto text-ink">
         {companion === "partner" && (
           <>
             <Figure age={age} x={-27} mirror hair="short" />
@@ -156,7 +158,7 @@ export function RoadCharacter({ state, steps, className = "" }: { state: WalkerS
         )}
         <Figure age={age} items={items} coat={coat} cane={age === 3} holdL={companion === "partner"} />
         {key !== firstKey && (
-          <g key={key} className="quick-sparkle" {...line} strokeWidth={1.3}>
+          <g key={key} className="quick-sparkle" {...line} strokeWidth={0.8}>
             <path d="M-22 18 v8 M-26 22 h8 M24 8 v8 M20 12 h8 M18 52 v6 M15 55 h6 M-20 60 v6 M-23 63 h6" />
           </g>
         )}

@@ -360,13 +360,20 @@ dialog[open].animate-sheet {
 /* 1단계 테스트(스와이프 카드, 12/8 초안): 1인칭 깊이 장면(DepthScene). 소품 transform은 JS(rAF)가 갱신하고,
    여기서는 걸음의 아주 약한 위아래 흔들림 한 번·먼 배경 바뀜·카드가 멀리서 다가오는 모양만. 동작 줄이기면 아래 전역 규칙이 모두 끈다. */
 .quick-step .quick-world {
-  animation: quick-bob 0.76s ease-out;
+  animation: quick-bob 1.15s ease-in-out;
 }
+/* 걸음 두 번의 리듬(위아래 흔들림 2회) */
 @keyframes quick-bob {
-  35% {
+  20% {
     transform: translateY(-3px);
   }
+  45% {
+    transform: translateY(1px);
+  }
   70% {
+    transform: translateY(-3px);
+  }
+  92% {
     transform: translateY(1px);
   }
 }
@@ -374,11 +381,11 @@ dialog[open].animate-sheet {
   transition: opacity 0.8s ease-out;
 }
 .quick-card-in {
-  animation: quick-card-in 0.62s cubic-bezier(0.2, 0.7, 0.25, 1) 0.18s backwards;
+  animation: quick-card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) 0.85s backwards;
 }
 @keyframes quick-card-in {
   from {
-    transform: translateY(-62%) scale(0.12);
+    transform: translateY(-45%) scale(0.12);
     opacity: 0;
   }
   40% {
@@ -398,7 +405,7 @@ dialog[open].animate-sheet {
 }
 .quick-dim[data-on="true"] {
   opacity: 0.72;
-  transition-delay: 0.7s;
+  transition-delay: 1.3s;
 }
 /* 길 위 캐릭터: 걷는 동안 두 프레임을 번갈아(서 있는 모습은 숨김) */
 .qw-a,
@@ -406,16 +413,31 @@ dialog[open].animate-sheet {
   opacity: 0;
 }
 .quick-walking .qw-stand {
-  animation: qw-hide 0.76s steps(1, end);
+  animation: qw-hide 1.15s steps(1, end);
 }
 .quick-walking .qw-a {
-  animation: qw-a 0.76s steps(1, end);
+  animation: qw-a 1.15s steps(1, end);
 }
 .quick-walking .qw-b {
-  animation: qw-b 0.76s steps(1, end);
+  animation: qw-b 1.15s steps(1, end);
 }
+/* 상반신 구도: 걸음은 어깨·머리의 위아래 흔들림 두 번 + 팔 흔들림(위 프레임) */
 .quick-walking > svg {
-  animation: quick-bob 0.76s ease-out;
+  animation: qw-bob 1.15s ease-in-out;
+}
+@keyframes qw-bob {
+  20% {
+    transform: translateY(-7px);
+  }
+  45% {
+    transform: translateY(1px);
+  }
+  70% {
+    transform: translateY(-7px);
+  }
+  92% {
+    transform: translateY(1px);
+  }
 }
 @keyframes qw-hide {
   0%,

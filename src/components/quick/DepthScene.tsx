@@ -15,7 +15,7 @@ const EYE = 1.6;
 const ROAD = 1.25;
 const FAR = 30;
 const NEAR = 0.45;
-const WALK_MS = 760;
+const WALK_MS = 1150;
 
 type Kind =
   | "tree"
@@ -184,7 +184,7 @@ function Far({ i, w, hy }: { i: number; w: number; hy: number }) {
       return (
         <>
           {g(`M${c} ${hy} q-${w * 0.15} -4 -${w * 0.42} -10 M${c} ${hy} q${w * 0.15} -4 ${w * 0.42} -10`)}
-          {g(`M${w * 0.62} ${hy - 72} q-3 -14 12 -14 q8 -12 22 -2 q14 0 10 14z M${w * 0.66} ${hy - 66} l-3 8 M${w * 0.7} ${hy - 66} l-3 8 M${w * 0.74} ${hy - 66} l-3 8`)}
+          {g(`M${w * 0.66} ${hy - 44} q-3 -14 12 -14 q8 -12 22 -2 q14 0 10 14z M${w * 0.7} ${hy - 38} l-3 8 M${w * 0.74} ${hy - 38} l-3 8 M${w * 0.78} ${hy - 38} l-3 8`)}
         </>
       );
     case 5:
@@ -263,7 +263,7 @@ export function DepthScene({ stageOf, steps }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view?.w, view?.h, props]);
 
-  // 걸음: 카메라를 한 걸음 안쪽으로(ease-out) + 아주 약한 위아래 흔들림 한 번
+  // 걸음: 카메라를 한 걸음 안쪽으로(1.15초 ease-in-out) + 아주 약한 위아래 흔들림 두 번
   useEffect(() => {
     const target = steps * STEP_Z;
     const from = cam.current;
@@ -282,7 +282,7 @@ export function DepthScene({ stageOf, steps }: Props) {
     let raf = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - t0) / WALK_MS);
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       cam.current = from + (target - from) * e;
       props.forEach((p, i) => els.current[i] && place(p, cam.current, els.current[i]!));
       if (t < 1) raf = requestAnimationFrame(tick);

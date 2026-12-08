@@ -250,7 +250,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
       {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에), 결말에선 노을 앞에 선 캐릭터 */}
       <div
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
-          !started ? "h-52" : next ? "h-[30rem]" : "h-52"
+          !started ? "h-52" : next ? "h-[34rem]" : "h-56"
         }`}
       >
         <DepthScene stageOf={stageOf} steps={swipes.length} />
@@ -259,7 +259,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
         <RoadCharacter
           state={walker}
           steps={swipes.length}
-          className={`absolute left-1/2 -translate-x-1/2 ${started && next ? "bottom-[12.25rem] h-24" : "bottom-2 h-28"}`}
+          className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && next ? "h-[11.5rem]" : "h-40"}`}
         />
         {started && next && (
           <>
@@ -290,7 +290,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
             </button>
             {/* 바로 앞 선택의 이야기(두 줄 높이 고정) */}
             <p className="absolute inset-x-6 top-[5rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
-              <span className="rounded bg-bg/85 box-decoration-clone px-1">{lastStory ? withName(lastStory, nick) : "아직 아무것도 없어요."}</span>
+              <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">{lastStory ? withName(lastStory, nick) : "아직 아무것도 없어요."}</span>
             </p>
             <div
               ref={cardRef}
@@ -299,7 +299,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
               onPointerMove={onPointerMove}
               onPointerUp={onPointerEnd}
               onPointerCancel={onPointerEnd}
-              className="absolute inset-x-8 bottom-4 flex h-44 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-4 shadow-md active:cursor-grabbing"
+              className="absolute inset-x-8 top-[calc(50%-5.5rem)] flex h-44 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-4 shadow-md active:cursor-grabbing"
               data-card={next.card.id}
             >
               <span ref={hintNo} aria-hidden className="absolute top-2 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
