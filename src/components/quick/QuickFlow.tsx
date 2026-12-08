@@ -8,6 +8,7 @@ import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
 import { RoadCharacter } from "./RoadCharacter";
+import { walkerLook } from "@/lib/quick/look";
 
 type Props = {
   quick: QuickTest;
@@ -46,7 +47,9 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
   const done = started && !next;
   const nick = cleanQuickNickname(nickInput);
   const who = nick ?? "당신";
+  const order = useMemo(() => schools.map((s) => s.id), [schools]);
   const walker = useMemo(() => walkerState(quick, schools, swipes), [quick, schools, swipes]);
+  const look = useMemo(() => walkerLook(walker, order), [walker, order]);
   const stageOf = useMemo(() => quick.stages.flatMap((s, i) => s.slots.map(() => i)), [quick]);
 
   const cardRef = useRef<HTMLDivElement>(null);
@@ -258,6 +261,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
         <div aria-hidden className="quick-dim absolute inset-0 bg-bg" data-on={started && !!next && rest} />
         <RoadCharacter
           state={walker}
+          look={look}
           steps={swipes.length}
           className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && next ? "h-[11.5rem]" : "h-40"}`}
         />
@@ -357,7 +361,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
                 </span>
               </button>
               <div id="ending-list-wrap" hidden={!listOpen}>
-                {listOpen && <EndingList quick={quick} schools={schools} odds={odds} onOpen={openEnding} />}
+                {listOpen && <EndingList quick={quick} schools={schools} odds={odds} samples={samples} onOpen={openEnding} />}
               </div>
             </div>
           )}

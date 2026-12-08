@@ -1,12 +1,18 @@
 "use client";
 
+import { useMemo } from "react";
+import { walkerState, type Swipe } from "@/lib/quick/flow";
+import { walkerLook } from "@/lib/quick/look";
 import type { QuickTest } from "@/lib/quick/schema";
+import { RoadCharacter } from "./RoadCharacter";
 import { oddsText } from "./QuickEnding";
 
 type Props = {
   quick: QuickTest;
   schools: { id: string; name: string }[];
   odds: Record<string, number>;
+  /** 결말마다 닿는 길 하나(대표 캐릭터 썸네일용). */
+  samples: Record<string, Swipe[]>;
   onOpen: (id: string) => void;
 };
 
@@ -14,7 +20,17 @@ type Props = {
  * 개발용 결말 바로가기 목록(사용자 12/8 "확인해봐야되니깐"): 일반(섞인·뚜렷한·짙은)·히든으로 나누고 제목·조건 요약·무작위 비율.
  * 누르면 그 결말에 실제로 닿는 길 하나로 결과 화면을 그대로 연다(주소 #ending=<id>). 공개 전에 SHOW_ENDING_SHORTCUTS로 숨긴다.
  */
-export function EndingList({ quick, schools, odds, onOpen }: Props) {
+export function EndingList({ quick, schools, odds, samples, onOpen }: Props) {
+  // 결말마다 대표 캐릭터(그 결말에 닿는 길 끝 모습). 목록을 열 때 한 번 계산(62개, 수 ms)
+  const walkers = useMemo(() => {
+    const order = schools.map((s) => s.id);
+    return Object.fromEntries(
+      Object.entries(samples).map(([id, path]) => {
+        const state = walkerState(quick, schools, path);
+        return [id, { state, look: walkerLook(state, order) }];
+      }),
+    );
+  }, [quick, schools, samples]);
   const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
   const cond = (id: string) => {
     const [tier, a, b] = id.split(/-(?=[a-z])/);
@@ -33,7 +49,7 @@ export function EndingList({ quick, schools, odds, onOpen }: Props) {
   return (
     <div className="mt-3 space-y-4" id="ending-list">
       <p className="text-xs text-muted">
-        결말 {quick.endings.length}개 · 비율은 카드를 무작위로 넘기는 모든 길(2^15가지)을 센 값. 문단은 모두 작성됨(검수 전 초안).
+        결말 {quick.endings.length}개 · 비율은 모든 길(2^15)을 센 값 · 그림은 그 결말에 닿는 길 하나의 끝 모습.
       </p>
       {groups.map(([label, ids]) => (
         <section key={label}>
@@ -49,8 +65,9 @@ export function EndingList({ quick, schools, odds, onOpen }: Props) {
                     e.preventDefault();
                     onOpen(id);
                   }}
-                  className="flex items-baseline gap-2 px-3 py-2.5 hover:text-accent"
+                  className="flex items-center gap-2 px-3 py-2 hover:text-accent"
                 >
+                  {walkers[id] && <RoadCharacter state={walkers[id].state} look={walkers[id].look} className="h-11 w-16 shrink-0 overflow-hidden" />}
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{title(id)}</span>
                     <span className="block text-xs text-muted">{cond(id)}</span>

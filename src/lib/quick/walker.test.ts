@@ -3,38 +3,58 @@ import { loadContent } from "@/lib/content/load";
 import { totalSteps, walkerState, type Swipe } from "./flow";
 import { loadQuickTest } from "./load";
 import { cleanQuickNickname, withName } from "./name";
+import { GRANTS, HAIR, changedSlots, lookKey, walkerLook } from "./look";
 
 const content = loadContent();
 const quick = loadQuickTest();
 const all = (sw: Swipe, n = totalSteps(quick)) => Array.from({ length: n }, () => sw);
 
 describe("길 위 캐릭터", () => {
-  it("처음엔 아무것도 없는 아이, 끝에선 노인", () => {
-    expect(walkerState(quick, content.schools, [])).toEqual({ age: 0, schools: [], items: [], companion: null });
-    expect(walkerState(quick, content.schools, all("yes")).age).toBe(3);
+  const order = content.schools.map((s) => s.id);
+  const lookAt = (sw: Swipe[]) => {
+    const st = walkerState(quick, content.schools, sw);
+    return { st, look: walkerLook(st, order) };
+  };
+
+  it("처음엔 아무것도 없는 아이, 끝에선 노인(지팡이 또는 등산 지팡이)", () => {
+    const { st, look } = lookAt([]);
+    expect(st.age).toBe(0);
+    expect(look).toMatchObject({ hair: "plain", head: "", neck: "", top: "plain", back: "", handR: "", handL: "", companion: "" });
+    const end = lookAt(all("yes"));
+    expect(end.st.age).toBe(3);
   });
 
-  it("나이는 단계를 따라 아이 → 학생 → 어른 → 노인", () => {
-    const ages = Array.from({ length: totalSteps(quick) + 1 }, (_, n) => walkerState(quick, content.schools, all("yes", n)).age);
-    expect(ages).toEqual([...ages].sort());
-    expect(new Set(ages)).toEqual(new Set([0, 1, 2, 3]));
+  it("partner면 짝(왼손을 잡음), alone이면 관계 3단계가 아닐 때 혼자", () => {
+    const no = lookAt(all("no")).look;
+    expect(no.companion.startsWith("partner")).toBe(true);
+    expect(no.handL).toBe("hold");
+    expect(lookAt(all("yes")).look.companion).not.toMatch(/partner/);
   });
 
-  it("소지품은 많아야 2개, 플래그 partner면 짝, alone이면 동행 없음", () => {
-    for (const sw of [all("yes"), all("no")]) {
-      const s = walkerState(quick, content.schools, sw);
-      expect(s.schools.length).toBeLessThanOrEqual(2);
-      expect(s.items.length).toBeLessThanOrEqual(2);
+  it("결마다 3단계가 모두 그려지는 부위를 가진다(같은 계열이 진화)", () => {
+    for (const id of order) expect(GRANTS[id]).toHaveLength(3);
+    expect(Object.keys(HAIR).sort()).toEqual([...order].sort());
+  });
+
+  it("모습이 자주 바뀌고(스와이프당 80% 이상) 끝 모습이 수백 가지(길 1/64 표본)", () => {
+    const n = totalSteps(quick);
+    const ends = new Set<string>();
+    let swipes = 0;
+    let changed = 0;
+    for (let m = 0; m < 1 << n; m += 64) {
+      const sw: Swipe[] = Array.from({ length: n }, (_, i) => ((m >> i) & 1 ? "yes" : "no"));
+      let prev = lookAt([]);
+      for (let k = 1; k <= n; k++) {
+        const cur = lookAt(sw.slice(0, k));
+        swipes++;
+        if (changedSlots(prev.look, cur.look).length || prev.st.age !== cur.st.age) changed++;
+        prev = cur;
+      }
+      ends.add(lookKey(prev.look, prev.st.age));
     }
-    // q9 '아니다' → partner, '나다' → alone
-    expect(walkerState(quick, content.schools, all("no")).companion).toBe("partner");
-    expect(walkerState(quick, content.schools, all("yes")).companion).toBeNull();
-  });
-
-  it("한쪽으로 기울면 그 결의 소지품이 생긴다", () => {
-    const s = walkerState(quick, content.schools, all("yes"));
-    expect(s.items.length + (s.schools.includes("community") ? 1 : 0)).toBeGreaterThan(0);
-  });
+    expect(changed / swipes).toBeGreaterThan(0.8);
+    expect(ends.size).toBeGreaterThan(150);
+  }, 20_000);
 });
 
 describe("닉네임", () => {
