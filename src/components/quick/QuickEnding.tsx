@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar/Avatar";
 import { closeness } from "@/lib/scoring/people";
 import type { QuickResult } from "@/lib/quick/flow";
+import { withName } from "@/lib/quick/name";
 
 export type PersonInfo = {
   id: string;
@@ -21,6 +22,8 @@ type Props = {
   people: PersonInfo[];
   /** 무작위로 넘겼을 때 이 결말에 닿는 비율(0~1, 모든 길을 센 값). */
   odds: number;
+  /** 시작 화면에서 적은 닉네임(없으면 '당신'). */
+  nickname: string | null;
   onRestart: () => void;
   /** 개발용 결말 바로가기에서 열었으면 목록으로 돌아가기. */
   onBackToList?: () => void;
@@ -44,7 +47,7 @@ export function oddsText(p: number) {
  * 1단계 결말 화면: 결말 이름·이야기 → 닿는 비율(무작위 기준) → '왜 이 결말?'(접힘) → 닮은 철학자와 그 카드 1~2장 → 2단계 테스트.
  * 기록·이벤트 없음(초안).
  */
-export function QuickEndingView({ result, schools, people, odds, onRestart, onBackToList }: Props) {
+export function QuickEndingView({ result, schools, people, odds, nickname, onRestart, onBackToList }: Props) {
   const { ending, tier, top } = result;
   const person = people.find((p) => p.id === top.id)!;
   const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
@@ -66,12 +69,13 @@ export function QuickEndingView({ result, schools, people, odds, onRestart, onBa
         {rare && <span className="ml-1 font-semibold text-ink">· 드문 결말</span>}
       </p>
       <h2 id="quick-ending-title" tabIndex={-1} className="mt-1 text-[1.75rem] font-bold leading-snug tracking-tight outline-none!">
+        <span className="block text-base font-semibold text-muted" data-nickname>
+          {nickname ?? "당신"}의 인생
+        </span>
         {ending.title}
       </h2>
-      <p className="mt-3 leading-relaxed [word-break:keep-all]">{ending.story}</p>
-      <p className="mt-3 text-sm text-muted">
-        이 결말에 닿는 비율 약 {oddsText(odds)} <span className="text-xs">(카드를 무작위로 넘긴다고 할 때)</span>
-      </p>
+      <p className="mt-3 leading-relaxed [word-break:keep-all]">{withName(ending.story, nickname)}</p>
+      <p className="mt-3 text-sm text-muted">이 결말에 닿는 비율 약 {oddsText(odds)}</p>
 
       <details className="mt-3">
         <summary className="btn-quiet">
@@ -158,7 +162,7 @@ export function QuickEndingView({ result, schools, people, odds, onRestart, onBa
           처음부터 다시 걷기
         </button>
       </div>
-      <p className="mt-3 text-xs text-muted">1단계 테스트 초안 · 답과 결과는 어디에도 저장하지 않아요.</p>
+      <p className="mt-3 text-xs text-muted">초안 · 답은 저장하지 않아요.</p>
     </section>
   );
 }

@@ -391,6 +391,61 @@ dialog[open].animate-sheet {
 .quick-back {
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* 카드가 멈춰 있는 동안 장면을 종이색으로 덮는 막(opacity만, 다크는 --bg가 바뀜) */
+.quick-dim {
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+.quick-dim[data-on="true"] {
+  opacity: 0.72;
+  transition-delay: 0.7s;
+}
+/* 길 위 캐릭터: 걷는 동안 두 프레임을 번갈아(서 있는 모습은 숨김) */
+.qw-a,
+.qw-b {
+  opacity: 0;
+}
+.quick-walking .qw-stand {
+  animation: qw-hide 0.76s steps(1, end);
+}
+.quick-walking .qw-a {
+  animation: qw-a 0.76s steps(1, end);
+}
+.quick-walking .qw-b {
+  animation: qw-b 0.76s steps(1, end);
+}
+.quick-walking > svg {
+  animation: quick-bob 0.76s ease-out;
+}
+@keyframes qw-hide {
+  0%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes qw-a {
+  0% { opacity: 1; }
+  25% { opacity: 0; }
+  50% { opacity: 1; }
+  75%,
+  100% { opacity: 0; }
+}
+@keyframes qw-b {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  50% { opacity: 0; }
+  75%,
+  100% { opacity: 1; }
+}
+.quick-sparkle {
+  opacity: 0;
+  animation: quick-sparkle 0.9s ease-out;
+}
+@keyframes quick-sparkle {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

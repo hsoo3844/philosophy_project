@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { quickResult, totalSteps, walk, type Swipe } from "@/lib/quick/flow";
+import { quickResult, totalSteps, walk, walkerState, type Swipe } from "@/lib/quick/flow";
+import { QUICK_NICKNAME_KEY, QUICK_NICKNAME_MAX, cleanQuickNickname, withName } from "@/lib/quick/name";
 import type { QuickTest } from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
+import { RoadCharacter } from "./RoadCharacter";
 
 type Props = {
   quick: QuickTest;
@@ -37,9 +39,14 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
   const [swipes, setSwipes] = useState<Swipe[]>([]);
   const [lastStory, setLastStory] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [nickInput, setNickInput] = useState("");
+  const [rest, setRest] = useState(false);
   const total = totalSteps(quick);
   const { next } = useMemo(() => walk(quick, swipes), [quick, swipes]);
   const done = started && !next;
+  const nick = cleanQuickNickname(nickInput);
+  const who = nick ?? "당신";
+  const walker = useMemo(() => walkerState(quick, schools, swipes), [quick, schools, swipes]);
   const stageOf = useMemo(() => quick.stages.flatMap((s, i) => s.slots.map(() => i)), [quick]);
 
   const cardRef = useRef<HTMLDivElement>(null);
@@ -82,6 +89,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     (sw: Swipe) => {
       if (busy.current || !next) return;
       busy.current = true;
+      setRest(false);
       if (reducedMotion() || !cardRef.current) {
         commit(sw);
         return;
@@ -93,11 +101,25 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     [next, commit],
   );
 
-  // 새 카드: 가운데로 되돌리고 들어오는 모양
+  // 새 카드: 가운데로 되돌리고 들어오는 모양, 다 들어오면(CSS 지연) 장면을 흐리게
   useEffect(() => {
     if (!started || !next) return;
     setOffset(0, reducedMotion() ? "" : "quick-card-in");
+    queueMicrotask(() => setRest(true));
   }, [started, next]);
+
+  /** 이전 카드로: 마지막 답을 빼면 점수·플래그·이야기·장면(뒤로 한 걸음)·캐릭터가 모두 그 앞 상태로 돌아간다. */
+  const back = useCallback(() => {
+    if (busy.current || !swipes.length || !next) return;
+    const before = swipes.slice(0, -1);
+    const { steps, next: card } = walk(quick, before);
+    const last = steps.at(-1);
+    setRest(false);
+    setSwipes(before);
+    setLastStory(last ? last.card[before[steps.length - 1]].story : null);
+    setAnnounce(`이전 카드로 돌아왔어요. ${card!.stageName} ${before.length + 1}/${total}: ${card!.card.text}`);
+    if (!before.length) window.setTimeout(() => textRef.current?.focus(), 0);
+  }, [swipes, next, quick, total]);
 
   // 키보드 ←/→(입력 칸·수정 키 조합은 건드리지 않음)
   useEffect(() => {
@@ -112,11 +134,14 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         fly("no");
+      } else if (e.key === "Backspace" || e.key === "ArrowUp") {
+        e.preventDefault();
+        back();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [started, done, fly]);
+  }, [started, done, fly, back]);
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -193,10 +218,22 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     setStarted(true);
     setSwipes([]);
     setLastStory(null);
+    try {
+      if (nick) localStorage.setItem(QUICK_NICKNAME_KEY, nick);
+      else localStorage.removeItem(QUICK_NICKNAME_KEY);
+    } catch {}
     const first = walk(quick, []).next!;
     setAnnounce(`${first.stageName} 1/${total}: ${first.card.text}`);
     window.setTimeout(() => textRef.current?.focus(), 0);
   }
+
+  // 닉네임은 이 브라우저(localStorage)에만: 마운트 뒤에 읽는다
+  useEffect(() => {
+    try {
+      const v = cleanQuickNickname(localStorage.getItem(QUICK_NICKNAME_KEY));
+      if (v) queueMicrotask(() => setNickInput(v));
+    } catch {}
+  }, []);
 
   const result = useMemo(
     () => (done ? quickResult(quick, schools, people, swipes) : null),
@@ -210,13 +247,20 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
         {announce}
       </div>
 
-      {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·카드가 장면 위에), 결말에선 노을에 멈춘 낮은 띠 */}
+      {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에), 결말에선 노을 앞에 선 캐릭터 */}
       <div
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
-          !started ? "h-52" : next ? "h-[30rem]" : "h-44"
+          !started ? "h-52" : next ? "h-[30rem]" : "h-52"
         }`}
       >
         <DepthScene stageOf={stageOf} steps={swipes.length} />
+        {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
+        <div aria-hidden className="quick-dim absolute inset-0 bg-bg" data-on={started && !!next && rest} />
+        <RoadCharacter
+          state={walker}
+          steps={swipes.length}
+          className={`absolute left-1/2 -translate-x-1/2 ${started && next ? "bottom-[12.25rem] h-24" : "bottom-2 h-28"}`}
+        />
         {started && next && (
           <>
             {/* 매달린 표지판 */}
@@ -228,10 +272,25 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
               <p className="rounded-md border border-muted bg-surface px-3 py-1 text-sm whitespace-nowrap text-muted shadow-sm">
                 <strong className="font-semibold text-ink">{next.stageName}</strong> · {swipes.length + 1} / {total}
               </p>
+              <p className="mt-0.5 text-xs text-muted" data-nickname>
+                {who}의 인생
+              </p>
             </div>
+            <button
+              type="button"
+              className="btn-quiet absolute top-1 left-1 text-sm disabled:opacity-40"
+              onClick={back}
+              disabled={!swipes.length}
+              aria-keyshortcuts="Backspace ArrowUp"
+              aria-label="이전 카드로 돌아가기"
+            >
+              <span className="btn-quiet-face">
+                <span aria-hidden>←</span> 이전 카드
+              </span>
+            </button>
             {/* 바로 앞 선택의 이야기(두 줄 높이 고정) */}
-            <p className="absolute inset-x-6 top-[4.25rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
-              <span className="rounded bg-bg/85 box-decoration-clone px-1">{lastStory ?? "아직 아무것도 없어요. 첫 장을 넘겨 보세요."}</span>
+            <p className="absolute inset-x-6 top-[5rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
+              <span className="rounded bg-bg/85 box-decoration-clone px-1">{lastStory ? withName(lastStory, nick) : "아직 아무것도 없어요."}</span>
             </p>
             <div
               ref={cardRef}
@@ -240,23 +299,23 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
               onPointerMove={onPointerMove}
               onPointerUp={onPointerEnd}
               onPointerCancel={onPointerEnd}
-              className="absolute inset-x-8 bottom-4 flex h-56 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-5 shadow-md active:cursor-grabbing"
+              className="absolute inset-x-8 bottom-4 flex h-44 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-4 shadow-md active:cursor-grabbing"
               data-card={next.card.id}
             >
-              <span ref={hintNo} aria-hidden className="absolute top-3 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
+              <span ref={hintNo} aria-hidden className="absolute top-2 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
                 아니다
               </span>
-              <span ref={hintYes} aria-hidden className="absolute top-3 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
+              <span ref={hintYes} aria-hidden className="absolute top-2 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
                 나다
               </span>
               <p
                 ref={textRef}
                 tabIndex={-1}
-                className="my-auto text-xl font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
+                className="my-auto text-lg font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
               >
                 {next.card.text}
               </p>
-              <p className="text-center text-xs text-muted">이게 나라면 오른쪽, 아니면 왼쪽으로</p>
+              {!swipes.length && <p className="text-center text-xs text-muted">← 아니다 · 나다 →</p>}
             </div>
           </>
         )}
@@ -265,13 +324,25 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
       {!started && (
         <div className="mt-6">
           <p className="text-sm text-muted">
-            카드 {total}장 · 약 2분 · 정답 없음 <span className="text-draft">· 초안</span>
+            카드 {total}장 · 약 2분 <span className="text-draft">· 초안</span>
           </p>
           <h1 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">1단계 테스트</h1>
           <p className="mt-2 leading-relaxed">{quick.intro}</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">
-            끝에 닿으면 당신 인생의 결말과, 그 삶과 닮은 철학자를 보여 드려요. 답은 어디에도 저장하지 않아요.
-          </p>
+          <div className="mt-5">
+            <label htmlFor="quick-nickname" className="text-sm font-semibold">
+              닉네임 <span className="font-normal text-muted">(선택)</span>
+            </label>
+            <input
+              id="quick-nickname"
+              type="text"
+              value={nickInput}
+              onChange={(e) => setNickInput(Array.from(e.target.value).slice(0, QUICK_NICKNAME_MAX).join(""))}
+              maxLength={QUICK_NICKNAME_MAX}
+              placeholder="당신"
+              autoComplete="off"
+              className="mt-1 block w-full max-w-xs rounded-lg border border-line bg-surface px-3 py-2"
+            />
+          </div>
           <button type="button" className="btn-primary mt-6" onClick={start}>
             출발하기
           </button>
@@ -312,6 +383,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
           schools={schools}
           people={people}
           odds={odds[result.ending.id] ?? 0}
+          nickname={nick}
           onRestart={() => reset(false)}
           onBackToList={fromList ? () => reset(true) : undefined}
         />

@@ -162,3 +162,59 @@ export function endingOdds(quick: QuickTest, schools: Pick<School, "id">[], phil
     samples,
   };
 }
+
+/** 길 위 캐릭터가 드는 소지품(결마다 하나). 함께와 관계는 소지품 대신 동행. */
+export type WalkerItem = "umbrella" | "lunch" | "backpack" | "bag" | "hat" | "scarf";
+const ITEM: Record<string, WalkerItem | null> = {
+  stoic: "umbrella",
+  epicurean: "lunch",
+  existential: "backpack",
+  pessimist: "bag",
+  taoist: "hat",
+  buddhist: "scarf",
+  community: null,
+};
+
+export type WalkerState = {
+  /** 나이: 0 아이 · 1 학생 · 2 어른 · 3 노인(지팡이). */
+  age: 0 | 1 | 2 | 3;
+  /** 지금까지 기대보다 1점 이상 높은 결 가운데 위 2개(lift 순). */
+  schools: string[];
+  items: WalkerItem[];
+  companion: "friend" | "partner" | null;
+};
+
+/**
+ * 길 위 캐릭터 상태(사용자 12/8 "선택지에 따라 변하는 캐릭터"). 순수 함수, 넘긴 카드까지로 계산.
+ * - 나이: 지금 단계(어린 시절 → 아이, 학교 → 학생, 첫 일·관계·갈림길 → 어른, 노년 이후 → 노인).
+ * - 소지품: lift(내 점수 − 기대 점수) 1점 이상인 결 위 2개만(과하지 않게).
+ * - 동행: partner 플래그 → 짝, alone 플래그 → 없음, 그 밖엔 together(학교까지) 또는 '함께와 관계'가 위 2개에 있으면 친구.
+ */
+export function walkerState(quick: QuickTest, schools: Pick<School, "id">[], swipes: Swipe[]): WalkerState {
+  const { steps, next } = walk(quick, swipes);
+  const stage = next ? next.stage : quick.stages.length;
+  const age = (stage <= 0 ? 0 : stage === 1 ? 1 : stage >= quick.stages.length - 1 ? 3 : 2) as WalkerState["age"];
+  const flags = new Set<string>();
+  steps.forEach((s, i) => s.card[swipes[i]].sets?.forEach((f) => flags.add(f)));
+  let top: string[] = [];
+  if (steps.length) {
+    const test = asTest(quick);
+    const score = scoreTest(test, schools as School[], Object.fromEntries(steps.map((s, i) => [s.card.id, swipes[i]])));
+    const e = expectedTotals(test, schools as School[], score);
+    const order = schools.map((s) => s.id);
+    top = order
+      .map((id) => ({ id, lift: (score.totals[id] ?? 0) - e[id] }))
+      .filter((x) => x.lift >= 1)
+      .sort((a, b) => b.lift - a.lift || order.indexOf(a.id) - order.indexOf(b.id))
+      .slice(0, 2)
+      .map((x) => x.id);
+  }
+  const companion = flags.has("partner")
+    ? "partner"
+    : flags.has("alone")
+      ? null
+      : (flags.has("together") && stage <= 1) || top.includes("community")
+        ? "friend"
+        : null;
+  return { age, schools: top, items: top.map((id) => ITEM[id]).filter((x): x is WalkerItem => !!x), companion };
+}
