@@ -7,6 +7,7 @@ import { ageForm, type AgeForm } from "@/lib/quick/age";
 import {
   FADE_MS,
   FRAME_MS,
+  MOVE_MS,
   POSES,
   POSE_MS,
   SIDE_FLOOR,
@@ -27,7 +28,7 @@ export { POSE_MS, STILL_MS, TURN_MS };
  * 길 위 캐릭터(사용자 12/8): 고른 답의 이야기에 나온 물건·흔적을 지닌 사람(look.ts).
  * 연필 일러스트 뒷모습 상반신: 머리카락 결·귀·목선·어깨 굴곡·옷 주름과 솔기, 바깥선 굵게·안쪽 가늘게, 빗금(해칭) 명암.
  * 자연스러운 사람 비율(머리 약 1/7.5). 허리 아래는 장면 아래 가장자리에서 잘린다. 자체 그림(특정 작품 화풍을 따르지 않음).
- * 걸음마다 어깨·머리 흔들림 두 번 + 팔 2프레임(quick-walking, 1.15초), 바뀐 부위 자리만 반짝(opacity). 동작 줄이기면 선 모습만.
+ * 걸음마다 어깨·머리 흔들림 두 번 + 팔 2프레임(quick-walking, 1초), 바뀐 부위 자리만 반짝(opacity). 동작 줄이기면 선 모습만.
  * 나이(age.ts): 카드마다 키·머리 비율·어깨·머리카락·기본 옷·굽은 등이 바뀌고 걷는 동안 서서히 변한다(transform 전환).
  * 넘긴 직후엔 옆모습으로 돌아서 그 답의 결과 이야기를 세 장면 컷으로 연기(poses.ts, POSE_MS), 다시 뒷모습으로 돌아 걷는다.
  */
@@ -1908,7 +1909,7 @@ const frameStyle = (t: Timing) =>
       }
     : undefined;
 
-/** 장면 안 이동(at → to): 앞 55% 동안 ease-in-out, 그다음 머무름. 동작 줄이기면 도착 자리. */
+/** 장면 안 이동(at → to): 겹쳐 바뀐 뒤 MOVE_MS 동안 ease-in-out, 그다음 머무름. 동작 줄이기면 도착 자리. */
 function Mover({
   at = [0, 0],
   to,
@@ -1931,7 +1932,7 @@ function Mover({
           "--y0": `${at[1]}px`,
           "--x1": `${to[0]}px`,
           "--y1": `${to[1]}px`,
-          animation: `qt-move ${ms(FRAME_MS * 0.55)} ease-in-out ${ms(t.start + 60)} both`,
+          animation: `qt-move ${ms(MOVE_MS)} ease-in-out ${ms(t.start + FADE_MS / 2)} both`,
         } as React.CSSProperties
       }
     >
