@@ -73,7 +73,7 @@ const scenes: Record<string, Pose> = {
         at: [-6, -38],
         to: [36, -17],
         dy: 49,
-        legs: "long",
+        legs: "slide",
         rot: -14,
         A: [12, 2],
         B: [4, 6],

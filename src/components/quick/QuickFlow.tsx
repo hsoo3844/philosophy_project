@@ -236,15 +236,17 @@ export function QuickFlow({
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [playing]);
-  // 플레이 중엔 모바일 아래 고정 탭을 숨긴다(버튼과 겹치지 않게, globals.css data-quick-play)
+  // 개발용 장면 컷 미리보기(?scene=q1-yes): 탭 숨김에도 쓰므로 여기서 선언
+  const [scene, setScene] = useState<string | null>(null);
+  // 플레이 중·장면 미리보기엔 모바일 아래 고정 탭을 숨긴다(버튼과 겹치지 않게, globals.css data-quick-play)
   useEffect(() => {
     const el = document.documentElement;
-    if (playing) el.dataset.quickPlay = "";
+    if (playing || scene) el.dataset.quickPlay = "";
     else delete el.dataset.quickPlay;
     return () => {
       delete el.dataset.quickPlay;
     };
-  }, [playing]);
+  }, [playing, scene]);
 
   // 키보드 ←/→(입력 칸·수정 키 조합은 건드리지 않음)
   useEffect(() => {
@@ -391,7 +393,6 @@ export function QuickFlow({
   }, []);
 
   // 개발용 장면 컷 미리보기(?scene=q1-yes, 바로가기 켤 때만)
-  const [scene, setScene] = useState<string | null>(null);
   useEffect(() => {
     if (!shortcuts) return;
     const v = new URLSearchParams(location.search).get("scene");

@@ -1766,7 +1766,8 @@ function SidePerson({
               <g transform="translate(-8 0) scale(0.5 1)">
                 <Back kind={look.back} />
               </g>
-              {(look.arm === "bandage" || look.arm === "watch") && (
+              {/* 팔 장신구도 그 손이 내려가 있을 때만(몸짓에 쓰는 손엔 소지품·장신구를 숨김, 12/8) */}
+              {(look.arm === "bandage" || look.arm === "watch") && aHang && (
                 // 손목 띠: 팔을 들어도 팔뚝 방향을 따라 돌아간다(손에 든 물건처럼 떠 보이지 않게, 12/8)
                 <g
                   transform={`translate(${A[0]} ${A[1]}) rotate(${((Math.atan2(A[1] - 31.6, A[0] - 1.4) * 180) / Math.PI - 90).toFixed(1)}) translate(-15 -64)`}
@@ -1774,7 +1775,7 @@ function SidePerson({
                   <Arm kind={look.arm} />
                 </g>
               )}
-              {look.arm === "bracelet" && (
+              {look.arm === "bracelet" && bHang && (
                 <g transform={`translate(${B[0] + 15} ${B[1] - 64})`}>
                   <Arm kind={look.arm} />
                 </g>
