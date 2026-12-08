@@ -268,8 +268,11 @@ body {
   color: var(--ink);
   font-size: var(--text-base);
   text-align: center;
-  &:hover {
-    border-color: var(--muted);
+  /* 터치 기기는 누른 뒤 hover가 남아 방금 누른 쪽만 진해 보인다(1단계 맞다·아니다 12/8): 마우스일 때만 */
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--muted);
+    }
   }
 }
 

@@ -36,8 +36,7 @@ type Kind =
   | "bigtree"
   | "grass"
   | "flowerbed"
-  | "laundry"
-  | "dash";
+  | "laundry";
 
 /** 소품 크기(월드 단위: 폭, 높이). */
 const SIZE: Record<Kind, [number, number]> = {
@@ -60,7 +59,6 @@ const SIZE: Record<Kind, [number, number]> = {
   grass: [1, 0.4],
   flowerbed: [2, 0.8],
   laundry: [2.4, 2],
-  dash: [0.12, 0.02],
 };
 
 /** 단계마다 [왼쪽, 오른쪽] 소품 차례(걸음마다 돌아가며). 마지막(결말)은 들판. */
@@ -424,8 +422,6 @@ function Art({ kind }: { kind: Kind }) {
           d="M20 40 l10 -30 l8 30 M45 40 l12 -36 l6 36 M70 40 l8 -24 l10 24 M8 40 l4 -14 l4 14 M88 40 l6 -18 l4 18"
         />
       );
-    case "dash":
-      return <path {...stroke} d="M0 1 L12 1" />;
   }
 }
 
@@ -682,8 +678,6 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
         x: ROAD + 3.6 + SIZE[fr][0] / 2,
         z: at + 0.6,
       });
-      out.push({ key: `d${i}a`, kind: "dash", x: 0, z: at + 1.5 });
-      out.push({ key: `d${i}b`, kind: "dash", x: 0, z: at + 4.5 });
     }
     // 먼 것부터 그려 가까운 것이 위에 오게
     return out.sort((a, b) => b.z - a.z);
