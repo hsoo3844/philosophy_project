@@ -82,7 +82,7 @@
               "look": {
                 "head": "sleepcap"
               },
-              "pose": "stretch"
+              "pose": "sleep"
             },
             "no": {
               "story": "망칠까 봐 새벽까지 남은 단원을 붙잡았다.",
@@ -123,7 +123,7 @@
                 "arm": "ribbon",
                 "companion": "friend"
               },
-              "pose": "clap"
+              "pose": "push"
             }
           },
           {
@@ -228,7 +228,7 @@
               "look": {
                 "hand": "gimbap"
               },
-              "pose": "eat"
+              "pose": "overtime"
             },
             "no": {
               "story": "'오늘은 여기까지 할게요' 하고 6시에 나왔다.",
@@ -255,7 +255,7 @@
               "look": {
                 "hand": "notebook"
               },
-              "pose": "write"
+              "pose": "fixsleep"
             },
             "no": {
               "story": "그날 밤 생각했다. 일은 원래 대부분 뜻대로 안 되는구나.",
@@ -328,7 +328,7 @@
               "look": {
                 "companion": "partner"
               },
-              "pose": "holdturn"
+              "pose": "grab"
             }
           }
         ],

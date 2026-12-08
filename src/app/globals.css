@@ -185,11 +185,19 @@
   --color-sc: var(--sc, var(--muted));
   --color-sc-soft: var(--sc-soft, var(--surface));
   --color-sc-line: var(--sc-line, var(--line));
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-sans:
+    "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    system-ui, sans-serif;
   /* Tailwind 기본 그림자(shadow-sm·md·lg)를 따뜻하고 옅게 */
-  --shadow-sm: 0 1px 2px rgb(var(--shadow-tint) / 0.06), 0 2px 6px -2px rgb(var(--shadow-tint) / 0.08);
-  --shadow-md: 0 1px 2px rgb(var(--shadow-tint) / 0.06), 0 6px 16px -6px rgb(var(--shadow-tint) / 0.14);
-  --shadow-lg: 0 2px 4px rgb(var(--shadow-tint) / 0.05), 0 14px 32px -12px rgb(var(--shadow-tint) / 0.2);
+  --shadow-sm:
+    0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    0 2px 6px -2px rgb(var(--shadow-tint) / 0.08);
+  --shadow-md:
+    0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    0 6px 16px -6px rgb(var(--shadow-tint) / 0.14);
+  --shadow-lg:
+    0 2px 4px rgb(var(--shadow-tint) / 0.05),
+    0 14px 32px -12px rgb(var(--shadow-tint) / 0.2);
 }
 
 /* 제목: 한국어 고딕은 기본 자간이 넓어 보여 큰 제목만 살짝 좁힌다. */
@@ -381,7 +389,7 @@ dialog[open].animate-sheet {
   transition: opacity 0.8s ease-out;
 }
 .quick-card-in {
-  animation: quick-card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) 1.75s backwards;
+  animation: quick-card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) 1.95s backwards;
 }
 @keyframes quick-card-in {
   from {
@@ -401,10 +409,24 @@ dialog[open].animate-sheet {
 /* 장면 바탕 종이 질감(정적 그라데이션 섬유 + 점, 이미지 없음). 다크도 --ink 비율로 자동 */
 .quick-paper {
   background-image:
-    repeating-linear-gradient(17deg, color-mix(in srgb, var(--ink) 1.6%, transparent) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-71deg, color-mix(in srgb, var(--ink) 1.3%, transparent) 0 1px, transparent 1px 11px),
-    radial-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 0.6px, transparent 0.9px);
-  background-size: auto, auto, 5px 5px;
+    repeating-linear-gradient(
+      17deg,
+      color-mix(in srgb, var(--ink) 1.6%, transparent) 0 1px,
+      transparent 1px 7px
+    ),
+    repeating-linear-gradient(
+      -71deg,
+      color-mix(in srgb, var(--ink) 1.3%, transparent) 0 1px,
+      transparent 1px 11px
+    ),
+    radial-gradient(
+      color-mix(in srgb, var(--ink) 5%, transparent) 0.6px,
+      transparent 0.9px
+    );
+  background-size:
+    auto,
+    auto,
+    5px 5px;
 }
 /* 카드가 멈춰 있는 동안 장면을 종이색으로 덮는 막(opacity만, 다크는 --bg가 바뀜) */
 .quick-dim {
@@ -413,7 +435,7 @@ dialog[open].animate-sheet {
 }
 .quick-dim[data-on="true"] {
   opacity: 0.55;
-  transition-delay: 2.2s;
+  transition-delay: 2.4s;
 }
 /* 길 위 캐릭터: 걷는 동안 두 프레임을 번갈아(서 있는 모습은 숨김) */
 .qw-a,
@@ -454,44 +476,117 @@ dialog[open].animate-sheet {
   }
 }
 @keyframes qw-a {
-  0% { opacity: 1; }
-  25% { opacity: 0; }
-  50% { opacity: 1; }
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
   75%,
-  100% { opacity: 0; }
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes qw-b {
-  0% { opacity: 0; }
-  25% { opacity: 1; }
-  50% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
   75%,
-  100% { opacity: 1; }
+  100% {
+    opacity: 1;
+  }
 }
-/* 몸짓 두 장면(앞 0.5초 · 뒤 0.5초), 끝나면 컴포넌트가 걷는 모습으로 바뀐다 */
-.qp-a {
-  animation: qp-a 1s steps(1, end) both;
+/* 나이: 키·머리 비율·어깨가 걷는 동안 서서히(SVG 좌표 원점 기준) */
+.quick-age {
+  transition: transform 1.1s ease-in-out;
+  transform-box: view-box;
+  transform-origin: 0 0;
 }
-.qp-b {
-  animation: qp-b 1s steps(1, end) both;
+/* 몸짓(1.2초): 뒷모습이 옆으로 돌아서며 사라지고(0.15초) → 옆모습 두 장면 → 다시 뒷모습 */
+.qt-back,
+.qt-a,
+.qt-b {
+  transform-box: view-box;
+  transform-origin: 0 0;
 }
-@keyframes qp-a {
-  0% { opacity: 1; }
-  50%,
-  100% { opacity: 0; }
+.qt-back {
+  animation: qt-back 1.2s linear both;
 }
-@keyframes qp-b {
-  0% { opacity: 0; }
-  50%,
-  100% { opacity: 1; }
+.qt-a {
+  animation: qt-a 1.2s linear both;
+}
+.qt-b {
+  animation: qt-b 1.2s linear both;
+}
+@keyframes qt-back {
+  0% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  12%,
+  88% {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes qt-a {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
+  12%,
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  50.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes qt-b {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  50.1%,
+  88% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
 }
 .quick-sparkle {
   opacity: 0;
   animation: quick-sparkle 0.9s ease-out;
 }
 @keyframes quick-sparkle {
-  0% { opacity: 0; }
-  30% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

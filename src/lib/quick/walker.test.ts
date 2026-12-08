@@ -3,6 +3,8 @@ import { loadContent } from "@/lib/content/load";
 import { allCards, totalSteps, walkerState, type Swipe } from "./flow";
 import { loadQuickTest } from "./load";
 import { cleanQuickNickname, withName } from "./name";
+import { ageForm } from "./age";
+import { POSES } from "./poses";
 import { SLOTS, buildLook, changedSlots, lookKey, walkerLook } from "./look";
 
 const content = loadContent();
@@ -77,6 +79,36 @@ describe("길 위 캐릭터", () => {
     expect(changed / swipes).toBeGreaterThan(0.99);
     expect(ends.size).toBeGreaterThan(80);
   }, 20_000);
+});
+
+describe("나이 먹기 · 몸짓", () => {
+  const q = loadQuickTest();
+  const schools = loadContent().schools;
+  it("카드마다 한 단계씩 나이를 먹고(아이 → 80대), 뒤로 가면 그대로 돌아온다", () => {
+    const sw: Swipe[] = [];
+    const years = [walkerState(q, schools, sw).years];
+    while (years.length <= totalSteps(q)) {
+      sw.push(years.length % 2 ? "yes" : "no");
+      years.push(walkerState(q, schools, sw).years);
+    }
+    expect(years[0]).toBeLessThan(10);
+    expect(years.at(-1)).toBeGreaterThanOrEqual(80);
+    for (let i = 1; i < years.length; i++)
+      expect(years[i]).toBeGreaterThan(years[i - 1]);
+    expect(walkerState(q, schools, sw.slice(0, 3)).years).toBe(years[3]);
+    // 아이는 작고 머리가 크며, 노년은 굽고 백발
+    expect(ageForm(years[0]).h).toBeLessThan(0.7);
+    expect(ageForm(years[0]).head).toBeGreaterThan(1.2);
+    expect(ageForm(years.at(-1)!).hunch).toBe(1);
+    expect(ageForm(years.at(-1)!).ink).toBe(0);
+  });
+  it("카드 한쪽마다 몸짓이 있고, 같은 카드의 나다·아니다 몸짓은 다르다", () => {
+    for (const c of allCards(q)) {
+      expect(POSES[c.yes.pose]).toBeDefined();
+      expect(POSES[c.no.pose]).toBeDefined();
+      expect(c.yes.pose).not.toBe(c.no.pose);
+    }
+  });
 });
 
 describe("닉네임", () => {

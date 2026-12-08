@@ -1,3 +1,4 @@
+import { yearsAt } from "./age";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import {
   expectedTotals,
@@ -249,6 +250,8 @@ export function endingOdds(
 export type WalkerState = {
   /** 나이(은은하게만: 키·굽은 등·지팡이): 0 아이 · 1 학생 · 2 어른 · 3 노인. */
   age: 0 | 1 | 2 | 3;
+  /** 나이(살): 넘긴 카드 수로 정함(age.ts). 카드마다 한 살 단계씩 먹는다. */
+  years: number;
   /** 결마다 lift(내 점수 − 기대 점수). 넘긴 카드까지로 계산. */
   lift: Record<string, number>;
   /** 지금까지 켜진 갈래 플래그. */
@@ -303,5 +306,12 @@ export function walkerState(
     look: s.card[swipes[i]].look,
     pose: s.card[swipes[i]].pose,
   }));
-  return { age, lift, flags: [...flags].sort(), stage, marks };
+  return {
+    age,
+    years: yearsAt(swipes.length),
+    lift,
+    flags: [...flags].sort(),
+    stage,
+    marks,
+  };
 }
