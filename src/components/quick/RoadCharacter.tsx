@@ -246,17 +246,20 @@ function Arms({ look, frame }: { look: Look; frame: 0 | 1 | 2 }) {
     const kind = side === "R" ? look.handR : look.handL;
     const [hx, hy] = HAND[side];
     const swing = frame === 0 ? 0 : (frame === 1) === (side === "R") ? -3 : 2;
-    if (kind === "hold") return `M${-SW} ${SH + 2} q-6 14 -11 24`;
+    if (kind === "hold") return `M${-SW} ${SH + 2} q-5 12 ${HOLD[0] + SW} ${HOLD[1] - SH - 2}`;
     if (kind === "open") return `M${s * SW} ${SH + 2} L${s * 18} ${57 + swing} l${s * 2} -2 M${s * 18} ${57 + swing} l${s * 2.5} 0.5`;
     return `M${s * SW} ${SH + 2} L${hx} ${hy + swing}`;
   };
   return <path {...line} d={`${arm("R")} ${arm("L")}`} />;
 }
 
-function Mini({ x, y = 0, s = 1, hair = "short", age }: { x: number; y?: number; s?: number; hair?: string; age: number }) {
+/** 동행 한 명(뒷모습). 주인공보다 작고 옅게, 조금 위(소실점 쪽)에 서서 주인공 뒤로 일부 가려진다. reach = 오른손이 닿는 점(주인공 좌표). */
+function Mini({ x, s, feet, hair = "short", age, reach }: { x: number; s: number; feet: number; hair?: string; age: number; reach?: [number, number] }) {
+  const y = feet - 84 * s;
+  const r = reach ? [(reach[0] - x) / s, (reach[1] - y) / s] : [13, HIP - 2];
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path {...line} d={`M${-SW} ${SH + 2} L-13 ${HIP - 2} M${SW} ${SH + 2} L13 ${HIP - 2} M-4 ${HIP} V84 M4 ${HIP} V84`} />
+      <path {...line} d={`M${-SW} ${SH + 2} L-13 ${HIP - 2} M${SW} ${SH + 2} L${r[0]} ${r[1]} M-4 ${HIP} V84 M4 ${HIP} V84`} />
       <path {...paper} d={`M${-SW} ${SH + 2} q${SW} -4 ${SW * 2} 0 l2 32 l${-SW * 2 - 4} 0z`} />
       <circle {...paper} cx={0} cy={HEAD} r={HR} />
       <Hair kind={hair} age={age} />
@@ -264,40 +267,53 @@ function Mini({ x, y = 0, s = 1, hair = "short", age }: { x: number; y?: number;
   );
 }
 
+/** 짝과 잡은 손 자리(주인공 왼손). */
+const HOLD: [number, number] = [-15, 57];
+
 function Companion({ kind, age }: { kind: string; age: number }) {
-  const partner = <Mini x={-27} hair={age === 3 ? "plain" : "bob"} age={age} />;
-  const friend = (x: number, s = 0.82, hair = "short") => <Mini key={x} x={x} y={84 * (1 - s)} s={s} hair={hair} age={age} />;
+  const partner = <Mini x={-18} s={0.78} feet={78} hair={age === 3 ? "plain" : "bob"} age={age} reach={HOLD} />;
+  const friend = (x: number, s = 0.72, hair = "short") => <Mini key={x} x={x} s={s} feet={70 + s * 10} hair={hair} age={age} />;
+  let body = null;
   switch (kind) {
     case "partner":
-      return partner;
+      body = partner;
+      break;
     case "partner+friend":
-      return (
+      body = (
         <>
+          {friend(27)}
           {partner}
-          {friend(30)}
         </>
       );
+      break;
     case "friend":
-      return friend(-30);
+      body = friend(-24);
+      break;
     case "friends":
-      return (
+      body = (
         <>
-          {friend(-30)}
-          {friend(30, 0.78, "curly")}
+          {friend(-24)}
+          {friend(25, 0.7, "curly")}
         </>
       );
+      break;
     case "group":
-      return (
+      // 무리는 작은 실루엣 셋으로 단순하게
+      body = (
         <>
-          {friend(-46, 0.66, "bun")}
-          {friend(46, 0.64, "messy")}
-          {friend(-28)}
-          {friend(28, 0.78, "curly")}
+          {friend(-36, 0.6, "bun")}
+          {friend(-22, 0.68)}
+          {friend(25, 0.66, "curly")}
         </>
       );
-    default:
-      return null;
+      break;
   }
+  // 옅게: 선은 흐린 색, 조금 얇게 → 주인공이 가운데 또렷이
+  return (
+    <g className="text-muted" strokeOpacity={0.85}>
+      {body}
+    </g>
+  );
 }
 
 const SCALE = [0.8, 0.9, 1, 0.97];
