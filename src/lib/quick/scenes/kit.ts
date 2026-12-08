@@ -100,19 +100,23 @@ export const DESK = (fx: string, head = 14): PoseFrame => ({
 });
 export const HIDE: Actor = { hide: true };
 
-/* ───────── 시간표(ms)·축척: 화면 담당만 바꾼다 ───────── */
+/* ───────── 시간표(ms)·축척: 화면 담당만 바꾼다 ─────────
+ * 12/8 v11: "급하게 넘어간다"(v9) ↔ "너무 느리다"(v10 2.84초)의 중간. 컷 1.88초 + 카드 들어오기 0.4초 = 카드당 대기 약 2.3초.
+ * 줄인 것은 이동·돌아서기·숨 고르기, 장면마다 머무름(약 0.2초)은 그대로. */
 /** 돌아서기(뒷모습 ↔ 옆모습). */
-export const TURN_MS = 300;
-/** 장면 하나: 앞 55%는 이동(at → to, ease-in-out), 나머지는 머무름. */
-export const FRAME_MS = 680;
+export const TURN_MS = 200;
+/** 장면 하나: 겹쳐 바뀐 뒤 이동(at → to, MOVE_MS, ease-in-out), 나머지는 머무름. */
+export const FRAME_MS = 460;
+/** 장면 안 이동 시간(장면 시작 + FADE_MS/2부터). */
+export const MOVE_MS = 170;
 /** 마지막 장면 뒤 숨 고르기. */
-export const BREATH_MS = 200;
+export const BREATH_MS = 100;
 /** 장면 사이 겹쳐 바뀌기. */
-export const FADE_MS = 120;
+export const FADE_MS = 100;
 /** 컷 전체 = 돌아서기 + 장면 셋 + 숨 고르기 + 다시 돌아서기(이때 걷기 시작). */
 export const POSE_MS = TURN_MS + 3 * FRAME_MS + BREATH_MS + TURN_MS;
 /** 동작 줄이기: 마지막 장면을 정지 컷으로 이만큼. */
-export const STILL_MS = 1600;
+export const STILL_MS = 1200;
 /** 옆모습 장면 축척과 바닥선(상반신 칸 viewBox 0~80 기준 y). */
 export const SIDE_K = 0.8;
 export const SIDE_FLOOR = 77;

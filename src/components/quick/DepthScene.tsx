@@ -15,7 +15,7 @@ const EYE = 1.6;
 const ROAD = 1.25;
 const FAR = 30;
 const NEAR = 0.45;
-const WALK_MS = 1150;
+const WALK_MS = 1000;
 
 type Kind =
   | "tree"
@@ -739,7 +739,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view?.w, view?.h, props]);
 
-  // 걸음: 카메라를 한 걸음 안쪽으로(1.15초 ease-in-out) + 아주 약한 위아래 흔들림 두 번
+  // 걸음: 카메라를 한 걸음 안쪽으로(1초 ease-in-out) + 아주 약한 위아래 흔들림 두 번
   useEffect(() => {
     const target = steps * STEP_Z;
     const from = cam.current;
