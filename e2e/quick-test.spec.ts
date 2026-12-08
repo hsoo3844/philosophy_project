@@ -120,4 +120,17 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await waitHydrated(page);
     await expect(page.getByLabel(/닉네임/)).toHaveValue("민지");
   });
+
+  test("넘기면 그 답의 몸짓을 1초 보여 준 뒤 걷는다(모션 켬)", mobileOnly, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    const walker = page.locator("[data-walker]");
+    await expect(walker).toHaveAttribute("data-pose", "");
+    await page.getByRole("button", { name: "나다" }).click();
+    await expect(walker).toHaveAttribute("data-pose", quick.stages[0].slots[0][0].yes.pose);
+    await expect(walker).toHaveAttribute("data-pose", "", { timeout: 3000 });
+  });
 });

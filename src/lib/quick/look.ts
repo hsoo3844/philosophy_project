@@ -3,7 +3,8 @@ import type { WalkerState } from "./flow";
 /**
  * 길 위 캐릭터 모습(사용자 12/8 "답변한 그 내용에 맞춰서 변화"):
  * 1차 = 고른 답의 이야기에 나온 물건·흔적. 카드 한쪽마다 `look`(부위 → 아이템)을 두고, 넘긴 차례대로 덮어쓴다.
- * 2차(은은하게) = 성향: 머리 모양(1위 결)·옷 무늬(2위 결). 나이는 키·흰머리·노년 지팡이만.
+ * 성향(lift)으로 바뀌는 부분은 없다(답과 무관한 변화 금지, 12/8). 나이는 키·흰머리·노년 지팡이만.
+ * 넘긴 직후엔 그 답의 몸짓(poses.ts, 카드 한쪽의 `pose`)을 1초 보여 준 뒤 걷는다.
  * 순수 함수 → 모든 길을 세어 조합 수·변화 비율을 확인할 수 있고, '이전 카드'도 정확히 되돌아간다.
  */
 export const LOOK_STEPS = [0.5, 1.25, 2.25] as const;
@@ -24,10 +25,11 @@ export const ITEMS = {
   },
   top: { apron: "작업 앞치마", blanket: "어깨에 두른 담요" },
   arm: {
-    bandage: "팔꿈치 반창고",
+    bandage: "손등의 큰 반창고",
     ribbon: "응원 리본",
     watch: "손목시계",
     nametag: "봉사 이름표",
+    bracelet: "우정 팔찌",
   },
   back: { mat: "돌돌 만 운동 매트", schoolbag: "새 책가방" },
   hand: {
@@ -126,10 +128,11 @@ export function buildLook(
   state: WalkerState,
   order: string[],
 ): { look: Look; origins: Origin[] } {
-  const top = lookSchools(state, order);
+  // 바탕(머리 모양·옷 무늬)은 답과 무관하게 바꾸지 않는다(사용자 12/8 "답과 무관한 변화 금지"). order는 호환용
+  void order;
   const look: Look = {
-    hair: top[0] ? HAIR[top[0]] : "plain",
-    pattern: top[1] ? PATTERN[top[1]] : "",
+    hair: "plain",
+    pattern: "",
     fx: "",
     head: "",
     neck: "",
@@ -161,9 +164,10 @@ export function buildLook(
   if (held[0]) [look.handR, from.handR] = [held[0].item, held[0].mark];
   if (partner) look.handL = "hold";
   else if (held[1]) [look.handL, from.handL] = [held[1].item, held[1].mark];
-  if (state.age === 3) {
-    if (!look.handR) look.handR = "cane";
-    else if (!look.handL) look.handL = "cane";
+  // 노년: 지팡이는 늘 보이게. 짝이 있으면 짝이 짚고(그림에서), 없으면 주인공 왼손(가장 최근 물건은 오른손에 남음)
+  if (state.age === 3 && !partner) {
+    look.handL = "cane";
+    delete from.handL;
   }
   const origins: Origin[] = [];
   for (const slot of Object.keys(from) as Slot[]) {

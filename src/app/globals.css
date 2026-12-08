@@ -381,7 +381,7 @@ dialog[open].animate-sheet {
   transition: opacity 0.8s ease-out;
 }
 .quick-card-in {
-  animation: quick-card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) 0.85s backwards;
+  animation: quick-card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) 1.75s backwards;
 }
 @keyframes quick-card-in {
   from {
@@ -412,8 +412,8 @@ dialog[open].animate-sheet {
   transition: opacity 0.28s ease-out;
 }
 .quick-dim[data-on="true"] {
-  opacity: 0.72;
-  transition-delay: 1.3s;
+  opacity: 0.55;
+  transition-delay: 2.2s;
 }
 /* 길 위 캐릭터: 걷는 동안 두 프레임을 번갈아(서 있는 모습은 숨김) */
 .qw-a,
@@ -465,6 +465,23 @@ dialog[open].animate-sheet {
   25% { opacity: 1; }
   50% { opacity: 0; }
   75%,
+  100% { opacity: 1; }
+}
+/* 몸짓 두 장면(앞 0.5초 · 뒤 0.5초), 끝나면 컴포넌트가 걷는 모습으로 바뀐다 */
+.qp-a {
+  animation: qp-a 1s steps(1, end) both;
+}
+.qp-b {
+  animation: qp-b 1s steps(1, end) both;
+}
+@keyframes qp-a {
+  0% { opacity: 1; }
+  50%,
+  100% { opacity: 0; }
+}
+@keyframes qp-b {
+  0% { opacity: 0; }
+  50%,
   100% { opacity: 1; }
 }
 .quick-sparkle {

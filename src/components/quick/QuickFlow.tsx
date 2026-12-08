@@ -18,7 +18,7 @@ import type { QuickTest } from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
-import { QuickDefs, RoadCharacter } from "./RoadCharacter";
+import { POSE_MS, QuickDefs, RoadCharacter } from "./RoadCharacter";
 import { buildLook } from "@/lib/quick/look";
 
 type Props = {
@@ -322,7 +322,11 @@ export function QuickFlow({
           !started ? "h-52" : next ? "h-[34rem]" : "h-56"
         }`}
       >
-        <DepthScene stageOf={stageOf} steps={swipes.length} />
+        <DepthScene
+          stageOf={stageOf}
+          steps={swipes.length}
+          walkDelay={POSE_MS}
+        />
         {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
         <div
           aria-hidden
@@ -332,6 +336,7 @@ export function QuickFlow({
         <RoadCharacter
           state={walker}
           look={look}
+          pose={walker.marks.at(-1)?.pose}
           steps={swipes.length}
           className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && next ? "h-[11.5rem]" : "h-40"}`}
         />
@@ -380,7 +385,7 @@ export function QuickFlow({
               onPointerMove={onPointerMove}
               onPointerUp={onPointerEnd}
               onPointerCancel={onPointerEnd}
-              className="absolute inset-x-8 top-[calc(50%-5.5rem)] flex h-44 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-4 shadow-md active:cursor-grabbing"
+              className="absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing"
               data-card={next.card.id}
             >
               <span
@@ -400,7 +405,7 @@ export function QuickFlow({
               <p
                 ref={textRef}
                 tabIndex={-1}
-                className="my-auto text-lg font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
+                className="my-auto text-[17px] font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
               >
                 {next.card.text}
               </p>

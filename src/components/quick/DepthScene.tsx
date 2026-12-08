@@ -633,9 +633,11 @@ type Props = {
   stageOf: number[];
   /** 지금까지 넘긴 카드 수. */
   steps: number;
+  /** 앞으로 걸을 때 출발을 늦추는 시간(ms): 캐릭터 몸짓이 끝난 뒤 걷기. */
+  walkDelay?: number;
 };
 
-export function DepthScene({ stageOf, steps }: Props) {
+export function DepthScene({ stageOf, steps, walkDelay = 0 }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const els = useRef<(HTMLDivElement | null)[]>([]);
   const cam = useRef(steps * STEP_Z);
@@ -665,8 +667,18 @@ export function DepthScene({ stageOf, steps }: Props) {
       // 바깥쪽 덤불·풀·바위(장면을 채우는 작은 소품, 걸음마다 좌우 하나씩)
       const fl = FILL[stage][i % FILL[stage].length];
       const fr = FILL[stage][(i + 1) % FILL[stage].length];
-      out.push({ key: `fl${i}`, kind: fl, x: -(ROAD + 3.4 + SIZE[fl][0] / 2), z: at + 1.4 });
-      out.push({ key: `fr${i}`, kind: fr, x: ROAD + 3.6 + SIZE[fr][0] / 2, z: at + 0.6 });
+      out.push({
+        key: `fl${i}`,
+        kind: fl,
+        x: -(ROAD + 3.4 + SIZE[fl][0] / 2),
+        z: at + 1.4,
+      });
+      out.push({
+        key: `fr${i}`,
+        kind: fr,
+        x: ROAD + 3.6 + SIZE[fr][0] / 2,
+        z: at + 0.6,
+      });
       out.push({ key: `d${i}a`, kind: "dash", x: 0, z: at + 1.5 });
       out.push({ key: `d${i}b`, kind: "dash", x: 0, z: at + 4.5 });
     }
@@ -740,11 +752,8 @@ export function DepthScene({ stageOf, steps }: Props) {
       return;
     }
     const r = root.current!;
-    r.classList.remove("quick-step");
-    void r.offsetWidth;
-    r.classList.add("quick-step");
-    const t0 = performance.now();
     let raf = 0;
+    let t0 = 0;
     const tick = (now: number) => {
       const t = Math.min(1, (now - t0) / WALK_MS);
       const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -754,8 +763,19 @@ export function DepthScene({ stageOf, steps }: Props) {
       );
       if (t < 1) raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const go = () => {
+      r.classList.remove("quick-step");
+      void r.offsetWidth;
+      r.classList.add("quick-step");
+      t0 = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const timer =
+      target > from && walkDelay ? window.setTimeout(go, walkDelay) : (go(), 0);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps]);
 

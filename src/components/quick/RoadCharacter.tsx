@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { WalkerState } from "@/lib/quick/flow";
 import { changedSlots, lookKey, type Look, type Slot } from "@/lib/quick/look";
+import { POSES, type PoseFrame } from "@/lib/quick/poses";
 
 /**
  * 길 위 캐릭터(사용자 12/8): 고른 답의 이야기에 나온 물건·흔적을 지닌 사람(look.ts).
@@ -280,35 +281,52 @@ function Pattern({ kind }: { kind: string }) {
   }
 }
 
-/** 소매 하나: 어깨에서 손까지 두께 있는 팔 + 소맷부리 + 손. */
+/** 소매 하나: 어깨 → 팔꿈치 → 손을 두께 있는 관(바깥선 + 종이색 속)으로. 어떤 몸짓이든 손 자리만 주면 된다. */
 function Sleeve({
   side,
   hand,
-  swing,
+  swing = 0,
 }: {
   side: 1 | -1;
   hand: readonly [number, number];
-  swing: number;
+  swing?: number;
 }) {
-  const [hx, hy0] = hand;
-  const hy = hy0 + swing;
-  const s = side;
-  const elbowX = s * 14.4;
-  const elbowY = 48 + swing * 0.4;
+  const hx = hand[0];
+  const hy = hand[1] + swing;
+  const sx = side * 11.2;
+  const sy = 31.4;
+  const raised = hy < 40;
+  const ex = (sx + hx) / 2 + side * (raised ? 4.6 : 2.2);
+  const ey = (sy + hy) / 2 + (raised ? 2.4 : 0.6);
+  const d = `M${sx} ${sy} L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx} ${hy - 1.6}`;
+  const vx = hx - ex;
+  const vy = hy - 1.6 - ey;
+  const len = Math.hypot(vx, vy) || 1;
+  const cx = hx - (vx / len) * 3.4;
+  const cy = hy - 1.6 - (vy / len) * 3.4;
+  const px = (-vy / len) * 2.2;
+  const py = (vx / len) * 2.2;
   return (
     <>
       <path
-        {...pp()}
-        d={`M${s * 11.6} 30.6 Q${s * 14.4} 32 ${s * 14.6} 38 L${elbowX + s * 1.6} ${elbowY} L${hx + s * 2} ${hy - 3} L${hx - s * 1.8} ${hy - 3.4} L${elbowX - s * 2} ${elbowY + 1} L${s * 12} 39z`}
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={5.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={d}
+        fill="none"
+        stroke="var(--bg)"
+        strokeWidth={4.3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
         {...ln(IN)}
-        d={`M${elbowX - s * 1.4} ${elbowY - 1} q${s * 1.4} 1 ${s * 2.6} 0 M${hx + s * 2} ${hy - 4.6} L${hx - s * 1.8} ${hy - 5}`}
-      />
-      <path
-        fill={HATCH}
-        opacity={0.5}
-        d={`M${elbowX + s * 1.6} ${elbowY} L${hx + s * 2} ${hy - 3} L${hx + s * 0.8} ${hy - 3.2} L${elbowX + s * 0.4} ${elbowY}z`}
+        d={`M${(cx + px).toFixed(1)} ${(cy + py).toFixed(1)} L${(cx - px).toFixed(1)} ${(cy - py).toFixed(1)} M${(ex - side * 1.2).toFixed(1)} ${(ey - 1).toFixed(1)} q${side * 1.2} 1 ${side * 2.4} 0`}
       />
       <ellipse {...pp()} cx={hx} cy={hy - 1} rx={1.9} ry={2.4} />
     </>
@@ -319,22 +337,26 @@ function Arms({
   look,
   frame,
   reach,
+  pose,
 }: {
   look: Look;
   frame: 0 | 1 | 2;
   reach?: [number, number];
+  pose?: PoseFrame;
 }) {
   const swing = (side: "R" | "L") =>
     frame === 0 ? 0 : (frame === 1) === (side === "R") ? -2.4 : 1.8;
+  const right = reach ?? pose?.R;
+  const left = look.handL === "hold" ? HOLD : pose?.L;
   return (
     <>
-      {reach ? (
-        <Sleeve side={1} hand={reach} swing={0} />
+      {right ? (
+        <Sleeve side={1} hand={right} />
       ) : (
         <Sleeve side={1} hand={HAND.R} swing={swing("R")} />
       )}
-      {look.handL === "hold" ? (
-        <Sleeve side={-1} hand={HOLD} swing={0} />
+      {left ? (
+        <Sleeve side={-1} hand={left} />
       ) : (
         <Sleeve side={-1} hand={HAND.L} swing={swing("L")} />
       )}
@@ -782,43 +804,85 @@ function Top({ kind }: { kind: string }) {
 function Arm({ kind }: { kind: string }) {
   switch (kind) {
     case "bandage":
+      // 오른손 등·손목 위 큰 반창고(흙 묻은 소매 자국과 함께)
       return (
-        <g transform="rotate(-20 -14.4 49)">
-          <path {...pp(IN)} d="M-17 47.6 h5.4 v2.8 h-5.4z" />
-          <path {...lead(0.12)} d="M-15.2 47.6 h1.8 v2.8 h-1.8z" />
-          <circle cx={-16.3} cy={48.6} r={0.25} fill="currentColor" />
-          <circle cx={-12.4} cy={49.4} r={0.25} fill="currentColor" />
-        </g>
+        <>
+          <g transform="rotate(-25 15 58)">
+            <rect
+              {...pp(0.55)}
+              x={11.4}
+              y={56.4}
+              width={7.4}
+              height={3.6}
+              rx={1.2}
+            />
+            <rect
+              {...lead(0.12, 0.35)}
+              x={13.8}
+              y={56.4}
+              width={2.6}
+              height={3.6}
+            />
+            <path
+              {...ln(0.3)}
+              d="M12.4 57.6 h0.4 M12.4 58.8 h0.4 M17.4 57.6 h0.4 M17.4 58.8 h0.4"
+            />
+          </g>
+          <path
+            {...ln(0.35)}
+            strokeDasharray="0.6 0.9"
+            d="M11 50 q1.6 1 3.4 0.4 M12 53 q1.4 0.6 2.6 0"
+          />
+        </>
       );
     case "ribbon":
       return (
         <>
           <path
             {...pp(IN)}
-            d="M11.4 39 l-1.6 6 l1.6 -1 l1 1.6z M13.4 39 l1.6 6 l-1.6 -1 l-1 1.6z"
+            d="M10.6 39 l-2.4 8 l2.2 -1.2 l1.2 2.2z M14.2 39 l2.4 8 l-2.2 -1.2 l-1.2 2.2z"
           />
-          <circle {...pp()} cx={12.4} cy={37.6} r={2.4} />
-          <circle {...ln(IN)} cx={12.4} cy={37.6} r={1.2} />
+          <circle {...pp()} cx={12.4} cy={37.4} r={3.4} />
+          <circle {...ln(IN)} cx={12.4} cy={37.4} r={1.8} />
+          <path
+            {...ln(0.3)}
+            d="M12.4 34 v1.4 M9 37.4 h1.4 M14.4 37.4 h1.4 M12.4 39.4 v1.4"
+          />
         </>
       );
     case "watch":
       return (
         <>
-          <path
-            {...lead(0.25, IN)}
-            d="M12.8 58.4 l4.4 -0.4 l0.2 2 l-4.4 0.4z"
+          <rect
+            {...lead(0.3, 0.5)}
+            x={11.8}
+            y={56.6}
+            width={6.6}
+            height={3}
+            rx={0.8}
+            transform="rotate(-8 15 58)"
           />
-          <path {...ln(0.3)} d="M14 58.4 l0.2 1.8 M16 58.2 l0.2 1.8" />
+          <circle {...pp(0.5)} cx={15.2} cy={58} r={2.2} />
+          <path {...ln(0.35)} d="M15.2 58 v-1.4 M15.2 58 l1 0.6" />
         </>
       );
     case "nametag":
       return (
         <>
-          <path {...pp(IN)} d="M-15.4 38.6 l3.6 -0.4 l0.4 5 l-3.6 0.4z" />
+          <path {...pp(0.55)} d="M-16.6 37.6 l5.6 -0.6 l0.6 7 l-5.6 0.6z" />
           <path
-            {...ln(0.3)}
-            d="M-14.8 40 h2.2 M-14.7 41.2 h1.6 M-14.6 42.4 h2"
+            {...ln(0.35)}
+            d="M-15.6 39.4 h3.4 M-15.5 41 h2.4 M-15.4 42.6 h3"
           />
+        </>
+      );
+    case "bracelet":
+      return (
+        <>
+          <path {...ln(1.1)} d="M-17.6 57.4 q2.8 1.8 5.4 0" />
+          {[-16.8, -15.2, -13.6].map((x) => (
+            <circle key={x} {...pp(0.4)} cx={x} cy={58.2} r={0.8} />
+          ))}
         </>
       );
     default:
@@ -903,27 +967,51 @@ function Person({
   clipId,
   plain = false,
   reach,
+  pose,
+  caneL = false,
+  poseHand = "",
 }: {
   look: Look;
   age: number;
   clipId: string;
   plain?: boolean;
   reach?: [number, number];
+  /** 몸짓 중이면 그 장면(걷기 팔 프레임 대신). */
+  pose?: PoseFrame;
+  /** 동행이 왼손에 지팡이(노년에 주인공 두 손이 찼을 때). */
+  caneL?: boolean;
+  /** 몸짓 중 이번 답으로 손에 든 물건(없으면 ""). 몸짓 중엔 이것만 손에 보이고, 이전 물건은 몸짓을 가리지 않게 잠시 숨긴다. */
+  poseHand?: string;
 }) {
   const hunch = age === 3;
+  const body =
+    pose && (pose.dy || pose.rot)
+      ? `translate(0 ${pose.dy ?? 0}) rotate(${pose.rot ?? 0} 0 84)`
+      : undefined;
+  const head =
+    [hunch ? "translate(0 2.4)" : "", pose?.head ?? ""].join(" ").trim() ||
+    undefined;
+  const handR = reach ?? pose?.R ?? HAND.R;
+  const handL = pose?.L ?? HAND.L;
   return (
-    <>
+    <g transform={body}>
       {/* 다리(허리 아래는 잘림) */}
       <path {...ln()} d="M-5.6 72 L-6 84 M5.6 72 L6 84 M-1 74 V84 M1 74 V84" />
-      <g className="qw-stand">
-        <Arms look={look} frame={0} reach={reach} />
-      </g>
-      <g className="qw-a">
-        <Arms look={look} frame={1} reach={reach} />
-      </g>
-      <g className="qw-b">
-        <Arms look={look} frame={2} reach={reach} />
-      </g>
+      {pose ? (
+        <Arms look={look} frame={0} reach={reach} pose={pose} />
+      ) : (
+        <>
+          <g className="qw-stand">
+            <Arms look={look} frame={0} reach={reach} />
+          </g>
+          <g className="qw-a">
+            <Arms look={look} frame={1} reach={reach} />
+          </g>
+          <g className="qw-b">
+            <Arms look={look} frame={2} reach={reach} />
+          </g>
+        </>
+      )}
       <Torso pattern={plain ? "" : look.pattern} clip={clipId} />
       {!plain && (
         <>
@@ -933,7 +1021,7 @@ function Person({
         </>
       )}
       {/* 목 + 귀 + 머리 */}
-      <g transform={hunch ? "translate(0 2.4)" : undefined}>
+      <g transform={head}>
         <path {...pp()} d="M-3.3 21 L-3.6 28 Q0 29.4 3.6 28 L3.3 21z" />
         <path
           fill={HATCH}
@@ -950,13 +1038,74 @@ function Person({
       </g>
       {!plain && <Neck kind={look.neck} />}
       {hunch && <path {...ln(IN)} d="M-8 31 q8 -4.4 16 0" />}
-      {!plain && (
-        <>
-          <HandItem kind={look.handR} at={HAND.R} />
-          {look.handL !== "hold" && <HandItem kind={look.handL} at={HAND.L} />}
-        </>
+      {!plain &&
+        (pose ? (
+          <>
+            {poseHand && look.handR === poseHand && (
+              <HandItem kind={look.handR} at={handR} />
+            )}
+            {!pose.L && look.handL !== "hold" && (
+              <HandItem kind={look.handL} at={HAND.L} />
+            )}
+          </>
+        ) : (
+          <>
+            <HandItem kind={look.handR} at={handR} />
+            {look.handL !== "hold" && <HandItem kind={look.handL} at={handL} />}
+          </>
+        ))}
+      {caneL && (
+        // 동행 그림은 흐린 색이지만 지팡이만은 진하게(노년에 늘 보이게)
+        <g className="text-ink">
+          <HandItem kind="cane" at={HAND.L} />
+        </g>
       )}
-    </>
+      {pose?.fx && <PoseFx kind={pose.fx} />}
+    </g>
+  );
+}
+
+/** 몸짓 효과(연필 선): 먼지·눈물·개미·부르는 소리·잠·달·박수·햇살·말풍선·김·동전·하트·한숨·음표·반짝. */
+function PoseFx({ kind }: { kind: string }) {
+  const d: Record<string, string> = {
+    dust: "M-14 74 q-3 -2 -5 0 q-2 -3 -4 0 M14 72 q3 -2 5 0 q2 -3 4 0 M-10 66 l-2 -1 M12 64 l2 -1 M-17 70 l-1 -2",
+    tears:
+      "M-9 22 q-1.4 2.4 0 3.4 q1.4 -1 0 -3.4z M9 21 q-1.4 2.4 0 3.4 q1.4 -1 0 -3.4z M-11 28 q-1 1.8 0 2.6 q1 -0.8 0 -2.6z",
+    ants: "M-10 79 h1 M-6 78.4 h1 M-2 79 h1 M2 78.6 h1 M6 79 h1 M10 78.4 h1 M14 79 h1",
+    call: "M27 6 q3 4 0 8 M30 4 q4.6 6 0 12 M33 2 q6 8 0 16",
+    z: "M18 2 h4 l-4 4 h4 M24 -4 h3 l-3 3 h3",
+    moon: "M-26 6 a5 5 0 1 0 5 7 a4 4 0 1 1 -5 -7z M-18 2 l0.6 1.4 l1.4 0.2 l-1 1 l0.3 1.4 l-1.3 -0.7 l-1.3 0.7 l0.3 -1.4 l-1 -1 l1.4 -0.2z",
+    sound: "M20 -6 q3 3 0 6 M23 -8 q4.4 5 0 10",
+    clap: "M0 0 v-4 M-5 1 l-2 -3 M5 1 l2 -3 M-9 5 h-3 M9 5 h3",
+    sun: "M24 2 a4 4 0 1 0 0.1 0 M24 -4 v-2 M30 2 h2 M18 2 h-2 M28.4 -2.4 l1.4 -1.4 M19.6 -2.4 l-1.4 -1.4",
+    bubble:
+      "M-34 30 q0 -6 8 -6 q8 0 8 6 q0 6 -8 6 l-3 3 l0.6 -3.4 q-5.6 -1 -5.6 -5.6z M-30 30 h0.6 M-26 30 h0.6 M-22 30 h0.6",
+    steam: "M2 14 q-2 -3 0 -6 q2 -3 0 -6 M6 15 q-2 -3 0 -6 q2 -3 0 -6",
+    coin: "M3 30 a2.4 2.4 0 1 0 0.1 0 M3 28.6 v2.8",
+    heart: "M-8 4 q-3 -4 -6 -1 q-2 3 6 8 q8 -5 6 -8 q-3 -3 -6 1z",
+    sigh: "M10 20 q6 -2 8 2 q4 0 4 4 q-2 3 -6 2 q-4 2 -6 -2 q-3 -2 0 -6z",
+    notes:
+      "M14 6 v-6 l5 -1.4 v6 M14 6 a1.4 1 0 1 1 -0.1 0 M19 4.6 a1.4 1 0 1 1 -0.1 0 M-18 4 v-5 M-18 4 a1.4 1 0 1 1 -0.1 0",
+    sparkle: "M-16 30 v6 M-19 33 h6 M17 26 v6 M14 29 h6",
+    wind: "M-34 10 q8 -3 14 0 M-36 18 q10 -2 18 1 M-32 26 q6 -2 11 0",
+    office:
+      "M18 20 h10 v16 h-10z M20 23 h2 M24 23 h2 M20 27 h2 M24 27 h2 M20 31 h2 M24 31 h2",
+    check: "M18 40 l3 3 l6 -7",
+    openbook:
+      "M-10 46 q5 -2 10 0 q5 -2 10 0 v8 q-5 -2 -10 0 q-5 -2 -10 0z M0 46 v8 M-8 48.4 h5 M-8 50.6 h5 M2.6 48.4 h5 M2.6 50.6 h5",
+    question: "M-3 -2 q0 -4 3 -4 q3 0 3 3 q0 2 -3 3 v2 M0 5.4 v0.4",
+    antsup:
+      "M19 70 h1.4 M22 69 h1.4 M25 70 h1.4 M28 69 h1.4 M31 70 h1.4 M34 69 h1.4 M20 74 q3 -3 6 0 M28 74 q3 -3 6 0",
+  };
+  // 여러 효과는 공백으로 나눠 함께
+  return (
+    <path
+      {...ln(0.55)}
+      d={kind
+        .split(" ")
+        .map((k) => d[k] ?? "")
+        .join(" ")}
+    />
   );
 }
 
@@ -983,6 +1132,7 @@ function Mate({
   clipId,
   lean = 0,
   hold = false,
+  cane = false,
 }: {
   x: number;
   s: number;
@@ -992,6 +1142,7 @@ function Mate({
   clipId: string;
   lean?: number;
   hold?: boolean;
+  cane?: boolean;
 }) {
   const y = feet - 84 * s;
   // 짝: 오른손이 주인공 왼손(HOLD)에 닿게(동행 좌표로 바꿈)
@@ -1006,6 +1157,7 @@ function Mate({
         clipId={clipId}
         plain
         reach={reach}
+        caneL={cane}
       />
     </g>
   );
@@ -1030,6 +1182,7 @@ function Companion({
       clipId={clipId}
       lean={close ? 4 : 0}
       hold
+      cane={age === 3}
     />
   );
   const f = (x: number, s: number, hair: string) => (
@@ -1058,10 +1211,21 @@ function Companion({
   return <g className="text-muted">{body}</g>;
 }
 
-export function Figure({ look, age }: { look: Look; age: number }) {
+export function Figure({
+  look,
+  age,
+  pose,
+  poseHand = "",
+}: {
+  look: Look;
+  age: number;
+  pose?: string;
+  poseHand?: string;
+}) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const clip = `qc${uid}`;
   const s = SCALE[age];
+  const frames = pose ? POSES[pose] : undefined;
   return (
     <>
       <defs>
@@ -1074,21 +1238,55 @@ export function Figure({ look, age }: { look: Look; age: number }) {
         {look.companion && (
           <Companion kind={look.companion} age={age} clipId={clip} />
         )}
-        <Person look={look} age={age} clipId={clip} />
+        {frames ? (
+          <>
+            <g className="qp-a">
+              <Person
+                look={look}
+                age={age}
+                clipId={clip}
+                pose={frames[0]}
+                poseHand={poseHand}
+              />
+            </g>
+            <g className="qp-b">
+              <Person
+                look={look}
+                age={age}
+                clipId={clip}
+                pose={frames[1]}
+                poseHand={poseHand}
+              />
+            </g>
+          </>
+        ) : (
+          <Person look={look} age={age} clipId={clip} />
+        )}
       </g>
     </>
   );
 }
 
+/** 몸짓 길이(ms). 이 뒤에 걷기(DepthScene도 같은 만큼 늦게 출발). */
+export const POSE_MS = 1000;
+
 type Props = {
   state: WalkerState;
   look: Look;
-  /** 걸음 수: 바뀌면 걷는 프레임을 한 번. 없으면 정지(썸네일). */
+  /** 걸음 수: 앞으로 바뀌면 몸짓(POSE_MS) 뒤 걷는 프레임을 한 번. 없으면 정지(썸네일). */
   steps?: number;
+  /** 방금 답의 몸짓 id(POSES). */
+  pose?: string;
   className?: string;
 };
 
-export function RoadCharacter({ state, look, steps, className = "" }: Props) {
+export function RoadCharacter({
+  state,
+  look,
+  steps,
+  pose,
+  className = "",
+}: Props) {
   const key = lookKey(look, state.age);
   // 바뀐 부위만 반짝: 직전 모습을 상태로 들고 있다가 모습이 바뀌면 그 차이를 기록(렌더 중 갱신 패턴)
   const [track, setTrack] = useState({
@@ -1104,22 +1302,51 @@ export function RoadCharacter({ state, look, steps, className = "" }: Props) {
       changed: changedSlots(track.look, look),
       n: track.n + 1,
     });
+  const [posing, setPosing] = useState<{ id: string; n: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const seen = useRef(steps);
   useEffect(() => {
     const el = root.current;
-    if (!el || steps === undefined || seen.current === steps) return;
+    if (
+      !el ||
+      steps === undefined ||
+      seen.current === undefined ||
+      seen.current === steps
+    )
+      return;
+    const forward = steps > seen.current;
     seen.current = steps;
+    const walk = () => {
+      el.classList.remove("quick-walking");
+      void el.offsetWidth;
+      el.classList.add("quick-walking");
+    };
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (!forward || !pose || reduce) {
+      const t = window.setTimeout(() => setPosing(null), 0);
+      walk();
+      return () => window.clearTimeout(t);
+    }
     el.classList.remove("quick-walking");
-    void el.offsetWidth;
-    el.classList.add("quick-walking");
-  }, [steps]);
+    const t0 = window.setTimeout(() => setPosing({ id: pose, n: steps }), 0);
+    const t1 = window.setTimeout(() => {
+      setPosing(null);
+      walk();
+    }, POSE_MS);
+    return () => {
+      window.clearTimeout(t0);
+      window.clearTimeout(t1);
+    };
+  }, [steps, pose]);
   return (
     <div
       ref={root}
       aria-hidden
       className={`pointer-events-none ${className}`}
       data-walker={key}
+      data-pose={posing?.id ?? ""}
     >
       {/* 상반신 구도: 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점 */}
       <svg
@@ -1127,7 +1354,13 @@ export function RoadCharacter({ state, look, steps, className = "" }: Props) {
         preserveAspectRatio="xMidYMax meet"
         className="h-full w-auto text-ink"
       >
-        <Figure look={look} age={state.age} />
+        <Figure
+          key={posing ? `p${posing.n}` : "w"}
+          look={look}
+          age={state.age}
+          pose={posing?.id}
+          poseHand={state.marks.at(-1)?.look.hand ?? ""}
+        />
         {steps !== undefined && track.n > 0 && track.changed.length > 0 && (
           <g key={track.n} className="quick-sparkle" {...ln(0.6)}>
             <path

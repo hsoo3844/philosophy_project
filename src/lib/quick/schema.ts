@@ -22,6 +22,8 @@ export const quickSideSchema = z.strictObject({
   sets: z.array(id).optional(),
   /** 길 위 캐릭터에 남는 흔적(부위 → 아이템, look.ts의 ITEMS). 이야기에 나온 물건과 맞춘다. */
   look: z.record(z.string(), id),
+  /** 넘긴 직후 캐릭터의 몸짓(poses.ts의 POSES). 카드 질문 + 고른 답을 그대로 연기. */
+  pose: id,
 });
 
 export const quickCardSchema = z.strictObject({

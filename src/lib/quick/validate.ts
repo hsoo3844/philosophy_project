@@ -1,4 +1,5 @@
 import { ITEMS } from "./look";
+import { POSES } from "./poses";
 import type { School } from "@/lib/content/schema";
 import { allCards, endingId, walk, type Swipe } from "./flow";
 import { QUICK_LIMITS, type QuickTest } from "./schema";
@@ -65,6 +66,8 @@ export function validateQuickTest(
         else if (!(item in known))
           errors.push(`${f} ${c.id}.${sw}: ${slot}에 모르는 아이템 ${item}`);
       }
+      if (!POSES[side.pose])
+        errors.push(`${f} ${c.id}.${sw}: 모르는 몸짓 ${side.pose}`);
       if (side.story.length > QUICK_LIMITS.story)
         errors.push(
           `${f} ${c.id}.${sw}: 이야기 ${side.story.length}자(최대 ${QUICK_LIMITS.story})`,

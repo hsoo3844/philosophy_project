@@ -18,7 +18,8 @@
               },
               "look": {
                 "arm": "bandage"
-              }
+              },
+              "pose": "standup"
             },
             "no": {
               "story": "엉엉 울었고, 달려온 친구가 사탕을 반 쪼개 줬다.",
@@ -29,7 +30,8 @@
               "look": {
                 "hand": "candy",
                 "companion": "friend"
-              }
+              },
+              "pose": "cry"
             }
           }
         ],
@@ -45,7 +47,8 @@
               },
               "look": {
                 "hand": "magnifier"
-              }
+              },
+              "pose": "crouch"
             },
             "no": {
               "story": "동네 아이들을 모아 해 질 때까지 술래잡기를 했다.",
@@ -56,7 +59,8 @@
               "sets": ["together"],
               "look": {
                 "companion": "friends"
-              }
+              },
+              "pose": "call"
             }
           }
         ]
@@ -77,7 +81,8 @@
               },
               "look": {
                 "head": "sleepcap"
-              }
+              },
+              "pose": "stretch"
             },
             "no": {
               "story": "망칠까 봐 새벽까지 남은 단원을 붙잡았다.",
@@ -87,7 +92,8 @@
               },
               "look": {
                 "head": "glasses"
-              }
+              },
+              "pose": "study"
             }
           }
         ],
@@ -104,7 +110,8 @@
               },
               "look": {
                 "hand": "speech"
-              }
+              },
+              "pose": "raise"
             },
             "no": {
               "story": "친한 친구를 밀어 주고, 뒤에서 제일 크게 박수를 쳤다.",
@@ -115,7 +122,8 @@
               "look": {
                 "arm": "ribbon",
                 "companion": "friend"
-              }
+              },
+              "pose": "clap"
             }
           },
           {
@@ -129,7 +137,8 @@
               },
               "look": {
                 "hand": "book"
-              }
+              },
+              "pose": "read"
             },
             "no": {
               "story": "용기 내 옆자리 아이에게 말을 걸었다. 오래 갈 친구가 생겼다.",
@@ -138,8 +147,10 @@
               },
               "sets": ["together"],
               "look": {
+                "arm": "bracelet",
                 "companion": "friend"
-              }
+              },
+              "pose": "reach"
             }
           }
         ],
@@ -155,7 +166,8 @@
               "sets": ["ownway"],
               "look": {
                 "hand": "pencil"
-              }
+              },
+              "pose": "write"
             },
             "no": {
               "story": "무난한 과를 적었다. 살다 보면 뭐든 되겠지 싶었다.",
@@ -165,7 +177,8 @@
               },
               "look": {
                 "neck": "tie"
-              }
+              },
+              "pose": "shrug"
             }
           }
         ]
@@ -188,7 +201,8 @@
               },
               "look": {
                 "top": "apron"
-              }
+              },
+              "pose": "cheer"
             },
             "no": {
               "story": "안정적인 회사에 들어갔다. 좋아하는 일은 주말에 하기로 했다.",
@@ -198,7 +212,8 @@
               },
               "look": {
                 "neck": "lanyard"
-              }
+              },
+              "pose": "badge"
             }
           },
           {
@@ -212,7 +227,8 @@
               },
               "look": {
                 "hand": "gimbap"
-              }
+              },
+              "pose": "eat"
             },
             "no": {
               "story": "'오늘은 여기까지 할게요' 하고 6시에 나왔다.",
@@ -222,7 +238,8 @@
               },
               "look": {
                 "arm": "watch"
-              }
+              },
+              "pose": "leave"
             }
           }
         ],
@@ -237,7 +254,8 @@
               },
               "look": {
                 "hand": "notebook"
-              }
+              },
+              "pose": "write"
             },
             "no": {
               "story": "그날 밤 생각했다. 일은 원래 대부분 뜻대로 안 되는구나.",
@@ -246,7 +264,8 @@
               },
               "look": {
                 "neck": "loose-tie"
-              }
+              },
+              "pose": "sigh"
             }
           }
         ],
@@ -261,7 +280,8 @@
               },
               "look": {
                 "hand": "treat"
-              }
+              },
+              "pose": "savor"
             },
             "no": {
               "story": "통장에 꼬박꼬박 모았다. 언제 무슨 일이 생길지 모르니까.",
@@ -271,7 +291,8 @@
               },
               "look": {
                 "hand": "piggybank"
-              }
+              },
+              "pose": "coin"
             }
           }
         ]
@@ -295,7 +316,8 @@
               "look": {
                 "companion": "none",
                 "fx": "wind"
-              }
+              },
+              "pose": "bye"
             },
             "no": {
               "story": "밤새 이야기했다. 서툴러도 다시 맞춰 가기로 했다.",
@@ -305,7 +327,8 @@
               "sets": ["partner"],
               "look": {
                 "companion": "partner"
-              }
+              },
+              "pose": "holdturn"
             }
           }
         ],
@@ -321,7 +344,8 @@
               },
               "look": {
                 "top": "blanket"
-              }
+              },
+              "pose": "curl"
             },
             "no": {
               "story": "다른 친구에게 연락해 기어이 만났다. 약속은 약속이니까.",
@@ -332,7 +356,8 @@
               "look": {
                 "hand": "coffee",
                 "companion": "friend"
-              }
+              },
+              "pose": "meet"
             }
           }
         ],
@@ -348,7 +373,8 @@
               },
               "look": {
                 "head": "headphones"
-              }
+              },
+              "pose": "ears"
             },
             "no": {
               "story": "직접 찾아가 물었다. 어색했지만 오해 하나가 풀렸다.",
@@ -358,7 +384,8 @@
               },
               "look": {
                 "hand": "letter"
-              }
+              },
+              "pose": "give"
             }
           }
         ]
@@ -380,7 +407,8 @@
               },
               "look": {
                 "hand": "flowers"
-              }
+              },
+              "pose": "besides"
             },
             "no": {
               "story": "할 수 있는 만큼만 돕고 내 일상도 지켰다. 미안함은 가만히 바라봤다.",
@@ -390,7 +418,8 @@
               },
               "look": {
                 "back": "mat"
-              }
+              },
+              "pose": "exercise"
             }
           },
           {
@@ -403,7 +432,8 @@
               },
               "look": {
                 "head": "strawhat"
-              }
+              },
+              "pose": "relax"
             },
             "no": {
               "story": "다음 날부터 이력서를 고쳤다. 길은 내가 다시 내면 된다.",
@@ -413,7 +443,8 @@
               },
               "look": {
                 "hand": "envelope"
-              }
+              },
+              "pose": "resume"
             }
           }
         ],
@@ -428,7 +459,8 @@
               },
               "look": {
                 "hand": "handkerchief"
-              }
+              },
+              "pose": "wipe"
             },
             "no": {
               "story": "할 수 있는 일부터 하나씩 적었다. 짧은 목록이 시작이 됐다.",
@@ -438,7 +470,8 @@
               },
               "look": {
                 "hand": "memo"
-              }
+              },
+              "pose": "list"
             }
           }
         ]
@@ -460,7 +493,8 @@
               },
               "look": {
                 "hand": "tangerines"
-              }
+              },
+              "pose": "peel"
             },
             "no": {
               "story": "늦었다는 말은 듣지 않기로 했다. 예순에 새 공부를 시작했다.",
@@ -469,7 +503,8 @@
               },
               "look": {
                 "back": "schoolbag"
-              }
+              },
+              "pose": "bag"
             }
           }
         ],
@@ -486,7 +521,8 @@
               },
               "look": {
                 "hand": "teacup"
-              }
+              },
+              "pose": "sip"
             },
             "no": {
               "story": "동네 도서관 봉사를 시작했다. 내 이름을 불러 주는 사람이 늘었다.",
@@ -495,7 +531,8 @@
               },
               "look": {
                 "arm": "nametag"
-              }
+              },
+              "pose": "greet"
             }
           },
           {
@@ -508,7 +545,8 @@
               },
               "look": {
                 "neck": "scarf"
-              }
+              },
+              "pose": "sky"
             },
             "no": {
               "story": "무서운 마음을 숨기지 않고, 곁에 있는 사람 손을 꼭 잡았다.",
@@ -518,7 +556,8 @@
               },
               "look": {
                 "companion": "partner-close"
-              }
+              },
+              "pose": "holdtight"
             }
           }
         ]

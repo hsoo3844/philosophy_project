@@ -262,6 +262,7 @@ export type WalkerState = {
     stageName: string;
     story: string;
     look: Record<string, string>;
+    pose: string;
   }[];
 };
 
@@ -300,6 +301,7 @@ export function walkerState(
     stageName: s.stageName,
     story: s.card[swipes[i]].story,
     look: s.card[swipes[i]].look,
+    pose: s.card[swipes[i]].pose,
   }));
   return { age, lift, flags: [...flags].sort(), stage, marks };
 }
