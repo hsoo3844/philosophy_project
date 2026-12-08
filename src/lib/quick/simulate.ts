@@ -28,11 +28,19 @@ export function simulateQuick(
   seed = 1,
 ) {
   const rand = rng(seed);
-  const people: Record<string, number> = Object.fromEntries(philosophers.map((p) => [p.id, 0]));
-  const endings: Record<string, number> = Object.fromEntries(quick.endings.map((e) => [e.id, 0]));
+  const people: Record<string, number> = Object.fromEntries(
+    philosophers.map((p) => [p.id, 0]),
+  );
+  const endings: Record<string, number> = Object.fromEntries(
+    quick.endings.map((e) => [e.id, 0]),
+  );
   for (let i = 0; i < n; i++) {
     const swipes: Swipe[] = [];
-    for (let next = walk(quick, swipes).next; next; next = walk(quick, swipes).next) {
+    for (
+      let next = walk(quick, swipes).next;
+      next;
+      next = walk(quick, swipes).next
+    ) {
       swipes.push(rand() < chooser(next.card) ? "yes" : "no");
     }
     const r = quickResult(quick, schools, philosophers, swipes);
@@ -53,10 +61,20 @@ export function leaning(school: string, p = 0.8): Chooser {
 
 /** '그 사람처럼 답하기': 카드마다 철학자 성향과 더 맞는 쪽(점수 × 성향의 합이 큰 쪽, 같으면 '나다'). 결정적. */
 export function selfSwipes(quick: QuickTest, person: Person): Swipe[] {
-  const fit = (scores: Record<string, number>) => Object.entries(scores).reduce((s, [id, v]) => s + v * (person.profile[id] ?? 0), 0);
+  const fit = (scores: Record<string, number>) =>
+    Object.entries(scores).reduce(
+      (s, [id, v]) => s + v * (person.profile[id] ?? 0),
+      0,
+    );
   const swipes: Swipe[] = [];
-  for (let next = walk(quick, swipes).next; next; next = walk(quick, swipes).next) {
-    swipes.push(fit(next.card.no.scores) > fit(next.card.yes.scores) ? "no" : "yes");
+  for (
+    let next = walk(quick, swipes).next;
+    next;
+    next = walk(quick, swipes).next
+  ) {
+    swipes.push(
+      fit(next.card.no.scores) > fit(next.card.yes.scores) ? "no" : "yes",
+    );
   }
   return swipes;
 }

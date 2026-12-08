@@ -398,6 +398,14 @@ dialog[open].animate-sheet {
 .quick-back {
   transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* 장면 바탕 종이 질감(정적 그라데이션 섬유 + 점, 이미지 없음). 다크도 --ink 비율로 자동 */
+.quick-paper {
+  background-image:
+    repeating-linear-gradient(17deg, color-mix(in srgb, var(--ink) 1.6%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-71deg, color-mix(in srgb, var(--ink) 1.3%, transparent) 0 1px, transparent 1px 11px),
+    radial-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 0.6px, transparent 0.9px);
+  background-size: auto, auto, 5px 5px;
+}
 /* 카드가 멈춰 있는 동안 장면을 종이색으로 덮는 막(opacity만, 다크는 --bg가 바뀜) */
 .quick-dim {
   opacity: 0;

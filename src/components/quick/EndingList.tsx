@@ -41,20 +41,32 @@ export function EndingList({ quick, schools, odds, samples, onOpen }: Props) {
   };
   const groups: [string, string[]][] = [
     ["히든 결말", quick.hidden.map((h) => h.id)],
-    ["짙은 삶(한쪽으로 쏠림)", quick.endings.filter((e) => e.id.startsWith("deep-")).map((e) => e.id)],
-    ["뚜렷한 삶(1위 + 2위 결)", quick.endings.filter((e) => e.id.startsWith("lean-")).map((e) => e.id)],
-    ["섞인 삶(흔함)", quick.endings.filter((e) => e.id.startsWith("mix-")).map((e) => e.id)],
+    [
+      "짙은 삶(한쪽으로 쏠림)",
+      quick.endings.filter((e) => e.id.startsWith("deep-")).map((e) => e.id),
+    ],
+    [
+      "뚜렷한 삶(1위 + 2위 결)",
+      quick.endings.filter((e) => e.id.startsWith("lean-")).map((e) => e.id),
+    ],
+    [
+      "섞인 삶(흔함)",
+      quick.endings.filter((e) => e.id.startsWith("mix-")).map((e) => e.id),
+    ],
   ];
-  const title = (id: string) => quick.endings.find((e) => e.id === id)?.title ?? id;
+  const title = (id: string) =>
+    quick.endings.find((e) => e.id === id)?.title ?? id;
   return (
     <div className="mt-3 space-y-4" id="ending-list">
       <p className="text-xs text-muted">
-        결말 {quick.endings.length}개 · 비율은 모든 길(2^15)을 센 값 · 그림은 그 결말에 닿는 길 하나의 끝 모습.
+        결말 {quick.endings.length}개 · 비율은 모든 길(2^15)을 센 값 · 그림은 그
+        결말에 닿는 길 하나의 끝 모습.
       </p>
       {groups.map(([label, ids]) => (
         <section key={label}>
           <h3 className="text-sm font-semibold">
-            {label} <span className="font-normal text-muted">{ids.length}개</span>
+            {label}{" "}
+            <span className="font-normal text-muted">{ids.length}개</span>
           </h3>
           <ul className="mt-1 divide-y divide-line rounded-xl border border-line bg-surface">
             {ids.map((id) => (
@@ -67,12 +79,20 @@ export function EndingList({ quick, schools, odds, samples, onOpen }: Props) {
                   }}
                   className="flex items-center gap-2 px-3 py-2 hover:text-accent"
                 >
-                  {walkers[id] && <RoadCharacter state={walkers[id].state} look={walkers[id].look} className="h-11 w-16 shrink-0 overflow-hidden" />}
+                  {walkers[id] && (
+                    <RoadCharacter
+                      state={walkers[id].state}
+                      look={walkers[id].look}
+                      className="h-11 w-16 shrink-0 overflow-hidden"
+                    />
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{title(id)}</span>
                     <span className="block text-xs text-muted">{cond(id)}</span>
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">{oddsText(odds[id] ?? 0)}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-muted">
+                    {oddsText(odds[id] ?? 0)}
+                  </span>
                 </a>
               </li>
             ))}

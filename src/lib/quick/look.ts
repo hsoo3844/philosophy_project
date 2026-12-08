@@ -1,34 +1,78 @@
 import type { WalkerState } from "./flow";
 
 /**
- * 길 위 캐릭터 모습(사용자 12/8 "시기별이 아니라 성향에 맞게 최대한 많이 바뀌게").
- * 결마다 lift를 단계(0~3)로 나누고, lift 순 위 3개 결이 부위(슬롯)를 차례로 채운다(먼저 채운 결이 이김).
- * 나이는 은은하게만(키·굽은 등·노년 지팡이). 순수 함수 → 모든 길을 세어 조합 수·변화 비율을 확인할 수 있다.
+ * 길 위 캐릭터 모습(사용자 12/8 "답변한 그 내용에 맞춰서 변화"):
+ * 1차 = 고른 답의 이야기에 나온 물건·흔적. 카드 한쪽마다 `look`(부위 → 아이템)을 두고, 넘긴 차례대로 덮어쓴다.
+ * 2차(은은하게) = 성향: 머리 모양(1위 결)·옷 무늬(2위 결). 나이는 키·흰머리·노년 지팡이만.
+ * 순수 함수 → 모든 길을 세어 조합 수·변화 비율을 확인할 수 있고, '이전 카드'도 정확히 되돌아간다.
  */
 export const LOOK_STEPS = [0.5, 1.25, 2.25] as const;
 
-export type Slot = "hair" | "pattern" | "head" | "neck" | "top" | "back" | "shoulder" | "handR" | "handL" | "posture" | "companion";
+/** 카드가 정할 수 있는 부위와 아이템(이름은 결말 화면 '이 사람이 지닌 것'에 쓴다). */
+export const ITEMS = {
+  head: {
+    sleepcap: "수면 모자",
+    strawhat: "밀짚모자",
+    glasses: "머리 위 안경",
+    headphones: "헤드폰",
+  },
+  neck: {
+    tie: "교복 넥타이",
+    "loose-tie": "느슨해진 넥타이",
+    lanyard: "사원증 줄",
+    scarf: "목도리",
+  },
+  top: { apron: "작업 앞치마", blanket: "어깨에 두른 담요" },
+  arm: {
+    bandage: "팔꿈치 반창고",
+    ribbon: "응원 리본",
+    watch: "손목시계",
+    nametag: "봉사 이름표",
+  },
+  back: { mat: "돌돌 만 운동 매트", schoolbag: "새 책가방" },
+  hand: {
+    candy: "반쪽 사탕",
+    magnifier: "돋보기",
+    speech: "연설문",
+    book: "다 읽은 책",
+    pencil: "몽당연필",
+    gimbap: "김밥 한 줄",
+    notebook: "수첩",
+    treat: "단골집 디저트 상자",
+    piggybank: "돼지 저금통",
+    coffee: "테이크아웃 커피",
+    letter: "주고받은 쪽지",
+    flowers: "병문안 꽃다발",
+    envelope: "이력서 봉투",
+    handkerchief: "손수건",
+    memo: "할 일 쪽지",
+    tangerines: "귤 봉지",
+    teacup: "찻잔",
+  },
+  companion: {
+    friend: "친구",
+    friends: "동네 친구들",
+    partner: "짝",
+    "partner-close": "꼭 잡은 짝의 손",
+    none: "혼자",
+  },
+  fx: { wind: "빈자리로 드는 바람" },
+} as const;
+
+export type CardSlot = keyof typeof ITEMS;
+export type Slot =
+  | "hair"
+  | "pattern"
+  | "fx"
+  | "head"
+  | "neck"
+  | "top"
+  | "arm"
+  | "back"
+  | "handR"
+  | "handL"
+  | "companion";
 export type Look = Record<Slot, string>;
-
-type Grant = Partial<Record<Exclude<Slot, "handR" | "handL" | "hair" | "companion">, string>> & { hands?: string[] };
-
-/** 결 × 단계 → 부위. 같은 결은 단계가 오를수록 같은 계열이 진화한다. */
-export const GRANTS: Record<string, [Grant, Grant, Grant]> = {
-  // 통제와 받아들임: 단정한 깃 → 코트 → 코트·우산·곧은 자세
-  stoic: [{ neck: "collar" }, { neck: "collar", top: "coat" }, { neck: "collar", top: "coat", hands: ["umbrella"], posture: "upright" }],
-  // 소박한 즐거움: 도시락 → 도시락·찻잔·스웨터 → 작은 화분·찻잔·앞치마
-  epicurean: [{ hands: ["lunch"] }, { hands: ["lunch", "teacup"], top: "sweater" }, { hands: ["flowerpot", "teacup"], top: "apron" }],
-  // 선택과 책임: 지도 → 배낭·지도 → 큰 배낭·등산 지팡이·앞으로 기운 자세
-  existential: [{ hands: ["map"] }, { hands: ["map"], back: "backpack" }, { hands: ["stick"], back: "bigpack", head: "cap", posture: "forward" }],
-  // 기대 내려놓기: 가벼운 가방 → 가방·조끼·느슨한 어깨 → + 어깨 위 고양이
-  pessimist: [{ back: "pouch" }, { back: "pouch", top: "vest", posture: "loose" }, { back: "pouch", top: "vest", shoulder: "cat", posture: "loose" }],
-  // 흐름에 맡기기: 밀짚모자 → 모자·헐렁한 셔츠 → + 기타 케이스·어깨 위 작은 새·흔들리는 걸음
-  taoist: [{ head: "strawhat" }, { head: "strawhat", top: "loose" }, { head: "strawhat", top: "loose", back: "guitar", shoulder: "bird", posture: "sway" }],
-  // 비움과 알아차림: 목도리 → 빈손·편한 후드 → 담백한 긴 옷·하늘 보는 자세
-  buddhist: [{ neck: "scarf" }, { neck: "scarf", top: "hoodie", hands: ["open"] }, { neck: "scarf", top: "long", hands: ["open"], posture: "skyward" }],
-  // 함께와 관계: 동행이 늘어남(친구 → 친구 둘·목걸이 → 무리·건넬 꽃)
-  community: [{}, { neck: "necklace" }, { neck: "necklace", hands: ["flower"] }],
-};
 
 /** 1위 결이 정하는 머리 모양. */
 export const HAIR: Record<string, string> = {
@@ -41,7 +85,7 @@ export const HAIR: Record<string, string> = {
   community: "bob",
 };
 
-/** 2위 결이 정하는 옷 무늬(두 결이 섞인 모습). */
+/** 2위 결이 정하는 옷 무늬. */
 export const PATTERN: Record<string, string> = {
   stoic: "pinstripe",
   epicurean: "dots",
@@ -53,68 +97,103 @@ export const PATTERN: Record<string, string> = {
 };
 
 export function lookLevel(lift: number): 0 | 1 | 2 | 3 {
-  return lift >= LOOK_STEPS[2] ? 3 : lift >= LOOK_STEPS[1] ? 2 : lift >= LOOK_STEPS[0] ? 1 : 0;
+  return lift >= LOOK_STEPS[2]
+    ? 3
+    : lift >= LOOK_STEPS[1]
+      ? 2
+      : lift >= LOOK_STEPS[0]
+        ? 1
+        : 0;
 }
 
-/** 모습을 정하는 결(lift 순 위 3개, 단계 1 이상). 같으면 결 순서. */
+/** 바탕 모습을 정하는 결(lift 순, 단계 1 이상, 위 2개). */
 export function lookSchools(state: WalkerState, order: string[]) {
   return order
     .filter((id) => lookLevel(state.lift[id] ?? 0) > 0)
-    .sort((a, b) => state.lift[b] - state.lift[a] || order.indexOf(a) - order.indexOf(b))
-    .slice(0, 3);
+    .sort(
+      (a, b) =>
+        state.lift[b] - state.lift[a] || order.indexOf(a) - order.indexOf(b),
+    )
+    .slice(0, 2);
 }
 
-export function walkerLook(state: WalkerState, order: string[]): Look {
+export type Origin = { slot: Slot; item: string; name: string; mark: number };
+
+const HAND_SLOTS = new Set<Slot>(["handR", "handL"]);
+
+/** 모습 + 부위마다 어느 답(state.marks 번호)에서 왔는지. */
+export function buildLook(
+  state: WalkerState,
+  order: string[],
+): { look: Look; origins: Origin[] } {
   const top = lookSchools(state, order);
-  const level = (id: string) => lookLevel(state.lift[id] ?? 0);
   const look: Look = {
     hair: top[0] ? HAIR[top[0]] : "plain",
     pattern: top[1] ? PATTERN[top[1]] : "",
+    fx: "",
     head: "",
     neck: "",
-    top: "plain",
+    top: "",
+    arm: "",
     back: "",
-    shoulder: "",
     handR: "",
     handL: "",
-    posture: "",
     companion: "",
   };
-  const hands: string[] = [];
-  for (const id of top) {
-    const g = GRANTS[id][level(id) - 1];
-    for (const slot of ["head", "neck", "top", "back", "shoulder", "posture"] as const) {
-      const v = g[slot];
-      if (v && (!look[slot] || (slot === "top" && look.top === "plain"))) look[slot] = v;
+  const from: Partial<Record<Slot, number>> = {};
+  const hands: { item: string; mark: number }[] = [];
+  state.marks.forEach((m, i) => {
+    for (const [slot, item] of Object.entries(m.look)) {
+      if (slot === "hand") hands.push({ item, mark: i });
+      else if (slot === "companion") {
+        look.companion = item === "none" ? "" : item;
+        from.companion = i;
+        if (item !== "none" && look.fx === "wind") look.fx = "";
+      } else {
+        look[slot as Slot] = item;
+        from[slot as Slot] = i;
+      }
     }
-    for (const h of g.hands ?? []) if (!hands.includes(h)) hands.push(h);
+  });
+  // 손: 가장 최근 것이 오른손, 그 전 것이 왼손. 짝이 있으면 왼손은 짝의 손. 노년엔 빈손에 지팡이
+  const partner = look.companion.startsWith("partner");
+  const held = hands.slice(partner ? -1 : -2).reverse();
+  if (held[0]) [look.handR, from.handR] = [held[0].item, held[0].mark];
+  if (partner) look.handL = "hold";
+  else if (held[1]) [look.handL, from.handL] = [held[1].item, held[1].mark];
+  if (state.age === 3) {
+    if (!look.handR) look.handR = "cane";
+    else if (!look.handL) look.handL = "cane";
   }
-  // 동행: 짝(partner) · 함께와 관계 단계 → 친구/둘/무리 · 혼자(alone)면 관계 3단계일 때만 친구 하나
-  const c = level("community");
-  const flags = new Set(state.flags);
-  const crowd = c >= 3 ? "group" : c === 2 ? "friends" : c === 1 || (flags.has("together") && state.stage <= 1) ? "friend" : "";
-  if (flags.has("partner")) look.companion = crowd ? "partner+friend" : "partner";
-  else if (flags.has("alone")) look.companion = c >= 3 ? "friend" : "";
-  else look.companion = crowd;
-  // 손: 빈손(open)이 먼저면 두 손을 다 비운다. 노년 지팡이(등산 지팡이가 있으면 그것으로 대신)가 오른손, 짝이 왼손을 먼저 차지
-  if (hands[0] === "open") {
-    look.handR = look.handL = "open";
-  } else {
-    const items = hands.filter((h) => h !== "open");
-    const free: ("handR" | "handL")[] = [];
-    if (state.age === 3 && !items.includes("stick")) look.handR = "cane";
-    else free.push("handR");
-    if (look.companion.startsWith("partner")) look.handL = "hold";
-    else free.push("handL");
-    free.forEach((slot, k) => {
-      if (items[k]) look[slot] = items[k];
-    });
+  const origins: Origin[] = [];
+  for (const slot of Object.keys(from) as Slot[]) {
+    const mark = from[slot]!;
+    const item = slot === "companion" ? look.companion || "none" : look[slot];
+    const group = (HAND_SLOTS.has(slot) ? "hand" : slot) as CardSlot;
+    const name = (ITEMS[group] as Record<string, string> | undefined)?.[item];
+    if (name) origins.push({ slot, item, name, mark });
   }
-  if (!look.posture && state.age === 3) look.posture = "hunch";
-  return look;
+  origins.sort((a, b) => a.mark - b.mark);
+  return { look, origins };
 }
 
-export const SLOTS: Slot[] = ["hair", "pattern", "head", "neck", "top", "back", "shoulder", "handR", "handL", "posture", "companion"];
+export function walkerLook(state: WalkerState, order: string[]): Look {
+  return buildLook(state, order).look;
+}
+
+export const SLOTS: Slot[] = [
+  "hair",
+  "pattern",
+  "fx",
+  "head",
+  "neck",
+  "top",
+  "arm",
+  "back",
+  "handR",
+  "handL",
+  "companion",
+];
 
 /** 모습 견줌 값(나이 포함). */
 export function lookKey(look: Look, age: number) {

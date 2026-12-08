@@ -1,14 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { quickResult, totalSteps, walk, walkerState, type Swipe } from "@/lib/quick/flow";
-import { QUICK_NICKNAME_KEY, QUICK_NICKNAME_MAX, cleanQuickNickname, withName } from "@/lib/quick/name";
+import {
+  quickResult,
+  totalSteps,
+  walk,
+  walkerState,
+  type Swipe,
+} from "@/lib/quick/flow";
+import {
+  QUICK_NICKNAME_KEY,
+  QUICK_NICKNAME_MAX,
+  cleanQuickNickname,
+  withName,
+} from "@/lib/quick/name";
 import type { QuickTest } from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
-import { RoadCharacter } from "./RoadCharacter";
-import { walkerLook } from "@/lib/quick/look";
+import { QuickDefs, RoadCharacter } from "./RoadCharacter";
+import { buildLook } from "@/lib/quick/look";
 
 type Props = {
   quick: QuickTest;
@@ -26,14 +37,23 @@ type Props = {
 const THRESHOLD = 90;
 const LABEL: Record<Swipe, string> = { yes: "나다", no: "아니다" };
 
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(오른쪽 '나다' / 왼쪽 '아니다') → 결말.
  * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
  * 답은 이 화면 상태에만 있다(기록·이벤트·서버 전송 없음, 초안).
  */
-export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: Props) {
+export function QuickFlow({
+  quick,
+  schools,
+  people,
+  odds,
+  samples,
+  shortcuts,
+}: Props) {
   const [started, setStarted] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [fromList, setFromList] = useState(false);
@@ -48,22 +68,39 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
   const nick = cleanQuickNickname(nickInput);
   const who = nick ?? "당신";
   const order = useMemo(() => schools.map((s) => s.id), [schools]);
-  const walker = useMemo(() => walkerState(quick, schools, swipes), [quick, schools, swipes]);
-  const look = useMemo(() => walkerLook(walker, order), [walker, order]);
-  const stageOf = useMemo(() => quick.stages.flatMap((s, i) => s.slots.map(() => i)), [quick]);
+  const walker = useMemo(
+    () => walkerState(quick, schools, swipes),
+    [quick, schools, swipes],
+  );
+  const built = useMemo(() => buildLook(walker, order), [walker, order]);
+  const look = built.look;
+  const stageOf = useMemo(
+    () => quick.stages.flatMap((s, i) => s.slots.map(() => i)),
+    [quick],
+  );
 
   const cardRef = useRef<HTMLDivElement>(null);
   const hintYes = useRef<HTMLSpanElement>(null);
   const hintNo = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const busy = useRef(false);
-  const drag = useRef<{ id: number; x: number; y: number; dx: number; horizontal: boolean | null } | null>(null);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    dx: number;
+    horizontal: boolean | null;
+  } | null>(null);
 
   const setOffset = (dx: number, cls = "") => {
     const el = cardRef.current;
     if (!el) return;
-    el.className = el.className.replace(/\s?quick-(fly|back|card-in)/g, "") + (cls ? ` ${cls}` : "");
-    el.style.transform = dx ? `translate3d(${dx}px, 0, 0) rotate(${dx / 18}deg)` : "";
+    el.className =
+      el.className.replace(/\s?quick-(fly|back|card-in)/g, "") +
+      (cls ? ` ${cls}` : "");
+    el.style.transform = dx
+      ? `translate3d(${dx}px, 0, 0) rotate(${dx / 18}deg)`
+      : "";
     const r = Math.min(1, Math.abs(dx) / THRESHOLD);
     if (hintYes.current) hintYes.current.style.opacity = String(dx > 0 ? r : 0);
     if (hintNo.current) hintNo.current.style.opacity = String(dx < 0 ? r : 0);
@@ -120,7 +157,9 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     setRest(false);
     setSwipes(before);
     setLastStory(last ? last.card[before[steps.length - 1]].story : null);
-    setAnnounce(`이전 카드로 돌아왔어요. ${card!.stageName} ${before.length + 1}/${total}: ${card!.card.text}`);
+    setAnnounce(
+      `이전 카드로 돌아왔어요. ${card!.stageName} ${before.length + 1}/${total}: ${card!.card.text}`,
+    );
     if (!before.length) window.setTimeout(() => textRef.current?.focus(), 0);
   }, [swipes, next, quick, total]);
 
@@ -130,7 +169,11 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (
+        t &&
+        (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+      )
+        return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         fly("yes");
@@ -148,7 +191,13 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, horizontal: null };
+    drag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      dx: 0,
+      horizontal: null,
+    };
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -158,7 +207,8 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     // 처음 움직인 방향으로 판단: 세로면 화면 스크롤에 맡긴다
     if (d.horizontal === null && Math.hypot(dx, dy) > 6) {
       d.horizontal = Math.abs(dx) > Math.abs(dy);
-      if (d.horizontal) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      if (d.horizontal)
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
     if (!d.horizontal) return;
     d.dx = dx;
@@ -169,7 +219,10 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
     if (!d.horizontal) return;
-    const limit = Math.min(THRESHOLD, (cardRef.current?.offsetWidth ?? 300) * 0.3);
+    const limit = Math.min(
+      THRESHOLD,
+      (cardRef.current?.offsetWidth ?? 300) * 0.3,
+    );
     if (Math.abs(d.dx) >= limit) fly(d.dx > 0 ? "yes" : "no");
     else setOffset(0, "quick-back");
   };
@@ -196,13 +249,16 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
 
   useEffect(() => {
     if (!shortcuts) return;
-    const id = decodeURIComponent(location.hash.match(/^#ending=([a-z0-9-]+)$/)?.[1] ?? "");
+    const id = decodeURIComponent(
+      location.hash.match(/^#ending=([a-z0-9-]+)$/)?.[1] ?? "",
+    );
     if (id && samples[id]) queueMicrotask(() => openEnding(id));
   }, [shortcuts, samples, openEnding]);
 
   // 끝까지 넘기면 결말 제목으로 초점
   useEffect(() => {
-    if (done && !fromList) document.getElementById("quick-ending-title")?.focus();
+    if (done && !fromList)
+      document.getElementById("quick-ending-title")?.focus();
   }, [done, fromList]);
 
   function reset(toList: boolean) {
@@ -212,8 +268,17 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
     setAnnounce("");
     setFromList(false);
     setListOpen(toList);
-    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
-    if (toList) window.setTimeout(() => document.getElementById("ending-list")?.scrollIntoView(), 0);
+    if (location.hash)
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    if (toList)
+      window.setTimeout(
+        () => document.getElementById("ending-list")?.scrollIntoView(),
+        0,
+      );
   }
 
   function start() {
@@ -245,6 +310,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
 
   return (
     <div>
+      <QuickDefs />
       {started && <h1 className="sr-only">1단계 테스트</h1>}
       <div aria-live="polite" className="sr-only">
         {announce}
@@ -258,7 +324,11 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
       >
         <DepthScene stageOf={stageOf} steps={swipes.length} />
         {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
-        <div aria-hidden className="quick-dim absolute inset-0 bg-bg" data-on={started && !!next && rest} />
+        <div
+          aria-hidden
+          className="quick-dim absolute inset-0 bg-bg"
+          data-on={started && !!next && rest}
+        />
         <RoadCharacter
           state={walker}
           look={look}
@@ -274,7 +344,10 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
                 <span className="h-3 w-px bg-muted" />
               </div>
               <p className="rounded-md border border-muted bg-surface px-3 py-1 text-sm whitespace-nowrap text-muted shadow-sm">
-                <strong className="font-semibold text-ink">{next.stageName}</strong> · {swipes.length + 1} / {total}
+                <strong className="font-semibold text-ink">
+                  {next.stageName}
+                </strong>{" "}
+                · {swipes.length + 1} / {total}
               </p>
               <p className="mt-0.5 text-xs text-muted" data-nickname>
                 {who}의 인생
@@ -294,7 +367,11 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
             </button>
             {/* 바로 앞 선택의 이야기(두 줄 높이 고정) */}
             <p className="absolute inset-x-6 top-[5rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
-              <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">{lastStory ? withName(lastStory, nick) : "아직 아무것도 없어요."}</span>
+              <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">
+                {lastStory
+                  ? withName(lastStory, nick)
+                  : "아직 아무것도 없어요."}
+              </span>
             </p>
             <div
               ref={cardRef}
@@ -306,10 +383,18 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
               className="absolute inset-x-8 top-[calc(50%-5.5rem)] flex h-44 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-4 shadow-md active:cursor-grabbing"
               data-card={next.card.id}
             >
-              <span ref={hintNo} aria-hidden className="absolute top-2 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
+              <span
+                ref={hintNo}
+                aria-hidden
+                className="absolute top-2 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0"
+              >
                 아니다
               </span>
-              <span ref={hintYes} aria-hidden className="absolute top-2 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
+              <span
+                ref={hintYes}
+                aria-hidden
+                className="absolute top-2 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0"
+              >
                 나다
               </span>
               <p
@@ -319,7 +404,11 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
               >
                 {next.card.text}
               </p>
-              {!swipes.length && <p className="text-center text-xs text-muted">← 아니다 · 나다 →</p>}
+              {!swipes.length && (
+                <p className="text-center text-xs text-muted">
+                  ← 아니다 · 나다 →
+                </p>
+              )}
             </div>
           </>
         )}
@@ -330,7 +419,9 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
           <p className="text-sm text-muted">
             카드 {total}장 · 약 2분 <span className="text-draft">· 초안</span>
           </p>
-          <h1 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">1단계 테스트</h1>
+          <h1 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">
+            1단계 테스트
+          </h1>
           <p className="mt-2 leading-relaxed">{quick.intro}</p>
           <div className="mt-5">
             <label htmlFor="quick-nickname" className="text-sm font-semibold">
@@ -340,7 +431,13 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
               id="quick-nickname"
               type="text"
               value={nickInput}
-              onChange={(e) => setNickInput(Array.from(e.target.value).slice(0, QUICK_NICKNAME_MAX).join(""))}
+              onChange={(e) =>
+                setNickInput(
+                  Array.from(e.target.value)
+                    .slice(0, QUICK_NICKNAME_MAX)
+                    .join(""),
+                )
+              }
               maxLength={QUICK_NICKNAME_MAX}
               placeholder="당신"
               autoComplete="off"
@@ -352,7 +449,13 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
           </button>
           {shortcuts && (
             <div className="mt-8 border-t border-dashed border-line pt-4">
-              <button type="button" className="btn-quiet" aria-expanded={listOpen} aria-controls="ending-list-wrap" onClick={() => setListOpen(!listOpen)}>
+              <button
+                type="button"
+                className="btn-quiet"
+                aria-expanded={listOpen}
+                aria-controls="ending-list-wrap"
+                onClick={() => setListOpen(!listOpen)}
+              >
                 <span className="btn-quiet-face">
                   엔딩 바로가기(개발용)
                   <span className="btn-quiet-mark" aria-hidden>
@@ -361,7 +464,15 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
                 </span>
               </button>
               <div id="ending-list-wrap" hidden={!listOpen}>
-                {listOpen && <EndingList quick={quick} schools={schools} odds={odds} samples={samples} onOpen={openEnding} />}
+                {listOpen && (
+                  <EndingList
+                    quick={quick}
+                    schools={schools}
+                    odds={odds}
+                    samples={samples}
+                    onOpen={openEnding}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -371,10 +482,18 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
       {started && next && (
         <div>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <button type="button" className="btn-secondary w-full" onClick={() => fly("no")}>
+            <button
+              type="button"
+              className="btn-secondary w-full"
+              onClick={() => fly("no")}
+            >
               <span aria-hidden>←&nbsp;</span>아니다
             </button>
-            <button type="button" className="btn-secondary w-full" onClick={() => fly("yes")}>
+            <button
+              type="button"
+              className="btn-secondary w-full"
+              onClick={() => fly("yes")}
+            >
               나다<span aria-hidden>&nbsp;→</span>
             </button>
           </div>
@@ -388,6 +507,11 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
           people={people}
           odds={odds[result.ending.id] ?? 0}
           nickname={nick}
+          belongings={built.origins.map((o) => ({
+            name: o.name,
+            stageName: walker.marks[o.mark].stageName,
+            story: walker.marks[o.mark].story,
+          }))}
           onRestart={() => reset(false)}
           onBackToList={fromList ? () => reset(true) : undefined}
         />

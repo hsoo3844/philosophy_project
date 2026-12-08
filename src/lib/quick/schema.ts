@@ -7,7 +7,12 @@ import { z } from "zod";
  * 점수는 2단계 테스트(content/test.json)와 같은 규칙: 한쪽 합 2점(+2 하나 또는 +1·+1).
  * 글자 수: 카드 문장 QUICK_LIMITS.text, 이야기 한 줄 QUICK_LIMITS.story(375px 한 화면에 들어가게).
  */
-export const QUICK_LIMITS = { text: 45, story: 40, endingStory: 200, endingTitle: 16 } as const;
+export const QUICK_LIMITS = {
+  text: 45,
+  story: 40,
+  endingStory: 200,
+  endingTitle: 16,
+} as const;
 
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 
@@ -15,6 +20,8 @@ export const quickSideSchema = z.strictObject({
   story: z.string().min(1),
   scores: z.record(id, z.union([z.literal(1), z.literal(2)])),
   sets: z.array(id).optional(),
+  /** 길 위 캐릭터에 남는 흔적(부위 → 아이템, look.ts의 ITEMS). 이야기에 나온 물건과 맞춘다. */
+  look: z.record(z.string(), id),
 });
 
 export const quickCardSchema = z.strictObject({
@@ -47,12 +54,21 @@ export const quickHiddenSchema = z.strictObject({
   id,
   note: z.string().min(1),
   rule: z.discriminatedUnion("type", [
-    z.strictObject({ type: z.literal("yesAtLeast"), n: z.number().int().min(1) }),
-    z.strictObject({ type: z.literal("noAtLeast"), n: z.number().int().min(1) }),
+    z.strictObject({
+      type: z.literal("yesAtLeast"),
+      n: z.number().int().min(1),
+    }),
+    z.strictObject({
+      type: z.literal("noAtLeast"),
+      n: z.number().int().min(1),
+    }),
     /** 7개 결의 lift(기대보다 높은 만큼) 최댓값 − 최솟값이 spread 이하: 거의 고르게 섞임. */
     z.strictObject({ type: z.literal("balanced"), spread: z.number().min(0) }),
     /** 이 카드들을 모두 이렇게 넘김(갈래 카드를 넣으면 그 갈래로 간 길에서만). */
-    z.strictObject({ type: z.literal("path"), swipes: z.record(id, z.enum(["yes", "no"])) }),
+    z.strictObject({
+      type: z.literal("path"),
+      swipes: z.record(id, z.enum(["yes", "no"])),
+    }),
   ]),
 });
 

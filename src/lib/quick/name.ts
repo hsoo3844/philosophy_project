@@ -6,12 +6,24 @@ export const QUICK_NICKNAME_MAX = Math.min(10, NICKNAME_MAX);
 /** 기기에만 저장(서버 전송·기록 없음). 2단계 닉네임(결과 링크·탭 진행 기록)과는 따로 둔다. */
 export const QUICK_NICKNAME_KEY = "quick-nickname:v1";
 
-export function cleanQuickNickname(v: string | null | undefined): string | null {
+export function cleanQuickNickname(
+  v: string | null | undefined,
+): string | null {
   const c = cleanNickname(v);
   return c ? Array.from(c).slice(0, QUICK_NICKNAME_MAX).join("") : null;
 }
 
-const KIND = { 이었: "이었", 은: "은", 는: "은", 이: "이", 가: "이", 을: "을", 를: "을", 과: "과", 와: "과" } as const;
+const KIND = {
+  이었: "이었",
+  은: "은",
+  는: "은",
+  이: "이",
+  가: "이",
+  을: "을",
+  를: "을",
+  과: "과",
+  와: "과",
+} as const;
 
 /**
  * 결말 문장의 '당신'을 닉네임으로(조사는 받침에 맞게: 당신은 → 민지는, 당신이었다 → 민지였다).
@@ -19,5 +31,8 @@ const KIND = { 이었: "이었", 은: "은", 는: "은", 이: "이", 가: "이",
  */
 export function withName(text: string, name: string | null): string {
   if (!name) return text;
-  return text.replace(/당신(?!들)(이었|은|는|이|가|을|를|과|와)?/g, (_, p?: keyof typeof KIND) => (p ? josa(name, KIND[p]) : name));
+  return text.replace(
+    /당신(?!들)(이었|은|는|이|가|을|를|과|와)?/g,
+    (_, p?: keyof typeof KIND) => (p ? josa(name, KIND[p]) : name),
+  );
 }
