@@ -1631,13 +1631,23 @@ function Legs({ kind, dy }: { kind: string; dy: number }) {
       [15, 94],
       [12, F - 2],
     ],
+    // 사다리 오르기: 뒷발은 아래 디딤판에(무릎 살짝), 앞발은 한 칸 위 디딤판에 올리고 무릎을 굽힘
     climb: [
       [-1, 78],
-      [-2, 103],
-      [-2, F],
+      [2, 102],
+      [-1, F],
       [2, 78],
-      [14, 86],
-      [10, F - 16],
+      [13, 88],
+      [7, F - 15],
+    ],
+    // 미끄럼틀에 앉아 내려옴: 엉덩이에서 경사(약 1/2)를 따라 두 다리를 뻗고 무릎은 살짝 들림(앉은 몸 dy와 함께)
+    slide: [
+      [-1, 78],
+      [12, 81],
+      [25, 89],
+      [2, 78],
+      [15, 80],
+      [28, 88],
     ],
     long: [
       [-1, 78],
@@ -1689,19 +1699,18 @@ function SidePerson({
   const hk = hair ?? (look.hair === "plain" ? form.hair : look.hair);
   const bHang = B[1] >= 55;
   const aHang = A[1] >= 55;
-  // 앞손: 이번 답 물건(있으면). 아니면 손이 내려가 있을 때만 이전 물건. 뒷손: 내려가 있을 때만 왼손 물건·지팡이
+  // 앞손·뒷손 모두 내려가 있을 때만 물건(앞 = 이번 답 물건 또는 이전 물건, 뒤 = 왼손 물건·지팡이)
   // 장면이 앞손에 쥐여 준 것(HAND_FX)이 있으면 그걸 보이고 소지품은 잠깐 내려놓는다
   const handBusy = (frame.fx ?? "")
     .split(" ")
     .some((k) => HAND_FX[k] || props?.hand?.[k]);
+  // 손을 들거나 뻗은 동작(오르기·만세 등) 중에는 앞손을 비운다(12/8): 내린 손일 때만 이번 답 물건·이전 물건
   const aItem =
-    plain || handBusy
+    plain || handBusy || !aHang
       ? ""
       : poseHand && look.handR === poseHand
         ? poseHand
-        : aHang
-          ? look.handR
-          : "";
+        : look.handR;
   const bItem = plain
     ? cane && bHang
       ? "cane"
@@ -1758,7 +1767,10 @@ function SidePerson({
                 <Back kind={look.back} />
               </g>
               {(look.arm === "bandage" || look.arm === "watch") && (
-                <g transform={`translate(${A[0] - 15} ${A[1] - 64})`}>
+                // 손목 띠: 팔을 들어도 팔뚝 방향을 따라 돌아간다(손에 든 물건처럼 떠 보이지 않게, 12/8)
+                <g
+                  transform={`translate(${A[0]} ${A[1]}) rotate(${((Math.atan2(A[1] - 31.6, A[0] - 1.4) * 180) / Math.PI - 90).toFixed(1)}) translate(-15 -64)`}
+                >
                   <Arm kind={look.arm} />
                 </g>
               )}
