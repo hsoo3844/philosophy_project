@@ -3,7 +3,12 @@
 // 주소는 QUICK_BASE(기본 http://localhost:3000), 결과는 QUICK_SHOTS 폴더(기본 /tmp/quick-scenes)에 <카드>-<쪽>.png.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
-import { FRAME_MS, TURN_MS } from "../src/lib/quick/scenes/kit";
+import {
+  FADE_MS,
+  FRAME_MS,
+  MOVE_MS,
+  TURN_MS,
+} from "../src/lib/quick/scenes/kit";
 
 const arg = process.argv[2];
 if (!arg || !/^q\d+[ab]?(-(yes|no))?$/.test(arg)) {
@@ -28,11 +33,31 @@ async function main() {
       const box = page.locator(`[data-scene-preview="${id}"] > div`).first();
       await box.waitFor();
       const shots: Buffer[] = [];
-      // 미리보기는 0.4초 뒤 컷 시작: 장면마다 머무름 끝 무렵에 찍는다
-      await page.waitForTimeout(400 + TURN_MS + FRAME_MS * 0.6);
+      // 컷이 시작되면(data-pose) 모든 CSS 애니메이션을 멈추고, 장면마다 머무름 시점으로 시간을 옮겨 찍는다.
+      // 실제 시간에 맞춰 찍으면 캡처 지연이 쌓여 한 장면씩 밀렸다(12/8 v11, 장면 0.46초).
+      await page.waitForFunction(
+        () =>
+          !!document.querySelector(
+            "[data-scene-preview] [data-pose]:not([data-pose=''])",
+          ),
+        null,
+        { polling: "raf", timeout: 5000 },
+      );
+      await page.evaluate(() =>
+        document.getAnimations().forEach((a) => a.pause()),
+      );
       for (let i = 0; i < 3; i++) {
-        shots.push(await box.screenshot());
-        if (i < 2) await page.waitForTimeout(FRAME_MS);
+        const at =
+          TURN_MS +
+          i * FRAME_MS +
+          FADE_MS / 2 +
+          MOVE_MS +
+          (FRAME_MS - FADE_MS - MOVE_MS) * 0.6;
+        await page.evaluate(
+          (t) => document.getAnimations().forEach((a) => (a.currentTime = t)),
+          at,
+        );
+        shots.push(await box.screenshot({ animations: "allow" }));
       }
       await page.setViewportSize({ width: 1150, height: 600 });
       await page.setContent(
