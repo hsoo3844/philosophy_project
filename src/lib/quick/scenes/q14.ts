@@ -72,8 +72,8 @@ const scenes: Record<string, Pose> = {
   peel: {
     frames: [
       {
-        at: [-40, 0],
-        to: [-12, 0],
+        at: [-24, 0],
+        to: [-10, 0],
         legs: "walk",
         A: [14, 52],
         B: [-12, 54],
@@ -135,7 +135,7 @@ const scenes: Record<string, Pose> = {
         fx: "late sparkle",
       },
       {
-        at: [-44, 0],
+        at: [-28, 0],
         to: [-14, 0],
         legs: "walk",
         A: [-3, 34],

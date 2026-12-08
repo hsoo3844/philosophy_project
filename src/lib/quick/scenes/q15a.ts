@@ -26,7 +26,8 @@ const WIN =
 const POTPLANT =
   // 창턱 위 작은 화분
   "M32 53 h7 l-1 -5 h-5z M35.5 48 v-4 M35.5 45 q-3 -2 -3 -4 q3 0 3 4 M35.5 44 q3 -3 4 -3 q-1 3 -4 3";
-const SUN_LOW = "M50 44 a5 5 0 0 1 10 0 M55 37 v-2.6 M50 39 l-1.6 -1.6 M60 39 l1.6 -1.6";
+const SUN_LOW =
+  "M50 44 a5 5 0 0 1 10 0 M55 37 v-2.6 M50 39 l-1.6 -1.6 M60 39 l1.6 -1.6";
 const SUN_HIGH =
   "M56 16 a4.4 4.4 0 1 0 0.1 0 M56 9 v-2 M62 16 h2 M50 16 h-2 M60.4 11.6 l1.4 -1.4 M51.6 11.6 l-1.4 -1.4 " +
   "M32 14 q2 -2 4 0 q2 -2 4 0 M38 22 q1.6 -1.6 3 0 q1.6 -1.6 3 0";
@@ -50,7 +51,9 @@ const books = (x0: number, y: number, n: number, seed: number) => {
   for (let i = 0; i < n; i++) {
     const w = 2.4 + ((i * 7 + seed) % 3);
     const h = 13 + ((i * 5 + seed) % 5);
-    out.push(`M${r(x)} ${y} v-${h} h${w} v${h} M${r(x + 0.8)} ${y - h + 3} h${r(w - 1.6)}`);
+    out.push(
+      `M${r(x)} ${y} v-${h} h${w} v${h} M${r(x + 0.8)} ${y - h + 3} h${r(w - 1.6)}`,
+    );
     x += w + 0.4;
   }
   return out.join(" ");
