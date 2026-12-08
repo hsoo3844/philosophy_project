@@ -8,7 +8,7 @@ import {
 import { scoreTest, type Contribution } from "@/lib/scoring/score";
 import type { QuickCard, QuickEnding, QuickHidden, QuickTest } from "./schema";
 
-/** 카드 한 장에 대한 답: 오른쪽 '나다' = yes, 왼쪽 '아니다' = no. */
+/** 카드 한 장에 대한 답: 오른쪽 '맞다' = yes, 왼쪽 '아니다' = no. */
 export type Swipe = "yes" | "no";
 
 export type Step = { card: QuickCard; stage: number; stageName: string };

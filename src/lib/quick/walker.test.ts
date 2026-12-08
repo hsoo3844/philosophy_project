@@ -25,7 +25,7 @@ describe("길 위 캐릭터", () => {
     expect(SLOTS.filter((s) => s !== "hair" && look[s])).toEqual([]);
   });
 
-  it("답의 흔적이 그대로 남는다: q1 '아니다' → 사탕과 친구, q2 '나다' → 돋보기(가장 최근이 오른손)", () => {
+  it("답의 흔적이 그대로 남는다: q1 '아니다' → 사탕과 친구, q2 '맞다' → 돋보기(가장 최근이 오른손)", () => {
     expect(lookAt(["no"]).look).toMatchObject({
       handR: "candy",
       companion: "friend",
@@ -102,7 +102,7 @@ describe("나이 먹기 · 몸짓", () => {
     expect(ageForm(years.at(-1)!).hunch).toBe(1);
     expect(ageForm(years.at(-1)!).ink).toBe(0);
   });
-  it("카드 한쪽마다 몸짓이 있고, 같은 카드의 나다·아니다 몸짓은 다르다", () => {
+  it("카드 한쪽마다 몸짓이 있고, 같은 카드의 맞다·아니다 몸짓은 다르다", () => {
     for (const c of allCards(q)) {
       expect(POSES[c.yes.pose]).toBeDefined();
       expect(POSES[c.no.pose]).toBeDefined();

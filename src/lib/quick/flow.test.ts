@@ -17,10 +17,10 @@ describe("1단계 테스트 갈래", () => {
     // q2 '아니다'(술래잡기) → together → 학교 둘째 카드는 반장 선거(q4a)
     expect(walk(quick, ["yes", "no", "yes"]).next?.card.id).toBe("q4a");
     expect(walk(quick, ["yes", "yes", "yes"]).next?.card.id).toBe("q4b");
-    // q5 '나다'(끌리는 과) → ownway → 첫 일은 q6a
+    // q5 '맞다'(끌리는 과) → ownway → 첫 일은 q6a
     expect(ids(all("yes"))).toContain("q6a");
     expect(ids(all("no"))).toContain("q6b");
-    // q9 '아니다'(붙잡기) → partner → 갈림길 q12a, '나다'(놓아주기) → alone → 노년 q15a
+    // q9 '아니다'(붙잡기) → partner → 갈림길 q12a, '맞다'(놓아주기) → alone → 노년 q15a
     expect(ids(all("no"))).toContain("q12a");
     expect(ids(all("yes"))).toEqual(expect.arrayContaining(["q12b", "q15a"]));
   });

@@ -18,7 +18,14 @@ import type { QuickTest } from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
-import { POSE_MS, QuickDefs, RoadCharacter } from "./RoadCharacter";
+import { ScenePreview } from "./ScenePreview";
+import {
+  POSE_MS,
+  QuickDefs,
+  RoadCharacter,
+  STILL_MS,
+  TURN_MS,
+} from "./RoadCharacter";
 import { buildLook } from "@/lib/quick/look";
 
 type Props = {
@@ -35,14 +42,14 @@ type Props = {
 
 /** 이만큼(px) 또는 카드 폭의 30% 넘게 끌면 넘어간다. */
 const THRESHOLD = 90;
-const LABEL: Record<Swipe, string> = { yes: "나다", no: "아니다" };
+const LABEL: Record<Swipe, string> = { yes: "맞다", no: "아니다" };
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(오른쪽 '나다' / 왼쪽 '아니다') → 결말.
+ * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(오른쪽 '맞다' / 왼쪽 '아니다') → 결말.
  * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
  * 답은 이 화면 상태에만 있다(기록·이벤트·서버 전송 없음, 초안).
  */
@@ -62,6 +69,11 @@ export function QuickFlow({
   const [announce, setAnnounce] = useState("");
   const [nickInput, setNickInput] = useState("");
   const [rest, setRest] = useState(false);
+  // 몸짓 컷 중(다음 카드는 숨김). 화면을 누르거나 넘기면 남은 연출을 건너뛴다(skip이 바뀜)
+  const [cut, setCut] = useState(false);
+  const [skip, setSkip] = useState(0);
+  const cutRef = useRef(false);
+  const cutTimer = useRef(0);
   const total = totalSteps(quick);
   const { next } = useMemo(() => walk(quick, swipes), [quick, swipes]);
   const done = started && !next;
@@ -80,6 +92,7 @@ export function QuickFlow({
   );
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const hintYes = useRef<HTMLSpanElement>(null);
   const hintNo = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -106,12 +119,33 @@ export function QuickFlow({
     if (hintNo.current) hintNo.current.style.opacity = String(dx < 0 ? r : 0);
   };
 
+  const endCut = useCallback(() => {
+    window.clearTimeout(cutTimer.current);
+    cutRef.current = false;
+    setCut(false);
+  }, []);
+
+  /** 몸짓 컷 건너뛰기: 남은 연출 없이 바로 걷고 다음 카드를 보인다. */
+  const skipCut = useCallback(() => {
+    if (!cutRef.current) return;
+    endCut();
+    setSkip((n) => n + 1);
+  }, [endCut]);
+
   const commit = useCallback(
     (sw: Swipe) => {
       if (!next) return;
       const story = next.card[sw].story;
       const after = [...swipes, sw];
       const following = walk(quick, after).next;
+      // 장면 컷 동안 다음 카드(마지막이면 결말)를 숨긴다. 마지막 카드도 넘기는 화면 그대로(큰 칸)에서 보여 준 뒤 결말로
+      cutRef.current = true;
+      setCut(true);
+      window.clearTimeout(cutTimer.current);
+      cutTimer.current = window.setTimeout(
+        endCut,
+        reducedMotion() ? STILL_MS : POSE_MS,
+      );
       setSwipes(after);
       setLastStory(story);
       setAnnounce(
@@ -121,12 +155,14 @@ export function QuickFlow({
       );
       busy.current = false;
     },
-    [next, swipes, quick, total],
+    [next, swipes, quick, total, endCut],
   );
 
   /** 카드를 그 방향으로 날려 보낸 뒤 다음 카드로. 동작 줄이기면 바로. */
   const fly = useCallback(
     (sw: Swipe) => {
+      // 컷 중 넘기기·버튼·키: 보지 못한 카드에 답하지 않게, 남은 연출만 건너뛰고 카드를 보인다
+      if (cutRef.current) return skipCut();
       if (busy.current || !next) return;
       busy.current = true;
       setRest(false);
@@ -138,22 +174,37 @@ export function QuickFlow({
       setOffset(sw === "yes" ? w : -w, "quick-fly");
       window.setTimeout(() => commit(sw), 240);
     },
-    [next, commit],
+    [next, commit, skipCut],
   );
 
-  // 새 카드: 가운데로 되돌리고 들어오는 모양, 다 들어오면(CSS 지연) 장면을 흐리게
+  // 새 카드: 몸짓 컷이 끝나면(또는 건너뛰면) 가운데로 들어오고, 다 들어오면(CSS 지연) 장면을 흐리게
   useEffect(() => {
-    if (!started || !next) return;
+    if (!started || !next || cut) return;
     setOffset(0, reducedMotion() ? "" : "quick-card-in");
     queueMicrotask(() => setRest(true));
-  }, [started, next]);
+  }, [started, next, cut]);
+
+  useEffect(() => () => window.clearTimeout(cutTimer.current), []);
 
   /** 이전 카드로: 마지막 답을 빼면 점수·플래그·이야기·장면(뒤로 한 걸음)·캐릭터가 모두 그 앞 상태로 돌아간다. */
   const back = useCallback(() => {
-    if (busy.current || !swipes.length || !next) return;
+    if (busy.current || !next) return;
+    if (!swipes.length) {
+      // 1번 카드에서 뒤로: 테스트 준비 화면(닉네임)으로
+      endCut();
+      setStarted(false);
+      setRest(false);
+      setAnnounce("테스트 준비 화면으로 돌아왔어요.");
+      window.setTimeout(
+        () => document.getElementById("quick-nickname")?.focus(),
+        0,
+      );
+      return;
+    }
     const before = swipes.slice(0, -1);
     const { steps, next: card } = walk(quick, before);
     const last = steps.at(-1);
+    endCut();
     setRest(false);
     setSwipes(before);
     setLastStory(last ? last.card[before[steps.length - 1]].story : null);
@@ -161,7 +212,39 @@ export function QuickFlow({
       `이전 카드로 돌아왔어요. ${card!.stageName} ${before.length + 1}/${total}: ${card!.card.text}`,
     );
     if (!before.length) window.setTimeout(() => textRef.current?.focus(), 0);
-  }, [swipes, next, quick, total]);
+  }, [swipes, next, quick, total, endCut]);
+
+  // 브라우저·안드로이드 뒤로가기: 플레이 중엔 기록 한 칸을 깔아 두고, 뒤로가기마다 이전 카드(1번 카드면 준비 화면)로
+  const playing = started && !!next;
+  const backRef = useRef(back);
+  useEffect(() => {
+    backRef.current = back;
+  }, [back]);
+  const firstRef = useRef(true);
+  useEffect(() => {
+    firstRef.current = !swipes.length;
+  }, [swipes.length]);
+  useEffect(() => {
+    if (!playing) return;
+    if (!history.state?.quickPlay)
+      history.pushState({ ...history.state, quickPlay: true }, "");
+    const onPop = () => {
+      const first = firstRef.current;
+      backRef.current();
+      if (!first) history.pushState({ ...history.state, quickPlay: true }, "");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [playing]);
+  // 플레이 중엔 모바일 아래 고정 탭을 숨긴다(버튼과 겹치지 않게, globals.css data-quick-play)
+  useEffect(() => {
+    const el = document.documentElement;
+    if (playing) el.dataset.quickPlay = "";
+    else delete el.dataset.quickPlay;
+    return () => {
+      delete el.dataset.quickPlay;
+    };
+  }, [playing]);
 
   // 키보드 ←/→(입력 칸·수정 키 조합은 건드리지 않음)
   useEffect(() => {
@@ -257,9 +340,9 @@ export function QuickFlow({
 
   // 끝까지 넘기면 결말 제목으로 초점
   useEffect(() => {
-    if (done && !fromList)
+    if (done && !cut && !fromList)
       document.getElementById("quick-ending-title")?.focus();
-  }, [done, fromList]);
+  }, [done, cut, fromList]);
 
   function reset(toList: boolean) {
     setStarted(false);
@@ -292,7 +375,11 @@ export function QuickFlow({
     } catch {}
     const first = walk(quick, []).next!;
     setAnnounce(`${first.stageName} 1/${total}: ${first.card.text}`);
-    window.setTimeout(() => textRef.current?.focus(), 0);
+    window.setTimeout(() => {
+      // 넘기는 화면(장면 + 답 버튼 + 뒤로)이 한 화면에 들어오게 장면 칸을 맨 위로(375×667에서 머리글을 밀어 올림)
+      sceneRef.current?.scrollIntoView({ block: "start" });
+      textRef.current?.focus({ preventScroll: true });
+    }, 0);
   }
 
   // 닉네임은 이 브라우저(localStorage)에만: 마운트 뒤에 읽는다
@@ -303,10 +390,27 @@ export function QuickFlow({
     } catch {}
   }, []);
 
+  // 개발용 장면 컷 미리보기(?scene=q1-yes, 바로가기 켤 때만)
+  const [scene, setScene] = useState<string | null>(null);
+  useEffect(() => {
+    if (!shortcuts) return;
+    const v = new URLSearchParams(location.search).get("scene");
+    if (v && /^q\d+[ab]?-(yes|no)$/.test(v)) queueMicrotask(() => setScene(v));
+  }, [shortcuts]);
+
   const result = useMemo(
     () => (done ? quickResult(quick, schools, people, swipes) : null),
     [done, quick, schools, people, swipes],
   );
+
+  if (scene)
+    return (
+      <div>
+        <QuickDefs />
+        <h1 className="sr-only">장면 컷 미리보기(개발용)</h1>
+        <ScenePreview quick={quick} schools={schools} scene={scene} />
+      </div>
+    );
 
   return (
     <div>
@@ -318,27 +422,31 @@ export function QuickFlow({
 
       {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에), 결말에선 노을 앞에 선 캐릭터 */}
       <div
+        ref={sceneRef}
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
-          !started ? "h-52" : next ? "h-[34rem]" : "h-56"
+          !started ? "h-52" : next || cut ? "h-[34rem]" : "h-56"
         }`}
+        onPointerDown={cut ? skipCut : undefined}
       >
         <DepthScene
           stageOf={stageOf}
           steps={swipes.length}
-          walkDelay={POSE_MS}
+          walkDelay={POSE_MS - TURN_MS}
+          skip={skip}
         />
         {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
         <div
           aria-hidden
           className="quick-dim absolute inset-0 bg-bg"
-          data-on={started && !!next && rest}
+          data-on={started && !!next && rest && !cut}
         />
         <RoadCharacter
           state={walker}
           look={look}
           pose={walker.marks.at(-1)?.pose}
           steps={swipes.length}
-          className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && next ? "h-[11.5rem]" : "h-40"}`}
+          skip={skip}
+          className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && (next || cut) ? "h-[11.5rem]" : "h-40"}`}
         />
         {started && next && (
           <>
@@ -358,18 +466,6 @@ export function QuickFlow({
                 {who}의 인생
               </p>
             </div>
-            <button
-              type="button"
-              className="btn-quiet absolute top-1 left-1 text-sm disabled:opacity-40"
-              onClick={back}
-              disabled={!swipes.length}
-              aria-keyshortcuts="Backspace ArrowUp"
-              aria-label="이전 카드로 돌아가기"
-            >
-              <span className="btn-quiet-face">
-                <span aria-hidden>←</span> 이전 카드
-              </span>
-            </button>
             {/* 바로 앞 선택의 이야기(두 줄 높이 고정) */}
             <p className="absolute inset-x-6 top-[5rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
               <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">
@@ -385,7 +481,7 @@ export function QuickFlow({
               onPointerMove={onPointerMove}
               onPointerUp={onPointerEnd}
               onPointerCancel={onPointerEnd}
-              className="absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing"
+              className={`absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
               data-card={next.card.id}
             >
               <span
@@ -400,7 +496,7 @@ export function QuickFlow({
                 aria-hidden
                 className="absolute top-2 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0"
               >
-                나다
+                맞다
               </span>
               <p
                 ref={textRef}
@@ -411,7 +507,7 @@ export function QuickFlow({
               </p>
               {!swipes.length && (
                 <p className="text-center text-xs text-muted">
-                  ← 아니다 · 나다 →
+                  ← 아니다 · 맞다 →
                 </p>
               )}
             </div>
@@ -499,13 +595,38 @@ export function QuickFlow({
               className="btn-secondary w-full"
               onClick={() => fly("yes")}
             >
-              나다<span aria-hidden>&nbsp;→</span>
+              맞다<span aria-hidden>&nbsp;→</span>
+            </button>
+          </div>
+          {/* 뒤로: 답 버튼 바로 아래 가운데(사용자 12/8 "잘 안 보임"). 1번 카드면 준비 화면으로 */}
+          <div className="mt-1 flex justify-center">
+            <button
+              type="button"
+              className="btn-quiet min-h-11 px-4 text-sm"
+              onClick={back}
+              aria-keyshortcuts="Backspace ArrowUp"
+              aria-label={
+                swipes.length
+                  ? "이전 카드로 돌아가기"
+                  : "처음 화면(테스트 준비)으로 돌아가기"
+              }
+            >
+              <span className="btn-quiet-face">
+                <span aria-hidden>←</span>{" "}
+                {swipes.length ? "이전 카드" : "처음으로"}
+              </span>
             </button>
           </div>
         </div>
       )}
 
-      {result && (
+      {/* 마지막 카드의 장면 컷 동안: 이야기 줄만(결말은 컷이 끝나거나 건너뛰면) */}
+      {result && cut && lastStory && (
+        <p className="mt-4 text-center text-[0.9rem] text-muted">
+          {withName(lastStory, nick)}
+        </p>
+      )}
+      {result && !cut && (
         <QuickEndingView
           result={result}
           schools={schools}

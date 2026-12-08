@@ -635,9 +635,12 @@ type Props = {
   steps: number;
   /** 앞으로 걸을 때 출발을 늦추는 시간(ms): 캐릭터 몸짓이 끝난 뒤 걷기. */
   walkDelay?: number;
+  /** 바뀌면 걷기 대기(walkDelay)를 건너뛰고 바로 걷는다. */
+  skip?: number;
 };
 
-export function DepthScene({ stageOf, steps, walkDelay = 0 }: Props) {
+export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
+  const pending = useRef<(() => void) | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const els = useRef<(HTMLDivElement | null)[]>([]);
   const cam = useRef(steps * STEP_Z);
@@ -770,14 +773,29 @@ export function DepthScene({ stageOf, steps, walkDelay = 0 }: Props) {
       t0 = performance.now();
       raf = requestAnimationFrame(tick);
     };
-    const timer =
-      target > from && walkDelay ? window.setTimeout(go, walkDelay) : (go(), 0);
+    let timer = 0;
+    if (target > from && walkDelay) {
+      timer = window.setTimeout(() => {
+        pending.current = null;
+        go();
+      }, walkDelay);
+      pending.current = () => {
+        window.clearTimeout(timer);
+        pending.current = null;
+        go();
+      };
+    } else go();
     return () => {
+      pending.current = null;
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps]);
+
+  useEffect(() => {
+    if (skip) pending.current?.();
+  }, [skip]);
 
   const stage = steps < total ? stageOf[steps] : SETS.length - 1;
   const roadBottom = view ? (view.f * EYE) / (view.h - view.hy) : 1;

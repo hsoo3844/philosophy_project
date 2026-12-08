@@ -4,7 +4,24 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { WalkerState } from "@/lib/quick/flow";
 import { changedSlots, lookKey, type Look, type Slot } from "@/lib/quick/look";
 import { ageForm, type AgeForm } from "@/lib/quick/age";
-import { POSES, type Pose, type PoseFrame } from "@/lib/quick/poses";
+import {
+  FADE_MS,
+  FRAME_MS,
+  POSES,
+  POSE_MS,
+  SIDE_FLOOR,
+  SIDE_K,
+  STILL_MS,
+  TURN_MS,
+  type Actor,
+  type Extra,
+  type Pose,
+  type PoseFrame,
+  type SceneProps,
+} from "@/lib/quick/poses";
+import { BODY_FX, F, FRONT, HAND_FX, L } from "@/lib/quick/scenes/props";
+
+export { POSE_MS, STILL_MS, TURN_MS };
 
 /**
  * 길 위 캐릭터(사용자 12/8): 고른 답의 이야기에 나온 물건·흔적을 지닌 사람(look.ts).
@@ -12,7 +29,7 @@ import { POSES, type Pose, type PoseFrame } from "@/lib/quick/poses";
  * 자연스러운 사람 비율(머리 약 1/7.5). 허리 아래는 장면 아래 가장자리에서 잘린다. 자체 그림(특정 작품 화풍을 따르지 않음).
  * 걸음마다 어깨·머리 흔들림 두 번 + 팔 2프레임(quick-walking, 1.15초), 바뀐 부위 자리만 반짝(opacity). 동작 줄이기면 선 모습만.
  * 나이(age.ts): 카드마다 키·머리 비율·어깨·머리카락·기본 옷·굽은 등이 바뀌고 걷는 동안 서서히 변한다(transform 전환).
- * 넘긴 직후엔 옆모습으로 돌아서 그 답을 연기(poses.ts, POSE_MS), 다시 뒷모습으로 돌아 걷는다.
+ * 넘긴 직후엔 옆모습으로 돌아서 그 답의 결과 이야기를 세 장면 컷으로 연기(poses.ts, POSE_MS), 다시 뒷모습으로 돌아 걷는다.
  */
 
 const OUT = 0.75;
@@ -1605,6 +1622,30 @@ function Legs({ kind, dy }: { kind: string; dy: number }) {
       [13, 66],
       [8, F],
     ],
+    run: [
+      [-2, 78],
+      [-9, 101],
+      [-20, F - 7],
+      [2, 78],
+      [15, 94],
+      [12, F - 2],
+    ],
+    climb: [
+      [-1, 78],
+      [-2, 103],
+      [-2, F],
+      [2, 78],
+      [14, 86],
+      [10, F - 16],
+    ],
+    long: [
+      [-1, 78],
+      [13, 79],
+      [27, 80],
+      [2, 78],
+      [15, 78],
+      [29, 79],
+    ],
   };
   const l = L[kind] ?? L.stand;
   return (
@@ -1624,6 +1665,7 @@ function SidePerson({
   poseHand = "",
   cane = false,
   hair,
+  props,
 }: {
   look: Look;
   form: AgeForm;
@@ -1632,6 +1674,8 @@ function SidePerson({
   poseHand?: string;
   cane?: boolean;
   hair?: string;
+  /** 장면 파일의 소품(손·몸 효과). */
+  props?: SceneProps;
 }) {
   // 팔 길이는 내린 팔(약 31.5)을 넘지 않게: 손 자리가 멀면 어깨 쪽으로 당김
   const A = reachable([1.4, 31.6], frame.A ?? HANG_A);
@@ -1645,13 +1689,18 @@ function SidePerson({
   const bHang = B[1] >= 55;
   const aHang = A[1] >= 55;
   // 앞손: 이번 답 물건(있으면). 아니면 손이 내려가 있을 때만 이전 물건. 뒷손: 내려가 있을 때만 왼손 물건·지팡이
-  const aItem = plain
-    ? ""
-    : poseHand && look.handR === poseHand
-      ? poseHand
-      : aHang
-        ? look.handR
-        : "";
+  // 장면이 앞손에 쥐여 준 것(HAND_FX)이 있으면 그걸 보이고 소지품은 잠깐 내려놓는다
+  const handBusy = (frame.fx ?? "")
+    .split(" ")
+    .some((k) => HAND_FX[k] || props?.hand?.[k]);
+  const aItem =
+    plain || handBusy
+      ? ""
+      : poseHand && look.handR === poseHand
+        ? poseHand
+        : aHang
+          ? look.handR
+          : "";
   const bItem = plain
     ? cane && bHang
       ? "cane"
@@ -1674,7 +1723,10 @@ function SidePerson({
       <g
         transform={`${frame.whole ? "" : `translate(0 ${dy}) `}scale(${sh.toFixed(3)} 1)`}
       >
-        <Legs kind={frame.whole ? "stand" : legs} dy={frame.whole ? 0 : dy} />
+        <Legs
+          kind={frame.whole ? (frame.legs ?? "stand") : legs}
+          dy={frame.whole ? 0 : dy}
+        />
       </g>
       <g transform={upper}>
         <g transform={`scale(${sh.toFixed(3)} 1)`}>
@@ -1755,98 +1807,73 @@ function SidePerson({
           <Tube from={[1.4, 31.6]} to={A} />
           <Held kind={aItem} at={A} sh={sh} />
         </g>
-        {frame.fx && <BodyFx kind={frame.fx} />}
+        {frame.fx && <BodyFx kind={frame.fx} hand={A} extra={props} />}
       </g>
     </g>
   );
 }
 
-/** 몸을 따라가는 효과(눈물·하품·김·한숨·소리·물음표·음표·동전·박수·밀기·부르기). */
-const BODY_FX: Record<string, string> = {
-  tears: "M9 19 q-1 2 0 3 q1 -1 0 -3z M11 23 q-1 2 0 3 q1 -1 0 -3z",
-  yawn: "M10 14 q3 -2 5 0 M11 10 q3 -2 5 0",
-  steam: "M8 12 q-2 -3 0 -6 q2 -3 0 -6 M12 13 q-2 -3 0 -6 q2 -3 0 -6",
-  sigh: "M12 18 q6 -2 8 2 q4 0 4 4 q-2 3 -6 2 q-4 2 -6 -2 q-3 -2 0 -6z",
-  sound: "M12 14 q3 3 0 6 M15 12 q4.4 5 0 10",
-  question: "M14 2 q0 -4 3 -4 q3 0 3 3 q0 2 -3 3 v2 M17 9 v0.4",
-  notes:
-    "M14 6 v-6 l5 -1.4 v6 M14 6 a1.4 1 0 1 1 -0.1 0 M19 4.6 a1.4 1 0 1 1 -0.1 0",
-  coin: "M18 28 a2.4 2.4 0 1 0 0.1 0 M18 26.6 v2.8 M18 32 v3",
-  clapsmall: "M17 36 l2 -2 M17 46 l2 2 M19 41 h3",
-  push: "M12 36 h-5 M12 41 h-7 M12 46 h-5",
-  call: "M22 -2 q3 4 0 8 M26 -4 q4.6 6 0 12",
-};
-function BodyFx({ kind }: { kind: string }) {
+function BodyFx({
+  kind,
+  hand,
+  extra,
+}: {
+  kind: string;
+  hand: [number, number];
+  extra?: SceneProps;
+}) {
+  const B = { ...BODY_FX, ...extra?.body };
+  const H = { ...HAND_FX, ...extra?.hand };
+  const ks = kind.split(" ");
+  const body = ks
+    .map((k) => B[k] ?? "")
+    .join(" ")
+    .trim();
+  const held = ks.filter((k) => H[k]);
   return (
-    <path
-      {...ln(0.55)}
-      d={kind
-        .split(" ")
-        .map((k) => BODY_FX[k] ?? "")
-        .join(" ")}
-    />
+    <>
+      {body && <path {...ln(0.55)} d={body} />}
+      {held.map((k) => (
+        <path
+          key={k}
+          {...pp(0.6)}
+          transform={`translate(${hand[0]} ${hand[1]})`}
+          d={H[k]}
+        />
+      ))}
+    </>
   );
 }
 
-/** 소품·장면 효과(주인공 좌표, 바닥 127). front는 사람 위에 덮는 것(이불). */
-function SideFx({ kind, front = false }: { kind: string; front?: boolean }) {
-  const L: Record<string, string> = {
-    floor: "M-70 127 H70",
-    dust: "M14 104 q3 -2 5 0 M18 98 q3 -2 5 0 M10 110 l2 -1 M21 108 l2 -1 M6 126 q4 -3 8 0 M16 125 q3 -2 6 0",
-    ants: "M18 126 h1.4 M22 125 h1.4 M26 126 h1.4 M30 125 h1.4 M34 126 h1.4 M38 125 h1.4 M30 127 q5 -8 10 0 M35 121 v1",
-    z: "M-44 70 h4 l-4 4 h4 M-38 62 h3 l-3 3 h3",
-    moon: "M-40 10 a6 6 0 1 0 6 8 a5 5 0 1 1 -6 -8z M-30 4 l0.6 1.4 l1.4 0.2 l-1 1 l0.3 1.4 l-1.3 -0.7 l-1.3 0.7 l0.3 -1.4 l-1 -1 l1.4 -0.2z",
-    heart: "M-4 6 q-3 -4 -6 -1 q-2 3 6 8 q8 -5 6 -8 q-3 -3 -6 1z",
-    sun: "M36 10 a4.4 4.4 0 1 0 0.1 0 M36 3 v-2 M43 10 h2 M29 10 h-2 M41 5 l1.4 -1.4 M31 5 l-1.4 -1.4",
-    wind: "M-44 30 q8 -3 14 0 M-48 38 q10 -2 18 1 M-44 46 q6 -2 11 0",
-    chair: "M-12 104 H8 M-10 104 V127 M6 104 V127 M-12 104 V80 M-12 82 h3",
-    desk: "M12 88 H52 M12 90 H52 M16 90 V127 M48 90 V127",
-    lamp: "M46 88 v-14 l-7 -7 M37 65 l6 -2 l2 5z M42 88 h8",
-    openbook: "M16 88 q5 -3 10 0 q5 -3 10 0 M26 85 v3",
-    form: "M18 88 l4 -3 h14 l-4 3 M23 86.6 h3 M28 86.6 h3",
-    notebook: "M18 88 l3 -3 h10 l-3 3 M22 86 h6",
-    resume: "M18 88 l4 -3 h14 l-4 3 M22 86.4 h2 v-0.8 M27 86.6 h5",
-    memo: "M18 88 l3 -3 h10 l-3 3 M21 86.6 h2 M25 86.6 h2",
-    check: "M30 74 l2.4 2.4 l5 -6",
-    ballot:
-      "M26 82 h16 v18 h-16z M30 82 l2 -3 h6 l-2 3 M30 90 h8 M28 100 V127 M40 100 V127",
-    bubble:
-      "M16 4 q0 -6 8 -6 q8 0 8 6 q0 6 -8 6 l-4 4 l1 -4 q-5 -1 -5 -6z M21 4 h0.6 M24 4 h0.6 M27 4 h0.6",
-    advice:
-      "M36 12 q0 -6 8 -6 q8 0 8 6 q0 6 -8 6 l-3 5 l-1 -5 q-4 -1 -4 -6z M41 12 h0.6 M44 12 h0.6 M47 12 h0.6",
-    shelf:
-      "M-44 40 h22 v87 h-22z M-44 58 h22 M-44 76 h22 M-44 94 h22 M-44 112 h22 M-42 40 v18 M-39 41 v17 M-35 40 v18 M-41 58 v18 M-37 59 v17 M-31 58 v18 M-43 76 v18 M-38 77 v17",
-    office:
-      "M32 30 h20 v97 h-20z M35 36 h4 M44 36 h4 M35 44 h4 M44 44 h4 M35 52 h4 M44 52 h4 M35 60 h4 M44 60 h4 M39 112 h6 v15",
-    clock: "M42 30 a6 6 0 1 0 -12 0 a6 6 0 1 0 12 0 M36 30 v-4 M36 30 h3",
-    door: "M32 34 h18 v93 M32 34 v93 M36 82 h1.6",
-    table:
-      "M14 88 H52 M14 90 H52 M18 90 V127 M48 90 V127 M26 88 q5 -7 10 0 M24 88 h14",
-    tv: "M30 66 h24 v16 h-24z M38 82 v4 M46 82 v4 M28 86 h28 v41 M28 86 v41 M56 86 v41",
-    bed2: "M24 98 H66 M24 98 V127 M64 80 V127 M28 94 q18 -8 34 0 M56 90 a3.4 3.4 0 1 0 6.8 0",
-    bench: "M-18 104 H26 M-16 104 V127 M24 104 V127 M-18 107 H26",
-    school: "M32 52 l10 -8 l10 8 v75 h-20z M39 104 h6 v23 h-6z M42 44 v-5 h5",
-    window: "M24 14 h24 v32 h-24z M36 14 v32 M24 30 h24",
-    bedlegs: "M-70 110 V127 M58 110 V127",
-  };
-  const F: Record<string, string> = {
-    bed: "M-72 103 H60 V110 H-72z M-72 95 q7 -4 13 0 q2 4 -2 7 h-9 q-4 -3 -2 -7z",
-  };
-  const FRONT: Record<string, string> = {
-    bed: "M-44 104 Q-44 84 -34 84 L54 84 Q60 86 58 104 Z",
-  };
-  const parts = kind.split(" ");
+function SideFx({
+  kind,
+  front = false,
+  extra,
+}: {
+  kind: string;
+  front?: boolean;
+  extra?: SceneProps;
+}) {
+  const Ls = { ...L, ...extra?.line };
+  const Fs = { ...F, ...extra?.fill };
+  const parts = kind
+    .split(" ")
+    .filter(
+      (k) =>
+        k &&
+        !BODY_FX[k] &&
+        !HAND_FX[k] &&
+        !extra?.body?.[k] &&
+        !extra?.hand?.[k],
+    );
   if (front)
     return (
       <>
         {parts.map((k) =>
           FRONT[k] ? (
             <g key={k}>
-              <path {...pp(0.6)} d={FRONT[k]} />
-              <path
-                {...ln(0.35)}
-                d="M-24 85 v18 M-4 85 v18 M16 85 v18 M36 85 v18"
-              />
+              <path {...pp(0.6)} d={FRONT[k][0]} />
+              <path {...ln(0.35)} d={FRONT[k][1]} />
             </g>
           ) : null,
         )}
@@ -1854,21 +1881,108 @@ function SideFx({ kind, front = false }: { kind: string; front?: boolean }) {
     );
   return (
     <>
-      {parts.map((k) => (F[k] ? <path key={k} {...pp(0.6)} d={F[k]} /> : null))}
+      {parts.map((k) =>
+        Fs[k] ? <path key={k} {...pp(0.6)} d={Fs[k]} /> : null,
+      )}
       <path
         {...ln(0.55)}
-        d={["floor", ...parts, parts.includes("bed") ? "bedlegs" : ""]
-          .map((k) => L[k] ?? "")
+        d={["floor", ...parts, parts.some((k) => F[k]) ? "bedlegs" : ""]
+          .map((k) => Ls[k] ?? "")
           .join(" ")}
       />
     </>
   );
 }
 
-/** 몸짓 동안 장면 축척: 전신(바닥 127)이 상반신 칸 안(바닥이 74 근처, 아이 축척에서도 80 위)에 들어오게. */
-const SIDE_K = 0.6;
+type Timing = { start: number; end?: number } | null;
 
-/** 몸짓 한 장면: 동행·잠깐 나오는 사람·주인공(옆모습 전신) + 소품. */
+const ms = (n: number) => `${Math.round(n)}ms`;
+const frameStyle = (t: Timing) =>
+  t
+    ? {
+        animation:
+          `qt-show ${ms(FADE_MS)} ease-out ${ms(t.start)} both` +
+          (t.end !== undefined
+            ? `, qt-hide ${ms(FADE_MS)} ease-in ${ms(t.end)} forwards`
+            : ""),
+      }
+    : undefined;
+
+/** 장면 안 이동(at → to): 앞 55% 동안 ease-in-out, 그다음 머무름. 동작 줄이기면 도착 자리. */
+function Mover({
+  at = [0, 0],
+  to,
+  t,
+  children,
+}: {
+  at?: [number, number];
+  to?: [number, number];
+  t: Timing;
+  children: React.ReactNode;
+}) {
+  if (!to || !t)
+    return <g transform={`translate(${(to ?? at).join(" ")})`}>{children}</g>;
+  return (
+    <g
+      className="qt-move"
+      style={
+        {
+          "--x0": `${at[0]}px`,
+          "--y0": `${at[1]}px`,
+          "--x1": `${to[0]}px`,
+          "--y1": `${to[1]}px`,
+          animation: `qt-move ${ms(FRAME_MS * 0.55)} ease-in-out ${ms(t.start + 60)} both`,
+        } as React.CSSProperties
+      }
+    >
+      {children}
+    </g>
+  );
+}
+
+const EXTRA: Record<
+  Extra,
+  {
+    x: number;
+    s: number;
+    dir: 1 | -1;
+    hair: string;
+    f: PoseFrame;
+    kid?: boolean;
+    always?: boolean;
+  }
+> = {
+  leaver: {
+    x: 44,
+    s: 0.86,
+    dir: 1,
+    hair: "bob",
+    f: { legs: "walk", rot: 4, A: [12, 56], B: [-10, 58] },
+    always: true,
+  },
+  listener: { x: 36, s: 0.9, dir: -1, hair: "short", f: {}, always: true },
+  crowd: {
+    x: 48,
+    s: 0.88,
+    dir: -1,
+    hair: "bob",
+    f: { A: [14, 22] },
+    always: true,
+  },
+  coworker: { x: 64, s: 0.9, dir: -1, hair: "short", f: {} },
+  interviewer: {
+    x: 64,
+    s: 0.9,
+    dir: -1,
+    hair: "neat",
+    f: { dy: 26, legs: "sit", A: [16, 56] },
+  },
+  kid: { x: 30, s: 0.95, dir: -1, hair: "kid", f: {}, kid: true },
+  partner: { x: 42, s: 0.92, dir: -1, hair: "bob", f: {}, always: true },
+  friend: { x: 30, s: 0.92, dir: -1, hair: "short", f: {} },
+};
+
+/** 몸짓 한 장면: 소품(뒤) · 동행 · 잠깐 나오는 사람 · 주인공(옆모습 전신) · 이불(앞). 사람만 나이 키(form.h)로 줄인다. */
 function SideScene({
   look,
   form,
@@ -1876,6 +1990,7 @@ function SideScene({
   pose,
   frame,
   poseHand,
+  t,
 }: {
   look: Look;
   form: AgeForm;
@@ -1883,100 +1998,269 @@ function SideScene({
   pose: Pose;
   frame: PoseFrame;
   poseHand: string;
+  t: Timing;
 }) {
-  const dir = pose.mates === "away" ? 1 : -1;
-  const at = (s: number) => (127 * (1 - s)).toFixed(2);
-  const mate = (
+  const kidForm = ageForm(6);
+  const person = (
     x: number,
     s: number,
+    dir: 1 | -1,
     hair: string,
     key: string | number,
-    f: PoseFrame = {},
+    f: PoseFrame,
+    act: Actor | undefined,
+    fm: AgeForm,
     cane = false,
-  ) => (
-    <g key={key} transform={`translate(${x} ${at(s)}) scale(${dir * s} ${s})`}>
-      <SidePerson
-        look={PLAIN}
-        form={form}
-        frame={f}
-        plain
-        hair={hair}
-        cane={cane}
-      />
-    </g>
-  );
-  const A = reachable([1.4, 31.6], frame.A ?? HANG_A);
-  let mates = null;
+  ) => {
+    const k = s * fm.h;
+    return (
+      <Mover
+        key={key}
+        at={[act?.dx ?? 0, 0]}
+        to={act?.to !== undefined ? [act.to, 0] : undefined}
+        t={t}
+      >
+        <g
+          transform={`translate(${x} ${(127 * (1 - k)).toFixed(2)}) scale(${dir * k} ${k})`}
+        >
+          <SidePerson
+            look={PLAIN}
+            form={fm}
+            frame={act?.f ?? f}
+            plain
+            hair={hair}
+            cane={cane}
+          />
+        </g>
+      </Mover>
+    );
+  };
+  const kind: Extra | undefined = frame.ex?.kind ?? pose.extra;
+  const exDef = kind ? EXTRA[kind] : undefined;
   const c = look.companion;
-  if (pose.mates !== "none" && c) {
-    if (c === "partner" || c === "partner-close") {
-      const x = c === "partner" ? 30 : 28;
-      const s = 0.9;
-      const y = 127 * (1 - s);
-      // 손을 잡는 몸짓이면 짝의 앞손이 주인공 앞손에 닿게(짝 좌표로 바꿈, 짝은 왼쪽을 봄)
+  const partnerHere = c === "partner" || c === "partner-close";
+  const exShown =
+    !!exDef &&
+    !frame.ex?.hide &&
+    (exDef.always || !!frame.ex) &&
+    !(kind === "partner" && partnerHere);
+  const mateDir: 1 | -1 = pose.mates === "away" ? 1 : (frame.mate?.dir ?? -1);
+  let mates = null;
+  // 동행은 그 장면에 필요한 몸짓(mates 지정)에서만 나온다: 혼자 하는 이야기에 서 있는 사람이 끼지 않게
+  if (c && pose.mates && !frame.mate?.hide) {
+    if (partnerHere) {
+      const x = pose.extra === "partner" ? 42 : 34;
+      const s = 0.92;
+      const k = s * form.h;
+      const y = 127 * (1 - k);
+      // 손을 잡는 장면이면 짝의 앞손이 주인공 앞손에 닿게(짝 좌표로 바꿈, 짝은 왼쪽을 봄)
+      const A = reachable([1.4, 31.6], frame.A ?? HANG_A);
       const touch =
-        pose.frames.some((f) => f.A && f.A[0] > 12 && f.A[1] > 36) && frame.A;
+        pose.mates === "toward" &&
+        frame.A &&
+        frame.A[0] > 12 &&
+        frame.A[1] > 36 &&
+        !frame.mate?.f;
+      // 주인공 앞손의 장면 좌표 → 짝 좌표(짝은 왼쪽을 봄)
+      const wx = (frame.at?.[0] ?? 0) + A[0] * form.sh * form.h;
+      const wy = 127 - (127 - (A[1] + (frame.dy ?? 0))) * form.h;
       const f: PoseFrame = touch
-        ? {
-            A: [
-              (x - A[0] * form.sh) / s / form.sh,
-              (A[1] + (frame.dy ?? 0) - y) / s,
-            ],
-          }
+        ? { A: [(wx - x) / (mateDir * k * form.sh), (wy - y) / k] }
         : {};
-      mates = mate(x, s, "bob", "p", f, age === 3);
-    } else if (c === "friend") mates = mate(33, 0.86, "short", "f");
+      mates = person(x, s, mateDir, "bob", "p", f, frame.mate, form, age === 3);
+    } else if (c === "friend")
+      mates = person(36, 0.9, mateDir, "short", "f", {}, frame.mate, form);
     else if (c === "friends")
       mates = (
         <>
-          {mate(26, 0.82, "bun", 1)}
-          {mate(37, 0.78, "short", 2)}
-          {mate(48, 0.74, "curly", 3)}
+          {person(30, 0.86, mateDir, "bun", 1, {}, frame.mate, form)}
+          {person(42, 0.82, mateDir, "short", 2, {}, frame.mate, form)}
+          {person(54, 0.78, mateDir, "curly", 3, {}, frame.mate, form)}
         </>
       );
   }
-  const extra =
-    pose.extra === "leaver" ? (
-      <g opacity={0.7} transform={`translate(44 ${at(0.8)}) scale(0.8)`}>
-        <SidePerson
-          look={PLAIN}
+  let extra = null;
+  if (exShown && exDef && kind) {
+    const dir = frame.ex?.dir ?? exDef.dir;
+    if (kind === "partner" && !frame.ex?.f) {
+      const k2 = exDef.s * form.h;
+      const A = reachable([1.4, 31.6], frame.A ?? HANG_A);
+      const wx = (frame.at?.[0] ?? 0) + A[0] * form.sh * form.h;
+      const wy = 127 - (127 - (A[1] + (frame.dy ?? 0))) * form.h;
+      const touch = frame.A && frame.A[0] > 12 && frame.A[1] > 36;
+      const f: PoseFrame = touch
+        ? {
+            A: [
+              (wx - exDef.x) / (dir * k2 * form.sh),
+              (wy - 127 * (1 - k2)) / k2,
+            ],
+          }
+        : {};
+      return (
+        <SceneShell
+          frame={frame}
           form={form}
-          frame={{ legs: "walk", rot: 4, A: [12, 56], B: [-10, 58] }}
-          plain
-          hair="bob"
-        />
-      </g>
-    ) : pose.extra === "listener" ? (
-      <g transform={`translate(34 ${at(0.88)}) scale(-0.88 0.88)`}>
-        <SidePerson look={PLAIN} form={form} frame={{}} plain hair="short" />
-      </g>
-    ) : pose.extra === "crowd" ? (
-      <>
-        <g transform={`translate(40 ${at(0.86)}) scale(-0.86 0.86)`}>
-          <SidePerson
-            look={PLAIN}
-            form={form}
-            frame={{ A: [12, 14] }}
-            plain
-            hair="bob"
-          />
-        </g>
-        <g transform={`translate(52 ${at(0.8)}) scale(-0.8 0.8)`}>
-          <SidePerson look={PLAIN} form={form} frame={{}} plain hair="short" />
-        </g>
-      </>
-    ) : null;
+          look={look}
+          poseHand={poseHand}
+          t={t}
+          props={pose.props}
+        >
+          {mates}
+          {person(
+            exDef.x,
+            exDef.s,
+            dir,
+            exDef.hair,
+            "x",
+            f,
+            undefined,
+            form,
+            age === 3,
+          )}
+        </SceneShell>
+      );
+    }
+    const fm = exDef.kid ? kidForm : form;
+    extra =
+      kind === "crowd" ? (
+        <>
+          {person(exDef.x, exDef.s, dir, "bob", "c1", exDef.f, frame.ex, fm)}
+          {person(
+            exDef.x + 14,
+            0.82,
+            dir,
+            "short",
+            "c2",
+            { A: [10, 18] },
+            undefined,
+            fm,
+          )}
+          {person(
+            exDef.x + 26,
+            0.95,
+            dir,
+            "kid",
+            "c3",
+            { A: [12, 14] },
+            undefined,
+            kidForm,
+          )}
+        </>
+      ) : (
+        person(exDef.x, exDef.s, dir, exDef.hair, "x", exDef.f, frame.ex, fm)
+      );
+  }
+  return (
+    <SceneShell
+      frame={frame}
+      form={form}
+      look={look}
+      poseHand={poseHand}
+      t={t}
+      props={pose.props}
+    >
+      {extra}
+      {mates}
+    </SceneShell>
+  );
+}
+
+function SceneShell({
+  frame,
+  form,
+  look,
+  poseHand,
+  t,
+  props,
+  children,
+}: {
+  frame: PoseFrame;
+  form: AgeForm;
+  look: Look;
+  poseHand: string;
+  t: Timing;
+  props?: SceneProps;
+  children: React.ReactNode;
+}) {
+  const k = form.h;
   return (
     <g
-      transform={`translate(0 ${(74 - 128 * SIDE_K).toFixed(2)}) scale(${SIDE_K})`}
+      transform={`translate(0 ${(SIDE_FLOOR - 127 * SIDE_K).toFixed(2)}) scale(${SIDE_K})`}
     >
-      <SideFx kind={frame.fx ?? ""} />
-      <g className="text-muted">
-        {extra}
-        {mates}
-      </g>
-      <SidePerson look={look} form={form} frame={frame} poseHand={poseHand} />
-      <SideFx kind={frame.fx ?? ""} front />
+      <SideFx kind={frame.fx ?? ""} extra={props} />
+      <g className="text-muted">{children}</g>
+      <Mover at={frame.at} to={frame.to} t={t}>
+        <g
+          transform={`translate(0 ${(127 * (1 - k)).toFixed(2)}) scale(${k.toFixed(3)})`}
+        >
+          <SidePerson
+            look={look}
+            form={form}
+            frame={frame}
+            poseHand={poseHand}
+            props={props}
+          />
+        </g>
+      </Mover>
+      <SideFx kind={frame.fx ?? ""} front extra={props} />
+    </g>
+  );
+}
+
+/** 몸짓 컷(세 장면). still이면 마지막 장면만 정지(동작 줄이기). */
+function SideCut({
+  look,
+  form,
+  age,
+  pose,
+  poseHand,
+  still,
+}: {
+  look: Look;
+  form: AgeForm;
+  age: number;
+  pose: Pose;
+  poseHand: string;
+  still: boolean;
+}) {
+  if (still)
+    return (
+      <SideScene
+        look={look}
+        form={form}
+        age={age}
+        pose={pose}
+        frame={pose.frames[2]}
+        poseHand={poseHand}
+        t={null}
+      />
+    );
+  return (
+    <g
+      className="qt-side"
+      style={{
+        animation: `qt-in ${ms(TURN_MS)} ease-in-out both, qt-out ${ms(TURN_MS)} ease-in-out ${ms(POSE_MS - TURN_MS)} forwards`,
+      }}
+    >
+      {pose.frames.map((f, i) => {
+        const start = i === 0 ? 0 : TURN_MS + i * FRAME_MS - FADE_MS / 2;
+        const end =
+          i === 2 ? undefined : TURN_MS + (i + 1) * FRAME_MS - FADE_MS / 2;
+        const t = { start, end };
+        return (
+          <g key={i} style={frameStyle(t)}>
+            <SideScene
+              look={look}
+              form={form}
+              age={age}
+              pose={pose}
+              frame={f}
+              poseHand={poseHand}
+              t={{ start: i === 0 ? TURN_MS : start, end }}
+            />
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -1987,25 +2271,19 @@ export function Figure({
   years,
   pose,
   poseHand = "",
+  still = false,
 }: {
   look: Look;
   age: number;
   years: number;
   pose?: string;
   poseHand?: string;
+  still?: boolean;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const clip = `qc${uid}`;
   const form = ageForm(years);
   const P = pose ? POSES[pose] : undefined;
-  const back = (
-    <>
-      {look.companion && (
-        <Companion kind={look.companion} form={form} age={age} clipId={clip} />
-      )}
-      <Person look={look} form={form} clipId={clip} />
-    </>
-  );
   return (
     <>
       <defs>
@@ -2013,56 +2291,60 @@ export function Figure({
           <path d={TORSO} />
         </clipPath>
       </defs>
-      {look.fx === "wind" && <Wind />}
-      {/* 키: 발(84) 기준 축척, 걷는 동안 서서히(quick-age) */}
-      <g
-        className="quick-age"
-        style={css(
-          `translate(0px, ${(84 * (1 - form.h)).toFixed(2)}px) scale(${form.h.toFixed(3)})`,
-        )}
-      >
-        {P ? (
-          <>
-            <g className="qt-back">{back}</g>
-            <g className="qt-a">
-              <SideScene
-                look={look}
+      {look.fx === "wind" && !P && <Wind />}
+      {/* 키: 발(84) 기준 축척, 걷는 동안 서서히(quick-age). 몸짓 동안 뒷모습은 돌아서며 사라졌다가, 컷 끝 돌아서기와 함께 걷기 시작 */}
+      {!(P && still) && (
+        <g
+          className="quick-age"
+          style={css(
+            `translate(0px, ${(84 * (1 - form.h)).toFixed(2)}px) scale(${form.h.toFixed(3)})`,
+          )}
+        >
+          <g
+            className="qt-back"
+            style={
+              P
+                ? {
+                    animation: `qt-out ${ms(TURN_MS)} ease-in-out both, qt-in ${ms(TURN_MS)} ease-in-out ${ms(POSE_MS - TURN_MS)} forwards`,
+                  }
+                : undefined
+            }
+          >
+            {look.companion && (
+              <Companion
+                kind={look.companion}
                 form={form}
                 age={age}
-                pose={P}
-                frame={P.frames[0]}
-                poseHand={poseHand}
+                clipId={clip}
               />
-            </g>
-            <g className="qt-b">
-              <SideScene
-                look={look}
-                form={form}
-                age={age}
-                pose={P}
-                frame={P.frames[1]}
-                poseHand={poseHand}
-              />
-            </g>
-          </>
-        ) : (
-          back
-        )}
-      </g>
+            )}
+            <Person look={look} form={form} clipId={clip} />
+          </g>
+        </g>
+      )}
+      {P && (
+        <SideCut
+          look={look}
+          form={form}
+          age={age}
+          pose={P}
+          poseHand={poseHand}
+          still={still}
+        />
+      )}
     </>
   );
 }
 
-/** 몸짓 길이(ms): 돌아서기 0.15초 + 두 장면 + 다시 돌아서기 0.15초. 이 뒤에 걷기(DepthScene도 같은 만큼 늦게 출발). */
-export const POSE_MS = 1200;
-
 type Props = {
   state: WalkerState;
   look: Look;
-  /** 걸음 수: 앞으로 바뀌면 몸짓(POSE_MS) 뒤 걷는 프레임을 한 번. 없으면 정지(썸네일). */
+  /** 걸음 수: 앞으로 바뀌면 몸짓 컷(POSE_MS) 뒤 걷는 프레임을 한 번. 없으면 정지(썸네일). */
   steps?: number;
   /** 방금 답의 몸짓 id(POSES). */
   pose?: string;
+  /** 바뀌면 진행 중인 몸짓 컷을 건너뛰고 바로 걷는다(화면 누름·다음 넘김). */
+  skip?: number;
   className?: string;
 };
 
@@ -2071,6 +2353,7 @@ export function RoadCharacter({
   look,
   steps,
   pose,
+  skip = 0,
   className = "",
 }: Props) {
   const key = `${lookKey(look, state.age)}|${state.years}`;
@@ -2088,12 +2371,17 @@ export function RoadCharacter({
       changed: changedSlots(track.look, look),
       n: track.n + 1,
     });
-  const [posing, setPosing] = useState<{ id: string; n: number } | null>(null);
+  const [posing, setPosing] = useState<{
+    id: string;
+    n: number;
+    still: boolean;
+  } | null>(null);
   // 화면에 보이는 나이: 몸짓 동안은 이전 나이, 걷기 시작하면 새 나이로(그사이 transform 전환)
   const [shownYears, setShownYears] = useState(state.years);
   const years = steps === undefined ? state.years : shownYears;
   const root = useRef<HTMLDivElement>(null);
   const seen = useRef(steps);
+  const finish = useRef<(() => void) | null>(null);
   useEffect(() => {
     const el = root.current;
     if (
@@ -2115,7 +2403,9 @@ export function RoadCharacter({
       "(prefers-reduced-motion: reduce)",
     ).matches;
     const timers: number[] = [];
-    if (!forward || !pose || reduce) {
+    const clear = () => timers.splice(0).forEach((t) => window.clearTimeout(t));
+    finish.current = null;
+    if (!forward || !pose) {
       timers.push(
         window.setTimeout(() => {
           setPosing(null);
@@ -2126,19 +2416,42 @@ export function RoadCharacter({
     } else {
       el.classList.remove("quick-walking");
       timers.push(
-        window.setTimeout(() => setPosing({ id: pose, n: steps }), 0),
+        window.setTimeout(
+          () => setPosing({ id: pose, n: steps, still: reduce }),
+          0,
+        ),
       );
-      timers.push(
-        window.setTimeout(() => {
+      const end = (now: boolean) => {
+        if (now) {
+          clear();
+          finish.current = null;
           setPosing(null);
           walk();
-        }, POSE_MS),
-      );
-      // 뒷모습이 다시 그려진 다음 프레임에 나이를 바꿔야 전환이 보인다
-      timers.push(window.setTimeout(() => setShownYears(next), POSE_MS + 40));
+          timers.push(window.setTimeout(() => setShownYears(next), 40));
+          return;
+        }
+        // 컷 끝 돌아서기(TURN)와 함께 걷기 시작, 컷이 끝나면 옆모습을 내리고 새 나이로
+        timers.push(
+          window.setTimeout(walk, reduce ? STILL_MS : POSE_MS - TURN_MS),
+        );
+        timers.push(
+          window.setTimeout(() => setPosing(null), reduce ? STILL_MS : POSE_MS),
+        );
+        timers.push(
+          window.setTimeout(
+            () => setShownYears(next),
+            (reduce ? STILL_MS : POSE_MS) + 40,
+          ),
+        );
+      };
+      end(false);
+      finish.current = () => end(true);
     }
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    return clear;
   }, [steps, pose, state.years]);
+  useEffect(() => {
+    if (skip) finish.current?.();
+  }, [skip]);
   return (
     <div
       ref={root}
@@ -2148,11 +2461,12 @@ export function RoadCharacter({
       data-pose={posing?.id ?? ""}
       data-years={years}
     >
-      {/* 상반신 구도: 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점 */}
+      {/* 상반신 구도: 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점. 몸짓 컷 동안만 위로 넘쳐 전신 */}
       <svg
         viewBox="-60 0 120 80"
         preserveAspectRatio="xMidYMax meet"
         className="h-full w-auto text-ink"
+        overflow={posing ? "visible" : undefined}
       >
         <Figure
           key={posing ? `p${posing.n}` : "w"}
@@ -2160,6 +2474,7 @@ export function RoadCharacter({
           age={state.age}
           years={years}
           pose={posing?.id}
+          still={posing?.still}
           poseHand={state.marks.at(-1)?.look.hand ?? ""}
         />
         {steps !== undefined &&

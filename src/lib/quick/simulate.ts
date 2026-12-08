@@ -15,7 +15,7 @@ function rng(seed: number) {
   };
 }
 
-/** 한 사람이 카드를 넘기는 방식: 카드를 보고 '나다'일 확률. */
+/** 한 사람이 카드를 넘기는 방식: 카드를 보고 '맞다'일 확률. */
 export type Chooser = (card: QuickCard) => number;
 
 /** chooser대로 n명이 끝까지 넘긴 결말·닮은 철학자 수. 같은 seed면 같은 결과(mulberry32). */
@@ -59,7 +59,7 @@ export function leaning(school: string, p = 0.8): Chooser {
   };
 }
 
-/** '그 사람처럼 답하기': 카드마다 철학자 성향과 더 맞는 쪽(점수 × 성향의 합이 큰 쪽, 같으면 '나다'). 결정적. */
+/** '그 사람처럼 답하기': 카드마다 철학자 성향과 더 맞는 쪽(점수 × 성향의 합이 큰 쪽, 같으면 '맞다'). 결정적. */
 export function selfSwipes(quick: QuickTest, person: Person): Swipe[] {
   const fit = (scores: Record<string, number>) =>
     Object.entries(scores).reduce(

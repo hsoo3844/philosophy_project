@@ -1,0 +1,118 @@
+/**
+ * 몸짓 장면 컷 공용 틀(장면 담당은 고치지 않음, docs/content/quick-scenes.md). 형식·도우미·시간표·축척.
+ *
+ * 넘긴 직후 캐릭터가 **결과 이야기의 장면을 연기하는 짧은 컷**(사용자 12/8: "답에 맞는 행동", "행동할 때만 옆모습",
+ * "아래가 잘리지 않게", "미끄럼틀-예는 진짜 미끄럼틀 타는 것처럼"). 옆모습 전신, 세 장면 + 장면 안 이동, 소품·배경 조각은 컷 동안만.
+ * 원칙: '맞다' 컷 = 카드 문장의 행동 그대로, '아니다' 컷 = 그 행동과 반대로 보이게(문장 속 동작은 '아니다'에서 금지).
+ * 검수 기준: 이야기 문장을 가리고 그림만 봐도 그 문장을 쓸 수 있는가.
+ *
+ * 좌표는 오른쪽을 보는 옆모습 기준(앞 = +x), 바닥 y = 127. 어깨 ≈ (1, 31), 내린 손 ≈ (3, 63), 입 ≈ (8, 21), 엉덩이 ≈ (0, 78).
+ * A = 앞팔 손, B = 뒤팔 손(팔 길이 31.5를 넘으면 어깨 쪽으로 당김), dy = 몸 낮추기(의자 26 · 쪼그리기 34 · 바닥 앉기 44),
+ * legs = 다리(stand · bend · walk · run · sit · ground · crouch · climb · slide · long), rot = 윗몸 기울기(+ 앞으로), whole = 통째로 돌림(눕기),
+ * head = 머리 변환, fx = 소품·효과(공백으로 여럿), at → to = 그 장면 동안 주인공 이동,
+ * mate = 동행(dx → to 이동, dir 1 오른쪽 · −1 주인공 쪽, f 자세, hide), ex = 잠깐 나오는 사람(kind · dx → to · dir · f · hide).
+ * fx 낱말은 RoadCharacter의 표 셋 중 하나: 손에 쥔 것(HAND_FX, 앞손 자리) · 몸을 따라가는 것(BODY_FX) · 소품·배경(L/F/FRONT, 장면 고정).
+ * 사람 키는 그 카드 때 나이(age.ts)로 줄어든다. q1~2는 아이(키 0.6~0.66).
+ */
+export type Legs =
+  | "stand"
+  | "bend"
+  | "walk"
+  | "run"
+  | "sit"
+  | "ground"
+  | "crouch"
+  | "climb"
+  | "slide"
+  | "long";
+export type PoseFrame = {
+  A?: [number, number];
+  B?: [number, number];
+  dy?: number;
+  legs?: Legs;
+  rot?: number;
+  pivot?: [number, number];
+  whole?: boolean;
+  head?: string;
+  fx?: string;
+  at?: [number, number];
+  to?: [number, number];
+  mate?: Actor;
+  ex?: Actor & { kind?: Extra };
+};
+export type Extra =
+  | "leaver"
+  | "listener"
+  | "crowd"
+  | "coworker"
+  | "interviewer"
+  | "kid"
+  | "friend"
+  | "partner";
+export type Actor = {
+  dx?: number;
+  to?: number;
+  dir?: 1 | -1;
+  f?: PoseFrame;
+  hide?: boolean;
+};
+/**
+ * 장면 파일에서만 쓰는 소품(공용 표 props.ts에 없는 것). 이름이 공용과 같으면 이 장면에서만 이쪽이 이긴다.
+ * line = 선 소품(장면 고정) · fill = 칠한 소품(사람 뒤) · hand = 앞손에 쥔 것(손 기준 좌표) · body = 몸을 따라가는 효과(윗몸 좌표).
+ */
+export type SceneProps = {
+  line?: Record<string, string>;
+  fill?: Record<string, string>;
+  hand?: Record<string, string>;
+  body?: Record<string, string>;
+};
+export type Pose = {
+  frames: [PoseFrame, PoseFrame, PoseFrame];
+  mates?: "toward" | "away";
+  extra?: Extra;
+  props?: SceneProps;
+};
+
+export const SIT = { dy: 26, legs: "sit" } as const;
+export const GROUND = { dy: 44, legs: "ground" } as const;
+export const CROUCH = { dy: 34, legs: "crouch" } as const;
+export const LIE: PoseFrame = {
+  whole: true,
+  rot: -90,
+  dy: 18,
+  A: [12, 46],
+  B: [8, 50],
+};
+export const LIE_FLOOR: PoseFrame = {
+  whole: true,
+  rot: -90,
+  dy: 37,
+  A: [10, 44],
+  B: [8, 48],
+};
+export const DESK = (fx: string, head = 14): PoseFrame => ({
+  ...SIT,
+  rot: 10,
+  A: [19, 58],
+  B: [13, 60],
+  head: `rotate(${head} 0 22)`,
+  fx: `chair desk ${fx}`,
+});
+export const HIDE: Actor = { hide: true };
+
+/* ───────── 시간표(ms)·축척: 화면 담당만 바꾼다 ───────── */
+/** 돌아서기(뒷모습 ↔ 옆모습). */
+export const TURN_MS = 300;
+/** 장면 하나: 앞 55%는 이동(at → to, ease-in-out), 나머지는 머무름. */
+export const FRAME_MS = 680;
+/** 마지막 장면 뒤 숨 고르기. */
+export const BREATH_MS = 200;
+/** 장면 사이 겹쳐 바뀌기. */
+export const FADE_MS = 120;
+/** 컷 전체 = 돌아서기 + 장면 셋 + 숨 고르기 + 다시 돌아서기(이때 걷기 시작). */
+export const POSE_MS = TURN_MS + 3 * FRAME_MS + BREATH_MS + TURN_MS;
+/** 동작 줄이기: 마지막 장면을 정지 컷으로 이만큼. */
+export const STILL_MS = 1600;
+/** 옆모습 장면 축척과 바닥선(상반신 칸 viewBox 0~80 기준 y). */
+export const SIDE_K = 0.8;
+export const SIDE_FLOOR = 77;

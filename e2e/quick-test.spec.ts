@@ -1,7 +1,20 @@
 import quick from "../content/quick-test.json";
+import type { Page } from "@playwright/test";
 import { expect, expectNoAxeViolations, mobileOnly, test, waitHydrated } from "./fixtures";
 
 const TOTAL = quick.stages.reduce((n, s) => n + s.slots.length, 0);
+
+/** 몸짓 컷 중이면(다음 카드가 숨어 있음) 장면을 눌러 건너뛰고, 카드가 보일 때까지 기다린다. */
+async function ready(page: Page) {
+  const card = page.locator("[data-card]");
+  if (!(await card.isVisible())) await page.locator("[data-walker]").locator("..").click({ position: { x: 12, y: 12 } });
+  await expect(card).toBeVisible();
+}
+/** 버튼으로 답하기(컷 건너뛰고). */
+async function answer(page: Page, name: "맞다" | "아니다") {
+  await ready(page);
+  await page.getByRole("button", { name }).click();
+}
 
 test.describe("1단계 테스트(초안, /test/quick/)", () => {
   test("시작 → 버튼·끌기·키보드로 끝까지 → 결말·닮은 철학자, axe 0, 375 넘침 0", mobileOnly, async ({ page }) => {
@@ -14,7 +27,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
     await expectNoAxeViolations(page);
 
-    // 끌기 1번(오른쪽 = 나다): 다음 카드로
+    // 끌기 1번(오른쪽 = 맞다): 다음 카드로
     const card = page.locator("[data-card]");
     const first = await card.getAttribute("data-card");
     const b = (await card.boundingBox())!;
@@ -26,12 +39,13 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     expect(await card.getAttribute("data-card")).not.toBe(first);
 
     // 키보드 ← 1번
+    await ready(page);
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
 
     // 나머지는 버튼으로
     for (let i = 3; i <= TOTAL; i++) {
-      await page.getByRole("button", { name: i % 2 ? "나다" : "아니다" }).click();
+      await answer(page, i % 2 ? "맞다" : "아니다");
       if (i < TOTAL) await expect(page.getByText(`${i + 1} / ${TOTAL}`)).toBeVisible();
     }
     const title = page.locator("#quick-ending-title");
@@ -72,7 +86,8 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await page.getByLabel(/닉네임/).fill("민지");
     await page.getByRole("button", { name: "출발하기" }).click();
     const back = page.getByRole("button", { name: "이전 카드로 돌아가기" });
-    await expect(back).toBeDisabled();
+    const home = page.getByRole("button", { name: "처음 화면(테스트 준비)으로 돌아가기" });
+    await expect(home).toBeVisible();
     await expect(page.locator("[data-nickname]")).toHaveText("민지의 인생");
 
     const story = page.locator("p.line-clamp-2");
@@ -84,29 +99,31 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
       sign: await page.getByText(new RegExp(`\\d+ / ${TOTAL}`)).textContent(),
     });
     // 3장 넘긴 뒤(4번째 카드 = 학교 단계로 바뀐 뒤) 두 번 뒤로 → 2번째 카드 상태와 같아야
-    await page.getByRole("button", { name: "나다" }).click();
+    await answer(page, "맞다");
     await expect(page.getByText(`2 / ${TOTAL}`)).toBeVisible();
+    await ready(page);
     const at2 = await snap();
-    await page.getByRole("button", { name: "아니다" }).click();
+    await answer(page, "아니다");
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
-    await page.getByRole("button", { name: "나다" }).click();
+    await answer(page, "맞다");
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
     expect(await walker.getAttribute("data-walker")).not.toBe(at2.walker); // 아이 → 학생
     await back.click();
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
     await page.keyboard.press("Backspace");
     await expect(page.getByText(`2 / ${TOTAL}`)).toBeVisible();
+    await ready(page);
     expect(await snap()).toEqual(at2);
     await page.keyboard.press("ArrowUp");
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
-    await expect(back).toBeDisabled();
+    await expect(home).toBeVisible();
     await expectNoAxeViolations(page);
 
     // 끝까지: 모습이 바뀐 적이 있어야 하고, 결말 제목·본문에 닉네임
     const seen = new Set<string>();
     for (let i = 1; i <= TOTAL; i++) {
       seen.add((await walker.getAttribute("data-walker"))!);
-      await page.getByRole("button", { name: i % 3 ? "아니다" : "나다" }).click();
+      await answer(page, i % 3 ? "아니다" : "맞다");
       if (i < TOTAL) await expect(page.getByText(`${i + 1} / ${TOTAL}`)).toBeVisible();
     }
     expect(seen.size).toBeGreaterThan(1);
@@ -121,16 +138,66 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(page.getByLabel(/닉네임/)).toHaveValue("민지");
   });
 
-  test("넘기면 그 답의 몸짓을 1초 보여 준 뒤 걷는다(모션 켬)", mobileOnly, async ({ page }) => {
+  test("넘기면 그 답의 장면 컷을 보여 준 뒤 걷고, 화면을 누르면 건너뛴다(모션 켬)", mobileOnly, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.setViewportSize({ width: 375, height: 812 });
+    await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/test/quick/");
     await waitHydrated(page);
     await page.getByRole("button", { name: "출발하기" }).click();
     const walker = page.locator("[data-walker]");
+    const card = page.locator("[data-card]");
     await expect(walker).toHaveAttribute("data-pose", "");
-    await page.getByRole("button", { name: "나다" }).click();
+    await page.getByRole("button", { name: "맞다" }).click();
     await expect(walker).toHaveAttribute("data-pose", quick.stages[0].slots[0][0].yes.pose);
-    await expect(walker).toHaveAttribute("data-pose", "", { timeout: 3000 });
+    await expect(card).toBeHidden();
+    await expect(walker).toHaveAttribute("data-pose", "", { timeout: 5000 });
+    await expect(card).toBeVisible();
+    // 다음 답: 컷 도중 장면을 누르면 바로 다음 카드(답은 더해지지 않음)
+    await page.getByRole("button", { name: "아니다" }).click();
+    await expect(walker).not.toHaveAttribute("data-pose", "");
+    await walker.locator("..").click({ position: { x: 12, y: 12 } });
+    await expect(walker).toHaveAttribute("data-pose", "", { timeout: 300 });
+    await expect(card).toBeVisible();
+    await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
+    // 컷 도중 버튼을 눌러도 건너뛰기만(보지 못한 카드에 답하지 않음)
+    await page.getByRole("button", { name: "맞다" }).click();
+    await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
+    await page.getByRole("button", { name: "맞다" }).click();
+    await expect(walker).toHaveAttribute("data-pose", "", { timeout: 300 });
+    await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
+  });
+
+  test("1번 카드에서 뒤로(버튼·브라우저) → 준비 화면, 그 밖엔 이전 카드. 플레이 중엔 아래 탭 숨김, 667에서 버튼이 화면 안", mobileOnly, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    const tabs = page.locator("[data-site-tabs]");
+    await expect(tabs).toBeVisible();
+    await page.getByRole("button", { name: "출발하기" }).click();
+    await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
+    await expect(tabs).toBeHidden();
+    // 맞다 · 아니다 · 뒤로가 모두 화면(667) 안: 스크롤 끝까지 내려도 아래 가장자리 위
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    for (const name of ["맞다", "아니다", "처음 화면(테스트 준비)으로 돌아가기"]) {
+      const b = (await page.getByRole("button", { name }).boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.y + b.height).toBeLessThanOrEqual(667);
+    }
+    await page.getByRole("button", { name: "처음 화면(테스트 준비)으로 돌아가기" }).click();
+    await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
+    await expect(tabs).toBeVisible();
+
+    // 브라우저 뒤로: 3번 카드 → 2번 → 1번 → 준비 화면
+    await page.getByRole("button", { name: "출발하기" }).click();
+    await answer(page, "맞다");
+    await answer(page, "아니다");
+    await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
+    await page.goBack();
+    await expect(page.getByText(`2 / ${TOTAL}`)).toBeVisible();
+    await page.goBack();
+    await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/test/quick/");
   });
 });
