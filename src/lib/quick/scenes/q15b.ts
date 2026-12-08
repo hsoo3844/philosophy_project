@@ -104,24 +104,31 @@ const scenes: Record<string, Pose> = {
   /** q15b 아니다 → 무서운 마음을 숨기지 않고, 곁에 있는 사람 손을 꼭 잡았다(짝이 없으면 곁의 사람이 나온다): 먹구름 아래 떨며 서 있기 → 곁의 사람에게 손 내밀기 → 두 손으로 꼭 잡기 */
   holdtight: {
     frames: [
+      // 주인공은 한 걸음 왼쪽(at −10)·몸을 세워(rot −4: 노년 굽은 등 상쇄) 두 머리 사이를 머리 하나 폭 이상 띄움(12/8 통합 검수)
       {
-        rot: 6,
+        at: [-10, 0],
+        rot: -4,
         A: [8, 42],
         B: [6, 44],
-        head: "rotate(16 0 22)",
+        head: "rotate(10 0 22)",
         fx: "shake fear sweat",
+        mate: { dx: 6 },
+        ex: { dx: 6 },
       },
       {
-        A: [18, 46],
+        at: [-10, 0],
+        rot: -2,
+        A: [22, 46],
         B: [-2, 60],
         head: "rotate(-6 0 22)",
         fx: "fear shake",
       },
       {
-        rot: 8,
-        A: [18, 46],
-        B: [15, 48],
-        head: "rotate(6 0 22)",
+        at: [-10, 0],
+        rot: -2,
+        A: [22, 46],
+        B: [19, 48],
+        head: "rotate(0 0 22)",
         fx: "fearsmall squeeze heart",
       },
     ],
