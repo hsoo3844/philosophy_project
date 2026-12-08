@@ -377,7 +377,7 @@ dialog[open].animate-sheet {
 /* 1단계 테스트(스와이프 카드, 12/8 초안): 1인칭 깊이 장면(DepthScene). 소품 transform은 JS(rAF)가 갱신하고,
    여기서는 걸음의 아주 약한 위아래 흔들림 한 번·먼 배경 바뀜·카드가 멀리서 다가오는 모양만. 동작 줄이기면 아래 전역 규칙이 모두 끈다. */
 .quick-step .quick-world {
-  animation: quick-bob 1.15s ease-in-out;
+  animation: quick-bob 1s ease-in-out;
 }
 /* 걸음 두 번의 리듬(위아래 흔들림 2회) */
 @keyframes quick-bob {
@@ -398,7 +398,7 @@ dialog[open].animate-sheet {
   transition: opacity 0.8s ease-out;
 }
 .quick-card-in {
-  animation: quick-card-in 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+  animation: quick-card-in 0.4s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
 }
 @keyframes quick-card-in {
   from {
@@ -444,7 +444,7 @@ dialog[open].animate-sheet {
 }
 .quick-dim[data-on="true"] {
   opacity: 0.55;
-  transition-delay: 0.45s;
+  transition-delay: 0.4s;
 }
 /* 길 위 캐릭터: 걷는 동안 두 프레임을 번갈아(서 있는 모습은 숨김) */
 .qw-a,
@@ -452,17 +452,17 @@ dialog[open].animate-sheet {
   opacity: 0;
 }
 .quick-walking .qw-stand {
-  animation: qw-hide 1.15s steps(1, end);
+  animation: qw-hide 1s steps(1, end);
 }
 .quick-walking .qw-a {
-  animation: qw-a 1.15s steps(1, end);
+  animation: qw-a 1s steps(1, end);
 }
 .quick-walking .qw-b {
-  animation: qw-b 1.15s steps(1, end);
+  animation: qw-b 1s steps(1, end);
 }
 /* 상반신 구도: 걸음은 어깨·머리의 위아래 흔들림 두 번 + 팔 흔들림(위 프레임) */
 .quick-walking > svg {
-  animation: qw-bob 1.15s ease-in-out;
+  animation: qw-bob 1s ease-in-out;
 }
 @keyframes qw-bob {
   20% {
@@ -516,12 +516,12 @@ dialog[open].animate-sheet {
 }
 /* 나이: 키·머리 비율·어깨가 걷는 동안 서서히(SVG 좌표 원점 기준) */
 .quick-age {
-  transition: transform 1.1s ease-in-out;
+  transition: transform 1s ease-in-out;
   transform-box: view-box;
   transform-origin: 0 0;
 }
-/* 몸짓 컷(약 2.8초, RoadCharacter POSE_MS): 뒷모습이 옆으로 돌아서며 사라지고(0.3초) → 옆모습 세 장면(장면마다 이동 뒤 머무름)
-   → 숨 고르기 → 다시 뒷모습(0.3초, 이때 걷기 시작). 시간·지연은 인라인 animation으로 */
+/* 몸짓 컷(약 1.9초, kit.ts POSE_MS): 뒷모습이 옆으로 돌아서며 사라지고(0.2초) → 옆모습 세 장면(장면마다 이동 뒤 머무름)
+   → 숨 고르기 → 다시 뒷모습(0.2초, 이때 걷기 시작). 시간·지연은 인라인 animation으로 */
 .qt-back,
 .qt-side {
   transform-box: view-box;
