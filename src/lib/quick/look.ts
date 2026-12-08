@@ -61,6 +61,45 @@ export const ITEMS = {
   fx: { wind: "빈자리로 드는 바람" },
 } as const;
 
+/**
+ * 유효 기간(사용자 12/8 "수면 모자를 직장인이 되어서도 씀"): 물건이 생긴 뒤 **몇 장의 카드 동안 더 남는지**.
+ * 1 = 다음 카드까지(그 카드를 넘기면 사라짐). 표에 없으면 끝까지 남는다. 원칙: 그 나이·장소에 어울리는가.
+ * 사라진 부위는 그 나이 기본값(age.ts)으로 돌아가고, 손은 남아 있는 그 전 물건이 다시 잡힌다. 결말 '지닌 것'도 지금 지닌 것만.
+ */
+export const LASTS: Partial<Record<string, number>> = {
+  // 아이·학교: 그 시절에만
+  bandage: 1,
+  candy: 1,
+  magnifier: 3,
+  sleepcap: 1,
+  speech: 1,
+  ribbon: 1,
+  book: 2,
+  bracelet: 3,
+  pencil: 1,
+  tie: 1,
+  // 일: 먹을 것·쪽지는 금방, 일터 물건은 노년 전까지
+  gimbap: 1,
+  treat: 1,
+  coffee: 1,
+  tangerines: 1,
+  flowers: 1,
+  envelope: 1,
+  notebook: 3,
+  "loose-tie": 3,
+  piggybank: 2,
+  blanket: 2,
+  letter: 2,
+  handkerchief: 2,
+  memo: 2,
+  apron: 7,
+  lanyard: 7,
+};
+
+/** 넘긴 카드 수 n일 때 i번째 답(0부터)의 물건이 아직 남아 있는가. */
+export const stillHeld = (item: string, i: number, n: number) =>
+  n - 1 - i < (LASTS[item] ?? Infinity);
+
 export type CardSlot = keyof typeof ITEMS;
 export type Slot =
   | "hair"
@@ -145,16 +184,23 @@ export function buildLook(
   };
   const from: Partial<Record<Slot, number>> = {};
   const hands: { item: string; mark: number }[] = [];
+  const n = state.marks.length;
   state.marks.forEach((m, i) => {
     for (const [slot, item] of Object.entries(m.look)) {
-      if (slot === "hand") hands.push({ item, mark: i });
-      else if (slot === "companion") {
+      const live = stillHeld(item, i, n);
+      if (slot === "hand") {
+        if (live) hands.push({ item, mark: i });
+      } else if (slot === "companion") {
         look.companion = item === "none" ? "" : item;
         from.companion = i;
         if (item !== "none" && look.fx === "wind") look.fx = "";
-      } else {
+      } else if (live) {
         look[slot as Slot] = item;
         from[slot as Slot] = i;
+      } else {
+        // 유효 기간이 지난 물건: 그 부위를 비운다(이 답이 덮어쓴 더 오래된 물건도 돌아오지 않음)
+        look[slot as Slot] = "";
+        delete from[slot as Slot];
       }
     }
   });

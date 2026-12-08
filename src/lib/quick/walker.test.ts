@@ -25,15 +25,33 @@ describe("길 위 캐릭터", () => {
     expect(SLOTS.filter((s) => s !== "hair" && look[s])).toEqual([]);
   });
 
-  it("답의 흔적이 그대로 남는다: q1 '아니다' → 사탕과 친구, q2 '맞다' → 돋보기(가장 최근이 오른손)", () => {
+  it("답의 흔적이 그대로 남는다: q1 '아니다' → 사탕과 친구, q2 '맞다' → 돋보기(가장 최근이 오른손, 사탕은 다음 카드까지)", () => {
     expect(lookAt(["no"]).look).toMatchObject({
       handR: "candy",
       companion: "friend",
     });
     expect(lookAt(["no", "yes"]).look).toMatchObject({
       handR: "magnifier",
-      handL: "candy",
+      handL: "",
+      companion: "friend",
     });
+  });
+
+  it("유효 기간: 수면 모자는 다음 카드까지, 아이 물건은 일할 나이엔 없다", () => {
+    const cap = (n: number) =>
+      lookAt(["yes", "yes", "yes", ...all("yes", n)]).look.head;
+    expect(cap(0)).toBe("sleepcap");
+    expect(cap(1)).toBe("");
+    const work = lookAt(all("no", 6)).look; // 첫 일 단계
+    for (const kid of [
+      "candy",
+      "magnifier",
+      "sleepcap",
+      "tie",
+      "ribbon",
+      "bandage",
+    ])
+      expect(Object.values(work)).not.toContain(kid);
   });
 
   it("짝이 있으면 왼손은 짝의 손, 혼자가 되면 동행이 사라지고 바람", () => {
@@ -77,7 +95,8 @@ describe("길 위 캐릭터", () => {
       ends.add(lookKey(prev.look, prev.st.age));
     }
     expect(changed / swipes).toBeGreaterThan(0.99);
-    expect(ends.size).toBeGreaterThan(80);
+    // 유효 기간(12/8) 뒤 끝 모습: 32,768개 길 전수 102가지, 이 1/64 표본 42가지
+    expect(ends.size).toBeGreaterThan(30);
   }, 20_000);
 });
 
