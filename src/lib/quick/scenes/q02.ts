@@ -21,9 +21,12 @@ const LONG_SHADOW =
 
 /** 동네(먼 지붕 · 창 · 담) — 아니다 컷 배경. */
 const TOWN =
-  "M-78 108 v-12 l8 -6 l8 6 v12 M-75 102 h3 v3 h-3z M-67 101 h3 v3 h-3z M-80 96.2 l10 -7.4 l10 7.4 M-58 108 v-9 h12 v9 M-60 99.4 l8 -5 l8 5 M-54 103 h3 v3 h-3z M-44 108 h16 M-44 105 h16 M-40 105 v3 M-36 105 v3 M-32 105 v3 M40 108 v-10 l7 -5 l7 5 v10 M44 101 h3 v3 h-3z M58 108 v-14 h14 v14 M60 98 h3 v3 h-3z M66 98 h3 v3 h-3z M58 94 l7 -4 l7 4 M-80 108.4 H80";
+  "M-80 108 v-12 l8 -6 l8 6 v12 M-77 102 h3 v3 h-3z M-69 101 h3 v3 h-3z M-80 94.7 l8 -5.9 l10 7.4 M-62 108 v-9 h10 v9 M-64 99.4 l7 -5 l7 5 M-59 103 h3 v3 h-3z M-80 108.4 H-50 M-50 108.4 q8 0 14 0";
 const TOWN_SHADE =
-  "M-79.4 107 l2 -2 M-77 107 l2 -2 M-56.6 107 l2 -2 M-54 107 l2 -2 M41 107 l2 -2 M43.4 107 l2 -2 M59 107 l2 -2 M61.4 107 l2 -2";
+  "M-79.4 107 l2 -2 M-77 107 l2 -2 M-61.4 107 l2 -2 M-59 107 l2 -2 M-76.6 104.4 l1.6 -1.6 M-58.6 105.4 l1.6 -1.6";
+/** 골목 노을(왼쪽 지평선). */
+const TOWN_SUNSET =
+  "M-46 108.4 a10 10 0 0 1 20 0 M-36 94 v-4 M-46 99 l-3 -3 M-26 99 l3 -3 M-50 104 h-3 M-22 104 h3 M-44 105 h16";
 
 const SUN_HIGH =
   "M46 4 a6 6 0 1 0 0.1 0 M46 -5 v-3 M55 10 h3 M37 10 h-3 M52.6 3.4 l2 -2 M39.4 3.4 l-2 -2 M52.6 16.6 l2 2 M39.4 16.6 l-2 2";
@@ -95,8 +98,8 @@ const scenes: Record<string, Pose> = {
         head: "rotate(-8 0 22)",
         fx: "town townshade call sunhigh",
         mate: {
-          dx: 22,
-          to: 6,
+          dx: 14,
+          to: 4,
           f: { legs: "run", rot: 6, A: [16, 42], B: [-12, 50] },
         },
       },
@@ -111,8 +114,8 @@ const scenes: Record<string, Pose> = {
         fx: "town townshade speed sunmid",
         mate: {
           dir: 1,
-          dx: 4,
-          to: 14,
+          dx: 2,
+          to: 10,
           f: { legs: "run", rot: 10, A: [14, 40], B: [-12, 48] },
         },
       },
@@ -124,7 +127,7 @@ const scenes: Record<string, Pose> = {
         rot: 12,
         A: [28, 36],
         B: [-12, 50],
-        fx: "town townshade tag sunset2",
+        fx: "town townshade tag townsunset",
         mate: {
           dir: 1,
           dx: 4,
@@ -141,7 +144,8 @@ const scenes: Record<string, Pose> = {
         sunmid: SUN_MID,
         sunset2: SUNSET,
         // 손이 닿은 자리 · 잡았다 터짐
-        tag: "M20 80 l3 -3 M22 85 h4 M20 90 l3 3 M16 76 v-4",
+        tag: "M17 54 l-2 -3 M21 52.6 v-4 M25 54 l2 -3 M27 58 h3",
+        townsunset: TOWN_SUNSET,
       },
     },
   },
