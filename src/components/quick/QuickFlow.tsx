@@ -5,7 +5,7 @@ import { quickResult, totalSteps, walk, type Swipe } from "@/lib/quick/flow";
 import type { QuickTest } from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
-import { WalkStrip } from "./WalkStrip";
+import { DepthScene } from "./DepthScene";
 
 type Props = {
   quick: QuickTest;
@@ -27,7 +27,7 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("
 
 /**
  * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(오른쪽 '나다' / 왼쪽 '아니다') → 결말.
- * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 위쪽 띠의 인물이 한 걸음 걷는다.
+ * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
  * 답은 이 화면 상태에만 있다(기록·이벤트·서버 전송 없음, 초안).
  */
 export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: Props) {
@@ -40,8 +40,7 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
   const total = totalSteps(quick);
   const { next } = useMemo(() => walk(quick, swipes), [quick, swipes]);
   const done = started && !next;
-  const stageSizes = quick.stages.map((s) => s.slots.length);
-  const stage = next ? next.stage : quick.stages.length - 1;
+  const stageOf = useMemo(() => quick.stages.flatMap((s, i) => s.slots.map(() => i)), [quick]);
 
   const cardRef = useRef<HTMLDivElement>(null);
   const hintYes = useRef<HTMLSpanElement>(null);
@@ -207,9 +206,60 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
   return (
     <div>
       {started && <h1 className="sr-only">1단계 테스트</h1>}
-      <WalkStrip stageSizes={stageSizes} steps={swipes.length} stage={stage} />
       <div aria-live="polite" className="sr-only">
         {announce}
+      </div>
+
+      {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·카드가 장면 위에), 결말에선 노을에 멈춘 낮은 띠 */}
+      <div
+        className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
+          !started ? "h-52" : next ? "h-[30rem]" : "h-44"
+        }`}
+      >
+        <DepthScene stageOf={stageOf} steps={swipes.length} />
+        {started && next && (
+          <>
+            {/* 매달린 표지판 */}
+            <div className="absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
+              <div aria-hidden className="flex w-28 justify-between px-3">
+                <span className="h-3 w-px bg-muted" />
+                <span className="h-3 w-px bg-muted" />
+              </div>
+              <p className="rounded-md border border-muted bg-surface px-3 py-1 text-sm whitespace-nowrap text-muted shadow-sm">
+                <strong className="font-semibold text-ink">{next.stageName}</strong> · {swipes.length + 1} / {total}
+              </p>
+            </div>
+            {/* 바로 앞 선택의 이야기(두 줄 높이 고정) */}
+            <p className="absolute inset-x-6 top-[4.25rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
+              <span className="rounded bg-bg/85 box-decoration-clone px-1">{lastStory ?? "아직 아무것도 없어요. 첫 장을 넘겨 보세요."}</span>
+            </p>
+            <div
+              ref={cardRef}
+              key={next.card.id}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerEnd}
+              onPointerCancel={onPointerEnd}
+              className="absolute inset-x-8 bottom-4 flex h-56 cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-5 shadow-md active:cursor-grabbing"
+              data-card={next.card.id}
+            >
+              <span ref={hintNo} aria-hidden className="absolute top-3 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
+                아니다
+              </span>
+              <span ref={hintYes} aria-hidden className="absolute top-3 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
+                나다
+              </span>
+              <p
+                ref={textRef}
+                tabIndex={-1}
+                className="my-auto text-xl font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
+              >
+                {next.card.text}
+              </p>
+              <p className="text-center text-xs text-muted">이게 나라면 오른쪽, 아니면 왼쪽으로</p>
+            </div>
+          </>
+        )}
       </div>
 
       {!started && (
@@ -244,49 +294,8 @@ export function QuickFlow({ quick, schools, people, odds, samples, shortcuts }: 
       )}
 
       {started && next && (
-        <div className="mt-4">
-          <p className="flex items-baseline justify-between text-sm text-muted">
-            <span>
-              <strong className="font-semibold text-ink">{next.stageName}</strong> · {swipes.length + 1} / {total}
-            </span>
-            <span className="text-xs">← 아니다 · 나다 →</span>
-          </p>
-          {/* 바로 앞 선택의 이야기(두 줄 높이 고정: 카드가 위아래로 흔들리지 않게) */}
-          <p className="mt-2 line-clamp-2 min-h-[3.2em] text-[0.95rem] leading-relaxed text-muted">
-            {lastStory ?? "아직 아무것도 없어요. 첫 장을 넘겨 보세요."}
-          </p>
-
-          <div className="relative mt-2 h-60 select-none">
-            {/* 뒤에 깔린 카드 더미(장식) */}
-            <div aria-hidden className="absolute inset-x-3 top-2 bottom-[-6px] rounded-2xl border border-line bg-surface opacity-70" />
-            <div
-              ref={cardRef}
-              key={next.card.id}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerEnd}
-              onPointerCancel={onPointerEnd}
-              className="absolute inset-0 flex cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm active:cursor-grabbing"
-              data-card={next.card.id}
-            >
-              <span ref={hintNo} aria-hidden className="absolute top-4 right-4 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
-                아니다
-              </span>
-              <span ref={hintYes} aria-hidden className="absolute top-4 left-4 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0">
-                나다
-              </span>
-              <p
-                ref={textRef}
-                tabIndex={-1}
-                className="my-auto text-xl font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
-              >
-                {next.card.text}
-              </p>
-              <p className="text-center text-xs text-muted">이게 나라면 오른쪽, 아니면 왼쪽으로</p>
-            </div>
-          </div>
-
-          <div className="mt-5 grid grid-cols-2 gap-3">
+        <div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <button type="button" className="btn-secondary w-full" onClick={() => fly("no")}>
               <span aria-hidden>←&nbsp;</span>아니다
             </button>
