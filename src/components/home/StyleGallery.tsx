@@ -58,11 +58,8 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               // 결 색 바탕(정체성 표시). 누를 수 있다는 표시는 다른 카드처럼 hover 시 파란 테두리
               className="flex h-full w-full flex-col rounded-2xl border border-sc-line/60 bg-sc-soft p-4 text-left shadow-sm transition hover:border-accent"
             >
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-sc">
-                <span aria-hidden className="size-1.5 rounded-full bg-sc" />
-                {s.name}
-              </span>
-              <span className="mt-1 font-semibold leading-snug">{s.persona}</span>
+              {/* 결 이름 칩('● 통제와 받아들임')은 뺐다(사용자 12/9). 별명·요약·얼굴만 */}
+              <span className="font-semibold leading-snug">{s.persona}</span>
               <span className="mt-2 text-xs leading-relaxed text-muted">{s.summary}</span>
               <span aria-hidden className="mt-auto flex -space-x-2 pt-3">
                 {s.people.slice(0, 4).map((p) => (

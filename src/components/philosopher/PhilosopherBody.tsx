@@ -26,7 +26,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
   const H = inModal ? "h3" : "h2";
   return (
     <>
-      {/* 머리(2026-12-03 시각 보강): 결 색 옅은 바탕 + 초상 결 색 고리. 결 이름 글자를 함께 둔다(색만으로 전달 금지) */}
+      {/* 머리(2026-12-03 시각 보강): 옅은 바탕 + 초상 고리. '생각의 결 · ○○' 라벨은 뺐다(사용자 12/9), 결은 아래 성향 설명 줄에 */}
       <header
         data-school={p.school}
         className={`${inModal ? "" : "mt-4 "}flex items-center gap-4 rounded-3xl border border-sc-line/50 bg-sc-soft p-5 sm:gap-6 sm:p-6`}
@@ -37,12 +37,6 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
             {p.name}
           </Name>
           <p className="mt-1 text-sm text-muted">{p.years}</p>
-          {school && (
-            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-sc">
-              <span aria-hidden className="size-2 rounded-full bg-sc" />
-              생각의 결 · {school.name}
-            </p>
-          )}
         </div>
       </header>
       <p className="mt-4 leading-relaxed">{p.intro}</p>
@@ -120,7 +114,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
         <H id="profile-title" className="text-lg font-bold">
           생각의 성향
         </H>
-        {/* 생각의 결은 머리 칩에 한 번만(12/4 사용자 결정). 여기서는 막대를 읽는 설명으로: 결 요약·뿌리 */}
+        {/* 생각의 결은 이 설명 줄에만(12/9 머리 라벨 삭제). 막대를 읽는 설명으로: 결 이름·요약·뿌리 */}
         {school && (
           <p className="mt-1 text-sm leading-relaxed text-muted">
             생각의 결: &lsquo;{school.name}&rsquo; · {school.summary}. 뿌리는 {school.roots}. 생각하는 방식이 닮았다는 뜻이지, 그 학파에 속한다는

@@ -202,6 +202,8 @@ test.describe("생각 스타일", () => {
     await gotoHome(page);
     const cards = gallery(page).getByRole("button");
     await expect(cards).toHaveCount(schools.length);
+    // 카드 위 결 이름 칩('● 통제와 받아들임')은 뺐다(사용자 12/9)
+    for (const [i, sc] of schools.entries()) await expect(cards.nth(i)).not.toContainText(sc.name);
     if (isMobile) {
       const scrollable = await gallery(page).evaluate((el) => el.scrollWidth > el.clientWidth);
       expect(scrollable, "가로 스크롤").toBe(true);
