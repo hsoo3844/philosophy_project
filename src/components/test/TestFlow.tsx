@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { track } from "@/lib/analytics/events";
+import { ActiveTimer, watchVisibility } from "@/lib/analytics/timing";
 import { cleanNickname, decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
 import { saveLastResult } from "@/lib/scoring/last-result";
 import { markRandomResult } from "@/lib/scoring/random-result";
@@ -21,18 +22,18 @@ type Props = {
 /** 진행 중인 답·닉네임을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
 const PROGRESS_KEY = "test-progress:v3"; // 3판(선지 4개 새 문항 세트): 옛 진행 기록은 다른 문항이라 버린다
 
-type Progress = { answers: Answers; step: number; nickname: string };
+type Progress = { answers: Answers; step: number; nickname: string; ms: number };
 
 function readProgress(test: Test): Progress | null {
   try {
     const saved = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) ?? "null") as
-      | { a?: string; step?: number; n?: string }
+      | { a?: string; step?: number; n?: string; t?: number }
       | null;
     const nickname = cleanNickname(saved?.n);
     if (!nickname) return null;
     const answers = decodeAnswers(test, saved?.a) ?? {};
     const step = Math.min(Math.max(0, Number(saved?.step) || 0), test.questions.length - 1);
-    return { answers, step, nickname };
+    return { answers, step, nickname, ms: Number(saved?.t) || 0 };
   } catch {
     return null;
   }
@@ -51,12 +52,18 @@ export function TestFlow({ test, schools, philosophers }: Props) {
   const question = test.questions[step];
   const last = step === test.questions.length - 1;
   const chosen = answers[question.id];
+  // 시간 기록(12/9, docs/analytics.md): 테스트 전체(시작하기 → 결과 보기)와 지금 문항의 활성 시간. 답 내용은 담지 않는다.
+  const testTimer = useRef<ActiveTimer | null>(null);
+  const restoredMs = useRef(0);
+  const qTimer = useRef<{ id: string; timer: ActiveTimer; changes: number; revisit: boolean } | null>(null);
+  const passed = useRef(new Set<string>());
 
   // 저장된 진행 상황 복원(시작 화면을 이미 지났다면 건너뛴다). sessionStorage는 마운트 뒤에 읽는다.
   useEffect(() => {
     const saved = readProgress(test);
     if (!saved) return;
     queueMicrotask(() => {
+      restoredMs.current = saved.ms;
       setNickname(saved.nickname);
       setAnswers(saved.answers);
       setStep(saved.step);
@@ -66,21 +73,49 @@ export function TestFlow({ test, schools, philosophers }: Props) {
   useEffect(() => {
     if (!nickname) return;
     try {
-      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ a: encodeAnswers(test, answers), step, n: nickname }));
+      const t = testTimer.current?.elapsed() ?? restoredMs.current;
+      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ a: encodeAnswers(test, answers), step, n: nickname, t }));
     } catch {
       // 저장이 막힌 브라우저(사생활 보호 모드 등)에서는 이어하기만 안 된다.
     }
   }, [answers, step, nickname, test]);
 
+  // 문항이 보이기 시작하면 그 문항 타이머를 새로 건다(새로고침으로 이어 하면 테스트 타이머도 이어서).
+  const questionId = question.id;
+  useEffect(() => {
+    if (!nickname) return;
+    testTimer.current ??= new ActiveTimer(undefined, restoredMs.current);
+    qTimer.current = { id: questionId, timer: new ActiveTimer(), changes: 0, revisit: passed.current.has(questionId) };
+  }, [nickname, questionId]);
+  useEffect(() => watchVisibility(() => [testTimer.current, qTimer.current?.timer]), []);
+
+  function choose(optionId: string) {
+    if (chosen && chosen !== optionId && qTimer.current) qTimer.current.changes += 1;
+    setAnswers({ ...answers, [question.id]: optionId });
+  }
+
+  /** 지금 문항을 '다음'·'결과 보기'로 지나갈 때 한 번. 마지막 문항은 곧 문서 이동이라 beacon. */
+  function sendQuestionTime() {
+    const q = qTimer.current;
+    if (!q || q.id !== question.id) return;
+    passed.current.add(q.id);
+    track(
+      "question_time",
+      { test: "full", test_question: q.id, position: step + 1, answer_ms: q.timer.elapsed(), changes: q.changes, revisit: q.revisit },
+      { beacon: last },
+    );
+  }
+
   function next() {
     if (!chosen) return;
+    sendQuestionTime();
     if (!last) {
       setStep(step + 1);
       return;
     }
     const result = scoreTest(test, schools, answers);
     const person = rankPeople(result, test, schools, philosophers)[0].id;
-    track("test_complete", { top: result.top });
+    track("test_complete", { top: result.top, duration_ms: testTimer.current?.elapsed() ?? 0 }, { beacon: true });
     try {
       sessionStorage.removeItem(PROGRESS_KEY);
     } catch {}
@@ -133,7 +168,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
         index={step}
         total={test.questions.length}
         value={chosen}
-        onChange={(optionId) => setAnswers({ ...answers, [question.id]: optionId })}
+        onChange={choose}
       />
       <div className="mt-8 flex gap-3">
         {/* 첫 문항에서도 '이전': 시작 화면으로(닉네임·고른 답 유지). 지인 테스트 피드백 12/3 */}

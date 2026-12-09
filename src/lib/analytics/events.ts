@@ -1,9 +1,11 @@
 import { onRandomResult } from "@/lib/scoring/random-result";
+import type { PageKind, ScrollBucket } from "./timing";
 
 /**
  * GA4 이벤트 래퍼. 이벤트 이름과 파라미터는 이 타입으로만 정한다(오타 방지).
  * gtag는 NEXT_PUBLIC_GA_ID가 있을 때만 붙는다(components/Analytics.tsx). 없으면 아무것도 하지 않는다.
- * 3/15 지표 점검에 쓰는 이벤트 7개.
+ * 3/15 지표 점검에 쓰는 이벤트 7개 + 시간 기록 2개(page_time·question_time, 12/9). 이벤트마다 답하려는 질문은 docs/analytics.md.
+ * 시간 이벤트는 문항 id·순번·시간만 담는다(고른 답·닉네임·결과 해시 금지).
  */
 export type ExplainKind =
   | "axis"
@@ -35,8 +37,19 @@ export type AnalyticsEvent = {
   explain_open: { kind: ExplainKind; card?: string };
   /** 테스트 첫 문항에 답했다. */
   test_start: Record<string, never>;
-  /** 테스트를 끝내고 결과로 갔다. */
-  test_complete: { top: string };
+  /** 테스트를 끝내고 결과로 갔다. duration_ms = 시작하기부터 결과 보기까지 탭이 보이던 시간(상한 30분). */
+  test_complete: { top: string; duration_ms: number };
+  /**
+   * 테스트 문항 하나에서 '다음'(마지막은 '결과 보기')을 눌렀다(12/9). answer_ms = 그 문항이 보이던 활성 시간,
+   * changes = 고른 답을 바꾼 횟수(처음 고른 것은 0), revisit = '이전'으로 돌아와 다시 지나간 문항.
+   * test는 나중에 붙일 1단계 테스트(/test/quick)와 구분하려는 값(지금은 full만).
+   */
+  question_time: { test: "full" | "quick"; test_question: string; position: number; answer_ms: number; changes: number; revisit: boolean };
+  /**
+   * 한 화면에 머문 활성 시간(12/9). 화면을 떠날 때(다른 화면으로 이동·탭 닫기·pagehide) 한 번 보낸다.
+   * scroll_pct는 결과 화면만: 문서에서 화면 아래끝이 닿은 가장 깊은 곳(25% 단위).
+   */
+  page_time: { page: PageKind; active_ms: number; scroll_pct?: ScrollBucket };
   /** 결과를 공유했다. */
   share: { method: "link_copy" | "web_share" | "image"; target: "result" | "test"; school: string };
   /** 공감 버튼을 눌렀다. */
@@ -45,12 +58,15 @@ export type AnalyticsEvent = {
 
 type Gtag = (command: "event", name: string, params: Record<string, unknown>) => void;
 
-export function track<E extends keyof AnalyticsEvent>(name: E, params: AnalyticsEvent[E]) {
+/**
+ * beacon: 화면을 떠나는 순간(pagehide·문서 이동 직전)에 보내는 이벤트. gtag가 sendBeacon으로 보내 이동해도 끊기지 않는다.
+ */
+export function track<E extends keyof AnalyticsEvent>(name: E, params: AnalyticsEvent[E], opts?: { beacon?: boolean }) {
   if (typeof window === "undefined") return;
   // 랜덤 결과 화면(팝업 포함)에서는 아무것도 남기지 않는다(12/7)
   if (onRandomResult()) return;
   const gtag = (window as unknown as { gtag?: Gtag }).gtag;
-  gtag?.("event", name, params);
+  gtag?.("event", name, opts?.beacon ? { ...params, transport_type: "beacon" } : params);
   const counted = dailyCountName(name, params);
   if (counted) sendDailyCount(counted);
 }

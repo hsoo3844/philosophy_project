@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { feedbackEnabled, feedbackHref } from "@/components/feedback/FeedbackForm";
+import { TrackPageTime } from "@/components/PageTime";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
@@ -263,6 +264,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
     <ExplainProvider>
       {/* 모바일은 위 여백을 조금 줄여 결론 카드가 '왜 이 결과?'까지 아래 탭 바 위에 들어오게(사용자 12/7 결정 C) */}
       <div className="space-y-8 max-sm:-mt-2">
+        {/* 결과 화면 체류 시간 + 스크롤 구간(page_time, 12/9). 답으로 계산한 결과일 때만, 랜덤 결과는 안 남김 */}
+        <TrackPageTime page="result" scroll disabled={random} />
         {/* 4묶음(12/3): 결론 카드 → 이 사람이 당신에게 → 다른 철학자와 비교 → 다음 행동(홈 + 공유) */}
         <PeopleBlock
           result={result}
