@@ -5,12 +5,10 @@
  */
 import { z } from "zod";
 import test from "../../../content/test.json";
-import { MAX_ACTIVE_MS, PAGE_KINDS } from "../analytics/timing";
+import { MAX_ACTIVE_MS, PAGE_KINDS, TIMING_MAX_BYTES, TIMING_MAX_ITEMS } from "../analytics/timing";
 
-/** 한 번에 보내는 최대 행 수(29문항 + 테스트 1 + 화면 몇 개가 한 번에 들어가게). */
-export const TIMING_MAX_ITEMS = 40;
-/** 본문 최대 바이트(40행 × 약 90바이트). */
-export const TIMING_MAX_BYTES = 4096;
+// 상한은 화면 코드가 이 파일(content/test.json 전체를 읽음)을 번들에 싣지 않게 analytics/timing.ts에 둔다.
+export { TIMING_MAX_BYTES, TIMING_MAX_ITEMS };
 
 const QUESTION_IDS = new Set((test as { questions: { id: string }[] }).questions.map((q) => q.id));
 

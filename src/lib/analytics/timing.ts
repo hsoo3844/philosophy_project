@@ -89,3 +89,8 @@ export function pageKind(path: string): Exclude<PageKind, "result"> | null {
   if (p.startsWith("/concepts/")) return "concepts";
   return null;
 }
+
+/** /api/timing 한 번에 보내는 최대 행 수(29문항 + 테스트 1 + 화면 몇 개가 한 번에 들어가게). */
+export const TIMING_MAX_ITEMS = 40;
+/** /api/timing 본문 최대 바이트(40행 × 약 90바이트). */
+export const TIMING_MAX_BYTES = 4096;

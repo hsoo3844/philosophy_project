@@ -6,7 +6,8 @@
  *  - 랜덤 결과 화면에서는 보내지 않는다. D1이 붙은 빌드(공감과 같은 NEXT_PUBLIC_EMPATHY=1)에서만.
  */
 import { onRandomResult } from "@/lib/scoring/random-result";
-import { TIMING_MAX_BYTES, TIMING_MAX_ITEMS, type TimingItem } from "./schema";
+import { TIMING_MAX_BYTES, TIMING_MAX_ITEMS } from "@/lib/analytics/timing";
+import type { TimingItem } from "./schema";
 
 /**
  * 표본 비율(0~1). 보낼 화면을 문서를 열 때 한 번 정한다.
