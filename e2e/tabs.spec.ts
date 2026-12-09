@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { content } from "./content";
 import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, gotoHome, mainTabs, mobileOnly, test, track, waitHydrated } from "./fixtures";
 
 /**
@@ -29,7 +30,7 @@ test.describe("늘 보이는 탭", () => {
     }
     await page.goto("/q/anxiety-control/");
     await expect(mainTabs(page).locator('[aria-current="page"]')).toHaveText("질문");
-    await page.goto("/philosophers/seneca/");
+    await page.goto("/philosophers/kant/");
     await expect(mainTabs(page).locator('[aria-current="page"]')).toHaveText("철학자");
   });
 
@@ -76,7 +77,7 @@ test.describe("늘 보이는 탭", () => {
 
   test("모바일: 결과 화면에서도 아래 탭 바가 보인다(사용자 12/7 결정 C, 결론 카드는 result-fit)", mobileOnly, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/result/seneca/");
+    await page.goto("/result/kant/");
     await expect(mainTabs(page)).toBeVisible();
     await expect(mainTabs(page).getByRole("link", { name: "테스트" })).toHaveAttribute("aria-current", "page");
   });
@@ -111,7 +112,8 @@ test.describe("개념 사전", () => {
     await expect(page.getByRole("heading", { level: 1, name: "개념 사전" })).toBeVisible();
     await expect(page.locator("main > div > p").first()).toContainText("원전에서 나오는 곳을 확인해");
     const items = page.locator("main ul").first().getByRole("link");
-    expect(await items.count()).toBeGreaterThanOrEqual(10);
+    // 공개 풀이 수(명단 10명·숨긴 질문(12/9)으로 누를 카드가 없는 풀이는 빠진다)
+    await expect(items).toHaveCount((content.concepts ?? []).filter((x) => x.status === "approved").length);
     await expectNoHorizontalOverflow(page);
     await expectNoAxeViolations(page);
 

@@ -14,7 +14,7 @@ import { SITE_NAME, SITE_TAGLINE } from "../src/lib/site";
 
 /** 사이트 밝은 테마 토큰(globals.css)과 같은 값(2026-12-03 따뜻한 종이 톤). 파랑은 라벨·"왜?"·행동 유도에만.
  *  src/lib/school-colors.test.ts가 globals.css와 값이 같은지 본다. */
-export const T = { bg: "#f7f4ee", surface: "#fffdf9", ink: "#1f1d1a", muted: "#5f5a52", line: "#e7e1d6", accent: "#3446b8", soft: "#e8ebfa" };
+export const T = { bg: "#f5f4f3", surface: "#fdfdfd", ink: "#1e1d1b", muted: "#5e5a54", line: "#e3e1df", accent: "#51525b", soft: "#ebebed" };
 /** 인용 수준 라벨. 설명 문구는 사이트(QuoteTypeLabel)에서 그대로 가져와 한곳에서 관리한다. */
 const QUOTE_TYPES = ["direct", "paraphrase", "interpretation"] as const;
 const QUOTE_TEXT = { direct: "직접 인용", paraphrase: "의역", interpretation: "해석" } as const;

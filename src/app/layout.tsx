@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@/components/Analytics";
 import { LogoMark } from "@/components/LogoMark";
+import { PageTimeByPath } from "@/components/PageTime";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
 import { SiteMenu } from "@/components/SiteMenu";
 import { SiteTabs, SiteTabsSpacer } from "@/components/SiteTabs";
@@ -114,6 +115,8 @@ export default function RootLayout({
         <VerifyBar />
         <SiteTabsSpacer />
         <Analytics />
+        {/* 화면별 활성 체류 시간(page_time, 12/9). 결과 화면은 ResultView가 스크롤 구간과 함께 잰다 */}
+        <PageTimeByPath />
       </body>
     </html>
   );

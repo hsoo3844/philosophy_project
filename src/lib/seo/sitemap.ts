@@ -4,6 +4,7 @@ import { publishedCards, publishedThinker, visibleTopics } from "@/lib/content/d
 import type { Correction } from "@/lib/content/corrections";
 import { mythHref } from "@/lib/content/myth-labels";
 import type { Myth } from "@/lib/content/myths";
+import { isActivePerson } from "@/lib/people/active";
 import type { Content } from "@/lib/content/schema";
 
 export type SitemapEntry = { path: string; lastModified?: string };
@@ -59,7 +60,7 @@ export function sitemapEntries(content: Content, drafts = false, corrections: Co
 
 /** 가짜 명언 목록·항목(공개 항목이 없으면 페이지도 없으니 넣지 않는다). */
 function mythEntries(myths: Myth[], drafts: boolean): SitemapEntry[] {
-  const shown = myths.filter((m) => m.status === "approved" || drafts);
+  const shown = myths.filter((m) => (m.status === "approved" || drafts) && isActivePerson(m.philosopher));
   if (shown.length === 0) return [];
   return [
     { path: "/myths/", lastModified: latest(shown.map((m) => m.reviewedAt)) },

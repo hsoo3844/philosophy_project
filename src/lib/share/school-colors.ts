@@ -3,14 +3,14 @@
  * 화면의 CSS 변수(어두운 테마면 어두운 값)를 읽지 않고 이 표를 쓴다. globals.css :root 값과 같은지 school-colors.test.ts가 지킨다.
  */
 export const SCHOOL_COLORS: Record<string, { sc: string; soft: string; line: string }> = {
-  stoic: { sc: "#3f6c6c", soft: "#e5f4f3", line: "#a5c5c5" },
-  epicurean: { sc: "#8b4a70", soft: "#feeaf4", line: "#e0acc8" },
-  existential: { sc: "#944b40", soft: "#ffeae6", line: "#e7ada3" },
-  pessimist: { sc: "#715391", soft: "#f4ecff", line: "#c8b3e3" },
-  taoist: { sc: "#566d27", soft: "#ecf4e1", line: "#b3c695" },
-  buddhist: { sc: "#815c0a", soft: "#faefdd", line: "#d6b98a" },
-  community: { sc: "#00755a", soft: "#e0f6ed", line: "#90cdb7" },
+  stoic: { sc: "#5b6767", soft: "#eff1f1", line: "#b8c0c0" },
+  epicurean: { sc: "#685c63", soft: "#f1eff0", line: "#c1b9bd" },
+  existential: { sc: "#685e5c", soft: "#f0eeee", line: "#c0b9b8" },
+  pessimist: { sc: "#645e6a", soft: "#f0eff1", line: "#bebac2" },
+  taoist: { sc: "#63675b", soft: "#f1f1f0", line: "#bdc0b8" },
+  buddhist: { sc: "#66625a", soft: "#f1f0ef", line: "#c0bdb8" },
+  community: { sc: "#5d6966", soft: "#f0f1f1", line: "#bbc2c0" },
 };
 
 /** 표에 없는 결이면 무채색으로. */
-export const schoolColors = (id: string) => SCHOOL_COLORS[id] ?? { sc: "#1f1d1a", soft: "#f7f4ee", line: "#e7e1d6" };
+export const schoolColors = (id: string) => SCHOOL_COLORS[id] ?? { sc: "#1e1d1b", soft: "#f5f4f3", line: "#e3e1df" };

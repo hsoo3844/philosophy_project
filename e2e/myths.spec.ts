@@ -1,4 +1,4 @@
-import { loadMyths } from "../src/lib/content/myths-data";
+import { loadMyths, publishedMyths } from "../src/lib/content/myths-data";
 import { MYTH_VERDICTS, MYTHS_TITLE, mythHref } from "../src/lib/content/myth-labels";
 import { nameOf } from "./content";
 import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, mainTabs, mobileOnly, test, waitHydrated } from "./fixtures";
@@ -9,7 +9,7 @@ import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, mainTabs, mo
  * 375×812(모바일 우선) 한 화면 기준.
  */
 const myths = loadMyths(); // e2e/content.ts가 GROWTH_EXAMPLES=1을 먼저 둔다
-const shown = myths.filter((m) => m.status === "approved");
+const shown = publishedMyths(myths, false); // 숨긴 철학자(12/9)의 항목은 빠진다
 const drafts = myths.filter((m) => m.status !== "approved");
 
 test.use({ viewport: { width: 375, height: 812 } });

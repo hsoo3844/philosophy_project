@@ -21,7 +21,7 @@ function answersFor(id: string) {
   throw new Error(`${id}이 1위인 답을 못 찾음`);
 }
 
-const TOP = "seneca";
+const TOP = "nietzsche";
 const url = resultUrl(TOP, answersFor(TOP));
 const resultPath = new RegExp(`/result/${TOP}/#r=`);
 

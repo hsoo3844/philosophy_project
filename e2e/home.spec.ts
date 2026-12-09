@@ -11,7 +11,6 @@ import {
   siteMenu,
   test,
   track,
-  viewButton,
   waitCardSettled,
   waitHydrated,
 } from "./fixtures";
@@ -158,7 +157,6 @@ test.describe("홈 카테고리·보기 방식", () => {
     await listToggle(page).click();
     await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
     await expect(track(page)).toHaveCount(0);
-    await expect(viewButton(page, "카드")).toHaveAttribute("aria-pressed", "true");
     const region = page.getByRole("region", { name: "질문 카드" });
     const items = region.locator("section :is(ul, ol) > li > a");
     await expect(items.nth(3)).toBeVisible();
@@ -171,22 +169,22 @@ test.describe("홈 카테고리·보기 방식", () => {
     await expect(track(page)).toBeVisible();
   });
 
-  test(`철학자 보기: ${philosophers.length}명, 계열별 묶음, 카테고리 숨김`, async ({ page }) => {
+  test("'카드 | 철학자' 토글 없음(사용자 12/9): 예전 철학자 보기 저장값·?view=philosophers로 와도 카드 보기", async ({ page }) => {
     await gotoHome(page);
-    await viewButton(page, "철학자").click();
-    await expect(viewButton(page, "철학자")).toHaveAttribute("aria-pressed", "true");
-    const region = page.getByRole("region", { name: "질문 카드" });
-    await expect(region.locator('a[href^="/philosophers/"]')).toHaveCount(philosophers.length);
-    const schoolsUsed = new Set(philosophers.map((p) => p.school)).size;
-    await expect(region.getByRole("heading", { level: 2 })).toHaveCount(schoolsUsed);
-    await expect(categoryButton(page)).toHaveCount(0);
-    await region.getByRole("link", { name: philosophers[0].name, exact: true }).click();
-    await expect(page).toHaveURL(`/philosophers/${philosophers[0].id}/`);
+    await expect(page.getByRole("group", { name: "보기 방식" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "질문 카드" }).getByRole("button", { name: "철학자", exact: true })).toHaveCount(0);
+    await page.evaluate(() => sessionStorage.setItem("home-view", "people"));
+    await page.goto("/?view=philosophers");
+    await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
+    await expect(track(page)).toBeVisible();
+    await expect(categoryButton(page)).toBeVisible();
+    // 철학자는 아래 탭으로 간다
+    await expect(page.getByRole("navigation").getByRole("link", { name: "철학자", exact: true }).first()).toHaveAttribute("href", "/philosophers/");
   });
 });
 
 test.describe("홈 기억(이 탭 동안)", () => {
-  test("보던 카드·보기: 철학자 페이지 갔다 뒤로 와도 그대로", async ({ page }) => {
+  test("보던 카드: 철학자 페이지 갔다 뒤로 와도 그대로", async ({ page }) => {
     await gotoHome(page);
     const n = await total(page);
     await track(page).focus();
@@ -195,14 +193,11 @@ test.describe("홈 기억(이 탭 동안)", () => {
     await expect(counter(page)).toHaveText(`2 / ${n}`);
     await page.keyboard.press("ArrowRight");
     await expect(counter(page)).toHaveText(`3 / ${n}`);
-    await viewButton(page, "철학자").click();
-    await page.locator('a[href="/philosophers/kant/"]').click();
+    await page.goto("/philosophers/kant/");
     await expect(page).toHaveURL("/philosophers/kant/");
     await page.goBack();
     await expect(page).toHaveURL("/");
-    await expect(viewButton(page, "철학자")).toHaveAttribute("aria-pressed", "true");
     await waitHydrated(page);
-    await viewButton(page, "카드").click();
     await expect(counter(page)).toHaveText(`3 / ${n}`);
     await expect(activeCard(page)).toHaveAttribute("data-index", "2");
   });
@@ -228,7 +223,7 @@ test.describe("홈 기억(이 탭 동안)", () => {
     const p2 = await fresh.newPage();
     await p2.goto(page.url());
     await expect(counter(p2)).toHaveText(/^1 \/ \d+$/);
-    await expect(viewButton(p2, "카드")).toHaveAttribute("aria-pressed", "true");
+    await expect(listToggle(p2)).toHaveAttribute("aria-pressed", "false");
     await expect(categoryButton(p2)).toContainText("전체");
     await fresh.close();
   });

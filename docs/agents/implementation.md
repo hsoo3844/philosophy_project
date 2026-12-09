@@ -14,7 +14,7 @@
 - **결론 → "왜?" → 근거** 위계. "왜?"는 `WhyButton` + `ExplainPanel`(`src/components/explain/`), `ExplainProvider` 안에서 **한 번에 하나만** 열린다. 관점 축 문장(어디서 갈리나)·인용 수준 라벨·'이 요약이 놓친 것'(`LimitsNote`)은 접지 않는다.
 - 단계 늘리지 않기: 새 페이지·확인 단계보다 그 자리의 펼침. 튜토리얼 금지.
 - 모바일 우선(375px), PC(1024px+)도 확인. 터치 목표 44px(`min-h-11`), 작은 링크도 최소 24px(WCAG 2.5.8).
-- 색은 토큰만: `bg surface ink muted line accent accent-soft draft draft-soft`(`src/app/globals.css`). 파랑(accent)은 설명·선택에만, 주황(draft)은 주의·검수 전에만. 생각의 결 7색은 `data-school="<결 id>"`를 단 요소 안에서 `text-sc`·`bg-sc`·`bg-sc-soft`·`border-sc-line`(결 라벨은 `SchoolChip`), 정체성 표시에만 쓰고 결 이름 글자를 함께 둔다(`docs/design.md` 2장). 밝게·어둡게 둘 다 대비 확인. `opacity`로 글자를 흐리게 하지 않는다(대비 깨짐).
+- 색은 토큰만: `bg surface ink muted line accent accent-soft draft draft-soft`(`src/app/globals.css`). 파랑(accent)은 설명·선택에만, 주황(draft)은 주의·검수 전에만. 생각의 결 7색은 `data-school="<결 id>"`를 단 요소 안에서 `text-sc`·`bg-sc`·`bg-sc-soft`·`border-sc-line`, 정체성 표시에만 쓰고 결 이름 글자를 함께 둔다(`docs/design.md` 2장). 밝게·어둡게 둘 다 대비 확인. `opacity`로 글자를 흐리게 하지 않는다(대비 깨짐).
 - 팝업은 `<dialog>` + `showModal()`(포커스 가두기·Esc 기본). 홈 질문 팝업(`QuestionModal`)은 주소를 `/q/<id>/`로 바꾸고, 닫기는 `history.back()`으로 한다.
 
 ## 자주 만지는 곳
