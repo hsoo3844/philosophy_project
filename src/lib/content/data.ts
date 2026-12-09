@@ -1,9 +1,10 @@
 import { cache } from "react";
+import { activeContent } from "../people/active";
 import { loadContent } from "./load";
 import type { AskYou, Card, Content, Crisis, Practice, ToOpposite } from "./schema";
 
-/** 빌드 중 콘텐츠를 한 번만 읽는다. */
-export const getContent = cache(() => loadContent());
+/** 빌드 중 콘텐츠를 한 번만 읽는다. 숨긴 철학자(people/active.ts)는 여기서 빠진다. */
+export const getContent = cache(() => activeContent(loadContent()));
 
 /**
  * 초안 카드를 보여줄지. 개발 서버(`npm run dev`)와 미리보기 빌드(`SHOW_DRAFTS=1`)에서만 보인다.

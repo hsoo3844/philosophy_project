@@ -12,14 +12,16 @@ import { expect, test, mobileOnly } from "./fixtures";
 const OLD_LABEL = /(스토아|에피쿠로스|실존|염세|도가|불교|공동체) 계열/;
 
 test.describe("생각의 결", mobileOnly, () => {
-  test(`철학자 목록: 결 ${schools.length}개마다 이름·뿌리, 결 색은 서로 다르고 파랑(accent)이 아님`, async ({ page }) => {
+  test(`철학자 목록: 사람이 있는 결마다 이름·뿌리, 결 색은 서로 다르고 파랑(accent)이 아님`, async ({ page }) => {
     await page.goto("/philosophers/");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "철학자" })).toBeVisible();
     await expect(main).toContainText("같은 학파라는 뜻은 아닙니다");
     await expect(main).not.toContainText(OLD_LABEL);
 
-    for (const s of schools) {
+    // 명단을 줄여(12/9) 사람이 없는 결은 목록에서 빠진다
+    await expect(main.locator("section[data-school]")).toHaveCount(schools.filter((s) => s.philosophers.length > 0).length);
+    for (const s of schools.filter((x) => x.philosophers.length > 0)) {
       const section = main.locator(`section[data-school="${s.id}"]`);
       await expect(section.getByRole("heading", { level: 2 })).toContainText(s.name);
       await expect(section).toContainText(`뿌리: ${s.roots}`);
@@ -41,8 +43,9 @@ test.describe("생각의 결", mobileOnly, () => {
       return { accent, byId };
     });
     const values = Object.values(colors.byId);
-    expect(values).toHaveLength(schools.length);
-    expect(new Set(values).size, "결 색 7가지가 모두 다름").toBe(schools.length);
+    const listed = schools.filter((s) => s.philosophers.length > 0).length;
+    expect(values).toHaveLength(listed);
+    expect(new Set(values).size, "목록에 보이는 결 색이 모두 다름").toBe(listed);
     expect(values).not.toContain(colors.accent);
   });
 
@@ -71,9 +74,9 @@ test.describe("질문 합침", mobileOnly, () => {
 
   test("옛 주소 /q/relation-compare/ → /q/relation-gaze/로 옮겨짐, 카드 딥링크는 새 카드 id로", async ({ page }) => {
     expect(gaze, "relation-gaze 질문").toBeDefined();
-    await page.goto("/q/relation-compare/#relation-compare-laozi");
-    await expect(page).toHaveURL(/\/q\/relation-gaze\/#relation-gaze-laozi$/);
-    await expect(page.locator("#relation-gaze-laozi")).toBeVisible();
+    await page.goto("/q/relation-compare/#relation-compare-nietzsche");
+    await expect(page).toHaveURL(/\/q\/relation-gaze\/#relation-gaze-nietzsche$/);
+    await expect(page.locator("#relation-gaze-nietzsche")).toBeVisible();
     await page.goto("/q/relation-compare/");
     await expect(page).toHaveURL("/q/relation-gaze/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(gaze!.title);

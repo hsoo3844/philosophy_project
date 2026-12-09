@@ -1,5 +1,6 @@
 import { publishedCards, resultCandidates } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
+import { activeContent } from "../src/lib/people/active";
 import { testBalance } from "../src/lib/content/validate";
 import { CENTERING, expectedTotals, selfAnswers } from "../src/lib/scoring/people";
 import { scoreTest, type Answers } from "../src/lib/scoring/score";
@@ -11,7 +12,7 @@ import { scoreTest, type Answers } from "../src/lib/scoring/score";
  * ② 카드와 이어진 선지(echo가 공개 카드) 비율. ③ 결마다 최대 점수와 ±15% 범위(testBalance).
  * 무작위 분포는 npm run simulate.
  */
-const c = loadContent();
+const c = activeContent(loadContent()); // 숨긴 철학자(people/active.ts)는 후보에서 빠진다
 const drafts = process.env.SHOW_DRAFTS === "1";
 const candidates = resultCandidates(c, drafts);
 const ids = c.schools.map((s) => s.id);

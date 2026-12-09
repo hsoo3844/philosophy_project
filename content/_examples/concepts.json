@@ -1,12 +1,12 @@
 [
   {
     "id": "example-calm",
-    "term": "평정(예시)",
+    "term": "미성년(예시)",
     "original": {
-      "text": "ataraxia",
-      "lang": "la"
+      "text": "Unmündigkeit",
+      "lang": "de"
     },
-    "philosopher": "marcus-aurelius",
+    "philosopher": "kant",
     "definition": "화면·E2E 확인용 예시 풀이입니다. 배포 빌드에는 들어가지 않습니다.",
     "example": "예시 문장입니다.",
     "source": {
@@ -14,13 +14,13 @@
       "location": "예시 위치"
     },
     "match": [
-      "평정"
+      "미성년"
     ],
     "cards": [
-      "anxiety-control-marcus-aurelius"
+      "relation-gaze-kant"
     ],
     "related": [
-      "anxiety-control-nietzsche"
+      "relation-gaze-nietzsche"
     ],
     "status": "approved",
     "reviewedAt": "2026-12-07"

@@ -129,22 +129,27 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               </div>
             </dl>
 
-            <h4 className="mt-5 text-xs font-semibold text-muted">
-              이 결로 생각한 사람들 <span className="font-normal">— 같은 학파라는 뜻은 아니에요</span>
-            </h4>
-            <ul data-school={current.id} className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {current.people.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/philosophers/${p.id}/`}
-                    className="flex flex-col items-center gap-1 rounded-xl border border-line bg-surface px-1 py-2 text-center text-xs transition hover:border-accent"
-                  >
-                    <Avatar id={p.id} name={p.name} size={44} />
-                    <span className="leading-tight">{p.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {/* 명단을 줄여(people/active.ts) 사람이 없는 결은 이 묶음을 그리지 않는다 */}
+            {current.people.length > 0 && (
+              <>
+                <h4 className="mt-5 text-xs font-semibold text-muted">
+                  이 결로 생각한 사람들 <span className="font-normal">— 같은 학파라는 뜻은 아니에요</span>
+                </h4>
+                <ul data-school={current.id} className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {current.people.map((p) => (
+                    <li key={p.id}>
+                      <Link
+                        href={`/philosophers/${p.id}/`}
+                        className="flex flex-col items-center gap-1 rounded-xl border border-line bg-surface px-1 py-2 text-center text-xs transition hover:border-accent"
+                      >
+                        <Avatar id={p.id} name={p.name} size={44} />
+                        <span className="leading-tight">{p.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
               생각의 결은 철학자들을 비교하려고 거칠게 나눈 묶음이에요. 같은 결 안에서도 생각이 꽤 달라요.

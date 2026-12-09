@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { MythLink } from "@/components/myths/MythDetail";
+import { isActivePerson } from "../people/active";
 import { publishedCards, showDrafts } from "./data";
 import { CONTENT_DIR } from "./load";
 import { MYTH_LIMITS, mythsSchema, type Myth } from "./myths";
@@ -26,9 +27,9 @@ export function loadMyths(dir: string = CONTENT_DIR): Myth[] {
   return [...real, ...read(path.join(dir, "_examples", "myths.json")).filter((m) => !ids.has(m.id))];
 }
 
-/** 화면에 보일 항목: approved만(초안 미리보기·개발 서버는 전부). 파일 순서 그대로. */
+/** 화면에 보일 항목: approved만(초안 미리보기·개발 서버는 전부), 숨긴 철학자(people/active.ts)의 항목은 뺀다. 파일 순서 그대로. */
 export function publishedMyths(list: Myth[], drafts = showDrafts()): Myth[] {
-  return list.filter((m) => m.status === "approved" || drafts);
+  return list.filter((m) => (m.status === "approved" || drafts) && isActivePerson(m.philosopher));
 }
 
 /** 콘텐츠 검사: 가리키는 철학자·카드가 있는지, id 중복, 글자 수, 자료 주소. */

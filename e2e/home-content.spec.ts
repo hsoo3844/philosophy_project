@@ -283,7 +283,8 @@ test.describe("생각 스타일", () => {
 
   test("바깥 누르기·닫기 버튼으로 닫힘, 철학자 링크는 그 페이지로", async ({ page }) => {
     await gotoHome(page);
-    const second = gallery(page).getByRole("button").nth(1);
+    // 철학자 링크를 보려면 사람이 있는 결이어야 한다(12/9 명단 10명으로 빈 결이 생김)
+    const second = gallery(page).getByRole("button").nth(schools.findIndex((s, i) => i > 0 && s.philosophers.length > 0));
     await second.click();
     await expect(styleDialog(page)).toBeVisible();
     await page.mouse.click(5, 5); // 모바일은 아래 시트, 데스크톱은 가운데 팝업: 왼쪽 위는 배경

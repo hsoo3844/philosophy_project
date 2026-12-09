@@ -11,8 +11,14 @@ import { cheerLine, getContent, publishedCards, resultCandidates, resultGrowth, 
 import { pageMeta } from "@/lib/seo/meta";
 // 명단에서 빠진 철학자(2026-12-02, 61 → 32명). 이미 공유된 결과 링크가 404가 되지 않게 예전 주소로 남긴다.
 import removed from "../../../../content/_excluded/philosophers.json";
+// 숨긴 철학자(2026-12-09 프로토타입 10명, people/active.ts)도 같은 방식으로 예전 주소를 남긴다.
+import listed from "../../../../content/philosophers.json";
+import { isActivePerson } from "@/lib/people/active";
 
-const removedIds = (removed as { id: string }[]).map((x) => x.id);
+const removedIds = [
+  ...(removed as { id: string }[]).map((x) => x.id),
+  ...(listed as { id: string }[]).map((x) => x.id).filter((id) => !isActivePerson(id)),
+];
 
 type Props = { params: Promise<{ person: string }> };
 
