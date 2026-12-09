@@ -143,7 +143,6 @@ export default function Home() {
             name: p.name,
             school: p.school,
           }))}
-          schools={content.schools.map((s) => ({ id: s.id, name: s.name }))}
           topics={topics.map((t) => ({
             id: t.id,
             name: t.name,

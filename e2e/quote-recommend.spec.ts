@@ -153,12 +153,13 @@ test.describe("문장 추천: 넘김 방향(12/9 사용자 \"좌우로 전환\")
     await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
     let m = await motion(page);
     expect(m.cls).toContain("animate-slide-next");
-    if (m.from) expect(m.from).toMatch(/^translateX\(\d/); // 양수 = 오른쪽에서
+    // CSS 압축이 translateX(28px)를 translate(28px)로 줄인다: 가로 한 값만(세로 없음), 양수 = 오른쪽에서
+    if (m.from) expect(m.from).toMatch(/^translateX?\(\d[^,]*\)$/);
     await box(page).getByRole("button", { name: "이전 문장" }).click();
     await expect(sentence(page)).toContainText(nth(day, 0).excerpt.ko);
     m = await motion(page);
     expect(m.cls).toContain("animate-slide-prev");
-    if (m.from) expect(m.from).toMatch(/^translateX\(-\d/);
+    if (m.from) expect(m.from).toMatch(/^translateX?\(-\d[^,]*\)$/);
     await page.keyboard.press("ArrowRight");
     expect((await motion(page)).cls).toContain("animate-slide-next");
     await page.keyboard.press("ArrowLeft");

@@ -10,7 +10,6 @@ import {
   siteMenu,
   test,
   track,
-  viewButton,
   waitHydrated,
   fillNickname,
   mobileOnly,
@@ -78,13 +77,6 @@ const others: Screen[] = [
       await gotoHome(page);
       await listToggle(page).click();
       await expect(page.getByRole("region", { name: /전체 \d+/ })).toBeVisible();
-    },
-  },
-  {
-    name: "홈 철학자 보기",
-    open: async (page) => {
-      await gotoHome(page);
-      await viewButton(page, "철학자").click();
     },
   },
   {

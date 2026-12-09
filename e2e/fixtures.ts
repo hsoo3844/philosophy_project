@@ -110,10 +110,6 @@ export async function waitCardSettled(page: Page) {
     .toBeLessThan(2);
 }
 
-/** 홈 보기 방식(카드/철학자) 버튼. */
-export const viewButton = (page: Page, name: "카드" | "철학자") =>
-  page.getByRole("group", { name: "보기 방식" }).getByRole("button", { name, exact: true });
-
 export const listToggle = (page: Page) => page.getByRole("button", { name: "전체보기" });
 export const categoryButton = (page: Page) =>
   page.getByRole("button", { name: /^카테고리/ });
