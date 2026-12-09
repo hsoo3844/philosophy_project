@@ -76,5 +76,18 @@ ko 문서 제목: 정약용·석가모니·공자·아르투어 쇼펜하우어�
 - 카테고리별: 일·진로 4 · 관계 5 · 불안·마음 4 · 인생·죽음 2. 공개 카드 38장(철학자별 칸트 2 ~ 아리스토텔레스·붓다·노자 5).
 - 테스트: 결과 후보 10명 그대로(모두 카드가 남음). 결과 분포·닮음 점수·self-match는 질문 숨김과 무관해 위 B안 값과 같다.
 
+## 함께와 관계 1명 교체(사용자 12/9 직접 선택) — 지금 적용된 명단
+- 이유: B안의 함께와 관계 3명(공자·정약용·아리스토텔레스)은 서로 너무 닮아(그 사람처럼 답했을 때 1·2위 차 0.52·0.75·0.90점) 결과가 셋 사이에서 흔들렸다.
+- 규칙: 세 명 중 순위가 가장 낮은 아리스토텔레스(7위)를 빼고, 명단 밖에서 대표 결(`school`)이 함께와 관계가 아닌 사람 중 ko 순위가 가장 높은 사람을 넣는다 → 원효(14위, 비움과 알아차림). 9·10·12·13위(플라톤·소크라테스·루소·마르크스)는 모두 함께와 관계라 건너뛴다. 코드로 확인.
+- **명단**: 정약용 · 붓다 · 공자 · 쇼펜하우어 · 니체 · 칸트 · 프로이트 · 노자 · 에피쿠로스 · 원효
+- 결 분포: 함께와 관계 2 · 비움과 알아차림 2 · 기대 내려놓기 2 · 선택과 책임 1 · 통제와 받아들임 1 · 소박한 즐거움 1 · 흐름에 맡기기 1(7개 모두 1명 이상).
+- 무작위 답 2만 개: 칸트 15.6 · 니체 15.3 · 노자 13.0 · 에피쿠로스 11.7 · 프로이트 11.2 · 붓다 9.3 · 원효 8.5 · 공자 6.0 · 정약용 4.8 · 쇼펜하우어 4.5%.
+- 1위 평균 80.6점, '아주 가까움' 55.2%, '조금 가까움' 0.01%(2건).
+- 자기 일치 10/10. 1·2위 차가 가장 작은 3명: 정약용 1.76(2위 공자) · 공자 2.98(2위 정약용) · 원효 3.72(2위 붓다). 0.9점 이하로 붙은 쌍은 없다.
+- echo 49/116. 공개 카드 32장(철학자별 칸트·프로이트 2 ~ 노자 5).
+- 질문(숨김 규칙 그대로): 28개 중 12개(일·진로 4 · 관계 3 · 불안·마음 3 · 인생·죽음 2). B안 15개에서 relation-love · relation-friends · anxiety-anger가 아리스토텔레스 카드와 함께 관점 1개가 되어 빠졌다.
+  - 남은 12개: work-success · work-late · work-money · work-exam · relation-alone · relation-gaze · relation-forgive · anxiety-anxiety · anxiety-control · anxiety-empty · life-happiness · anxiety-meaning
+  - 숨긴 16개: work-meaning · work-rest · work-quit · work-ai · relation-love · relation-friends · relation-family · relation-breakup · relation-marriage · relation-lean · anxiety-anger · anxiety-sad · anxiety-effort · life-death · life-human · life-freedom
+
 ## 다시 재는 법
 `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/{ko|en}.wikipedia/all-access/user/<제목>/monthly/2025120100/2026113000`의 `items[].views` 합. User-Agent는 일반 이름, 요청 사이 1초 이상(짧으면 429).

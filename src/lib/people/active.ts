@@ -4,6 +4,8 @@ import type { Content } from "@/lib/content/schema";
  * 프로토타입 명단(사용자 결정 2026-12-09 B "인기순 + 생각의 결 7개마다 최소 1명"):
  * 한국어 위키백과 조회수 상위 10명에서 시작 → 대표 결(school)이 0명인 결은 그 결에서 조회수 순위가 가장 높은 사람으로 채우고 →
  * 채운 수만큼 가장 많이 몰린 결에서 순위가 가장 낮은 사람부터 뺀다(+노자·에피쿠로스, -소크라테스·플라톤).
+ * 이어서(사용자 12/9 "서로 너무 닮은 함께와 관계 3명 중 1명 교체"): 그중 순위가 가장 낮은 아리스토텔레스를 빼고,
+ * 명단 밖에서 대표 결이 함께와 관계가 아닌 사람 중 순위가 가장 높은 원효(14위, 비움과 알아차림)를 넣는다.
  * 근거 표 docs/content/philosophers-popularity-2026-12.md. 순서는 조회수 순.
  * 여기 없는 철학자는 지우지 않고 숨긴다(콘텐츠 파일·검사는 그대로). `null`이면 원래대로 전원.
  */
@@ -14,10 +16,10 @@ export const ACTIVE_PEOPLE: readonly string[] | null = [
   "schopenhauer",
   "nietzsche",
   "kant",
-  "aristotle",
   "sigmund-freud",
   "laozi",
   "epicurus",
+  "wonhyo",
 ];
 
 export function isActivePerson(id: string, list: readonly string[] | null = ACTIVE_PEOPLE) {
