@@ -3,7 +3,7 @@ import { expect, test, mobileOnly } from "./fixtures";
 
 /**
  * 12/3 이후 바뀐 화면 중 E2E가 비어 있던 곳:
- * - 생각의 결(계열 이름 → 성향 이름, 학파는 '뿌리'), 결 색 7가지(SchoolChip·data-school)
+ * - 생각의 결(계열 이름 → 성향 이름, 학파는 '뿌리'), 결 색 7가지(data-school)
  * - 모든 철학자 페이지(새 철학자 포함)가 열리고 결·뿌리가 맞게 나옴
  * - 질문 합침 옛 주소 /q/relation-compare/ → /q/relation-gaze/(카드 딥링크는 새 카드 id로)
  */

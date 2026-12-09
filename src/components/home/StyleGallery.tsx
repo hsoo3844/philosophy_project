@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Avatar } from "@/components/avatar/Avatar";
-import { SchoolChip } from "@/components/SchoolChip";
 
 export type StyleItem = {
   id: string;
@@ -87,15 +86,11 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
       >
         {current && (
           <div className="p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <SchoolChip id={current.id} as="p">
-                  생각의 결 · {current.name}
-                </SchoolChip>
-                <h3 id="style-dialog-title" className="mt-2 text-xl font-bold leading-snug">
-                  {current.persona}
-                </h3>
-              </div>
+            <div className="flex items-center justify-between gap-3">
+              {/* 분류 라벨('생각의 결 · ○○')은 뺀다(사용자 12/9 "생각 스타일에 생각의 결 · 통제와 받아들임 이런거 없애") */}
+              <h3 id="style-dialog-title" className="text-xl font-bold leading-snug">
+                {current.persona}
+              </h3>
               <button
                 type="button"
                 onClick={close}
