@@ -76,7 +76,8 @@ export function scrollBucket(scrollY: number, viewH: number, docH: number): Scro
  * 경로 → page_time의 페이지 종류. 결과(/result/)는 ResultView가 스크롤 구간과 함께 따로 잰다(여기선 null).
  * 측정하지 않는 화면(어드민·지인 검증·방침 등)도 null.
  */
-export type PageKind = "home" | "question" | "test" | "result" | "myths" | "philosophers" | "philosopher" | "concepts";
+export const PAGE_KINDS = ["home", "question", "test", "result", "myths", "philosophers", "philosopher", "concepts"] as const;
+export type PageKind = (typeof PAGE_KINDS)[number];
 export function pageKind(path: string): Exclude<PageKind, "result"> | null {
   const p = path.endsWith("/") ? path : `${path}/`;
   if (p === "/") return "home";

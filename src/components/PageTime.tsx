@@ -2,14 +2,15 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { track } from "@/lib/analytics/events";
 import { ActiveTimer, pageKind, scrollBucket, watchVisibility, type PageKind, type ScrollBucket } from "@/lib/analytics/timing";
+import { logTiming } from "@/lib/timing/client";
 
 /**
  * 한 화면의 활성 체류 시간(page_time, 12/9). 탭이 보이는 동안만 세고, 화면을 떠날 때 한 번 보낸다:
  * 다른 화면으로 이동(언마운트) 또는 탭 닫기·문서 이동(pagehide). 뒤로 가기 캐시로 돌아오면(pageshow persisted) 새로 센다.
  * scroll: 결과 화면만, 가장 깊이 내려간 구간(25% 단위). 스크롤 처리는 passive + 프레임당 한 번.
- * disabled: 랜덤 결과처럼 기록하지 않는 화면(언마운트 때는 표시 요소가 이미 사라져 track()이 못 거른다).
+ * disabled: 랜덤 결과처럼 기록하지 않는 화면(언마운트 때는 표시 요소가 이미 사라져 logTiming이 못 거른다).
+ * 보내는 곳은 우리 D1(/api/timing, src/lib/timing/client.ts). GA4로는 보내지 않는다.
  */
 export function TrackPageTime({ page, scroll = false, disabled = false }: { page: PageKind; scroll?: boolean; disabled?: boolean }) {
   const off = useRef(disabled);
@@ -35,7 +36,7 @@ export function TrackPageTime({ page, scroll = false, disabled = false }: { page
       sent = true;
       if (off.current) return;
       if (scroll) measure();
-      track("page_time", { page, active_ms: timer.elapsed(), ...(scroll ? { scroll_pct: depth } : {}) }, { beacon: true });
+      logTiming({ e: "page_time", t: page, ms: timer.elapsed(), ...(scroll ? { scroll: depth } : {}) }, { now: true });
     };
     const onShow = (e: PageTransitionEvent) => {
       if (!e.persisted) return;

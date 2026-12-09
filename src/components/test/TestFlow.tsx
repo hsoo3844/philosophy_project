@@ -5,6 +5,7 @@ import { ExplainProvider } from "@/components/explain/ExplainContext";
 import type { Philosopher, School, Test } from "@/lib/content/schema";
 import { track } from "@/lib/analytics/events";
 import { ActiveTimer, watchVisibility } from "@/lib/analytics/timing";
+import { logTiming, newRun } from "@/lib/timing/client";
 import { cleanNickname, decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
 import { saveLastResult } from "@/lib/scoring/last-result";
 import { markRandomResult } from "@/lib/scoring/random-result";
@@ -22,18 +23,19 @@ type Props = {
 /** 진행 중인 답·닉네임을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
 const PROGRESS_KEY = "test-progress:v3"; // 3판(선지 4개 새 문항 세트): 옛 진행 기록은 다른 문항이라 버린다
 
-type Progress = { answers: Answers; step: number; nickname: string; ms: number };
+type Progress = { answers: Answers; step: number; nickname: string; ms: number; run: string | null };
 
 function readProgress(test: Test): Progress | null {
   try {
     const saved = JSON.parse(sessionStorage.getItem(PROGRESS_KEY) ?? "null") as
-      | { a?: string; step?: number; n?: string; t?: number }
+      | { a?: string; step?: number; n?: string; t?: number; r?: string }
       | null;
     const nickname = cleanNickname(saved?.n);
     if (!nickname) return null;
     const answers = decodeAnswers(test, saved?.a) ?? {};
     const step = Math.min(Math.max(0, Number(saved?.step) || 0), test.questions.length - 1);
-    return { answers, step, nickname, ms: Number(saved?.t) || 0 };
+    const run = typeof saved?.r === "string" && /^[0-9a-f]{16}$/.test(saved.r) ? saved.r : null;
+    return { answers, step, nickname, ms: Number(saved?.t) || 0, run };
   } catch {
     return null;
   }
@@ -52,9 +54,11 @@ export function TestFlow({ test, schools, philosophers }: Props) {
   const question = test.questions[step];
   const last = step === test.questions.length - 1;
   const chosen = answers[question.id];
-  // 시간 기록(12/9, docs/analytics.md): 테스트 전체(시작하기 → 결과 보기)와 지금 문항의 활성 시간. 답 내용은 담지 않는다.
+  // 시간 기록(12/9, D1 /api/timing, docs/analytics.md): 테스트 전체(시작하기 → 결과 보기)와 지금 문항의 활성 시간. 답 내용은 담지 않는다.
+  // run = 이번 회차 무작위 값(새로고침해도 이 탭 진행 기록에서 이어 씀, 끝나면 진행 기록과 함께 사라짐).
   const testTimer = useRef<ActiveTimer | null>(null);
   const restoredMs = useRef(0);
+  const run = useRef<string | null>(null);
   const qTimer = useRef<{ id: string; timer: ActiveTimer; changes: number; revisit: boolean } | null>(null);
   const passed = useRef(new Set<string>());
 
@@ -64,6 +68,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     if (!saved) return;
     queueMicrotask(() => {
       restoredMs.current = saved.ms;
+      run.current = saved.run;
       setNickname(saved.nickname);
       setAnswers(saved.answers);
       setStep(saved.step);
@@ -74,7 +79,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     if (!nickname) return;
     try {
       const t = testTimer.current?.elapsed() ?? restoredMs.current;
-      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ a: encodeAnswers(test, answers), step, n: nickname, t }));
+      sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({ a: encodeAnswers(test, answers), step, n: nickname, t, r: run.current ?? undefined }));
     } catch {
       // 저장이 막힌 브라우저(사생활 보호 모드 등)에서는 이어하기만 안 된다.
     }
@@ -85,6 +90,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
   useEffect(() => {
     if (!nickname) return;
     testTimer.current ??= new ActiveTimer(undefined, restoredMs.current);
+    run.current ??= newRun();
     qTimer.current = { id: questionId, timer: new ActiveTimer(), changes: 0, revisit: passed.current.has(questionId) };
   }, [nickname, questionId]);
   useEffect(() => watchVisibility(() => [testTimer.current, qTimer.current?.timer]), []);
@@ -94,15 +100,14 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     setAnswers({ ...answers, [question.id]: optionId });
   }
 
-  /** 지금 문항을 '다음'·'결과 보기'로 지나갈 때 한 번. 마지막 문항은 곧 문서 이동이라 beacon. */
+  /** 지금 문항을 '다음'·'결과 보기'로 지나갈 때 한 번(모아 두었다가 묶어 보냄). */
   function sendQuestionTime() {
     const q = qTimer.current;
     if (!q || q.id !== question.id) return;
     passed.current.add(q.id);
-    track(
-      "question_time",
-      { test: "full", test_question: q.id, position: step + 1, answer_ms: q.timer.elapsed(), changes: q.changes, revisit: q.revisit },
-      { beacon: last },
+    logTiming(
+      { e: "question_time", t: q.id, ms: q.timer.elapsed(), pos: step + 1, changes: q.changes, revisit: q.revisit },
+      { run: run.current ?? undefined },
     );
   }
 
@@ -115,7 +120,9 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     }
     const result = scoreTest(test, schools, answers);
     const person = rankPeople(result, test, schools, philosophers)[0].id;
-    track("test_complete", { top: result.top, duration_ms: testTimer.current?.elapsed() ?? 0 }, { beacon: true });
+    track("test_complete", { top: result.top });
+    // 문서 이동 직전이라 모아 둔 문항 시간과 함께 바로 보낸다(sendBeacon은 이동해도 끊기지 않음)
+    logTiming({ e: "test_complete", t: "full", ms: testTimer.current?.elapsed() ?? 0 }, { run: run.current ?? undefined, now: true });
     try {
       sessionStorage.removeItem(PROGRESS_KEY);
     } catch {}

@@ -16,7 +16,7 @@
  *    같은 사람이 어느 카드를 눌렀는지 서로 잇거나, 해시에서 카드를 알아낼 수 없다.
  *  - 지우기: 각 서버 인스턴스가 그날 처음 요청을 받을 때 지난날의 행을 지운다. 요청이 없는 날에는 다음 요청 때 지운다.
  *  - 집계(rate_stats): 날짜·이름별 숫자만(통과·막힘 횟수, 급증한 카드). 누구인지와 무관하고 14일 뒤 지운다.
- *  - 같은 정리에서 1년 지난 의견(feedback)·지인 검증 응답(verify_response)도 지운다.
+ *  - 같은 정리에서 1년 지난 의견(feedback)·지인 검증 응답(verify_response), 90일 지난 시간 기록(timing_log)도 지운다.
  *
  * 막힌 요청은 D1에 쓰지 않는다(2026-12-04, 사용자 승인: 남용자가 쓰기 한도를 태우지 못하게).
  *  - 판정은 읽기로 한다: 오늘 횟수가 이미 상한이면 횟수를 올리지 않고 막는다(통과할 때만 올린다).
@@ -49,6 +49,11 @@ export const STATS_DAYS = 14;
 export const FEEDBACK_RETENTION_DAYS = 365;
 /** 지인 검증 설문 응답 보관 일수(의견과 같음, src/lib/verify/handler.ts). */
 export const VERIFY_RETENTION_DAYS = 365;
+/**
+ * 시간 기록 원본(timing_log, src/lib/timing/handler.ts) 보관 일수(사용자 승인 2026-12-09).
+ * Pages Functions에는 크론이 없어(크론은 별도 Worker 필요) 아래 daySalt의 '그날 첫 요청 때 정리'에서 함께 지운다.
+ */
+export const TIMING_RETENTION_DAYS = 90;
 const KST_OFFSET = 9 * 60 * 60 * 1000;
 
 /** 한국 시간 기준 날짜(YYYY-MM-DD). 제한과 솔트가 이 날짜마다 바뀐다. */
@@ -128,6 +133,7 @@ async function daySalt(db: LimitDb, now: Date): Promise<string> {
     .prepare("DELETE FROM verify_response WHERE created_at < ?")
     .bind(new Date(now.getTime() - VERIFY_RETENTION_DAYS * 86_400_000).toISOString())
     .run();
+  await db.prepare("DELETE FROM timing_log WHERE day < ?").bind(addDays(day, -TIMING_RETENTION_DAYS)).run();
   // 여러 인스턴스가 동시에 만들어도 먼저 들어간 하나만 남는다.
   await db.prepare("INSERT OR IGNORE INTO rate_salt (day, salt) VALUES (?, ?)").bind(day, randomHex(32)).run();
   const { results } = await db.prepare("SELECT salt FROM rate_salt WHERE day = ?").bind(day).all<{ salt: string }>();
