@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
 import type { QuestionOrderMode } from "@/lib/content/question-order";
 import { QuestionModal } from "@/components/question/QuestionModal";
+import { DeckArrow } from "./DeckArrow";
 import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
 import { setMeFilter, subjectParticle, useMe, useMeFilter } from "@/lib/home-me";
@@ -421,24 +422,20 @@ export function HomeBrowser({
           {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
           {/* 카드 폭·여백은 이 틀 너비 기준(cqw): 여백 = (100 - 카드 폭) / 2 라 첫 카드부터 가운데, 양옆이 대칭(디자인 리뷰 12/3) */}
           <div className="@container relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
-            <button
-              type="button"
+            <DeckArrow
+              dir={-1}
+              label="이전 카드"
               onClick={() => step(-1)}
               disabled={active === 0}
-              aria-label="이전 카드"
-              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
-            >
-              <span aria-hidden>‹</span>
-            </button>
-            <button
-              type="button"
+              className="left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
+            />
+            <DeckArrow
+              dir={1}
+              label="다음 카드"
               onClick={() => step(1)}
               disabled={active >= shown.length - 1}
-              aria-label="다음 카드"
-              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
-            >
-              <span aria-hidden>›</span>
-            </button>
+              className="right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
+            />
             <ul
               key={deckKey}
               ref={track}

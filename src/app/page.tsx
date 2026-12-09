@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { WhyButton } from "@/components/explain/WhyButton";
-import { DailySentence } from "@/components/home/DailySentence";
+import { QuoteRecommend } from "@/components/home/QuoteRecommend";
 import { HomeBrowser } from "@/components/home/HomeBrowser";
 import { MeBand } from "@/components/home/MeBand";
 import { StyleGallery } from "@/components/home/StyleGallery";
@@ -126,14 +126,15 @@ export default function Home() {
 
         {/* 결과 화면 '홈으로'(#me=철학자)로 온 사람만: 그 철학자가 답한 질문 띠(디자인 리뷰 12/3).
             오늘의 한 문장(사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게 */}
-        <div className="max-sm:mb-4">
+        {/* 문장 추천 아래 모바일 덧간격(16px)은 뺐다: 12/9 사용자 "위아래 높이를 줄여 밑의 카드가 더 잘 보이게" */}
+        <div>
           <MeBand
             people={content.philosophers
               .filter((p) => answeredCount.has(p.id))
               .map((p) => ({ id: p.id, name: p.name, count: answeredCount.get(p.id)! }))}
           />
           {/* 빌드한 날(KST)의 문장을 HTML에 미리 그린다(LCP). 매일 00:05 KST 예약 배포(daily-order.yml) */}
-          <DailySentence built={builtDaily(content, buildTime())} />
+          <QuoteRecommend built={builtDaily(content, buildTime())} />
         </div>
 
         <HomeBrowser

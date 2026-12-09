@@ -2,7 +2,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { content, philosophers, schools } from "./content";
 import { counter, expect, expectNoAxeViolations, gotoHome, test, track, waitHydrated } from "./fixtures";
 
-/** 홈 콘텐츠(PR #77): 오늘의 한 문장 · 카드 한 줄 · 생각 스타일 7가지. */
+/** 홈 콘텐츠(PR #77): 문장 추천(옛 오늘의 한 문장) · 카드 한 줄 · 생각 스타일 7가지. */
 
 // ── 오늘의 한 문장: 한국 날짜로 고르는 규칙(src/lib/content/daily.ts)을 테스트 쪽에서 따로 계산해 맞춰 본다 ──
 const DAY = 86_400_000;
@@ -27,7 +27,7 @@ function expectedDaily(instant: Date) {
 const NIGHT = new Date("2026-12-03T14:30:00Z");
 const NEXT_DAY = new Date("2026-12-03T15:30:00Z");
 
-const daily = (page: Page) => page.getByRole("region", { name: "오늘의 한 문장" });
+const daily = (page: Page) => page.getByRole("region", { name: "문장 추천" });
 
 async function openHomeAt(page: Page, when: Date) {
   await page.clock.setFixedTime(when);
@@ -36,22 +36,16 @@ async function openHomeAt(page: Page, when: Date) {
   await expect(daily(page)).toHaveAttribute("data-day", kstDay(when));
 }
 
-/** 모바일(640px 미만)은 접혀 있어 출처·원어·'이 질문 보기'가 숨어 있다: '더 보기'로 펼친다. */
-async function expandDaily(page: Page, isMobile: boolean) {
-  if (!isMobile) return;
-  const more = daily(page).getByRole("button", { name: /더 보기/ });
-  await more.click();
-  await expect(daily(page).getByRole("button", { name: /접기/ })).toHaveAttribute("aria-expanded", "true");
-}
-
-test.describe("오늘의 한 문장", () => {
-  test("한국 날짜로 고른 문장, 자정(KST)이 지나면 바뀜", async ({ page, isMobile }) => {
+test.describe("문장 추천(옛 오늘의 한 문장)", () => {
+  test("첫 문장은 한국 날짜로 고른 문장, 자정(KST)이 지나면 바뀜, 라벨·'철학자 · 책'은 늘 보임", async ({ page }) => {
     const today = expectedDaily(NIGHT);
     await openHomeAt(page, NIGHT);
-    await expandDaily(page, isMobile);
     await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
-    await expect(daily(page)).toContainText(philosophers.find((p) => p.id === today.philosopher)!.name);
-    await expect(daily(page)).toContainText("원문 발췌");
+    const name = philosophers.find((p) => p.id === today.philosopher)!.name;
+    await expect(daily(page).locator("[data-source]")).toContainText(`${name} · ${today.source.book}`);
+    await expect(daily(page).getByText("원문 발췌")).toBeVisible();
+    // 원어·'왜 이 문장?'·'더 보기'는 뺐다(사용자 12/9)
+    await expect(daily(page).getByRole("button", { name: /원어로 보기|왜 이 문장|더 보기/ })).toHaveCount(0);
 
     const tomorrow = expectedDaily(NEXT_DAY);
     expect(tomorrow.id, "후보가 2장 이상이면 다음 날은 다른 카드").not.toBe(today.id);
@@ -60,71 +54,18 @@ test.describe("오늘의 한 문장", () => {
     await expect(daily(page).locator("blockquote")).toContainText(tomorrow.excerpt.ko);
   });
 
-  test("'원어로 보기'에 원문과 '이 요약이 놓친 것', '왜 이 문장?' 설명", async ({ page, isMobile }) => {
+  test("문장을 누르면 그 카드를 펼친 질문 팝업, Esc로 닫으면 홈", async ({ page }) => {
     const today = expectedDaily(NIGHT);
     await openHomeAt(page, NIGHT);
-    await expandDaily(page, isMobile);
-    const original = daily(page).getByRole("button", { name: /원어로 보기/ });
-    await original.click();
-    await expect(original).toHaveAttribute("aria-expanded", "true");
-    const panel = page.locator(`[id="${await original.getAttribute("aria-controls")}"]`);
-    await expect(panel).toContainText(today.excerpt.original);
-    await expect(panel).toContainText("이 카드 요약이 놓친 것");
-    // 설명은 한 번에 하나
-    const why = daily(page).getByRole("button", { name: "왜 이 문장?" });
-    await why.click();
-    await expect(why).toHaveAttribute("aria-expanded", "true");
-    await expect(original).toHaveAttribute("aria-expanded", "false");
-  });
-
-  test("'이 질문 보기'가 그 질문 팝업을 엶", async ({ page, isMobile }) => {
-    const today = expectedDaily(NIGHT);
-    await openHomeAt(page, NIGHT);
-    await expandDaily(page, isMobile);
-    await daily(page).getByRole("link", { name: /이 질문 보기/ }).click();
+    await daily(page).locator("blockquote a").click();
     const dlg = page.getByRole("dialog");
     await expect(dlg).toBeVisible();
-    await expect(page).toHaveURL(`/q/${today.question}/`);
-    await expect(dlg.locator(`article[id="${today.id}"]`)).toBeVisible();
+    await expect(page).toHaveURL(`/q/${today.question}/#${today.id}`);
+    await expect(dlg.locator(`[id="${today.id}-toggle"]`)).toHaveAttribute("aria-expanded", "true");
+    await expect(dlg.locator(`article[id="${today.id}"]`)).toBeInViewport();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).toHaveURL("/");
-  });
-
-  test("모바일: 처음엔 문장 2줄 + 인용 수준·출처로 접혀 있고 '더 보기'로 펼치고 접음", async ({ page, isMobile }) => {
-    const today = expectedDaily(NIGHT);
-    const name = philosophers.find((p) => p.id === today.philosopher)!.name;
-    await openHomeAt(page, NIGHT);
-    const more = daily(page).getByRole("button", { name: /더 보기/ });
-    const ask = daily(page).getByRole("link", { name: /이 질문 보기/ });
-    if (!isMobile) {
-      // 640px 이상은 늘 펼친 형태
-      await expect(more).toBeHidden();
-      await expect(ask).toBeVisible();
-      return;
-    }
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await expect(ask).toBeHidden();
-    // 접혀도 인용 수준 라벨과 '철학자 · 책'은 보인다(설명 가능성 원칙, 디자인 리뷰 12/3)
-    const caption = daily(page).locator("figcaption");
-    await expect(caption.getByText("원문 발췌")).toBeVisible();
-    await expect(caption).toContainText(`${name} · ${today.source.book}`);
-    // 문장은 2줄로 잘림: 문장 칸 + 출처 한 줄
-    const h = await daily(page).locator("#daily-body").evaluate((el) => el.getBoundingClientRect().height);
-    expect(h).toBeLessThan(80);
-
-    await more.click();
-    const fold = daily(page).getByRole("button", { name: /접기/ });
-    await expect(fold).toHaveAttribute("aria-expanded", "true");
-    await expect(ask).toBeVisible();
-    await expect(caption).toContainText(today.source.location);
-    // 펼쳐 둔 설명은 접을 때 같이 닫힌다
-    const original = daily(page).getByRole("button", { name: /원어로 보기/ });
-    await original.click();
-    await expect(original).toHaveAttribute("aria-expanded", "true");
-    await fold.click();
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await expect(ask).toBeHidden();
   });
 });
 
@@ -146,7 +87,7 @@ async function holdDailyList(page: Page) {
   return release;
 }
 
-test.describe("오늘의 한 문장: HTML에 미리 그리기", () => {
+test.describe("문장 추천: HTML에 미리 그리기", () => {
   test("빌드한 날 문장이 HTML에 있고, 그날 방문하면 목록 없이도 그대로", async ({ page, request }) => {
     const { html, when } = await builtNoon(request);
     const built = expectedDaily(when);
@@ -192,9 +133,8 @@ test.describe("오늘의 한 문장: HTML에 미리 그리기", () => {
       await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
       await expect(daily(page)).toHaveAttribute("data-day", kstDay(when));
       await expect(daily(page)).toContainText(philosophers.find((p) => p.id === today.philosopher)!.name);
-      // 모바일은 접힌 형태라 어느 날 문장이든 높이가 같다. 640px 이상은 출처가 두 줄인 날이 있어 몇 줄만큼 움직일 수 있다
-      // (빌드 날짜에 따라 문장이 달라지므로 데스크톱은 위치 대신 CLS 값만 본다)
-      if (isMobile) expect(await below()).toBe(y0);
+      // 문장 칸·출처 줄 높이가 고정이라 어느 날 문장이든 아래가 그대로(12/9 문장 추천)
+      expect(await below()).toBe(y0);
       // 바뀐 화면이 그려진 뒤의 레이아웃 흔들림
       const { shift, sources } = await page.evaluate(
         () =>
