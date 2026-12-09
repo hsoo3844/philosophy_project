@@ -1,3 +1,4 @@
+import { isActivePerson, ACTIVE_PEOPLE } from "../people/active";
 import { dailyIndex, dayNumber } from "./daily";
 
 /**
@@ -7,11 +8,17 @@ import { dailyIndex, dayNumber } from "./daily";
 type Item = { id: string; question: string };
 
 /**
- * 추천에 쓸 후보. 지금은 목록 그대로(/data/daily.json = 공개 카드의 원문 발췌).
- * ACTIVE_PEOPLE 합칠 때 여기: 철학자 활성 명단(src/lib/people/active.ts, 다른 브랜치)과 합치면 이 함수에서 그 사람들의 문장만 남긴다.
+ * 추천에 쓸 후보: 철학자 활성 명단(src/lib/people/active.ts의 ACTIVE_PEOPLE, `null`이면 전원)에 든 사람의 문장만 남긴다.
+ * /data/daily.json은 이미 activeContent로 거른 콘텐츠(숨긴 철학자·숨긴 질문의 카드 없음)에서 만들지만,
+ * 목록과 명단이 어긋나도 숨긴 사람의 문장이 뜨거나 숨긴 질문(/q/<질문>/#<카드>)으로 보내지 않게 여기서 한 번 더 거른다.
+ * `questions`를 주면 그 질문을 가리키는 문장만 남긴다(빌드 쪽: activeContent에 남은 질문).
  */
-export function recommendPool<T extends Item>(list: readonly T[]): readonly T[] {
-  return list;
+export function recommendPool<T extends Item & { thinker: string }>(
+  list: readonly T[],
+  people: readonly string[] | null = ACTIVE_PEOPLE,
+  questions?: ReadonlySet<string>,
+): readonly T[] {
+  return list.filter((x) => isActivePerson(x.thinker, people) && (!questions || questions.has(x.question)));
 }
 
 /**
