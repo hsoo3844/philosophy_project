@@ -30,7 +30,8 @@ export default function PhilosophersPage() {
           : `카드가 공개된 ${candidates}명 가운데 내 답과 가장 닮은 사람으로 나옵니다.`}{" "}
         이름을 누르면 그 사람의 생각과 근거, 원문 출처가 달린 카드를 볼 수 있어요.
       </p>
-      {content.schools.map((s) => (
+      {/* 명단을 줄여(people/active.ts) 사람이 없는 결은 목록에서 뺀다 */}
+      {content.schools.filter((s) => s.philosophers.length > 0).map((s) => (
         // data-school: 결 이름 글자·점과 초상 고리를 결 색으로(정체성 표시, 2026-12-03 시각 보강)
         <section key={s.id} aria-labelledby={`school-${s.id}`} data-school={s.id} className="mt-10">
           <h2 id={`school-${s.id}`} className="text-lg font-bold">

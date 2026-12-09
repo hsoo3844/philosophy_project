@@ -4,7 +4,7 @@ import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, expectShareR
 /**
  * 결과 화면 배치(사용자 12/7, 데스크톱 캡처 기준 요청).
  * - '더 알아보기'는 철학자 이름 줄의 오른쪽 끝(이름과 같은 기준선), 소개 문장 줄에는 없다. 모양은 작은 테두리 버튼, 요소는 링크.
- *   이름이 길어도(마르쿠스 아우렐리우스) 375px에서 겹치거나 넘치지 않고, 링크는 줄바꿈 없이 이름이 줄바꿈.
+ *   이름이 길어도(정약용(다산)) 375px에서 겹치거나 넘치지 않고, 링크는 줄바꿈 없이 이름이 줄바꿈.
  * - [이미지 저장][결과 공유]는 결론 카드 바깥 바로 아래 한 줄.
  * mobile 프로젝트는 375px, desktop은 1280px.
  */
@@ -23,7 +23,7 @@ test.describe("결과 화면 배치(12/7)", () => {
     if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
   });
 
-  for (const id of ["michel-foucault", "marcus-aurelius"]) {
+  for (const id of ["sigmund-freud", "jeong-yakyong"]) {
     test(`${nameOf(id)}: 이름 줄 오른쪽 끝 '더 알아보기' 버튼, 공유 줄은 카드 밑, 가로 넘침 없음, axe 0`, async ({ page }) => {
       await page.goto(resultUrl(id, answersFor(id), "ㅁㄴㅇ"));
       await waitHydrated(page);
@@ -69,15 +69,15 @@ test.describe("결과 화면 배치(12/7)", () => {
   }
 
   test("'더 알아보기'를 누르면 철학자 팝업(주소는 철학자 페이지), 키보드 포커스가 보인다", async ({ page }) => {
-    await page.goto(resultUrl("michel-foucault", answersFor("michel-foucault")));
+    await page.goto(resultUrl("sigmund-freud", answersFor("sigmund-freud")));
     await waitHydrated(page);
-    const more = page.getByRole("link", { name: "더 알아보기: 푸코" });
+    const more = page.getByRole("link", { name: "더 알아보기: 프로이트" });
     await more.focus();
     const outline = await more.locator("span").first().evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(outline).toBe("solid");
     await more.click();
-    await expect(page).toHaveURL(/\/philosophers\/michel-foucault\/$/);
+    await expect(page).toHaveURL(/\/philosophers\/sigmund-freud\/$/);
     // 12/7 사용자 결정: 결과 화면의 철학자 링크는 팝업(뒤에 결과가 그대로)
-    await expect(page.getByRole("dialog", { name: "푸코" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "프로이트" })).toBeVisible();
   });
 });

@@ -4,13 +4,15 @@
  */
 import { resultCandidates } from "../src/lib/content/data";
 import { loadContent } from "../src/lib/content/load";
+import { activeContent } from "../src/lib/people/active";
 import { resultHash } from "../src/lib/scoring/answers";
 import { rankPeople } from "../src/lib/scoring/people";
 import { scoreTest, type Answers } from "../src/lib/scoring/score";
 
 // build:e2e와 같게 성장 콘텐츠 예시(content/_examples/)를 함께 읽는다.
 process.env.GROWTH_EXAMPLES ??= "1";
-export const content = loadContent();
+// 사이트와 같게 숨긴 철학자(people/active.ts)를 뺀 콘텐츠.
+export const content = activeContent(loadContent());
 export const { test: quiz, schools, philosophers } = content;
 /** 결과 후보: 공개 카드가 한 장 이상인 철학자(E2E는 배포 빌드 기준). */
 export const candidates = resultCandidates(content, false);

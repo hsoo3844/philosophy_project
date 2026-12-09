@@ -21,8 +21,8 @@ describe("공유 이미지(결론 카드 구성)", () => {
     const svg = buildShareSvg(base);
     for (const t of ["세네카", "아주 가까움 · 82점", "멘탈 관리 장인", "쪽이 가장 두드러져요", "위기에서 가장 침착한 사람", "바꿀 수 있는", "example.dev"]) expect(svg).toContain(t);
     expect(svg).toContain('<tspan font-weight="700">이럴 땐 조심:</tspan>');
-    expect(svg).toContain('fill="#3f6c6c"'); // 별명 = 결 진한 색
-    expect(svg).toContain('stroke="#a5c5c5"'); // 카드 테두리 = 결 중간 색
+    expect(svg).toContain('fill="#5b6767"'); // 별명 = 결 진한 색
+    expect(svg).toContain('stroke="#b8c0c0"'); // 카드 테두리 = 결 중간 색
   });
 
   it("조사: '나와' · '민지님과'", () => {

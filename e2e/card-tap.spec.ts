@@ -5,11 +5,11 @@ import { expect, expectNoAxeViolations, gotoHome, mobileOnly, test, track, waitH
  * 카드를 누르는 것은 마우스·터치 보조 동작이다. 카드 안의 링크·버튼·개념어·펼친 본문은 토글하지 않는다.
  * 초상과 이름은 링크 하나(사진을 눌러도 철학자 페이지로, 사용자 12/7).
  */
-const CARD = "anxiety-control-marcus-aurelius";
+const CARD = "relation-gaze-kant";
 
 test.describe("카드 탭 펼침", () => {
   test("카드 머리를 탭하면 펼치고, 본문 탭은 그대로, 머리를 다시 탭하면 접힘", mobileOnly, async ({ page }) => {
-    await page.goto("/q/anxiety-control/");
+    await page.goto("/q/relation-gaze/");
     const card = page.locator(`article#${CARD}`);
     const toggle = card.locator(`#${CARD}-toggle`);
     await waitHydrated(page, toggle);
@@ -48,7 +48,7 @@ test.describe("카드 탭 펼침", () => {
   });
 
   test("키보드로 '자세히'가 그대로 동작하고 카드 자체는 탭 정지가 아니다", mobileOnly, async ({ page }) => {
-    await page.goto("/q/anxiety-control/");
+    await page.goto("/q/relation-gaze/");
     const card = page.locator(`article#${CARD}`);
     const toggle = card.getByRole("button", { name: /^자세히/ });
     await waitHydrated(page, toggle);
@@ -62,7 +62,7 @@ test.describe("카드 탭 펼침", () => {
     await page.keyboard.press("Space");
     await expect(fold).toHaveAttribute("aria-expanded", "false");
     // 이름·사진 링크 하나 다음이 '자세히' 버튼(초상이 따로 탭 정지가 되지 않음)
-    const link = card.getByRole("link", { name: "마르쿠스 아우렐리우스" });
+    const link = card.getByRole("link", { name: "칸트" });
     await expect(link).toHaveCount(1);
     await link.focus();
     await page.keyboard.press("Tab");
@@ -70,37 +70,37 @@ test.describe("카드 탭 펼침", () => {
   });
 
   test("이름 링크 탭은 철학자 페이지로 이동(토글 안 함)", mobileOnly, async ({ page }) => {
-    await page.goto("/q/anxiety-control/");
+    await page.goto("/q/relation-gaze/");
     const card = page.locator(`article#${CARD}`);
-    const link = card.getByRole("link", { name: "마르쿠스 아우렐리우스" });
+    const link = card.getByRole("link", { name: "칸트" });
     await waitHydrated(page, link);
-    await link.getByText("마르쿠스 아우렐리우스").tap();
-    await expect(page).toHaveURL(/\/philosophers\/marcus-aurelius\/$/);
+    await link.getByText("칸트").tap();
+    await expect(page).toHaveURL(/\/philosophers\/kant\/$/);
   });
 
-  // 12/7 푸코 초상이 생겨 실루엣인 철학자가 없다. 마지막으로 소묘가 생긴 푸코로 확인.
-  test("사진 탭도 철학자 페이지로 이동(푸코 초상 포함)", mobileOnly, async ({ page }) => {
-    await page.goto("/q/anxiety-control/");
-    const photo = page.locator(`article#${CARD} a[href="/philosophers/marcus-aurelius/"] img`);
+  // 12/7 푸코 초상이 생겨 실루엣인 철학자가 없다. 명단 10명(12/9) 중 마지막으로 소묘가 생긴 정약용으로 확인.
+  test("사진 탭도 철학자 페이지로 이동(정약용 초상 포함)", mobileOnly, async ({ page }) => {
+    await page.goto("/q/relation-gaze/");
+    const photo = page.locator(`article#${CARD} a[href="/philosophers/kant/"] img`);
     await waitHydrated(page, photo);
     await photo.tap();
-    await expect(page).toHaveURL(/\/philosophers\/marcus-aurelius\/$/);
+    await expect(page).toHaveURL(/\/philosophers\/kant\/$/);
 
-    await page.goto("/q/life-freedom/");
-    const foucault = page.locator('article#life-freedom-michel-foucault a[href="/philosophers/michel-foucault/"] img');
-    await expect(foucault).toHaveAttribute("src", "/portraits/michel-foucault.webp");
-    await waitHydrated(page, foucault);
-    await foucault.tap();
-    await expect(page).toHaveURL(/\/philosophers\/michel-foucault\/$/);
+    await page.goto("/q/work-late/");
+    const dasan = page.locator('article#work-late-jeong-yakyong a[href="/philosophers/jeong-yakyong/"] img');
+    await expect(dasan).toHaveAttribute("src", "/portraits/jeong-yakyong.webp");
+    await waitHydrated(page, dasan);
+    await dasan.tap();
+    await expect(page).toHaveURL(/\/philosophers\/jeong-yakyong\/$/);
   });
 
   test("개념어 탭은 시트만 열고 카드는 그대로", mobileOnly, async ({ page }) => {
-    await page.goto(`/q/anxiety-control/#${CARD}`);
+    await page.goto(`/q/relation-gaze/#${CARD}`);
     const card = page.locator(`article#${CARD}`);
-    const term = card.getByRole("button", { name: "평정 풀이 보기" });
+    const term = card.getByRole("button", { name: "미성년 풀이 보기" });
     await waitHydrated(page, term);
     await term.tap();
-    const sheet = page.getByRole("dialog", { name: "평정(예시)" });
+    const sheet = page.getByRole("dialog", { name: "미성년(예시)" });
     await expect(sheet).toBeVisible();
     await sheet.getByRole("button", { name: /닫기/ }).tap();
     await expect(sheet).toHaveCount(0);

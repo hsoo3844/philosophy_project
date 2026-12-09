@@ -203,13 +203,12 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.locator("article").first()).toBeVisible();
       await expect(page.locator('ul[aria-label="키워드"]')).toHaveCount(0);
 
-      // 홈 생각 스타일 팝업의 '생각의 결 · ○○' 라벨
+      // 홈 생각 스타일 팝업: '생각의 결 · ○○' 분류 라벨은 없고(사용자 12/9), 본문 글자는 파랑이 아님
       await page.goto("/");
       await waitHydrated(page);
       await page.getByRole("list", { name: /생각 스타일, 좌우로 넘기기/ }).getByRole("button").first().click();
-      const label = page.getByRole("dialog").getByText(/^생각의 결 · /);
-      await expect(label).toBeVisible();
-      expect(await label.evaluate((el) => el.tagName)).not.toMatch(/^(A|BUTTON)$/);
+      await expect(page.getByRole("dialog").getByRole("heading", { level: 3 }).first()).toBeVisible();
+      await expect(page.getByRole("dialog").getByText(/생각의 결 · /)).toHaveCount(0);
       expect(await isAccent(page, "dialog[open] p")).not.toContain(true);
     });
 

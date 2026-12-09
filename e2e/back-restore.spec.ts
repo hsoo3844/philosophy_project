@@ -100,7 +100,7 @@ function answersFor(id: string) {
 }
 
 test("결과 철학자 팝업 → 질문 페이지 → 뒤로: 철학자 팝업이 열린 채 잠김, 닫으면 결과 그대로·잠금 해제", async ({ page }) => {
-  const TOP = "seneca";
+  const TOP = "nietzsche";
   await page.goto(resultUrl(TOP, answersFor(TOP)));
   await waitHydrated(page);
   await expect(page.locator("#top-person")).toBeVisible();

@@ -68,7 +68,8 @@ export function correctionTarget(c: Content, x: Correction): { href: string; lab
   if (type === "school") {
     if (id === "all") return { href: "/philosophers/", label: `생각의 결 ${c.schools.length}가지` };
     const s = c.schools.find((ss) => ss.id === id)!;
-    return { href: `/philosophers/#school-${id}`, label: `생각의 결 · ${s.name}` };
+    // 링크 글자는 가는 곳(철학자 목록의 그 결 묶음)을 말한다. '생각의 결 · ○○' 라벨 꼴은 쓰지 않는다(사용자 12/9)
+    return { href: `/philosophers/#school-${id}`, label: `철학자 목록 · ${s.name}` };
   }
   const p = c.philosophers.find((pp) => pp.id === id)!;
   return { href: `/philosophers/${id}/`, label: `${p.name} 페이지` };

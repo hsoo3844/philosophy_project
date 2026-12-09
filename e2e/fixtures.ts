@@ -19,6 +19,8 @@ export const test = base.extend<{ errors: string[] }>({
       );
       // 하루 합계 카운터(결정 9-c): 정적 서버에는 함수가 없으므로 204로
       await page.route("**/api/count", (route) => route.fulfill({ status: 204 }));
+      // 시간 기록(12/9, D1): 정적 서버에는 함수가 없으므로 204로
+      await page.route("**/api/timing", (route) => route.fulfill({ status: 204 }));
       await page.route("**/api/feedback", (route) =>
         route.fulfill({ status: 201, json: { ok: true } }),
       );
@@ -107,10 +109,6 @@ export async function waitCardSettled(page: Page) {
     )
     .toBeLessThan(2);
 }
-
-/** 홈 보기 방식(카드/철학자) 버튼. */
-export const viewButton = (page: Page, name: "카드" | "철학자") =>
-  page.getByRole("group", { name: "보기 방식" }).getByRole("button", { name, exact: true });
 
 export const listToggle = (page: Page) => page.getByRole("button", { name: "전체보기" });
 export const categoryButton = (page: Page) =>

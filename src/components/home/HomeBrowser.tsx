@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { Avatar } from "@/components/avatar/Avatar";
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
 import type { QuestionOrderMode } from "@/lib/content/question-order";
 import { QuestionModal } from "@/components/question/QuestionModal";
+import { DeckArrow } from "./DeckArrow";
 import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
 import { setMeFilter, subjectParticle, useMe, useMeFilter } from "@/lib/home-me";
@@ -42,16 +41,14 @@ export function HomeBrowser({
   topics,
   items,
   people,
-  schools,
   orderMode,
 }: {
   topics: BrowserTopic[];
   items: BrowserItem[];
   /** 질문 순서가 열람 수 순인지 고정 무작위인지(전체보기 머리줄 문구). */
   orderMode: QuestionOrderMode;
-  /** 철학자 보기(사용자 결정 2026-12-02): 생각의 결마다 얼굴 격자 → 철학자 페이지. */
+  /** 철학자 이름·결(테스트 마친 사람의 '그 철학자가 답한 질문' 띠, 카드의 결 표시). 홈 철학자 보기는 12/9에 뺐다. */
   people: BrowserPerson[];
-  schools: { id: string; name: string }[];
 }) {
   // 보기 방식·카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
   const [topic, setTopic] = useSessionState("home-topic", ALL, [
@@ -60,12 +57,9 @@ export function HomeBrowser({
   ]);
   // 지금 카드: 덱(카테고리·철학자 필터)이 바뀌면 0부터(덱 이름과 함께 기억)
   const [pos, setPos] = useState({ deck: "", i: 0 });
-  // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록
-  const [view, setView] = useSessionState("home-view", "cards", [
-    "cards",
-    "list",
-    "people",
-  ] as const);
+  // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록.
+  // 홈 '카드 | 철학자' 토글은 뺐다(사용자 12/9, 철학자는 아래 탭 '철학자'). 예전에 저장된 "people"은 허용 목록 밖이라 카드로 보인다
+  const [view, setView] = useSessionState("home-view", "cards", ["cards", "list"] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   // 테스트를 마친 사람(#me=<철학자>): 띠나 카테고리 팝업에서 그 철학자가 답한 질문만 볼 수 있다(디자인 리뷰 12/3)
@@ -281,101 +275,38 @@ export function HomeBrowser({
   return (
     <section id="home-cards" aria-label="질문 카드" className="scroll-mt-20">
       {/* 카테고리: 누르면 팝업에서 고른다 */}
-      <div className="flex flex-col items-center gap-2 sm:gap-2.5">
-        <div
-          role="group"
-          aria-label="보기 방식"
-          className="flex rounded-full border border-line bg-surface p-1 shadow-sm"
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => sheet.current?.showModal()}
+          aria-haspopup="dialog"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
         >
-          {(
-            [
-              ["cards", "카드"],
-              ["people", "철학자"],
-            ] as const
-          ).map(([v, label]) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setView(v)}
-              aria-pressed={
-                v === "people" ? view === "people" : view !== "people"
-              }
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-muted transition hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {view !== "people" && (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => sheet.current?.showModal()}
-              aria-haspopup="dialog"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
-            >
-              <span className="text-muted">카테고리</span>
-              <span>{current.name}</span>
-              <span className="rounded-full border border-line px-2 py-0.5 text-xs tabular-nums text-muted">
-                {current.count}
-              </span>
-              <span
-                aria-hidden
-                className="text-muted transition group-hover:translate-y-0.5"
-              >
-                ▾
-              </span>
-            </button>
-            {/* 전체보기: 카테고리 옆에서 켜고 끈다(사용자 요청 2026-12-02) */}
-            <button
-              type="button"
-              onClick={() => setView(view === "list" ? "cards" : "list")}
-              aria-pressed={view === "list"}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
-            >
-              <span aria-hidden>☰</span>
-              전체보기
-            </button>
-          </div>
-        )}
+          <span className="text-muted">카테고리</span>
+          <span>{current.name}</span>
+          <span className="rounded-full border border-line px-2 py-0.5 text-xs tabular-nums text-muted">
+            {current.count}
+          </span>
+          <span
+            aria-hidden
+            className="text-muted transition group-hover:translate-y-0.5"
+          >
+            ▾
+          </span>
+        </button>
+        {/* 전체보기: 카테고리 옆에서 켜고 끈다(사용자 요청 2026-12-02) */}
+        <button
+          type="button"
+          onClick={() => setView(view === "list" ? "cards" : "list")}
+          aria-pressed={view === "list"}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
+        >
+          <span aria-hidden>☰</span>
+          전체보기
+        </button>
       </div>
 
-      {view === "people" ? (
-        <div className="animate-rise mt-5 space-y-6">
-          <p className="text-xs leading-relaxed text-muted">
-            생각하는 방식이 닮은 사람끼리 묶었어요. 같은 학파라는 뜻은 아니에요.
-          </p>
-          {schools.map((s) => {
-            const list = people.filter((p) => p.school === s.id);
-            if (list.length === 0) return null;
-            return (
-              // 결 색(정체성 표시): 제목 글자·점과 초상 고리. 결 이름 글자가 함께라 색만으로 전하지 않는다
-              <section key={s.id} aria-labelledby={`people-${s.id}`} data-school={s.id}>
-                <h2
-                  id={`people-${s.id}`}
-                  className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-sc"
-                >
-                  <span aria-hidden className="size-2 rounded-full bg-sc" />
-                  {s.name} <span className="tabular-nums">{list.length}</span>
-                </h2>
-                <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
-                  {list.map((p) => (
-                    <li key={p.id}>
-                      <Link
-                        href={`/philosophers/${p.id}/`}
-                        className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface px-2 py-3 text-center text-sm transition hover:border-accent"
-                      >
-                        <Avatar id={p.id} name={p.name} size={56} />
-                        <span className="leading-tight">{p.name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      ) : view === "list" ? (
+      {view === "list" ? (
         <div className="animate-rise mt-5 space-y-7">
           {/* '전체'는 대주제로 나누지 않고 홈 순서(열람 수 순 또는 고정 무작위) 그대로 한 목록. 이유는 카드 아래 '왜?' 한 곳에만(12/4) */}
           {!meOnly && topic === ALL ? (
@@ -421,24 +352,20 @@ export function HomeBrowser({
           {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
           {/* 카드 폭·여백은 이 틀 너비 기준(cqw): 여백 = (100 - 카드 폭) / 2 라 첫 카드부터 가운데, 양옆이 대칭(디자인 리뷰 12/3) */}
           <div className="@container relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
-            <button
-              type="button"
+            <DeckArrow
+              dir={-1}
+              label="이전 카드"
               onClick={() => step(-1)}
               disabled={active === 0}
-              aria-label="이전 카드"
-              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
-            >
-              <span aria-hidden>‹</span>
-            </button>
-            <button
-              type="button"
+              className="left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
+            />
+            <DeckArrow
+              dir={1}
+              label="다음 카드"
               onClick={() => step(1)}
               disabled={active >= shown.length - 1}
-              aria-label="다음 카드"
-              className="absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface/90 text-lg text-ink shadow-md backdrop-blur transition hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-0 right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
-            >
-              <span aria-hidden>›</span>
-            </button>
+              className="right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
+            />
             <ul
               key={deckKey}
               ref={track}

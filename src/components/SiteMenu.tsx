@@ -59,7 +59,7 @@ export function SiteMenu({ topics, showChat = false }: Props) {
   }, [open]);
 
   // 홈 보기 값을 먼저 넣고 이동은 Link에 맡긴다(홈에 있으면 그 자리에서 보기만 바뀐다)
-  const homeView = (view: "cards" | "list" | "people") => () => {
+  const homeView = (view: "cards" | "list") => () => {
     setSessionValue("home-view", view);
     setOpen(false);
     if (pathname === "/") window.scrollTo({ top: 0 });
