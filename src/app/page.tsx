@@ -5,6 +5,7 @@ import { WhyButton } from "@/components/explain/WhyButton";
 import { DailySentence } from "@/components/home/DailySentence";
 import { HomeBrowser } from "@/components/home/HomeBrowser";
 import { MeBand } from "@/components/home/MeBand";
+import { QuoteTicker } from "@/components/home/QuoteTicker";
 import { StyleGallery } from "@/components/home/StyleGallery";
 import {
   getContent,
@@ -134,6 +135,11 @@ export default function Home() {
           />
           {/* 빌드한 날(KST)의 문장을 HTML에 미리 그린다(LCP). 매일 00:05 KST 예약 배포(daily-order.yml) */}
           <DailySentence built={builtDaily(content, buildTime())} />
+          {/* 흐르는 문장 띠(12/9 사용자 결정, 목적·위치·경로는 docs/design.md 4장): 오늘의 한 문장 바로 아래 붙여 같은 '원문 발췌' 묶음으로.
+              active: 지금 사이트에 나오는 철학자(명단이 줄면 띠의 문장도 따라 준다) */}
+          <div className="mt-2 sm:mt-3">
+            <QuoteTicker active={content.philosophers.map((p) => p.id)} />
+          </div>
         </div>
 
         <HomeBrowser

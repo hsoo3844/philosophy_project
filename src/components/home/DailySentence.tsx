@@ -21,7 +21,7 @@ const todayKey = () => kstDateKey(new Date());
 
 const DAILY_URL = "/data/daily.json";
 let listPromise: Promise<DailyItem[]> | null = null;
-function loadList() {
+export function loadList() {
   listPromise ??= fetch(DAILY_URL)
     .then((r) => (r.ok ? (r.json() as Promise<DailyItem[]>) : Promise.reject(new Error(String(r.status)))))
     .catch((e) => {

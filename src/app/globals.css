@@ -357,6 +357,36 @@ dialog[open].animate-sheet {
   filter: blur(1.5px);
 }
 
+/* 홈 흐르는 문장 띠(12/9, QuoteTicker.tsx): transform만 움직인다. 시간·시작 위치는 문장마다 JS가 너비를 재서 넣는다.
+   ticker-spawn은 보이는 변화 없이 '다음 문장을 들일 때'를 알리는 시계. 띠가 멈춤(data-run=false)이면 둘 다 멈춘다. */
+@keyframes ticker-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ticker-spawn {
+  to {
+    visibility: visible;
+  }
+}
+.ticker-item {
+  transform: translateX(var(--from, 100vw));
+  animation:
+    ticker-cross var(--cross, 10s) linear forwards,
+    ticker-spawn var(--spawn, 5s) linear forwards;
+  will-change: transform;
+}
+.ticker[data-run="false"] .ticker-item {
+  animation-play-state: paused;
+}
+/* 양끝은 흐리게 사라지게(글자가 칸막이에 잘려 보이지 않게) */
+.ticker-view {
+  mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 0.75rem), transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
