@@ -51,7 +51,8 @@ const hrefOf = (item: DailyItem) => `/q/${item.question}/#${item.id}`;
  * - 일정 시간마다 다음 문장(간격은 문장 길이, recommend.ts advanceMs). 양옆 화살표·키보드 ←→·손가락 밀기로 넘긴다(끝에서 처음으로 돈다).
  * - 자동 넘김 멈춤: 마우스를 올림, 포커스가 안에 있음(팝업이 열린 동안 포함), 넘긴 직후(HOLD_MS), 탭 숨김, 화면 밖. 동작 줄이기 설정이면 자동 넘김 없음.
  * - 문장을 누르면 그 카드를 펼친 질문 팝업(/q/<질문>/#<카드>): 그 문장이 답한 질문에서 다른 철학자와 나란히 본다(docs/design.md 4장).
- * - 인용 수준 라벨('원문 발췌')과 '철학자 · 책'은 늘 보인다(설명 가능성: 출처는 빼지 않는다). 원어·'왜 이 문장?'은 뺐다(사용자 12/9), 원어는 팝업 카드에 있다.
+ * - 머리 줄은 제목과 철학자 이름만(사용자 12/9 "원문발췌, 이름 왼쪽에 점, 출처 없애. 이름만 남겨"). 인용 수준·출처·원어는 문장을 눌러 여는 카드에 있다.
+ * - 넘길 때 좌우로 미끄러진다: 다음(›·왼쪽 밀기·자동)은 오른쪽에서, 이전(‹·오른쪽 밀기)은 왼쪽에서 들어온다. 동작 줄이기면 움직임 없이 바로 바뀐다.
  * - 첫 문장은 HTML에 미리 그린다(LCP). 문장 칸 높이는 고정(모바일 3줄·640px 이상 2줄)이라 어느 문장으로 넘어가도 아래가 밀리지 않는다.
  */
 export function QuoteRecommend({ built }: { built: BuiltDaily }) {
@@ -62,7 +63,7 @@ export function QuoteRecommend({ built }: { built: BuiltDaily }) {
   const box = useRef<HTMLElement>(null);
   const [list, setList] = useState<DailyItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [pos, setPos] = useState({ day: built.day, i: 0, manual: false });
+  const [pos, setPos] = useState<{ day: string; i: number; manual: boolean; dir: 1 | -1 }>({ day: built.day, i: 0, manual: false, dir: 1 });
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
@@ -110,14 +111,14 @@ export function QuoteRecommend({ built }: { built: BuiltDaily }) {
 
   useEffect(() => {
     if (!running) return;
-    const t = window.setTimeout(() => setPos({ day: key, i: i + 1, manual: false }), wait);
+    const t = window.setTimeout(() => setPos({ day: key, i: i + 1, manual: false, dir: 1 }), wait);
     return () => window.clearTimeout(t);
   }, [running, key, i, wait]);
 
   // 다른 날인데 받기에 실패하면 옛 문장을 그날 추천으로 두지 않고 접는다(홈의 다른 내용은 그대로).
   if (!item) return null;
 
-  const step = (dir: 1 | -1) => n > 1 && setPos({ day: key, i: (i + dir + n) % n, manual: true });
+  const step = (dir: 1 | -1) => n > 1 && setPos({ day: key, i: (i + dir + n) % n, manual: true, dir });
 
   const open = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (swiped.current) {
@@ -168,23 +169,13 @@ export function QuoteRecommend({ built }: { built: BuiltDaily }) {
         }}
         onPointerCancel={() => (swipe.current = null)}
       >
-        {/* 머리 한 줄(팀장 검토 12/9: 높이 줄이기): 제목 · 인용 수준 라벨 · '철학자 · 책'. 라벨과 출처는 늘 보인다(설명 가능성), 길면 책 이름이 잘린다 */}
+        {/* 머리 한 줄: 제목 · 철학자 이름만(사용자 12/9). key: 바뀔 때 이름은 새로 그린다(같은 글자 노드가 자리를 옮겨 다니면 레이아웃 흔들림이 크게 잡힘) */}
         <figcaption className="flex min-w-0 items-center gap-x-2 text-xs leading-4 text-muted">
           <h2 id="quote-title" className="shrink-0 font-semibold">
             문장 추천
           </h2>
-          {/* 이 문장은 카드의 원문 발췌(번역)라는 사실(외부 감사 2차: '그대로'·'직접 인용'이라 단정하지 않음). 카드 인용 수준 라벨과 같은 칩 */}
-          <span className="shrink-0 whitespace-nowrap rounded-full border border-line px-1.5">
-            원문 발췌<span className="sr-only">: 카드에 실린 원문 발췌를 우리말로 옮긴 것입니다</span>
-          </span>
-          {/* key: 바뀔 때 출처는 새로 그린다(같은 글자 노드가 자리를 옮겨 다니면 레이아웃 흔들림이 크게 잡힘). 이름 앞 결 색 점 + 결 색 이름(2026-12-03 시각 보강) */}
-          <span key={item.id} data-source className="min-w-0 truncate">
-            <span data-school={item.school || undefined} className="font-semibold text-sc">
-              <span aria-hidden className="mr-1 inline-block size-1.5 rounded-full bg-sc align-middle" />
-              {item.philosopher}
-            </span>{" "}
-            · {item.source.book}
-            <span className="hidden sm:inline">, {item.source.location}</span>
+          <span key={item.id} data-source className="min-w-0 truncate font-semibold text-ink">
+            {item.philosopher}
           </span>
         </figcaption>
         {/* 문장 칸 높이 고정(모바일 3줄 14px·360px 미만 4줄·640px 이상 2줄, 가장 긴 60자 발췌가 들어감, 모든 공개 발췌로 실측): 넘겨도 아래가 밀리지 않게. 문장은 칸 아래쪽에 붙인다 */}
@@ -196,8 +187,13 @@ export function QuoteRecommend({ built }: { built: BuiltDaily }) {
             onPointerDown={() => void loadQuestion(item.question).catch(() => {})}
             className="line-clamp-3 rounded-sm hover:text-accent max-[359px]:line-clamp-4 sm:line-clamp-2"
           >
-            {/* 따옴표까지 글자 노드 하나로(레이아웃 흔들림). 넘길 때만 떠오르는 움직임(첫 문장은 LCP라 그대로) */}
-            <span key={item.id} className={pos.i > 0 || pos.manual ? "animate-rise inline-block" : undefined}>{`\u201C${item.excerpt.ko}\u201D`}</span>
+            {/* 따옴표까지 글자 노드 하나로(레이아웃 흔들림). 넘길 때만 좌우로 들어오는 움직임(첫 문장은 LCP라 그대로, 동작 줄이기면 없음).
+                칸(a, line-clamp)이 overflow hidden이라 미끄러지는 동안 화살표 자리로 넘치지 않는다 */}
+            <span
+              key={item.id}
+              data-dir={pos.dir > 0 ? "next" : "prev"}
+              className={!reduce && (pos.i > 0 || pos.manual) ? (pos.dir > 0 ? "animate-slide-next inline-block" : "animate-slide-prev inline-block") : undefined}
+            >{`\u201C${item.excerpt.ko}\u201D`}</span>
             <span className="sr-only">: 이 문장의 카드 보기</span>
           </a>
         </blockquote>

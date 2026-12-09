@@ -131,3 +131,57 @@ test.describe("문장 추천: 조작", () => {
     await expectNoAxeViolations(page, "section[aria-labelledby='quote-title']");
   });
 });
+
+test.describe("문장 추천: 넘김 방향(12/9 사용자 \"좌우로 전환\")", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  /** 지금 문장의 넘김 움직임: 클래스와 첫 키프레임 transform. */
+  const motion = (page: Page) =>
+    sentence(page)
+      .locator("a > span")
+      .first()
+      .evaluate((el) => {
+        const a = el.getAnimations()[0];
+        return { cls: el.className, from: a ? String((a.effect as KeyframeEffect).getKeyframes()[0].transform) : null };
+      });
+
+  test("다음(›·→)은 오른쪽에서, 이전(‹·←)은 왼쪽에서 들어옴, 위아래 움직임 없음", async ({ page, request }) => {
+    const day = await builtDay(request);
+    await open(page, day);
+    await box(page).locator("blockquote a").focus(); // 자동 넘김 멈춤
+    await box(page).getByRole("button", { name: "다음 문장" }).click();
+    await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
+    let m = await motion(page);
+    expect(m.cls).toContain("animate-slide-next");
+    if (m.from) expect(m.from).toMatch(/^translateX\(\d/); // 양수 = 오른쪽에서
+    await box(page).getByRole("button", { name: "이전 문장" }).click();
+    await expect(sentence(page)).toContainText(nth(day, 0).excerpt.ko);
+    m = await motion(page);
+    expect(m.cls).toContain("animate-slide-prev");
+    if (m.from) expect(m.from).toMatch(/^translateX\(-\d/);
+    await page.keyboard.press("ArrowRight");
+    expect((await motion(page)).cls).toContain("animate-slide-next");
+    await page.keyboard.press("ArrowLeft");
+    expect((await motion(page)).cls).toContain("animate-slide-prev");
+    expect((await motion(page)).cls).not.toContain("animate-rise");
+  });
+
+  test("자동 넘김은 다음 방향(오른쪽에서)", async ({ page, request }) => {
+    const day = await builtDay(request);
+    await open(page, day);
+    await box(page).locator("blockquote a").focus();
+    await page.locator("h1").click();
+    await expect(box(page)).toHaveAttribute("data-run", "true");
+    await page.clock.runFor(wait(nth(day, 0).excerpt.ko) + 500);
+    await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
+    expect((await motion(page)).cls).toContain("animate-slide-next");
+  });
+});
+
+test("동작 줄이기면 넘길 때 움직임 클래스 없음", async ({ page, request }) => {
+  const day = await builtDay(request);
+  await open(page, day);
+  await box(page).getByRole("button", { name: "다음 문장" }).click();
+  await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
+  expect(await sentence(page).locator("a > span").first().getAttribute("class")).toBeNull();
+});

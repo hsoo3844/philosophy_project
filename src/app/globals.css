@@ -344,6 +344,25 @@ body {
 .animate-rise {
   animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* 홈 문장 추천 넘김(12/9 사용자 "좌우로 전환"): 다음은 오른쪽에서, 이전은 왼쪽에서 들어온다 */
+@keyframes slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+.animate-slide-next {
+  animation: slide-next 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.animate-slide-prev {
+  animation: slide-prev 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 dialog[open].animate-sheet {
   animation: sheet 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
