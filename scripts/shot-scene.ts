@@ -1,5 +1,5 @@
 // 장면 컷 하나를 세 장면으로 찍는다(장면 담당용, docs/content/quick-scenes.md).
-// 쓰는 법: 다른 창에서 `npm run dev`(또는 빌드한 out/을 띄움) → `npm run shot:scene -- q1` (맞다·아니다 둘) / `-- q1-yes` (한쪽만).
+// 쓰는 법: 다른 창에서 `npm run dev`(또는 빌드한 out/을 띄움) → `npm run shot:scene -- q1` (오른쪽·왼쪽 둘) / `-- q1-yes` (한쪽만).
 // 주소는 QUICK_BASE(기본 http://localhost:3000), 결과는 QUICK_SHOTS 폴더(기본 /tmp/quick-scenes)에 <카드>-<쪽>.png.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";

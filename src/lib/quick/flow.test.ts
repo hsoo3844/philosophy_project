@@ -14,15 +14,15 @@ const all = (sw: Swipe) => Array.from({ length: totalSteps(quick) }, () => sw);
 
 describe("1단계 테스트 갈래", () => {
   it("앞 선택의 플래그에 따라 다음 단계 카드가 바뀐다", () => {
-    // q2 '아니다'(술래잡기) → together → 학교 둘째 카드는 반장 선거(q4a)
-    expect(walk(quick, ["yes", "no", "yes"]).next?.card.id).toBe("q4a");
-    expect(walk(quick, ["yes", "yes", "yes"]).next?.card.id).toBe("q4b");
-    // q5 '맞다'(끌리는 과) → ownway → 첫 일은 q6a
+    // q2 오른쪽(아이들을 불러 술래잡기) → together → 학교 둘째 카드는 반장 선거(q4a)
+    expect(walk(quick, ["yes", "yes", "yes"]).next?.card.id).toBe("q4a");
+    expect(walk(quick, ["yes", "no", "yes"]).next?.card.id).toBe("q4b");
+    // q5 오른쪽(끌리는 과를 적음) → ownway → 첫 일은 q6a
     expect(ids(all("yes"))).toContain("q6a");
     expect(ids(all("no"))).toContain("q6b");
-    // q9 '아니다'(붙잡기) → partner → 갈림길 q12a, '맞다'(놓아주기) → alone → 노년 q15a
-    expect(ids(all("no"))).toContain("q12a");
-    expect(ids(all("yes"))).toEqual(expect.arrayContaining(["q12b", "q15a"]));
+    // q9 오른쪽(밤새 이야기) → partner → 갈림길 q12a, 왼쪽(놓아줌) → alone → 노년 q15a
+    expect(ids(all("yes"))).toContain("q12a");
+    expect(ids(all("no"))).toEqual(expect.arrayContaining(["q12b", "q15a"]));
   });
 
   it("어떤 길이든 길이는 같다(15장)", () => {

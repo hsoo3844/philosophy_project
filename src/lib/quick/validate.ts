@@ -68,6 +68,11 @@ export function validateQuickTest(
       }
       if (!POSES[side.pose])
         errors.push(`${f} ${c.id}.${sw}: 모르는 몸짓 ${side.pose}`);
+      const a = side.action.length;
+      if (a < QUICK_LIMITS.actionMin || a > QUICK_LIMITS.action)
+        errors.push(
+          `${f} ${c.id}.${sw}: 행동 ${a}자(${QUICK_LIMITS.actionMin}~${QUICK_LIMITS.action}자)`,
+        );
       if (side.story.length > QUICK_LIMITS.story)
         errors.push(
           `${f} ${c.id}.${sw}: 이야기 ${side.story.length}자(최대 ${QUICK_LIMITS.story})`,

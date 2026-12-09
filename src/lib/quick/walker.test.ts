@@ -25,12 +25,12 @@ describe("길 위 캐릭터", () => {
     expect(SLOTS.filter((s) => s !== "hair" && look[s])).toEqual([]);
   });
 
-  it("답의 흔적이 그대로 남는다: q1 '아니다' → 사탕과 친구, q2 '맞다' → 돋보기(가장 최근이 오른손, 사탕은 다음 카드까지)", () => {
+  it("답의 흔적이 그대로 남는다: q1 왼쪽(운다) → 사탕과 친구, q2 왼쪽(개미) → 돋보기(가장 최근이 오른손, 사탕은 다음 카드까지)", () => {
     expect(lookAt(["no"]).look).toMatchObject({
       handR: "candy",
       companion: "friend",
     });
-    expect(lookAt(["no", "yes"]).look).toMatchObject({
+    expect(lookAt(["no", "no"]).look).toMatchObject({
       handR: "magnifier",
       handL: "",
       companion: "friend",
@@ -39,7 +39,7 @@ describe("길 위 캐릭터", () => {
 
   it("유효 기간: 수면 모자는 다음 카드까지, 아이 물건은 일할 나이엔 없다", () => {
     const cap = (n: number) =>
-      lookAt(["yes", "yes", "yes", ...all("yes", n)]).look.head;
+      lookAt(["yes", "yes", "no", ...all("yes", n)]).look.head; // q3 왼쪽 = 그냥 잔다
     expect(cap(0)).toBe("sleepcap");
     expect(cap(1)).toBe("");
     const work = lookAt(all("no", 6)).look; // 첫 일 단계
@@ -55,10 +55,10 @@ describe("길 위 캐릭터", () => {
   });
 
   it("짝이 있으면 왼손은 짝의 손, 혼자가 되면 동행이 사라지고 바람", () => {
-    const partner = lookAt(all("no")).look;
+    const partner = lookAt(all("yes")).look; // q9 오른쪽 = 붙잡기
     expect(partner.companion.startsWith("partner")).toBe(true);
     expect(partner.handL).toBe("hold");
-    const alone = lookAt(all("yes", 9)).look;
+    const alone = lookAt(all("no", 9)).look;
     expect(alone).toMatchObject({ companion: "", fx: "wind" });
   });
 
@@ -121,7 +121,7 @@ describe("나이 먹기 · 몸짓", () => {
     expect(ageForm(years.at(-1)!).hunch).toBe(1);
     expect(ageForm(years.at(-1)!).ink).toBe(0);
   });
-  it("카드 한쪽마다 몸짓이 있고, 같은 카드의 맞다·아니다 몸짓은 다르다", () => {
+  it("카드 한쪽마다 몸짓이 있고, 같은 카드의 오른쪽·왼쪽 몸짓은 다르다", () => {
     for (const c of allCards(q)) {
       expect(POSES[c.yes.pose]).toBeDefined();
       expect(POSES[c.no.pose]).toBeDefined();

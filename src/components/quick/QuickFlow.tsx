@@ -42,14 +42,13 @@ type Props = {
 
 /** 이만큼(px) 또는 카드 폭의 30% 넘게 끌면 넘어간다. */
 const THRESHOLD = 90;
-const LABEL: Record<Swipe, string> = { yes: "맞다", no: "아니다" };
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(오른쪽 '맞다' / 왼쪽 '아니다') → 결말.
+ * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(양쪽에 행동 문장, 12/9 사용자 결정: 오른쪽 = 나서는 쪽 / 왼쪽 = 머무는 쪽) → 결말.
  * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
  * 답은 이 화면 상태에만 있다(기록·이벤트·서버 전송 없음, 초안).
  */
@@ -150,8 +149,8 @@ export function QuickFlow({
       setLastStory(story);
       setAnnounce(
         following
-          ? `${LABEL[sw]}. ${story} 다음 카드, ${following.stageName} ${after.length + 1}/${total}: ${following.card.text}`
-          : `${LABEL[sw]}. ${story} 마지막 카드였어요. 결말을 보여 드려요.`,
+          ? `${next.card[sw].action}. ${story} 다음 카드, ${following.stageName} ${after.length + 1}/${total}: ${following.card.text}`
+          : `${next.card[sw].action}. ${story} 마지막 카드였어요. 결말을 보여 드려요.`,
       );
       busy.current = false;
     },
@@ -467,8 +466,11 @@ export function QuickFlow({
                 {who}의 인생
               </p>
             </div>
-            {/* 바로 앞 선택의 이야기(두 줄 높이 고정) */}
-            <p className="absolute inset-x-6 top-[5rem] line-clamp-2 min-h-[3em] text-center text-[0.9rem] leading-snug text-muted">
+            {/* 바로 앞 선택의 이야기(두 줄 높이 고정). 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색 */}
+            <p
+              data-story
+              className="absolute inset-x-4 top-[5rem] line-clamp-2 min-h-[2.7em] text-center text-[17px] leading-[1.35] font-medium text-ink [word-break:keep-all]"
+            >
               <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">
                 {lastStory
                   ? withName(lastStory, nick)
@@ -485,19 +487,20 @@ export function QuickFlow({
               className={`absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
               data-card={next.card.id}
             >
+              {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}
               <span
                 ref={hintNo}
                 aria-hidden
-                className="absolute top-2 right-3 rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0"
+                className="absolute top-2 right-2 max-w-[70%] rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
               >
-                아니다
+                {next.card.no.action}
               </span>
               <span
                 ref={hintYes}
                 aria-hidden
-                className="absolute top-2 left-3 -rotate-6 rounded-md border-2 border-accent px-2 py-0.5 text-sm font-bold text-accent opacity-0"
+                className="absolute top-2 left-2 max-w-[70%] -rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
               >
-                맞다
+                {next.card.yes.action}
               </span>
               <p
                 ref={textRef}
@@ -508,7 +511,7 @@ export function QuickFlow({
               </p>
               {!swipes.length && (
                 <p className="text-center text-xs text-muted">
-                  ← 아니다 · 맞다 →
+                  ← 끌거나 아래에서 고르기 →
                 </p>
               )}
             </div>
@@ -583,24 +586,32 @@ export function QuickFlow({
 
       {started && next && (
         <div>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              className="btn-secondary w-full"
-              onClick={() => fly("no")}
-            >
-              <span aria-hidden>←&nbsp;</span>아니다
-            </button>
-            <button
-              type="button"
-              className="btn-secondary w-full"
-              onClick={() => fly("yes")}
-            >
-              맞다<span aria-hidden>&nbsp;→</span>
-            </button>
+          {/* 답 버튼 = 그쪽 행동 문장(12/9 사용자 결정, 길면 두 줄). 이름(접근성)도 행동 문장 */}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {(["no", "yes"] as const).map((sw) => (
+              <button
+                key={sw}
+                type="button"
+                data-side={sw}
+                className="btn-secondary min-h-14 w-full gap-1 px-2 py-1.5 text-[15px] leading-snug [word-break:keep-all]"
+                onClick={() => fly(sw)}
+              >
+                {sw === "no" && (
+                  <span aria-hidden className="shrink-0 text-muted">
+                    ←
+                  </span>
+                )}
+                <span>{next.card[sw].action}</span>
+                {sw === "yes" && (
+                  <span aria-hidden className="shrink-0 text-muted">
+                    →
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
           {/* 뒤로: 답 버튼 바로 아래 가운데(사용자 12/8 "잘 안 보임"). 1번 카드면 준비 화면으로 */}
-          <div className="mt-1 flex justify-center">
+          <div className="flex justify-center">
             <button
               type="button"
               className="btn-quiet min-h-11 px-4 text-sm"
@@ -623,7 +634,7 @@ export function QuickFlow({
 
       {/* 마지막 카드의 장면 컷 동안: 이야기 줄만(결말은 컷이 끝나거나 건너뛰면) */}
       {result && cut && lastStory && (
-        <p className="mt-4 text-center text-[0.9rem] text-muted">
+        <p className="mt-4 text-center text-[17px] font-medium text-ink">
           {withName(lastStory, nick)}
         </p>
       )}

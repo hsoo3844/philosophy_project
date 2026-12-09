@@ -39,9 +39,7 @@ async function main() {
           const steps = [...path, side];
           for (const [n, s] of steps.entries()) {
             await card.waitFor({ state: "visible" });
-            await page
-              .getByRole("button", { name: s === "yes" ? "맞다" : "아니다" })
-              .click();
+            await page.locator(`button[data-side=${s}]`).click();
             if (n === steps.length - 1) break;
             // 컷이 시작되면(data-pose) 장면을 눌러 건너뛰고 다음 카드를 기다린다
             await page.waitForFunction(
@@ -78,13 +76,11 @@ async function main() {
                   .querySelector("[data-walker]")!
                   .parentElement!.getBoundingClientRect();
                 // 마지막 카드는 이야기 줄이 없다: 같은 자리(top 5rem + 두 줄)로 잰다
-                const storyEl = document.querySelector("p.line-clamp-2");
+                const storyEl = document.querySelector("[data-story]");
                 const storyBottom = storyEl
                   ? storyEl.getBoundingClientRect().bottom
                   : scene.top + 80 + 44;
-                const btn = [...document.querySelectorAll("button")].find((b) =>
-                  b.textContent?.includes("맞다"),
-                );
+                const btn = document.querySelector("button[data-side]");
                 const limit = Math.min(
                   scene.bottom,
                   btn ? btn.getBoundingClientRect().top : Infinity,

@@ -3,12 +3,16 @@ import { z } from "zod";
 /**
  * 1단계 테스트(스와이프 카드, 2026-12-08 사용자 요청 초안): content/quick-test.json.
  * 인생 단계(stages) → 자리(slots) → 그 자리에 나올 카드 후보. 후보 중 앞에서부터 `if` 플래그가 켜진 첫 카드, 없으면 마지막(기본) 카드.
- * 카드 한 장 = 짧은 상황 문장 + 오른쪽 '맞다'(yes)·왼쪽 '아니다'(no)의 이어지는 이야기 한 줄·생각의 결 점수·켜는 플래그.
+ * 카드 한 장 = 짧은 상황 문장 + 오른쪽(yes)·왼쪽(no) 행동 문장 각각의 이어지는 이야기 한 줄·생각의 결 점수·켜는 플래그.
+ * 사용자 12/9: '맞다/아니다' 라벨 대신 양쪽에 행동 문장(버튼·끌기 힌트에 그대로). 오른쪽 = 나서는(상황을 바꾸러 움직이는) 쪽, 왼쪽 = 머무는(상황을 그대로 겪는) 쪽.
  * 점수는 2단계 테스트(content/test.json)와 같은 규칙: 한쪽 합 2점(+2 하나 또는 +1·+1).
- * 글자 수: 카드 문장 QUICK_LIMITS.text, 이야기 한 줄 QUICK_LIMITS.story(375px 한 화면에 들어가게).
+ * 글자 수: 카드 문장 QUICK_LIMITS.text, 행동 QUICK_LIMITS.action(양쪽 길이 비슷하게, 375px 버튼 두 줄 안), 이야기 한 줄 QUICK_LIMITS.story(375px 한 화면에 들어가게).
  */
 export const QUICK_LIMITS = {
   text: 45,
+  /** 행동 문장 글자 수(공백 포함) 아래·위 한도. */
+  actionMin: 12,
+  action: 18,
   story: 40,
   endingStory: 200,
   endingTitle: 16,
@@ -17,6 +21,8 @@ export const QUICK_LIMITS = {
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 
 export const quickSideSchema = z.strictObject({
+  /** 이쪽으로 넘기는 행동(버튼 글자·끌기 힌트·화면 읽기 프로그램 라벨). 예: '무릎을 털고 다시 일어난다'. */
+  action: z.string().min(1),
   story: z.string().min(1),
   scores: z.record(id, z.union([z.literal(1), z.literal(2)])),
   sets: z.array(id).optional(),

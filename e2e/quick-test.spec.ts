@@ -10,10 +10,12 @@ async function ready(page: Page) {
   if (!(await card.isVisible())) await page.locator("[data-walker]").locator("..").click({ position: { x: 12, y: 12 } });
   await expect(card).toBeVisible();
 }
+/** 답 버튼(12/9부터 글자는 카드마다 다른 행동 문장): 오른쪽 = yes, 왼쪽 = no. */
+const side = (page: Page, sw: "yes" | "no") => page.locator(`button[data-side=${sw}]`);
 /** 버튼으로 답하기(컷 건너뛰고). */
-async function answer(page: Page, name: "맞다" | "아니다") {
+async function answer(page: Page, sw: "yes" | "no") {
   await ready(page);
-  await page.getByRole("button", { name }).click();
+  await side(page, sw).click();
 }
 
 test.describe("1단계 테스트(초안, /test/quick/)", () => {
@@ -27,7 +29,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
     await expectNoAxeViolations(page);
 
-    // 끌기 1번(오른쪽 = 맞다): 다음 카드로
+    // 끌기 1번(오른쪽): 다음 카드로
     const card = page.locator("[data-card]");
     const first = await card.getAttribute("data-card");
     const b = (await card.boundingBox())!;
@@ -45,7 +47,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
 
     // 나머지는 버튼으로
     for (let i = 3; i <= TOTAL; i++) {
-      await answer(page, i % 2 ? "맞다" : "아니다");
+      await answer(page, i % 2 ? "yes" : "no");
       if (i < TOTAL) await expect(page.getByText(`${i + 1} / ${TOTAL}`)).toBeVisible();
     }
     const title = page.locator("#quick-ending-title");
@@ -90,7 +92,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(home).toBeVisible();
     await expect(page.locator("[data-nickname]")).toHaveText("민지의 인생");
 
-    const story = page.locator("p.line-clamp-2");
+    const story = page.locator("[data-story]");
     const walker = page.locator("[data-walker]");
     const snap = async () => ({
       card: await page.locator("[data-card]").getAttribute("data-card"),
@@ -99,13 +101,13 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
       sign: await page.getByText(new RegExp(`\\d+ / ${TOTAL}`)).textContent(),
     });
     // 3장 넘긴 뒤(4번째 카드 = 학교 단계로 바뀐 뒤) 두 번 뒤로 → 2번째 카드 상태와 같아야
-    await answer(page, "맞다");
+    await answer(page, "yes");
     await expect(page.getByText(`2 / ${TOTAL}`)).toBeVisible();
     await ready(page);
     const at2 = await snap();
-    await answer(page, "아니다");
+    await answer(page, "no");
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
-    await answer(page, "맞다");
+    await answer(page, "yes");
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
     expect(await walker.getAttribute("data-walker")).not.toBe(at2.walker); // 아이 → 학생
     await back.click();
@@ -123,7 +125,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     const seen = new Set<string>();
     for (let i = 1; i <= TOTAL; i++) {
       seen.add((await walker.getAttribute("data-walker"))!);
-      await answer(page, i % 3 ? "아니다" : "맞다");
+      await answer(page, i % 3 ? "no" : "yes");
       if (i < TOTAL) await expect(page.getByText(`${i + 1} / ${TOTAL}`)).toBeVisible();
     }
     expect(seen.size).toBeGreaterThan(1);
@@ -147,22 +149,22 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     const walker = page.locator("[data-walker]");
     const card = page.locator("[data-card]");
     await expect(walker).toHaveAttribute("data-pose", "");
-    await page.getByRole("button", { name: "맞다" }).click();
+    await side(page, "yes").click();
     await expect(walker).toHaveAttribute("data-pose", quick.stages[0].slots[0][0].yes.pose);
     await expect(card).toBeHidden();
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 5000 });
     await expect(card).toBeVisible();
     // 다음 답: 컷 도중 장면을 누르면 바로 다음 카드(답은 더해지지 않음)
-    await page.getByRole("button", { name: "아니다" }).click();
+    await side(page, "no").click();
     await expect(walker).not.toHaveAttribute("data-pose", "");
     await walker.locator("..").click({ position: { x: 12, y: 12 } });
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 300 });
     await expect(card).toBeVisible();
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
     // 컷 도중 버튼을 눌러도 건너뛰기만(보지 못한 카드에 답하지 않음)
-    await page.getByRole("button", { name: "맞다" }).click();
+    await side(page, "yes").click();
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
-    await page.getByRole("button", { name: "맞다" }).click();
+    await side(page, "yes").click();
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 300 });
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
   });
@@ -176,12 +178,16 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await page.getByRole("button", { name: "출발하기" }).click();
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
     await expect(tabs).toBeHidden();
-    // 맞다 · 아니다 · 뒤로가 모두 화면(667) 안: 스크롤 끝까지 내려도 아래 가장자리 위
+    // 양쪽 행동 버튼 · 뒤로가 모두 화면(667) 안: 스크롤 끝까지 내려도 아래 가장자리 위. 버튼 이름 = 행동 문장, 글자가 버튼 밖으로 넘치지 않음
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    for (const name of ["맞다", "아니다", "처음 화면(테스트 준비)으로 돌아가기"]) {
-      const b = (await page.getByRole("button", { name }).boundingBox())!;
-      expect(b.height).toBeGreaterThanOrEqual(44);
-      expect(b.y + b.height).toBeLessThanOrEqual(667);
+    const first = quick.stages[0].slots[0][0];
+    await expect(side(page, "yes")).toHaveAccessibleName(first.yes.action);
+    await expect(side(page, "no")).toHaveAccessibleName(first.no.action);
+    for (const b of [side(page, "yes"), side(page, "no"), page.getByRole("button", { name: "처음 화면(테스트 준비)으로 돌아가기" })]) {
+      const box = (await b.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual(667);
+      expect(await b.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
     }
     await page.getByRole("button", { name: "처음 화면(테스트 준비)으로 돌아가기" }).click();
     await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
@@ -189,8 +195,8 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
 
     // 브라우저 뒤로: 3번 카드 → 2번 → 1번 → 준비 화면
     await page.getByRole("button", { name: "출발하기" }).click();
-    await answer(page, "맞다");
-    await answer(page, "아니다");
+    await answer(page, "yes");
+    await answer(page, "no");
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
     await page.goBack();
     await expect(page.getByText(`2 / ${TOTAL}`)).toBeVisible();

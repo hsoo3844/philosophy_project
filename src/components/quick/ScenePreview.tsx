@@ -55,7 +55,7 @@ export function ScenePreview({
   return (
     <div data-scene-preview={scene}>
       <div className="relative -mx-4 h-[34rem] overflow-hidden border-y border-line bg-bg sm:mx-0 sm:rounded-2xl sm:border">
-        <p className="absolute inset-x-6 top-[5rem] text-center text-[0.9rem] text-muted">
+        <p className="absolute inset-x-4 top-[5rem] text-center text-[17px] leading-[1.35] font-medium text-ink [word-break:keep-all]">
           {card[side].story}
         </p>
         <RoadCharacter
@@ -69,7 +69,7 @@ export function ScenePreview({
       </div>
       <p className="mt-3 text-sm">
         <b>
-          {cardId} · {side === "yes" ? "맞다" : "아니다"}
+          {cardId} · {side === "yes" ? "오른쪽" : "왼쪽"} &lsquo;{card[side].action}&rsquo;
         </b>{" "}
         {card.text} · 몸짓 <code>{card[side].pose}</code>
       </p>

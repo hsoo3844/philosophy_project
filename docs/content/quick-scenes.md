@@ -1,11 +1,11 @@
 # 1단계 테스트 장면 컷 작업 가이드(장면 담당용)
 
-카드를 넘기면 캐릭터가 옆모습으로 돌아서 **그 답의 결과 이야기 한 줄을 세 장면으로 연기**한다(예: q1 맞다 = 무릎 털기 → 미끄럼틀 사다리 오르기 → 미끄럼틀 타고 내려옴). 장면 담당은 **카드 파일 하나만** 고친다.
+카드를 넘기면 캐릭터가 옆모습으로 돌아서 **그 답의 결과 이야기 한 줄을 세 장면으로 연기**한다(예: q1 오른쪽 = 무릎 털기 → 미끄럼틀 사다리 오르기 → 미끄럼틀 타고 내려옴). 장면 담당은 **카드 파일 하나만** 고친다.
 
 ## 파일
 | 파일 | 누가 | 내용 |
 |---|---|---|
-| `src/lib/quick/scenes/q01.ts` … `q15b.ts` | 장면 담당(카드별) | 그 카드의 맞다·아니다 컷(몸짓 id 2개), 그 장면에서만 쓰는 소품 |
+| `src/lib/quick/scenes/q01.ts` … `q15b.ts` | 장면 담당(카드별) | 그 카드의 오른쪽·왼쪽 컷(몸짓 id 2개), 그 장면에서만 쓰는 소품 |
 | `src/lib/quick/scenes/index.ts` | 화면 담당 | 목록(카드 파일 하나에 한 줄). 새 카드 파일을 만들 때만 한 줄 추가 |
 | `src/lib/quick/scenes/kit.ts` | 화면 담당 | 형식(타입)·자세 도우미(`SIT` `GROUND` `CROUCH` `LIE` `LIE_FLOOR` `DESK` `HIDE`)·시간표·축척 |
 | `src/lib/quick/scenes/props.ts` | 화면 담당 | 소품 공용 표(손 · 몸 · 배경) |
@@ -19,7 +19,7 @@
 import { SIT, type Pose } from "./kit";
 
 const scenes: Record<string, Pose> = {
-  /** q8 맞다 → 단골 식당 창가에서 천천히 먹었다 */
+  /** q8 오른쪽 → 단골 식당 창가에서 천천히 먹었다 */
   savor: {
     frames: [
       { at: [-36, 0], to: [-12, 0], legs: "walk", A: [14, 50], B: [-12, 52], fx: "shopsign" }, // 1 걸어 들어감
@@ -51,10 +51,10 @@ export default scenes;
 
 ## 검수 기준
 **이야기 문장을 가리고 세 장면 그림만 봐도 그 문장을 쓸 수 있는가** → 상(문장 거의 그대로) / 중(뜻은 통함) / 하(다른 이야기로 읽힘). 하는 고쳐서 올린다.
-- 원칙: '맞다' 컷 = 카드 문장의 행동 그대로, '아니다' 컷 = 그 행동과 반대로 보이게.
+- 원칙: 컷 = 그쪽 행동 문장(버튼 글자) → 결과 이야기 그대로(12/9 스토리 v2부터 '맞다/아니다' 대신 양쪽 행동 문장, `yes` = 오른쪽 · `no` = 왼쪽). 좌우가 바뀐 카드는 `docs/content/quick-story-v2.md` 끝 목록.
 - 특정 게임·작품의 이름·그림·분위기를 따르지 않는다. 종교·민족 희화화 금지.
 
 ## 미리보기·캡처
-- 브라우저: `npm run dev` 뒤 `http://localhost:3000/test/quick/?scene=q1-yes`(카드 id + `-yes`/`-no`). 그 카드에 닿는 길로 상태를 만들어 그 컷만 실제 화면 크기로 보여 주고 [다시 보기]로 되풀이. 개발용 바로가기(`SHOW_ENDING_SHORTCUTS`)가 켜져 있을 때만 열린다.
-- 캡처: 서버를 띄운 채 `npm run shot:scene -- q1`(맞다·아니다 둘) 또는 `-- q4a-no` → `/tmp/quick-scenes/<카드>-<쪽>.png`에 세 장면이 나란히. 주소·폴더는 `QUICK_BASE` · `QUICK_SHOTS`로 바꾼다.
+- 브라우저: `npm run dev` 뒤 `http://localhost:3000/test/quick/?scene=q1-yes`(카드 id + `-yes` 오른쪽 / `-no` 왼쪽). 그 카드에 닿는 길로 상태를 만들어 그 컷만 실제 화면 크기로 보여 주고 [다시 보기]로 되풀이. 개발용 바로가기(`SHOW_ENDING_SHORTCUTS`)가 켜져 있을 때만 열린다.
+- 캡처: 서버를 띄운 채 `npm run shot:scene -- q1`(오른쪽·왼쪽 둘) 또는 `-- q4a-no` → `/tmp/quick-scenes/<카드>-<쪽>.png`에 세 장면이 나란히. 주소·폴더는 `QUICK_BASE` · `QUICK_SHOTS`로 바꾼다.
 - 올리기 전: `npm run check`(형식·몸짓 id 검사 포함).
