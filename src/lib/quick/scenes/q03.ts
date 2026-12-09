@@ -1,6 +1,6 @@
 import { SIT, LIE, type Pose } from "./kit";
 
-/** q3 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q3-yes */
+/** q3 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q3-right(또는 -yes) · q3-left(-no) */
 
 /** 책상(두꺼운 상판 · 서랍 · 다리 · 상판 아래 그늘). 상판 윗면 y 88. */
 const DESK_D =
@@ -31,7 +31,7 @@ const LAMP =
   "M52 88 v-16 l-6 -6 M44 64 l6 -2 l2 5z M48 88 h8 M43 68 l-2 4 M45 70 l-1 4 M42 70 l-4 6 M40 72 l-5 8";
 
 const scenes: Record<string, Pose> = {
-  /** q3 맞다 → 푹 자고 일어난 아침, 생각보다 머리가 맑았다: 밤에 책 덮고 하품 → 침대에서 푹 → 아침 창가에서 기지개 */
+  /** q3 왼쪽 → 푹 자고 일어난 아침, 생각보다 머리가 맑았다: 밤에 책 덮고 하품 → 침대에서 푹 → 아침 창가에서 기지개 */
   sleep: {
     frames: [
       {
@@ -76,7 +76,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q3 아니다 → 망칠까 봐 새벽까지 남은 단원을 붙잡았다: 밤 책 더미 앞 → 새벽 2시 머리 짚고 버팀 → 해 뜰 때 마지막 권 */
+  /** q3 오른쪽 → 망칠까 봐 새벽까지 남은 단원을 붙잡았다: 밤 책 더미 앞 → 새벽 2시 머리 짚고 버팀 → 해 뜰 때 마지막 권 */
   study: {
     frames: [
       {

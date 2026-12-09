@@ -1,6 +1,6 @@
 import { DESK, LIE_FLOOR, type Pose } from "./kit";
 
-/** q12b 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q12b-yes */
+/** q12b 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q12b-right(또는 -yes) · q12b-left(-no) */
 
 /* 그림 도우미(이 파일 안에서만): 빗금 그늘 · 두 겹 바깥선 */
 const n = (v: number) => +v.toFixed(1);
@@ -18,7 +18,7 @@ const hatch = (x: number, y: number, w: number, h: number, g = 2) => {
 const box = (x: number, y: number, w: number, h: number) =>
   ` M${x} ${y} h${w} v${h} h${-w}z M${n(x - 0.5)} ${n(y - 0.5)} h${n(w + 1)} v${n(h + 1)} h${n(-w - 1)}z`;
 
-/* ── 맞다: 풀밭 · 나무 · 구름 · 계절 조각 · 저절로 드러나는 길 ── */
+/* ── 왼쪽: 풀밭 · 나무 · 구름 · 계절 조각 · 저절로 드러나는 길 ── */
 const MEADOW =
   " M-74 127 l2 -5 l2 5 M-56 127 l2 -6 l2 6 M-30 127 l1.6 -4 l1.6 4 M-6 127 l2 -5 l2 5 M22 127 l2 -6 l2 6 M44 127 l1.6 -4 l1.6 4 M70 127 l1.6 -5 l1.6 5";
 /** 잎 무성한 나무(오른쪽, 그늘 빗금) · 구름. */
@@ -45,7 +45,7 @@ const ROAD =
   " M12 104 v4 M10 106 h4 M54 104 v3 M52.5 105.5 h3 M22 96 v3 M20.5 97.5 h3" +
   " M-62 127 V82 M-61 127 V82 M-61 84 h18 l4 4 l-4 4 h-18";
 
-/* ── 아니다: 아침 책상 · 우체통 · 새 길 ── */
+/* ── 오른쪽: 아침 책상 · 우체통 · 새 길 ── */
 /** 아침 창(해 뜸) · 자명종 · 머그 · 구겨진 종이 · 휴지통. */
 const MORNING =
   box(-70, 10, 28, 34) +
@@ -81,7 +81,7 @@ const NEWROAD =
   " M24 26 a8 8 0 0 1 16 0 M20 26 H44 M32 14 v-4 M24 18 l-3 -3 M40 18 l3 -3";
 
 const scenes: Record<string, Pose> = {
-  /** q12b 맞다 → 계획 없는 계절을 보냈다. 그사이 길이 저절로 보였다 */
+  /** q12b 왼쪽 → 계획 없는 계절을 보냈다. 그사이 길이 저절로 보였다 */
   relax: {
     frames: [
       // 1 나무 그늘 풀밭에 누워 구름 구경
@@ -115,7 +115,7 @@ const scenes: Record<string, Pose> = {
       line: { meadow: MEADOW, tree: TREE, seasons: SEASONS, road: ROAD },
     },
   },
-  /** q12b 아니다 → 다음 날부터 이력서를 고쳤다. 길은 내가 다시 내면 된다 */
+  /** q12b 오른쪽 → 다음 날부터 이력서를 고쳤다. 길은 내가 다시 내면 된다 */
   resume: {
     frames: [
       // 1 다음 날 아침: 책상에서 이력서를 고쳐 씀(구겨진 초안이 휴지통에)

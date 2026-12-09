@@ -55,6 +55,6 @@ export default scenes;
 - 특정 게임·작품의 이름·그림·분위기를 따르지 않는다. 종교·민족 희화화 금지.
 
 ## 미리보기·캡처
-- 브라우저: `npm run dev` 뒤 `http://localhost:3000/test/quick/?scene=q1-yes`(카드 id + `-yes` 오른쪽 / `-no` 왼쪽). 그 카드에 닿는 길로 상태를 만들어 그 컷만 실제 화면 크기로 보여 주고 [다시 보기]로 되풀이. 개발용 바로가기(`SHOW_ENDING_SHORTCUTS`)가 켜져 있을 때만 열린다.
-- 캡처: 서버를 띄운 채 `npm run shot:scene -- q1`(오른쪽·왼쪽 둘) 또는 `-- q4a-no` → `/tmp/quick-scenes/<카드>-<쪽>.png`에 세 장면이 나란히. 주소·폴더는 `QUICK_BASE` · `QUICK_SHOTS`로 바꾼다.
+- 브라우저: `npm run dev` 뒤 `http://localhost:3000/test/quick/?scene=q1-right`(카드 id + `-right`·`-yes` 오른쪽 / `-left`·`-no` 왼쪽). 그 카드에 닿는 길로 상태를 만들어 그 컷만 실제 화면 크기로 보여 주고 [다시 보기]로 되풀이. 개발용 바로가기(`SHOW_ENDING_SHORTCUTS`)가 켜져 있을 때만 열린다.
+- 캡처: 서버를 띄운 채 `npm run shot:scene -- q1`(오른쪽·왼쪽 둘) 또는 `-- q4a-left`(= `q4a-no`) → `/tmp/quick-scenes/<카드>-<쪽>.png`에 세 장면이 나란히. 주소·폴더는 `QUICK_BASE` · `QUICK_SHOTS`로 바꾼다.
 - 올리기 전: `npm run check`(형식·몸짓 id 검사 포함).

@@ -1,6 +1,6 @@
 import { SIT, type Pose } from "./kit";
 
-/** q11 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q11-yes */
+/** q11 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q11-right(또는 -yes) · q11-left(-no) */
 
 /* 그림 도우미(이 파일 안에서만): 빗금 그늘 · 두 겹 바깥선 */
 const n = (v: number) => +v.toFixed(1);
@@ -65,7 +65,7 @@ const UNTANGLE =
   " M28 -6 H48 M44 -12 l1.6 1.6 l3 -3.6";
 
 const scenes: Record<string, Pose> = {
-  /** q11 맞다 → 사람에게 거는 기대가 조금 줄었고, 마음은 조금 편해졌다 */
+  /** q11 왼쪽 → 사람에게 거는 기대가 조금 줄었고, 마음은 조금 편해졌다 */
   ears: {
     frames: [
       // 1 등 돌린 사람이 '나'를 두고 수군거림, 귀에 손을 대고 들음
@@ -102,7 +102,7 @@ const scenes: Record<string, Pose> = {
       body: { earlines: EARLINES, shrug: SHRUG, ease: EASE },
     },
   },
-  /** q11 아니다 → 직접 찾아가 물었다. 어색했지만 오해 하나가 풀렸다 */
+  /** q11 오른쪽 → 직접 찾아가 물었다. 어색했지만 오해 하나가 풀렸다 */
   give: {
     frames: [
       // 1 그 사람 집 문을 두드림

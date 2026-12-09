@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { walk, walkerState, type Swipe } from "@/lib/quick/flow";
 import { buildLook } from "@/lib/quick/look";
-import type { QuickTest } from "@/lib/quick/schema";
+import { actionText, type QuickTest } from "@/lib/quick/schema";
 import { RoadCharacter } from "./RoadCharacter";
 
 /** 그 카드에 닿는 가장 짧은 길(답 순서). 없으면 null. */
@@ -69,7 +69,7 @@ export function ScenePreview({
       </div>
       <p className="mt-3 text-sm">
         <b>
-          {cardId} · {side === "yes" ? "오른쪽" : "왼쪽"} &lsquo;{card[side].action}&rsquo;
+          {cardId} · {side === "yes" ? "오른쪽" : "왼쪽"} &lsquo;{actionText(card[side].action)}&rsquo;
         </b>{" "}
         {card.text} · 몸짓 <code>{card[side].pose}</code>
       </p>

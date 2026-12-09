@@ -1,6 +1,6 @@
 import type { Pose } from "./kit";
 
-/** q4a 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q4a-yes */
+/** q4a 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q4a-right(또는 -yes) · q4a-left(-no) */
 
 /** 바를 정(正) 한 자(표 다섯 장), 크기 s. */
 const jeong = (x: number, y: number, s = 4) =>
@@ -21,7 +21,7 @@ const seated = (x: number) =>
   `M${x} 92 a4.4 4.8 0 1 0 0.1 0 M${x - 3} 92.6 q3 -3.4 7 -1 M${x - 5} 108 q0 -10 5 -10 q5 0 6 10 M${x - 12} 108 h20 M${x - 10} 108 v19 M${x + 6} 108 v19 M${x - 3.6} 94 h1`;
 
 const scenes: Record<string, Pose> = {
-  /** q4a 맞다 → 떨리는 목소리로 연설을 마쳤다. 표는 절반쯤 나왔다: 연설문 들고 앞으로 → 연단에서 떨며 연설 → 칠판 개표(절반) 앞 꾸벅 */
+  /** q4a 오른쪽 → 떨리는 목소리로 연설을 마쳤다. 표는 절반쯤 나왔다: 연설문 들고 앞으로 → 연단에서 떨며 연설 → 칠판 개표(절반) 앞 꾸벅 */
   raise: {
     frames: [
       {
@@ -70,7 +70,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q4a 아니다 → 친한 친구를 밀어 주고, 뒤에서 제일 크게 박수를 쳤다(내 손은 어깨 위로 안 감, 친구도 손 안 듦) */
+  /** q4a 왼쪽 → 친한 친구를 밀어 주고, 뒤에서 제일 크게 박수를 쳤다(내 손은 어깨 위로 안 감, 친구도 손 안 듦) */
   push: {
     frames: [
       {

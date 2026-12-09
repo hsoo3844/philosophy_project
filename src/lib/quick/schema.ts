@@ -6,7 +6,7 @@ import { z } from "zod";
  * 카드 한 장 = 짧은 상황 문장 + 오른쪽(yes)·왼쪽(no) 행동 문장 각각의 이어지는 이야기 한 줄·생각의 결 점수·켜는 플래그.
  * 사용자 12/9: '맞다/아니다' 라벨 대신 양쪽에 행동 문장(버튼·끌기 힌트에 그대로). 오른쪽 = 나서는(상황을 바꾸러 움직이는) 쪽, 왼쪽 = 머무는(상황을 그대로 겪는) 쪽.
  * 점수는 2단계 테스트(content/test.json)와 같은 규칙: 한쪽 합 2점(+2 하나 또는 +1·+1).
- * 글자 수: 카드 문장 QUICK_LIMITS.text, 행동 QUICK_LIMITS.action(양쪽 길이 비슷하게, 375px 버튼 두 줄 안), 이야기 한 줄 QUICK_LIMITS.story(375px 한 화면에 들어가게).
+ * 글자 수: 카드 문장 QUICK_LIMITS.text, 행동 QUICK_LIMITS.action(' / ' 뺀 글자 수, 양쪽 길이 비슷하게, 375px 버튼 두 줄 안), 이야기 한 줄 QUICK_LIMITS.story(375px 한 화면에 들어가게).
  */
 export const QUICK_LIMITS = {
   text: 45,
@@ -21,7 +21,7 @@ export const QUICK_LIMITS = {
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 
 export const quickSideSchema = z.strictObject({
-  /** 이쪽으로 넘기는 행동(버튼 글자·끌기 힌트·화면 읽기 프로그램 라벨). 예: '무릎을 털고 다시 일어난다'. */
+  /** 이쪽으로 넘기는 행동(버튼 글자·끌기 힌트·화면 읽기 프로그램 라벨). ' / '는 버튼에서 줄을 나누는 자리(어절·구 단위, 12/9 '말을 / 건다' 신고). 예: '무릎을 털고 / 다시 일어난다'. */
   action: z.string().min(1),
   story: z.string().min(1),
   scores: z.record(id, z.union([z.literal(1), z.literal(2)])),
@@ -31,6 +31,11 @@ export const quickSideSchema = z.strictObject({
   /** 넘긴 직후 캐릭터의 몸짓(poses.ts의 POSES). 카드 질문 + 고른 답을 그대로 연기. */
   pose: id,
 });
+
+/** 행동 문장(줄 나눔 표시 ' / ' 뺀 것): 화면 읽기·안내·글자 수에 쓴다. */
+export const actionText = (action: string) => action.replace(/ \/ /g, " ");
+/** 버튼에 줄마다 보일 조각(' / ' 자리에서 나눔). */
+export const actionLines = (action: string) => action.split(" / ");
 
 export const quickCardSchema = z.strictObject({
   id,

@@ -1,6 +1,6 @@
 import { SIT, type Pose } from "./kit";
 
-/** q15a 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q15a-yes */
+/** q15a 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q15a-right(또는 -yes) · q15a-left(-no) */
 
 const r = (n: number) => Math.round(n * 10) / 10;
 /** 사각형 안 빗금(/ 방향), 간격 s: 연필 그늘. */
@@ -15,7 +15,7 @@ const hatch = (x0: number, y0: number, x1: number, y1: number, s = 2.4) => {
   return out.join(" ");
 };
 
-/* ── 맞다: 아침 창가(같은 창 · 같은 시계, 해와 시곗바늘만 움직여 '오래'를 보임) ── */
+/* ── 왼쪽: 아침 창가(같은 창 · 같은 시계, 해와 시곗바늘만 움직여 '오래'를 보임) ── */
 const WIN =
   // 창틀 두 겹 · 십자 창살 · 창턱 · 커튼 · 창 밖 먼 산 두 겹과 나뭇가지
   "M28 6 h40 v46 h-40z M27 5 h42 v48 h-42z M48 6 v46 M28 29 h40 M25 53 h46 v2.6 h-46z " +
@@ -44,7 +44,7 @@ const TEAPOT =
   // 식탁 위 찻주전자(뚜껑 · 손잡이 · 주둥이)
   "M38 88 q-3 -9 6 -10 q9 1 6 10z M41 78 q3 -3 6 0 M44 76 v-1.4 M50 81 q4 0 3 5 M38 82 q-4 -1 -5 -4";
 
-/* ── 아니다: 동네 도서관(책꽂이 · 이름표) ── */
+/* ── 오른쪽: 동네 도서관(책꽂이 · 이름표) ── */
 const books = (x0: number, y: number, n: number, seed: number) => {
   let x = x0;
   const out: string[] = [];
@@ -77,7 +77,7 @@ const NAMEBUBBLE = (x: number, y: number) =>
   `M${x} ${y} q0 -7 10 -7 q10 0 10 7 q0 7 -10 7 l-2 4 l-2 -4.4 q-6 -1 -6 -6.6z M${x + 5} ${y - 3} h10 v6 h-10z M${x + 9} ${y - 4.4} h2 v1.4 M${x + 7} ${y - 1} h6 M${x + 7} ${y + 1.4} h4`;
 
 const scenes: Record<string, Pose> = {
-  /** q15a 맞다 → 아침마다 차 한 잔을 우리며 창밖을 오래 보았다: 주전자로 찻잔에 차 따르기 → 창가에 앉아 한 모금 → 해가 높이 뜨고 시계가 지나도록 창밖 바라보기 */
+  /** q15a 왼쪽 → 아침마다 차 한 잔을 우리며 창밖을 오래 보았다: 주전자로 찻잔에 차 따르기 → 창가에 앉아 한 모금 → 해가 높이 뜨고 시계가 지나도록 창밖 바라보기 */
   sip: {
     frames: [
       {
@@ -124,7 +124,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q15a 아니다 → 동네 도서관 봉사를 시작했다. 내 이름을 불러 주는 사람이 늘었다: 책꽂이에 책 꽂기 → 아이에게 그림책 건네기 → 이름표 말풍선으로 부르는 사람들에게 손 흔들기 */
+  /** q15a 오른쪽 → 동네 도서관 봉사를 시작했다. 내 이름을 불러 주는 사람이 늘었다: 책꽂이에 책 꽂기 → 아이에게 그림책 건네기 → 이름표 말풍선으로 부르는 사람들에게 손 흔들기 */
   greet: {
     frames: [
       {

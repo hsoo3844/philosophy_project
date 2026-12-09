@@ -181,8 +181,8 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     // 양쪽 행동 버튼 · 뒤로가 모두 화면(667) 안: 스크롤 끝까지 내려도 아래 가장자리 위. 버튼 이름 = 행동 문장, 글자가 버튼 밖으로 넘치지 않음
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const first = quick.stages[0].slots[0][0];
-    await expect(side(page, "yes")).toHaveAccessibleName(first.yes.action);
-    await expect(side(page, "no")).toHaveAccessibleName(first.no.action);
+    await expect(side(page, "yes")).toHaveAccessibleName(first.yes.action.replace(" / ", " "));
+    await expect(side(page, "no")).toHaveAccessibleName(first.no.action.replace(" / ", " "));
     for (const b of [side(page, "yes"), side(page, "no"), page.getByRole("button", { name: "처음 화면(테스트 준비)으로 돌아가기" })]) {
       const box = (await b.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(44);

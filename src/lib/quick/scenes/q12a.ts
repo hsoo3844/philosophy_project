@@ -1,6 +1,6 @@
 import { GROUND, SIT, type Pose } from "./kit";
 
-/** q12a 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q12a-yes */
+/** q12a 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q12a-right(또는 -yes) · q12a-left(-no) */
 
 /* 그림 도우미(이 파일 안에서만): 빗금 그늘 · 두 겹 바깥선 */
 const n = (v: number) => +v.toFixed(1);
@@ -73,7 +73,7 @@ const OFFICE =
   " M-8 127 v-6 h4 v6 M-2 127 v-6 h4 v6 M-30 127 v-6 h4 v6" +
   " M24 102 Q30 112 20 118";
 
-/* ── 아니다: 집 · 매트 · 창 · 화분 · 미안함 구름 ── */
+/* ── 왼쪽: 집 · 매트 · 창 · 화분 · 미안함 구름 ── */
 const HOME =
   box(-70, 14, 28, 36) +
   " M-56 14 V50 M-70 32 H-42" +
@@ -95,7 +95,7 @@ const TAP = "M-2 -3 l1 -1.8 M2 -3 l-0.4 -2";
 const REST = "M-3 0 q3 -2 6 0";
 
 const scenes: Record<string, Pose> = {
-  /** q12a 맞다 → 병원 복도 의자가 한동안 내 사무실이 됐다 */
+  /** q12a 오른쪽 → 병원 복도 의자가 한동안 내 사무실이 됐다 */
   besides: {
     frames: [
       // 1 병실: 누운 가족 곁에서 이불 위 손을 잡음
@@ -137,7 +137,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q12a 아니다 → 할 수 있는 만큼만 돕고 내 일상도 지켰다. 미안함은 가만히 바라봤다 */
+  /** q12a 왼쪽 → 할 수 있는 만큼만 돕고 내 일상도 지켰다. 미안함은 가만히 바라봤다 */
   exercise: {
     frames: [
       // 1 잠깐 들러 과일 바구니만 건넴(서서, 벽시계)

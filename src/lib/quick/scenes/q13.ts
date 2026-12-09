@@ -1,6 +1,6 @@
 import { GROUND, LIE_FLOOR, DESK, type Pose } from "./kit";
 
-/** q13 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q13-yes */
+/** q13 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q13-right(또는 -yes) · q13-left(-no) */
 
 const r = (n: number) => Math.round(n * 10) / 10;
 /** 사각형 안 빗금(/ 방향), 간격 s: 연필 그늘. */
@@ -45,7 +45,7 @@ const TISSUES =
   "M-60 127 q-3 -5 1 -6 q2 -3 5 0 q3 1 1 6 M-58 123 l2 1 l1 -2 M-46 127 q-2 -4 1 -5 q3 -1 4 2 q1 2 -1 3 M-45 124 l2 0 " +
   "M40 127 q-2 -5 2 -6 q4 -2 5 2 q2 3 -1 4 M42 123 l2 1";
 
-/* 아니다: 벽에 붙은 짧은 목록(네모 셋 + 줄). 체크가 하나씩 늘어난다. */
+/* 오른쪽: 벽에 붙은 짧은 목록(네모 셋 + 줄). 체크가 하나씩 늘어난다. */
 const LIST =
   "M14 24 h24 v34 h-24z M13 23.4 h26 M26 20 a1.4 1.4 0 1 0 0.1 0 M14 58 l3 -2 " +
   "M17 30 h4 v4 h-4z M23 32 h12 M17 39 h4 v4 h-4z M23 41 h10 M17 48 h4 v4 h-4z M23 50 h12 " +
@@ -55,7 +55,7 @@ const ROOMWIN =
   "M-64 14 h26 v30 h-26z M-65 13 h28 v32 h-28z M-51 14 v30 M-64 29 h26 M-67 45 h32 v2 h-32z";
 
 const scenes: Record<string, Pose> = {
-  /** q13 맞다 → 울다 지쳐 잠들었다. 그래도 아침은 왔다: 밤에 주저앉아 울기 → 바닥에 웅크려 잠 → 같은 창으로 아침 햇살, 일어나 앉아 바라봄 */
+  /** q13 왼쪽 → 울다 지쳐 잠들었다. 그래도 아침은 왔다: 밤에 주저앉아 울기 → 바닥에 웅크려 잠 → 같은 창으로 아침 햇살, 일어나 앉아 바라봄 */
   wipe: {
     frames: [
       {
@@ -91,7 +91,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q13 아니다 → 할 수 있는 일부터 하나씩 적었다. 짧은 목록이 시작이 됐다: 밤 책상에서 목록 적기 → 첫 일(화분 물 주기), 한 칸 체크 → 아침, 목록에 체크 */
+  /** q13 오른쪽 → 할 수 있는 일부터 하나씩 적었다. 짧은 목록이 시작이 됐다: 밤 책상에서 목록 적기 → 첫 일(화분 물 주기), 한 칸 체크 → 아침, 목록에 체크 */
   list: {
     frames: [
       DESK("lamp list nightw pen", 18),

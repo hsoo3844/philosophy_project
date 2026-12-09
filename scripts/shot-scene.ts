@@ -1,5 +1,5 @@
 // 장면 컷 하나를 세 장면으로 찍는다(장면 담당용, docs/content/quick-scenes.md).
-// 쓰는 법: 다른 창에서 `npm run dev`(또는 빌드한 out/을 띄움) → `npm run shot:scene -- q1` (오른쪽·왼쪽 둘) / `-- q1-yes` (한쪽만).
+// 쓰는 법: 다른 창에서 `npm run dev`(또는 빌드한 out/을 띄움) → `npm run shot:scene -- q1` (오른쪽·왼쪽 둘) / `-- q1-right`·`-- q1-left`(= -yes·-no, 한쪽만).
 // 주소는 QUICK_BASE(기본 http://localhost:3000), 결과는 QUICK_SHOTS 폴더(기본 /tmp/quick-scenes)에 <카드>-<쪽>.png.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
@@ -11,14 +11,17 @@ import {
 } from "../src/lib/quick/scenes/kit";
 
 const arg = process.argv[2];
-if (!arg || !/^q\d+[ab]?(-(yes|no))?$/.test(arg)) {
-  console.error("쓰는 법: npm run shot:scene -- q1 | q4a-no");
+if (!arg || !/^q\d+[ab]?(-(yes|no|right|left))?$/.test(arg)) {
+  console.error("쓰는 법: npm run shot:scene -- q1 | q4a-left | q4a-no");
   process.exit(1);
 }
 const base = process.env.QUICK_BASE ?? "http://localhost:3000";
 const out = process.env.QUICK_SHOTS ?? "/tmp/quick-scenes";
 mkdirSync(out, { recursive: true });
-const ids = arg.includes("-") ? [arg] : [`${arg}-yes`, `${arg}-no`];
+// 오른쪽 = yes, 왼쪽 = no(12/9 좌우 이름). 파일 이름도 <카드>-yes/-no
+const ids = arg.includes("-")
+  ? [arg.replace(/-right$/, "-yes").replace(/-left$/, "-no")]
+  : [`${arg}-yes`, `${arg}-no`];
 
 async function main() {
   const browser = await chromium.launch();

@@ -1,6 +1,6 @@
 import { GROUND, type Pose } from "./kit";
 
-/** q1 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q1-yes */
+/** q1 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q1-right(또는 -yes) · q1-left(-no) */
 
 /** 빗금 그늘: (x0,y0)~(x1,y1) 상자 안에 왼아래→오른위 빗금(간격 s). */
 const hatch = (x0: number, y0: number, x1: number, y1: number, s = 2.4) => {
@@ -41,7 +41,7 @@ const SLIDE_SHADE = [
 ].join(" ");
 
 const scenes: Record<string, Pose> = {
-  /** q1 맞다 → 흙 묻은 무릎 그대로, 다시 미끄럼틀 줄에 섰다: 무릎 털기 → 줄 서서 사다리 오르기 → 미끄럼틀 타고 내려오기 */
+  /** q1 오른쪽 → 흙 묻은 무릎 그대로, 다시 미끄럼틀 줄에 섰다: 무릎 털기 → 줄 서서 사다리 오르기 → 미끄럼틀 타고 내려오기 */
   standup: {
     frames: [
       {
@@ -94,7 +94,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q1 아니다 → 엉엉 울었고, 달려온 친구가 사탕을 반 쪼개 줬다: 주저앉아 엉엉 → 친구가 달려옴 → 반쪽 사탕을 나눠 받음 */
+  /** q1 왼쪽 → 엉엉 울었고, 달려온 친구가 사탕을 반 쪼개 줬다: 주저앉아 엉엉 → 친구가 달려옴 → 반쪽 사탕을 나눠 받음 */
   cry: {
     frames: [
       {

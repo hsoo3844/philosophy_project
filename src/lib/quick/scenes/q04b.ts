@@ -1,6 +1,6 @@
 import { SIT, type Pose } from "./kit";
 
-/** q4b 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q4b-yes */
+/** q4b 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q4b-right(또는 -yes) · q4b-left(-no) */
 
 /** 도서관 책장(칸 · 높낮이 다른 책등 · 기운 책 · 빈 자리 · 옆판 그늘). 왼쪽 x. */
 const shelf = (x: number) => {
@@ -34,7 +34,7 @@ const chair = (x: number) =>
   `M${x} 104 h18 M${x} 106.4 h18 M${x + 2} 106.4 V127 M${x + 16} 106.4 V127 M${x} 104 V80 M${x + 0.6} 104 V80`;
 
 const scenes: Record<string, Pose> = {
-  /** q4b 맞다 → 창가 햇빛 아래서 책 한 권을 다 읽었다: 책장에서 한 권 꺼냄 → 창가 햇살 속 읽기 → 다 읽고 덮음 */
+  /** q4b 왼쪽 → 창가 햇빛 아래서 책 한 권을 다 읽었다: 책장에서 한 권 꺼냄 → 창가 햇살 속 읽기 → 다 읽고 덮음 */
   read: {
     frames: [
       {
@@ -79,7 +79,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q4b 아니다 → 용기 내 옆자리 아이에게 말을 걸었다. 오래 갈 친구가 생겼다(교실, 책·도서관 없음) */
+  /** q4b 오른쪽 → 용기 내 옆자리 아이에게 말을 걸었다. 오래 갈 친구가 생겼다(교실, 책·도서관 없음) */
   reach: {
     frames: [
       {

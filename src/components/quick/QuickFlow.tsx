@@ -14,7 +14,11 @@ import {
   cleanQuickNickname,
   withName,
 } from "@/lib/quick/name";
-import type { QuickTest } from "@/lib/quick/schema";
+import {
+  actionLines,
+  actionText,
+  type QuickTest,
+} from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
@@ -149,8 +153,8 @@ export function QuickFlow({
       setLastStory(story);
       setAnnounce(
         following
-          ? `${next.card[sw].action}. ${story} 다음 카드, ${following.stageName} ${after.length + 1}/${total}: ${following.card.text}`
-          : `${next.card[sw].action}. ${story} 마지막 카드였어요. 결말을 보여 드려요.`,
+          ? `${actionText(next.card[sw].action)}. ${story} 다음 카드, ${following.stageName} ${after.length + 1}/${total}: ${following.card.text}`
+          : `${actionText(next.card[sw].action)}. ${story} 마지막 카드였어요. 결말을 보여 드려요.`,
       );
       busy.current = false;
     },
@@ -391,11 +395,16 @@ export function QuickFlow({
     } catch {}
   }, []);
 
-  // 개발용 장면 컷 미리보기(?scene=q1-yes, 바로가기 켤 때만)
+  // 개발용 장면 컷 미리보기(?scene=q1-right 또는 q1-yes, 바로가기 켤 때만)
   useEffect(() => {
     if (!shortcuts) return;
     const v = new URLSearchParams(location.search).get("scene");
-    if (v && /^q\d+[ab]?-(yes|no)$/.test(v)) queueMicrotask(() => setScene(v));
+    // -right/-left(12/9 좌우 이름)도 받는다: 오른쪽 = yes, 왼쪽 = no
+    const m = v?.match(/^(q\d+[ab]?)-(yes|no|right|left)$/);
+    if (m) {
+      const sw = m[2] === "right" ? "yes" : m[2] === "left" ? "no" : m[2];
+      queueMicrotask(() => setScene(`${m[1]}-${sw}`));
+    }
   }, [shortcuts]);
 
   const result = useMemo(
@@ -493,14 +502,14 @@ export function QuickFlow({
                 aria-hidden
                 className="absolute top-2 right-2 max-w-[70%] rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
               >
-                {next.card.no.action}
+                {actionText(next.card.no.action)}
               </span>
               <span
                 ref={hintYes}
                 aria-hidden
                 className="absolute top-2 left-2 max-w-[70%] -rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
               >
-                {next.card.yes.action}
+                {actionText(next.card.yes.action)}
               </span>
               <p
                 ref={textRef}
@@ -593,7 +602,8 @@ export function QuickFlow({
                 key={sw}
                 type="button"
                 data-side={sw}
-                className="btn-secondary min-h-14 w-full gap-1 px-2 py-1.5 text-[15px] leading-snug [word-break:keep-all]"
+                aria-label={actionText(next.card[sw].action)}
+                className="btn-secondary min-h-14 w-full gap-1 px-2 py-1.5 text-[15px] leading-snug"
                 onClick={() => fly(sw)}
               >
                 {sw === "no" && (
@@ -601,7 +611,14 @@ export function QuickFlow({
                     ←
                   </span>
                 )}
-                <span>{next.card[sw].action}</span>
+                {/* 줄은 콘텐츠가 정한 자리(' / ')에서만 나눈다(12/9 '말을 / 건다' 신고): 조각마다 한 줄 */}
+                <span className="[word-break:keep-all]">
+                  {actionLines(next.card[sw].action).map((l, i) => (
+                    <span key={i} className="block">
+                      {l}
+                    </span>
+                  ))}
+                </span>
                 {sw === "yes" && (
                   <span aria-hidden className="shrink-0 text-muted">
                     →

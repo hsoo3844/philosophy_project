@@ -1,6 +1,6 @@
 import { LIE, SIT, type Pose } from "./kit";
 
-/** q10 장면 컷(맞다 · 아니다). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q10-yes */
+/** q10 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q10-right(또는 -yes) · q10-left(-no) */
 
 /* 그림 도우미(이 파일 안에서만): 빗금 그늘 · 두 겹 바깥선 · 손 기준으로 옮기기 */
 const n = (v: number) => +v.toFixed(1);
@@ -92,7 +92,7 @@ const STREET =
   " M58 127 V30 M59 127 V30 M58 30 q0 -6 8 -6 M62 24 h8 l-2 4 h-4z M55 127 h7";
 
 const scenes: Record<string, Pose> = {
-  /** q10 맞다 → 이불 속에서 영화 한 편. 완벽한 토요일이었다 */
+  /** q10 왼쪽 → 이불 속에서 영화 한 편. 완벽한 토요일이었다 */
   curl: {
     frames: [
       // 1 토요일 달력 앞, 취소 문자를 읽고 반색
@@ -131,7 +131,7 @@ const scenes: Record<string, Pose> = {
       hand: { wrap: WRAP },
     },
   },
-  /** q10 아니다 → 다른 친구에게 연락해 기어이 만났다 */
+  /** q10 오른쪽 → 다른 친구에게 연락해 기어이 만났다 */
   meet: {
     frames: [
       // 1 같은 달력 앞, 다른 친구에게 전화(연락처 × → ✓)
