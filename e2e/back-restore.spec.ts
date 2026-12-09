@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { answersBy, nameOf, rank, resultUrl } from "./content";
-import { expect, gotoHome, test, track, waitHydrated } from "./fixtures";
+import { answersBy, nameOf, publicCardsOf, rank, resultUrl } from "./content";
+import { expect, gotoHome, moveToQuestionWithCards, test, track, waitHydrated } from "./fixtures";
 
 /**
  * 팝업 안 링크로 다른 페이지에 갔다가 뒤로 오면 팝업이 다시 열린다(12/7 신고: 주소는 /q/<id>/·/philosophers/<id>/인데 화면은 팝업 없는 홈·결과).
@@ -22,6 +22,7 @@ async function expectUnlocked(page: Page) {
 // 사용자 12/7 재신고 경로 그대로: "메인 페이지 -> 카드 -> 철학자 이후 뒤로가기 하면 바로 메인 페이지로 가버림"
 test("홈 → 질문 카드(팝업) → 카드 펼침 → 카드 안 철학자 링크 → 뒤로: 같은 질문·같은 카드 펼침·같은 스크롤, 한 번 더 뒤로면 팝업 닫힌 홈", async ({ page }) => {
   await gotoHome(page);
+  await moveToQuestionWithCards(page, publicCardsOf);
   await track(page).locator('li[data-active="true"] a').first().click();
   const dlg = page.getByRole("dialog");
   await expect(dlg.locator("article").first()).toBeVisible();
@@ -100,7 +101,7 @@ function answersFor(id: string) {
 }
 
 test("결과 철학자 팝업 → 질문 페이지 → 뒤로: 철학자 팝업이 열린 채 잠김, 닫으면 결과 그대로·잠금 해제", async ({ page }) => {
-  const TOP = "seneca";
+  const TOP = "nietzsche";
   await page.goto(resultUrl(TOP, answersFor(TOP)));
   await waitHydrated(page);
   await expect(page.locator("#top-person")).toBeVisible();

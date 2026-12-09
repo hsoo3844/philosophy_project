@@ -2,8 +2,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadCorrections, visibleCorrections } from "../src/lib/content/corrections-data";
 import { loadContent } from "../src/lib/content/load";
+import { activeContent } from "../src/lib/people/active";
 import { mythHref } from "../src/lib/content/myth-labels";
-import { loadMyths } from "../src/lib/content/myths-data";
+import { loadMyths, publishedMyths } from "../src/lib/content/myths-data";
 import { INSTAGRAM, SITE_URL } from "../src/lib/site";
 import { scriptSrc } from "./csp-lib";
 
@@ -19,7 +20,7 @@ if (process.env.REQUIRE_OUT === "1" && !hasOut) throw new Error("out/이 없습�
 
 // build:e2e는 성장 콘텐츠 예시(content/_examples/)를 넣어 빌드한다. 같은 콘텐츠로 검사해야 예시 초안이 새는지도 본다.
 process.env.GROWTH_EXAMPLES ??= "1";
-const c = loadContent();
+const c = activeContent(loadContent()); // 사이트와 같게 숨긴 철학자(people/active.ts)를 뺀다
 const approved = c.cards.filter((x) => x.status === "approved");
 const visibleQuestions = c.topics.flatMap((t) => t.questions).filter((q) => approved.some((x) => x.question === q.id));
 
@@ -176,13 +177,17 @@ function walk(dir: string, base = ""): string[] {
 
 describe.skipIf(!hasOut)("공개 카드가 없는 질문은 배포 빌드 어디에도 없다", () => {
   const hidden = c.topics.flatMap((t) => t.questions).filter((q) => !visibleQuestions.includes(q));
+  // 명단을 줄여(people/active.ts) 숨은 질문은 승인 카드라 이미지(public/card·og, 장부 포함)가 그대로 있다. 페이지·데이터·사이트맵만 본다.
+  const approvedAll = new Set(loadContent().cards.filter((x) => x.status === "approved").map((x) => x.question));
+  const image = (f: string) => /^(card|og)\//.test(f);
+  const inFile = (f: string) => hidden.filter((q) => !(image(f) && approvedAll.has(q.id)));
   it.skipIf(hidden.length === 0)("페이지·데이터·사이트맵·이미지에 id·제목이 없음", () => {
     const leaks: string[] = [];
     for (const f of walk(OUT)) {
-      for (const q of hidden) if (f.includes(q.id)) leaks.push(`${f} (경로에 ${q.id})`);
+      for (const q of inFile(f)) if (f.includes(q.id)) leaks.push(`${f} (경로에 ${q.id})`);
       if (!/\.(html|txt|json|xml|js|rsc)$/.test(f)) continue;
       const text = readFileSync(`${OUT}/${f}`, "utf8");
-      for (const q of hidden) {
+      for (const q of inFile(f)) {
         if (text.includes(q.id)) leaks.push(`${f} (${q.id})`);
         else if (text.includes(q.title)) leaks.push(`${f} (제목 '${q.title}')`);
       }
@@ -270,7 +275,7 @@ describe.skipIf(!hasOut || process.env.SHOW_DRAFTS === "1")("개념 풀이: 초�
 describe.skipIf(!hasOut)("'그 말, 진짜?'(/myths/): 공개 항목만, 하나도 없으면 페이지·메뉴·사이트맵에도 없음", () => {
   const myths = loadMyths();
   const drafts = process.env.SHOW_DRAFTS === "1";
-  const shown = myths.filter((m) => m.status === "approved" || drafts);
+  const shown = publishedMyths(myths, drafts); // 숨긴 철학자(people/active.ts)의 항목은 빠진다
   const xml = () => readFileSync(`${OUT}/sitemap.xml`, "utf8");
 
   it.skipIf(shown.length > 0)("공개 항목이 없으면 out/myths/·메뉴 항목·사이트맵 주소가 없다", () => {

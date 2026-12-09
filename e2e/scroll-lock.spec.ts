@@ -56,11 +56,11 @@ test.describe("팝업에서 옮겨 간 페이지의 스크롤", () => {
   });
 
   test("쟁점 페이지 → 카드 이름 링크 → 철학자 페이지", mobileOnly, async ({ page }) => {
-    await page.goto("/q/anxiety-control/");
-    const link = page.locator("article#anxiety-control-marcus-aurelius").getByRole("link", { name: "마르쿠스 아우렐리우스" });
+    await page.goto("/q/relation-gaze/");
+    const link = page.locator("article#relation-gaze-kant").getByRole("link", { name: "칸트" });
     await waitHydrated(page, link);
     await link.click();
-    await expect(page).toHaveURL(/\/philosophers\/marcus-aurelius\/$/);
+    await expect(page).toHaveURL(/\/philosophers\/kant\/$/);
     await expectScrollsToBottom(page);
   });
 
@@ -79,13 +79,13 @@ test.describe("팝업에서 옮겨 간 페이지의 스크롤", () => {
   });
 
   test("개념 시트 → 관련 카드 링크 → 쟁점 페이지", mobileOnly, async ({ page }) => {
-    await page.goto("/q/anxiety-control/#anxiety-control-marcus-aurelius");
-    const term = page.locator("article#anxiety-control-marcus-aurelius").getByRole("button", { name: "평정 풀이 보기" });
+    await page.goto("/q/relation-gaze/#relation-gaze-kant");
+    const term = page.locator("article#relation-gaze-kant").getByRole("button", { name: "미성년 풀이 보기" });
     await waitHydrated(page, term);
     await term.click();
-    const sheet = page.getByRole("dialog", { name: "평정(예시)" });
-    await sheet.getByRole("link", { name: "운명을 사랑하라" }).click();
-    await expect(page).toHaveURL(/#anxiety-control-nietzsche$/);
+    const sheet = page.getByRole("dialog", { name: "미성년(예시)" });
+    await sheet.getByRole("link", { name: "바깥만 보는 시선은 원한이 된다" }).click();
+    await expect(page).toHaveURL(/#relation-gaze-nietzsche$/);
     await expectScrollsToBottom(page);
   });
 });

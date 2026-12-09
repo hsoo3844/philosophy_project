@@ -8,9 +8,10 @@
 import { dailyIndex } from "../src/lib/content/daily";
 import { dailyPayload } from "../src/lib/content/daily-payload";
 import { loadContent } from "../src/lib/content/load";
+import { activeContent } from "../src/lib/people/active";
 
 const DAY = 86_400_000;
-const list = dailyPayload(loadContent());
+const list = dailyPayload(activeContent(loadContent())); // 사이트(/data/daily.json)와 같은 목록
 const key = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const steady = (ms: number) => {
   const it = list[dailyIndex(list.length, key(ms))];

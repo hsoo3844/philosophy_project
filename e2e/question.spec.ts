@@ -1,12 +1,13 @@
 import type { Page } from "@playwright/test";
-import { content } from "./content";
-import { expect, gotoHome, test, track, waitHydrated } from "./fixtures";
+import { content, publicCardsOf } from "./content";
+import { expect, gotoHome, moveToQuestionWithCards, test, track, waitHydrated } from "./fixtures";
 
 const dialog = (page: Page) => page.getByRole("dialog");
 
 /** 홈 가운데 카드를 눌러 질문 팝업을 연다. */
 async function openModal(page: Page) {
   await gotoHome(page);
+  await moveToQuestionWithCards(page, publicCardsOf);
   await page.evaluate(() => ((window as unknown as { __marker: number }).__marker = 1));
   await track(page).locator('li[data-active="true"] a').first().click();
   await expect(dialog(page)).toBeVisible();
