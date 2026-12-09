@@ -261,8 +261,6 @@ test.describe("숨은 질문(#84)", () => {
     expect(res?.status()).toBe(404);
     errors.splice(0, errors.length, ...errors.filter((e) => !/Failed to load resource.*404/.test(e)));
 
-    // 숨긴 철학자(12/9 명단 10명)만 답한 질문이면 갈래에 남은 사람이 없다: 404만 본다
-    if (!person) return;
     await page.goto(`/philosophers/${person}/`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText(q!.title);

@@ -5,8 +5,19 @@ import { ACTIVE_PEOPLE, activeContent } from "./active";
 const full = loadContent();
 
 describe("activeContent(숨긴 철학자)", () => {
-  it("null이면 원래 콘텐츠 그대로", () => {
-    expect(activeContent(full, null)).toBe(full);
+  it("null이면 원래 콘텐츠 그대로(질문 28개 모두)", () => {
+    const c = activeContent(full, null);
+    expect(c).toBe(full);
+    expect(c.topics.flatMap((t) => t.questions)).toHaveLength(full.topics.flatMap((t) => t.questions).length);
+  });
+
+  it("남은 질문은 모두 카드가 있는 관점(갈래) 2개 이상, 숨긴 질문의 카드도 빠진다", () => {
+    if (ACTIVE_PEOPLE === null) return;
+    const c = activeContent(full);
+    const questions = c.topics.flatMap((t) => t.questions);
+    for (const q of questions) expect(new Set(c.cards.filter((k) => k.question === q.id).map((k) => k.axis)).size, q.id).toBeGreaterThanOrEqual(2);
+    const ids = new Set(questions.map((q) => q.id));
+    expect(c.cards.every((k) => ids.has(k.question))).toBe(true);
   });
 
   it("명단 밖 철학자를 가리키는 것이 남지 않는다", () => {
@@ -23,6 +34,9 @@ describe("activeContent(숨긴 철학자)", () => {
     expect(options.every((o) => o.echo === null || cards.has(o.echo))).toBe(true);
     const asked = new Set(c.cards.map((k) => k.question));
     expect(c.test.questions.every((q) => q.relatedQuestion === "" || asked.has(q.relatedQuestion))).toBe(true);
+    // 결정 B(12/9): 생각의 결 7개마다 대표 결(school)인 사람이 1명 이상
+    for (const s of c.schools) expect(c.philosophers.some((p) => p.school === s.id), `결 ${s.id}에 사람이 없음`).toBe(true);
+    expect((c.concepts ?? []).every((x) => x.cards.length > 0 && [...x.cards, ...x.related].every((id) => cards.has(id)))).toBe(true);
     for (const list of [c.thinkers.map((t) => t.id), c.practices.map((p) => p.thinker), c.asks.map((a) => a.thinker), c.crises.map((x) => x.thinker), (c.cheers ?? []).map((x) => x.thinker), (c.concepts ?? []).map((x) => x.philosopher)])
       expect(list.every((id) => on.has(id))).toBe(true);
   });

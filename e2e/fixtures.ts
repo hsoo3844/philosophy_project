@@ -108,22 +108,6 @@ export async function waitCardSettled(page: Page) {
     .toBeLessThan(2);
 }
 
-/**
- * 홈 카드 넘기기의 '지금 카드'를 공개 카드가 min장 이상인 질문까지 옮긴다(키보드 →).
- * 명단을 10명으로 줄여(12/9, src/lib/people/active.ts) 카드가 1장뿐인 질문이 생겼기 때문.
- */
-export async function moveToQuestionWithCards(page: Page, cardsOf: (questionId: string) => number, min = 2) {
-  for (let i = 1; i < 40; i++) {
-    const href = await track(page).locator('li[data-active="true"] a').first().getAttribute("href");
-    const id = href?.match(/^\/q\/([^/]+)\//)?.[1];
-    if (id && cardsOf(id) >= min) return waitCardSettled(page);
-    await track(page).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(counter(page)).toHaveText(new RegExp(`^${i + 1} / `));
-  }
-  throw new Error(`공개 카드 ${min}장 이상인 질문이 홈에 없음`);
-}
-
 /** 홈 보기 방식(카드/철학자) 버튼. */
 export const viewButton = (page: Page, name: "카드" | "철학자") =>
   page.getByRole("group", { name: "보기 방식" }).getByRole("button", { name, exact: true });

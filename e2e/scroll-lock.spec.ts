@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { loadMyths } from "../src/lib/content/myths-data";
+import { loadMyths, publishedMyths } from "../src/lib/content/myths-data";
 import { mythHref } from "../src/lib/content/myth-labels";
 import { nameOf } from "./content";
 import { expect, gotoHome, mobileOnly, test, track, waitHydrated } from "./fixtures";
@@ -65,7 +65,7 @@ test.describe("팝업에서 옮겨 간 페이지의 스크롤", () => {
   });
 
   test("'그 말, 진짜?' 팝업 → 함께 보기 링크 → 철학자 페이지", mobileOnly, async ({ page }) => {
-    const m = loadMyths().find((x) => x.status === "approved");
+    const m = publishedMyths(loadMyths(), false)[0]; // 숨긴 철학자(12/9)의 항목은 빠진다
     test.skip(!m, "공개 항목이 없어 페이지가 없음");
     await page.goto("/myths/");
     const item = page.locator(`main ul a[href="${mythHref(m!.id)}"]`);

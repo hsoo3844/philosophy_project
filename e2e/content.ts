@@ -34,10 +34,6 @@ export function resultUrl(person: string, answers: Answers, nickname?: string) {
   return `/result/${person}/${resultHash(quiz, answers, nickname)}`;
 }
 
-/** 질문의 공개 카드 수(숨긴 철학자 카드는 이미 빠짐). */
-export const publicCardsOf = (questionId: string) =>
-  content.cards.filter((c) => c.question === questionId && c.status === "approved").length;
-
 export const nameOf = (id: string) => philosophers.find((p) => p.id === id)!.name;
 
 /** 결정적인 의사 난수(테스트가 매번 같은 답을 쓰도록). */

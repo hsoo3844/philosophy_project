@@ -10,7 +10,7 @@ const real = loadMyths();
 
 const base: Myth = {
   id: "t-myth",
-  philosopher: "socrates",
+  philosopher: "nietzsche", // 프로토타입 명단(people/active.ts)에 있는 사람이어야 공개 항목이 된다
   claim: "시험 문장",
   verdict: "distorted",
   summary: "요약",
@@ -46,7 +46,7 @@ describe("'그 말, 진짜?' 콘텐츠(content/myths.json)", () => {
     ]);
     expect(errors.join("\n")).toMatch(/명단에 없는 철학자 nobody/);
     expect(errors.join("\n")).toMatch(/없는 카드 no-such-card/);
-    expect(errors.join("\n")).toMatch(/life-death-plato는 socrates의 카드가 아님/);
+    expect(errors.join("\n")).toMatch(/life-death-plato는 nietzsche의 카드가 아님/);
     expect(errors.join("\n")).toMatch(/claim 81자/);
     expect(errors.join("\n")).toMatch(/c: id 중복/);
   });
@@ -58,10 +58,10 @@ describe("'그 말, 진짜?' 콘텐츠(content/myths.json)", () => {
   });
 
   it("함께 보기: 공개 카드는 질문 페이지의 그 카드로, 마지막은 철학자 페이지", () => {
-    const card = c.cards.find((k) => k.philosopher === "socrates" && k.status === "approved")!;
+    const card = c.cards.find((k) => k.philosopher === "nietzsche" && k.status === "approved")!;
     const links = mythLinks(c, { ...base, cards: [card.id] }, false);
     expect(links[0]).toMatchObject({ href: `/q/${card.question}/#${card.id}`, label: card.hook });
-    expect(links.at(-1)?.href).toBe("/philosophers/socrates/");
+    expect(links.at(-1)?.href).toBe("/philosophers/nietzsche/");
   });
 
   it("사이트맵: 공개 항목이 없으면 /myths/도 없고, 있으면 목록·항목이 검수일과 함께", () => {

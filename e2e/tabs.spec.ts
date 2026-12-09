@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { content } from "./content";
 import { expect, expectNoAxeViolations, expectNoHorizontalOverflow, gotoHome, mainTabs, mobileOnly, test, track, waitHydrated } from "./fixtures";
 
 /**
@@ -111,7 +112,8 @@ test.describe("개념 사전", () => {
     await expect(page.getByRole("heading", { level: 1, name: "개념 사전" })).toBeVisible();
     await expect(page.locator("main > div > p").first()).toContainText("원전에서 나오는 곳을 확인해");
     const items = page.locator("main ul").first().getByRole("link");
-    expect(await items.count()).toBeGreaterThanOrEqual(10);
+    // 공개 풀이 수(명단 10명·숨긴 질문(12/9)으로 누를 카드가 없는 풀이는 빠진다)
+    await expect(items).toHaveCount((content.concepts ?? []).filter((x) => x.status === "approved").length);
     await expectNoHorizontalOverflow(page);
     await expectNoAxeViolations(page);
 

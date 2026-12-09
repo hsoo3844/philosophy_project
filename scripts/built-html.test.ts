@@ -176,9 +176,12 @@ function walk(dir: string, base = ""): string[] {
 }
 
 describe.skipIf(!hasOut)("공개 카드가 없는 질문은 배포 빌드 어디에도 없다", () => {
-  const hidden = c.topics.flatMap((t) => t.questions).filter((q) => !visibleQuestions.includes(q));
-  // 명단을 줄여(people/active.ts) 숨은 질문은 승인 카드라 이미지(public/card·og, 장부 포함)가 그대로 있다. 페이지·데이터·사이트맵만 본다.
-  const approvedAll = new Set(loadContent().cards.filter((x) => x.status === "approved").map((x) => x.question));
+  // 원본 콘텐츠 기준: 초안뿐인 질문 + 명단을 줄여(people/active.ts) 숨긴 질문(관점 2개 미만)
+  const all = loadContent();
+  const shownIds = new Set(visibleQuestions.map((q) => q.id));
+  const hidden = all.topics.flatMap((t) => t.questions).filter((q) => !shownIds.has(q.id));
+  // 명단으로 숨긴 질문은 승인 카드라 이미지(public/card·og, 장부 포함)가 그대로 있다. 그 질문은 페이지·데이터·사이트맵만 본다.
+  const approvedAll = new Set(all.cards.filter((x) => x.status === "approved").map((x) => x.question));
   const image = (f: string) => /^(card|og)\//.test(f);
   const inFile = (f: string) => hidden.filter((q) => !(image(f) && approvedAll.has(q.id)));
   it.skipIf(hidden.length === 0)("페이지·데이터·사이트맵·이미지에 id·제목이 없음", () => {
@@ -192,7 +195,7 @@ describe.skipIf(!hasOut)("공개 카드가 없는 질문은 배포 빌드 어디
         else if (text.includes(q.title)) leaks.push(`${f} (제목 '${q.title}')`);
       }
     }
-    expect(leaks, `초안뿐인 질문이 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
+    expect(leaks, `숨은 질문이 배포 빌드에 새어 나감:\n${leaks.join("\n")}`).toEqual([]);
   });
 });
 
