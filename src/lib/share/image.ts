@@ -51,10 +51,10 @@ export function wrap(text: string, max: number, lines = 2): string[] {
 }
 
 const FONT = `font-family="Pretendard, Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif"`;
-const INK = "#1F1D1A";
-const MUTED = "#5F5A52";
-const LINE = "#E7E1D6";
-const ACCENT = "#3446B8";
+const INK = "#1E1D1B";
+const MUTED = "#5E5A54";
+const LINE = "#E3E1DF";
+const ACCENT = "#51525B";
 
 /** 굵은 구간(**…**·lead)을 tspan으로. 한 줄 안의 구간만 다룬다. */
 function rich(line: string, boldPrefix = 0) {
@@ -130,8 +130,8 @@ export function buildShareSvg(d: ShareImageData): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
 ${d.defsSvg.replace(/<svg[^>]*>|<\/svg>/g, "")}
-<rect width="1080" height="1920" fill="#F7F4EE"/>
-<rect x="60" y="100" width="960" height="1720" rx="48" fill="#FFFDF9" stroke="${main.line}" stroke-width="4"/>
+<rect width="1080" height="1920" fill="#F5F4F3"/>
+<rect x="60" y="100" width="960" height="1720" rx="48" fill="#FDFDFD" stroke="${main.line}" stroke-width="4"/>
 ${out.join("\n")}
 <text x="540" y="1760" font-size="32" text-anchor="middle" ${FONT} fill="${MUTED}">나와 닮은 철학자는? ${esc(d.siteHost)}</text>
 </svg>`;

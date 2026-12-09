@@ -5,14 +5,14 @@
  * fg: 글자·점(밝은 면·옅은 색 위 AA) / soft: 옅은 바탕 / line: 테두리·초상 고리.
  */
 export const SCHOOL_COLORS: Record<string, { fg: string; soft: string; line: string }> = {
-  stoic: { fg: "#3f6c6c", soft: "#e5f4f3", line: "#a5c5c5" },
-  epicurean: { fg: "#8b4a70", soft: "#feeaf4", line: "#e0acc8" },
-  existential: { fg: "#944b40", soft: "#ffeae6", line: "#e7ada3" },
-  pessimist: { fg: "#715391", soft: "#f4ecff", line: "#c8b3e3" },
-  taoist: { fg: "#566d27", soft: "#ecf4e1", line: "#b3c695" },
-  buddhist: { fg: "#815c0a", soft: "#faefdd", line: "#d6b98a" },
-  community: { fg: "#00755a", soft: "#e0f6ed", line: "#90cdb7" },
+  stoic: { fg: "#5b6767", soft: "#eff1f1", line: "#b8c0c0" },
+  epicurean: { fg: "#685c63", soft: "#f1eff0", line: "#c1b9bd" },
+  existential: { fg: "#685e5c", soft: "#f0eeee", line: "#c0b9b8" },
+  pessimist: { fg: "#645e6a", soft: "#f0eff1", line: "#bebac2" },
+  taoist: { fg: "#63675b", soft: "#f1f1f0", line: "#bdc0b8" },
+  buddhist: { fg: "#66625a", soft: "#f1f0ef", line: "#c0bdb8" },
+  community: { fg: "#5d6966", soft: "#f0f1f1", line: "#bbc2c0" },
 };
 
 /** 없는 결 id면 회색(사이트 line·muted와 같은 값). */
-export const schoolColor = (id: string) => SCHOOL_COLORS[id] ?? { fg: "#5f5a52", soft: "#f7f4ee", line: "#e7e1d6" };
+export const schoolColor = (id: string) => SCHOOL_COLORS[id] ?? { fg: "#5e5a54", soft: "#f5f4f3", line: "#e3e1df" };
