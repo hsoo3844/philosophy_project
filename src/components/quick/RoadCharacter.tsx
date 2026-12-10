@@ -7,6 +7,7 @@ import { ageForm, type AgeForm } from "@/lib/quick/age";
 import {
   CARD_AFTER_MS,
   FADE_MS,
+  STORY_HOLD_MS,
   FRAME_MS,
   MOVE_MS,
   POSES,
@@ -23,7 +24,7 @@ import {
 } from "@/lib/quick/poses";
 import { BODY_FX, F, FRONT, HAND_FX, L } from "@/lib/quick/scenes/props";
 
-export { CARD_AFTER_MS, POSE_MS, STILL_MS, TURN_MS };
+export { CARD_AFTER_MS, POSE_MS, STILL_MS, STORY_HOLD_MS, TURN_MS };
 
 /**
  * 길 위 캐릭터(사용자 12/8): 고른 답의 이야기에 나온 물건·흔적을 지닌 사람(look.ts).

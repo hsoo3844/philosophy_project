@@ -26,6 +26,7 @@ import { ScenePreview } from "./ScenePreview";
 import {
   CARD_AFTER_MS,
   POSE_MS,
+  STORY_HOLD_MS,
   QuickDefs,
   RoadCharacter,
   STILL_MS,
@@ -191,6 +192,19 @@ export function QuickFlow({
     setOffset(0, reducedMotion() ? "" : "quick-card-in");
     queueMicrotask(() => setRest(true));
   }, [started, next, cut]);
+
+  /*
+   * 이야기 줄 사라짐(12/10 사용자 "다음 카드가 나타나고 1초 정도 있다가 스토리 문장 스르르 사라지게"): 카드가 들어오기 시작하고
+   * STORY_HOLD_MS 뒤 0.7초 페이드(동작 줄이기면 페이드 없이 숨김). 다음 답(컷 시작)·'이전 카드'면 걸음 수가 바뀌어 다시 보였다가 같은 규칙.
+   * 화면에서만 사라지고(opacity) DOM·낭독 순서엔 남는다: 답 직후 aria-live가 이미 이야기를 읽고, 다시 듣고 싶으면 그대로 찾을 수 있게.
+   */
+  const storyKey = `${swipes.length}${cut ? "c" : ""}`;
+  const [storyGone, setStoryGone] = useState("");
+  useEffect(() => {
+    if (!started || !next || cut) return;
+    const t = window.setTimeout(() => setStoryGone(storyKey), STORY_HOLD_MS);
+    return () => window.clearTimeout(t);
+  }, [started, next, cut, storyKey]);
 
   useEffect(() => () => window.clearTimeout(cutTimer.current), []);
 
@@ -550,12 +564,14 @@ export function QuickFlow({
               </p>
             </div>
             {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
-                19px(긴 문장은 세 줄)·줄마다 진한 띠에 종이색 글자(본문색↔바탕색 뒤집기라 라이트·다크 모두 대비 약 16:1, 그림 선과 겹쳐도 또렷) */}
+                19px(긴 문장은 세 줄)·줄마다 띠. 12/10 "배경이 너무 대비돼, 주변이랑 비슷한 톤으로 구분되게만" → 진한 띠·종이색 글자 대신
+                선 색(--line, 종이보다 살짝 어둡게/다크는 살짝 밝게) 띠에 본문색 글자(글자 대비 라이트 12.9:1, 다크 9.7:1). 카드가 들어오고 1초 뒤 사라짐 */}
             <p
               data-story
-              className="absolute inset-x-3 top-[4.5rem] line-clamp-3 min-h-[2.6em] text-center text-[19px] leading-[1.45] font-semibold text-bg [word-break:keep-all]"
+              data-gone={storyGone === storyKey ? "" : undefined}
+              className="quick-story absolute inset-x-3 top-[4.5rem] line-clamp-3 min-h-[2.6em] text-center text-[19px] leading-[1.45] font-semibold text-ink [word-break:keep-all]"
             >
-              <span data-story-text className="rounded-md bg-ink box-decoration-clone px-2 py-[0.2em]">
+              <span data-story-text className="rounded-md bg-line box-decoration-clone px-2 py-[0.2em]">
                 {lastStory
                   ? withName(lastStory, nick)
                   : "아직 아무것도 없어요."}
