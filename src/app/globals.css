@@ -636,3 +636,11 @@ dialog[open].animate-sheet {
   translate: -50% 0;
   max-width: none;
 }
+
+/* 1단계 이야기 줄: 카드가 들어오고 1초 뒤 스르르(0.7초) 사라짐. 동작 줄이기면 아래 전역 규칙이 전환을 꺼 바로 숨김 */
+.quick-story {
+  transition: opacity 0.7s ease-in-out;
+}
+.quick-story[data-gone] {
+  opacity: 0;
+}

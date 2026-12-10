@@ -274,6 +274,60 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
   });
 
+  test("이야기 줄: 연한 띠에 본문색 글자, 카드가 들어오고 1초 뒤 사라지고 다음 답·이전 카드면 다시 보임(사용자 12/10)", mobileOnly, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    const story = page.locator("[data-story]");
+    const opacity = () => story.evaluate((e) => Number(getComputedStyle(e).opacity));
+    // 첫 카드도 같은 규칙: 보였다가 1초 뒤 페이드
+    await expect(page.locator("[data-card]")).toBeVisible();
+    await expect(story).not.toHaveAttribute("data-gone");
+    expect(await opacity()).toBe(1);
+    await expect(story).toHaveAttribute("data-gone", "", { timeout: 2000 });
+    await expect.poll(opacity, { timeout: 2000 }).toBe(0);
+    // 띠는 종이와 비슷한 톤(선 색), 글자는 본문색
+    const colors = await page.locator("[data-story-text]").evaluate((e) => {
+      const v = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+      const probe = document.createElement("i");
+      document.body.append(probe);
+      const rgb = (c: string) => ((probe.style.color = c), getComputedStyle(probe).color);
+      const out = { bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e).color, line: rgb(v("--line")), ink: rgb(v("--ink")) };
+      probe.remove();
+      return out;
+    });
+    expect(colors.bg).toBe(colors.line);
+    expect(colors.fg).toBe(colors.ink);
+    // 다음 답: 컷이 시작되면 새 이야기가 보이고, 걷기 뒤 카드 + 1초까지 남아 있음
+    await side(page, "yes").click();
+    await expect(story).not.toHaveAttribute("data-gone");
+    await expect(story).toContainText(quick.stages[0].slots[0][0].yes.story.slice(0, 6));
+    const t = await page.evaluate(
+      () =>
+        new Promise<{ card: number; gone: number }>((res) => {
+          const t0 = performance.now();
+          let card = 0;
+          const tick = () => {
+            const c = document.querySelector("[data-card]");
+            if (!card && c && !c.classList.contains("invisible")) card = performance.now() - t0;
+            if (card && document.querySelector("[data-story][data-gone]")) return res({ card, gone: performance.now() - t0 });
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+    expect(t.gone - t.card).toBeGreaterThan(850);
+    expect(t.gone - t.card).toBeLessThan(1600);
+    // 이전 카드: 그 앞 이야기로 돌아가 다시 보였다가 1초 뒤 사라짐
+    await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
+    await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
+    await expect(story).not.toHaveAttribute("data-gone");
+    await expect(story).toContainText("아직 아무것도 없어요.");
+    await expect(story).toHaveAttribute("data-gone", "", { timeout: 2000 });
+  });
+
   test("1번 카드에서 뒤로(버튼·브라우저) → 준비 화면, 그 밖엔 이전 카드. 플레이 중엔 아래 탭 숨김, 667에서 버튼이 화면 안", mobileOnly, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/test/quick/");
