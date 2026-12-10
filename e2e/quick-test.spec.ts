@@ -177,7 +177,9 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(result).toHaveText(before.text!);
     await expect(page.locator("[data-walker]")).toHaveAttribute("data-walker", before.walker!);
     await expect(page.getByRole("button", { name: "출발하기" })).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(y);
+    // 떠날 때 눌렀던 철학자 링크가 다시 화면 안(맨 위로 돌아가지 않음). 정확한 px는 클릭 때 Playwright가 더 스크롤할 수 있어 보지 않는다
+    await expect(person).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     // 카드(질문) 링크로 갔다 와도 같음
     await result.locator('a[href^="/q/"]').first().click();
     await expect(page).toHaveURL(/\/q\//);
