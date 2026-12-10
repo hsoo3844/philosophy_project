@@ -27,7 +27,7 @@ test("안내 → 홈 → 테스트 → 결과 → 설문 → 제출(답·닉네�
   await expect(aside).toBeVisible();
   await expectNoAxeViolations(page, "aside");
   await aside.getByRole("link", { name: /테스트 하기/ }).click();
-  await expect(page).toHaveURL(/\/test\/$/);
+  await expect(page).toHaveURL(/\/test\/#full$/);
   await expect(aside).toHaveCount(0);
 
   await (await fillNickname(page, "비밀닉")).click();

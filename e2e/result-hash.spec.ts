@@ -11,7 +11,7 @@ import { expect, fillNickname, test, waitHydrated } from "./fixtures";
 const pick = (i: number, n: number) => (i * 2 + 1) % n;
 
 async function finishTest(page: Page) {
-  await page.goto("/test/");
+  await page.goto("/test/#full");
   await waitHydrated(page);
   await (await fillNickname(page, "해시")).click();
   for (const [i, q] of quiz.questions.entries()) {

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { DEFAULT_OG, pageMeta } from "@/lib/seo/meta";
 import { TestFlow } from "@/components/test/TestFlow";
 import { getContent, resultCandidates } from "@/lib/content/data";
+import { totalSteps } from "@/lib/quick/flow";
+import { loadQuickTest } from "@/lib/quick/load";
 
 export const metadata: Metadata = pageMeta({
   title: "사유 성향 테스트",
@@ -18,7 +20,7 @@ export default function TestPage() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="sr-only">사유 성향 테스트</h1>
-      <TestFlow test={test} schools={schools} philosophers={philosophers} />
+      <TestFlow test={test} schools={schools} philosophers={philosophers} quickTotal={totalSteps(loadQuickTest())} />
     </div>
   );
 }
