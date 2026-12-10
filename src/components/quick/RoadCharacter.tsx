@@ -5,6 +5,7 @@ import type { WalkerState } from "@/lib/quick/flow";
 import { changedSlots, lookKey, type Look, type Slot } from "@/lib/quick/look";
 import { ageForm, type AgeForm } from "@/lib/quick/age";
 import {
+  CARD_AFTER_MS,
   FADE_MS,
   FRAME_MS,
   MOVE_MS,
@@ -22,13 +23,13 @@ import {
 } from "@/lib/quick/poses";
 import { BODY_FX, F, FRONT, HAND_FX, L } from "@/lib/quick/scenes/props";
 
-export { POSE_MS, STILL_MS, TURN_MS };
+export { CARD_AFTER_MS, POSE_MS, STILL_MS, TURN_MS };
 
 /**
  * 길 위 캐릭터(사용자 12/8): 고른 답의 이야기에 나온 물건·흔적을 지닌 사람(look.ts).
  * 연필 일러스트 뒷모습 상반신: 머리카락 결·귀·목선·어깨 굴곡·옷 주름과 솔기, 바깥선 굵게·안쪽 가늘게, 빗금(해칭) 명암.
  * 자연스러운 사람 비율(머리 약 1/7.5). 허리 아래는 장면 아래 가장자리에서 잘린다. 자체 그림(특정 작품 화풍을 따르지 않음).
- * 걸음마다 어깨·머리 흔들림 두 번 + 팔 2프레임(quick-walking, 1초), 바뀐 부위 자리만 반짝(opacity). 동작 줄이기면 선 모습만.
+ * 걸음마다 어깨·머리 흔들림 두 번 + 팔·다리 2프레임(quick-walking, WALK_MS 0.7초), 바뀐 부위 자리만 반짝(opacity). 동작 줄이기면 선 모습만.
  * 나이(age.ts): 카드마다 키·머리 비율·어깨·머리카락·기본 옷·굽은 등이 바뀌고 걷는 동안 서서히 변한다(transform 전환).
  * 넘긴 직후엔 옆모습으로 돌아서 그 답의 결과 이야기를 두 장면 컷으로 연기(poses.ts, POSE_MS), 다시 뒷모습으로 돌아 걷는다.
  */
@@ -1118,6 +1119,28 @@ function Base({ kind }: { kind: string }) {
 
 const css = (t: string) => ({ transform: t });
 
+/** 뒷모습 두 다리(바지). bend: −1 왼다리·1 오른다리 무릎이 굽어 앞으로(뒤에서 보면 발이 안쪽으로 조금 들림), 0 선 자세. */
+function Legs2({ bend }: { bend: -1 | 0 | 1 }) {
+  const leg = (side: -1 | 1) => {
+    const b = bend === side;
+    const kx = side * (b ? 4.6 : 6.4);
+    const fx = side * (b ? 3.6 : 6.8);
+    const o = side * 4.6;
+    const i = side * 0.9;
+    return `M${o + side * 1.4} 78 L${kx + side * 3.4} 98 L${fx + side * 3} 126 L${fx - side * 3} 126 L${kx - side * 3.2} 98 L${i} 80 Z`;
+  };
+  const crease = (side: -1 | 1) =>
+    bend === side
+      ? `M${side * 2.2} 96 q${side * 2.4} 2.4 ${side * 4.6} 0.6 M${side * 2.6} 100 q${side * 2} 1.6 ${side * 4} 0.4`
+      : `M${side * 6.6} 90 v6`;
+  return (
+    <>
+      <path {...pp()} d={`${leg(-1)} ${leg(1)}`} />
+      <path {...ln(IN)} d={`${crease(-1)} ${crease(1)}`} />
+    </>
+  );
+}
+
 /** 사람 하나(뒷모습, 걷기). plain이면 동행(바탕만). 나이는 form(age.ts). */
 function Person({
   look,
@@ -1139,15 +1162,17 @@ function Person({
   const hair = look.hair === "plain" ? form.hair : look.hair;
   return (
     <g className="quick-age" style={css(`scale(${sh}, 1)`)}>
-      {/* 다리(허리 아래는 잘림) */}
-      <path {...ln()} d="M-5.6 72 L-6 84 M5.6 72 L6 84 M-1 74 V84 M1 74 V84" />
+      {/* 다리(12/10 사용자 "하반신 조금 더 나와도 될 듯": 바지 두 다리를 무릎 아래까지, 걷는 동안 무릎이 번갈아 굽음). 아이(키 축척)도 장면 아래 끝 밖까지 닿게 길게 */}
       <g className="qw-stand">
+        <Legs2 bend={0} />
         <Arms look={look} frame={0} reach={reach} />
       </g>
       <g className="qw-a">
+        <Legs2 bend={-1} />
         <Arms look={look} frame={1} reach={reach} />
       </g>
       <g className="qw-b">
+        <Legs2 bend={1} />
         <Arms look={look} frame={2} reach={reach} />
       </g>
       <Torso
@@ -2360,7 +2385,16 @@ type Props = {
   /** 바뀌면 진행 중인 몸짓 컷을 건너뛰고 바로 걷는다(화면 누름·다음 넘김). */
   skip?: number;
   className?: string;
+  /**
+   * 걷는 동안 크게(12/10 사용자 "걸어가는 캐릭터 크기 좀 키워줘, 하반신 조금 더"): 뒷모습만 1.2배로, 아래로 무릎 위(y 94, 허리 아래 약 14)까지 보이게.
+   * 몸짓 컷(옆모습)은 원래 크기·구도 그대로(전환 장면은 손대지 않음).
+   */
+  tall?: boolean;
 };
+
+/** tall일 때 보이는 범위(viewBox 아래끝)와 배율. */
+const TALL_BOTTOM = 94;
+const TALL_K = 1.2;
 
 export function RoadCharacter({
   state,
@@ -2369,6 +2403,7 @@ export function RoadCharacter({
   pose,
   skip = 0,
   className = "",
+  tall = false,
 }: Props) {
   const key = `${lookKey(look, state.age)}|${state.years}`;
   // 바뀐 부위만 반짝: 직전 모습을 상태로 들고 있다가 모습이 바뀌면 그 차이를 기록(렌더 중 갱신 패턴)
@@ -2437,10 +2472,11 @@ export function RoadCharacter({
       );
       const end = (now: boolean) => {
         if (now) {
+          // 건너뛰기: 걸음이 끝난 자리(뒷모습·선 자세)로 바로(12/10: 카드는 걷기가 끝난 뒤라 건너뛰면 곧장 카드)
           clear();
           finish.current = null;
+          el.classList.remove("quick-walking");
           setPosing(null);
-          walk();
           timers.push(window.setTimeout(() => setShownYears(next), 40));
           return;
         }
@@ -2466,6 +2502,7 @@ export function RoadCharacter({
   useEffect(() => {
     if (skip) finish.current?.();
   }, [skip]);
+  const big = tall && !posing;
   return (
     <div
       ref={root}
@@ -2475,11 +2512,13 @@ export function RoadCharacter({
       data-pose={posing?.id ?? ""}
       data-years={years}
     >
-      {/* 상반신 구도: 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점. 몸짓 컷 동안만 위로 넘쳐 전신 */}
+      {/* 상반신 구도: 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점. 몸짓 컷 동안만 위로 넘쳐 전신.
+          tall(걷는 동안): 무릎 위(y 94)까지 보이고 1.2배 → 칸 높이의 94/80×1.2 = 141%, 아래끝·가운데 맞춤 */}
       <svg
-        viewBox="-60 0 120 80"
+        viewBox={big ? `-60 0 120 ${TALL_BOTTOM}` : "-60 0 120 80"}
         preserveAspectRatio="xMidYMax meet"
-        className="h-full w-auto text-ink"
+        className={`w-auto text-ink ${big ? "qw-tall" : "h-full"}`}
+        style={big ? { height: `${((TALL_BOTTOM / 80) * TALL_K * 100).toFixed(1)}%` } : undefined}
         overflow={posing ? "visible" : undefined}
       >
         <Figure
