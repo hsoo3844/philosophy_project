@@ -95,6 +95,15 @@
     --tabbar-h: 0px;
   }
 }
+/* 1단계 테스트 플레이 중(QuickFlow): 모바일 아래 탭을 숨기고 홈 막대 여백만 남긴다 */
+html[data-quick-play] {
+  --tabbar-h: env(safe-area-inset-bottom);
+}
+@media (max-width: 39.99rem) {
+  html[data-quick-play] [data-site-tabs] {
+    display: none;
+  }
+}
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -187,11 +196,19 @@
   --color-sc: var(--sc, var(--muted));
   --color-sc-soft: var(--sc-soft, var(--surface));
   --color-sc-line: var(--sc-line, var(--line));
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-sans:
+    "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    system-ui, sans-serif;
   /* Tailwind 기본 그림자(shadow-sm·md·lg)를 따뜻하고 옅게 */
-  --shadow-sm: 0 1px 2px rgb(var(--shadow-tint) / 0.06), 0 2px 6px -2px rgb(var(--shadow-tint) / 0.08);
-  --shadow-md: 0 1px 2px rgb(var(--shadow-tint) / 0.06), 0 6px 16px -6px rgb(var(--shadow-tint) / 0.14);
-  --shadow-lg: 0 2px 4px rgb(var(--shadow-tint) / 0.05), 0 14px 32px -12px rgb(var(--shadow-tint) / 0.2);
+  --shadow-sm:
+    0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    0 2px 6px -2px rgb(var(--shadow-tint) / 0.08);
+  --shadow-md:
+    0 1px 2px rgb(var(--shadow-tint) / 0.06),
+    0 6px 16px -6px rgb(var(--shadow-tint) / 0.14);
+  --shadow-lg:
+    0 2px 4px rgb(var(--shadow-tint) / 0.05),
+    0 14px 32px -12px rgb(var(--shadow-tint) / 0.2);
 }
 
 /* 제목: 한국어 고딕은 기본 자간이 넓어 보여 큰 제목만 살짝 좁힌다. */
@@ -253,8 +270,11 @@ body {
   color: var(--ink);
   font-size: var(--text-base);
   text-align: center;
-  &:hover {
-    border-color: var(--muted);
+  /* 터치 기기는 누른 뒤 hover가 남아 방금 누른 쪽만 진해 보인다(1단계 맞다·아니다 12/8): 마우스일 때만 */
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--muted);
+    }
   }
 }
 
@@ -376,6 +396,219 @@ dialog[open].animate-sheet {
 }
 [data-active="false"] .blur-side-soft {
   filter: blur(1.5px);
+}
+
+/* 1단계 테스트(스와이프 카드, 12/8 초안): 1인칭 깊이 장면(DepthScene). 소품 transform은 JS(rAF)가 갱신하고,
+   여기서는 걸음의 아주 약한 위아래 흔들림 한 번·먼 배경 바뀜·카드가 멀리서 다가오는 모양만. 동작 줄이기면 아래 전역 규칙이 모두 끈다. */
+.quick-step .quick-world {
+  animation: quick-bob 1s ease-in-out;
+}
+/* 걸음 두 번의 리듬(위아래 흔들림 2회) */
+@keyframes quick-bob {
+  20% {
+    transform: translateY(-3px);
+  }
+  45% {
+    transform: translateY(1px);
+  }
+  70% {
+    transform: translateY(-3px);
+  }
+  92% {
+    transform: translateY(1px);
+  }
+}
+.quick-far {
+  transition: opacity 0.8s ease-out;
+}
+.quick-card-in {
+  animation: quick-card-in 0.4s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+@keyframes quick-card-in {
+  from {
+    transform: translateY(-45%) scale(0.12);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.quick-fly {
+  transition: transform 0.24s ease-in;
+}
+.quick-back {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* 장면 바탕 종이 질감(정적 그라데이션 섬유 + 점, 이미지 없음). 다크도 --ink 비율로 자동 */
+.quick-paper {
+  background-image:
+    repeating-linear-gradient(
+      17deg,
+      color-mix(in srgb, var(--ink) 1.6%, transparent) 0 1px,
+      transparent 1px 7px
+    ),
+    repeating-linear-gradient(
+      -71deg,
+      color-mix(in srgb, var(--ink) 1.3%, transparent) 0 1px,
+      transparent 1px 11px
+    ),
+    radial-gradient(
+      color-mix(in srgb, var(--ink) 5%, transparent) 0.6px,
+      transparent 0.9px
+    );
+  background-size:
+    auto,
+    auto,
+    5px 5px;
+}
+/* 카드가 멈춰 있는 동안 장면을 종이색으로 덮는 막(opacity만, 다크는 --bg가 바뀜) */
+.quick-dim {
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+.quick-dim[data-on="true"] {
+  opacity: 0.55;
+  transition-delay: 0.4s;
+}
+/* 길 위 캐릭터: 걷는 동안 두 프레임을 번갈아(서 있는 모습은 숨김) */
+.qw-a,
+.qw-b {
+  opacity: 0;
+}
+.quick-walking .qw-stand {
+  animation: qw-hide 1s steps(1, end);
+}
+.quick-walking .qw-a {
+  animation: qw-a 1s steps(1, end);
+}
+.quick-walking .qw-b {
+  animation: qw-b 1s steps(1, end);
+}
+/* 상반신 구도: 걸음은 어깨·머리의 위아래 흔들림 두 번 + 팔 흔들림(위 프레임) */
+.quick-walking > svg {
+  animation: qw-bob 1s ease-in-out;
+}
+@keyframes qw-bob {
+  20% {
+    transform: translateY(-7px);
+  }
+  45% {
+    transform: translateY(1px);
+  }
+  70% {
+    transform: translateY(-7px);
+  }
+  92% {
+    transform: translateY(1px);
+  }
+}
+@keyframes qw-hide {
+  0%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes qw-a {
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes qw-b {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+/* 나이: 키·머리 비율·어깨가 걷는 동안 서서히(SVG 좌표 원점 기준) */
+.quick-age {
+  transition: transform 1s ease-in-out;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+/* 몸짓 컷(약 1.9초, kit.ts POSE_MS): 뒷모습이 옆으로 돌아서며 사라지고(0.2초) → 옆모습 세 장면(장면마다 이동 뒤 머무름)
+   → 숨 고르기 → 다시 뒷모습(0.2초, 이때 걷기 시작). 시간·지연은 인라인 animation으로 */
+.qt-back,
+.qt-side {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+@keyframes qt-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+}
+@keyframes qt-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes qt-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes qt-hide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes qt-move {
+  from {
+    transform: translate(var(--x0), var(--y0));
+  }
+  to {
+    transform: translate(var(--x1), var(--y1));
+  }
+}
+.quick-sparkle {
+  opacity: 0;
+  animation: quick-sparkle 0.9s ease-out;
+}
+@keyframes quick-sparkle {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

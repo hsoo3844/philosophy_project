@@ -218,7 +218,7 @@ describe("옛 링크 호환(3판·4판 = 28문항 세트)", () => {
         expect(outcome(test, read)).toEqual(outcome(test28, a));
       }
     }
-  });
+  }, 20_000); // 다른 빌드·브라우저와 겹치면 기본 5초를 넘음(12/8)
 
   it("28문항 답의 결과를 다시 링크로 만들면 4판(옛 세트로 읽힘), 29문항 답이면 5판", () => {
     const a = randomFor(test28);

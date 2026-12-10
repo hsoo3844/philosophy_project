@@ -10,6 +10,7 @@ import { resetHome } from "@/lib/home-view";
  * 라벨은 누르기 전에 뜻이 통하게(사용자 12/7 "Explainability가 중요"): 약칭('진짜?'·'개념') 대신 모바일에서도 같은 2~4글자 이름.
  * 팝업(<dialog>)·개념 시트는 최상위 층이라 탭 바를 덮고, 지인 검증 띠는 탭 바 위에 쌓인다(--tabbar-h, globals.css).
  * 지인 검증 참여 화면(/verify/…)은 메뉴 없는 화면이라 탭도 그리지 않는다.
+ * 1단계 테스트를 넘기는 동안(html[data-quick-play], QuickFlow)은 모바일 탭을 숨긴다(사용자 12/8 "탭 때문에 버튼 누르기 힘듦").
  */
 type Tab = { href: string; label: string; match: (path: string) => boolean };
 
@@ -51,6 +52,7 @@ export function SiteTabs({ showMyths }: { showMyths: boolean }) {
   return (
     <nav
       aria-label="주요 메뉴"
+      data-site-tabs
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden sm:static sm:border-t-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none"
     >
       <ul className="mx-auto flex max-w-3xl sm:gap-1 sm:px-2">
