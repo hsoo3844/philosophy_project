@@ -9,6 +9,8 @@ import { staleImageErrors } from "./image-manifest";
 import { loadContent, visibleCards } from "../src/lib/content/load";
 import type { Content } from "../src/lib/content/schema";
 import { validateContent } from "../src/lib/content/validate";
+import { loadQuickTest } from "../src/lib/quick/load";
+import { validateQuickTest } from "../src/lib/quick/validate";
 
 const QUOTE_TEXT = { direct: "직접 인용", paraphrase: "의역", interpretation: "해석" } as const;
 
@@ -89,6 +91,8 @@ try {
   errors.push(...validateCorrections(content, loadCorrections()));
   // '그 말, 진짜?'(content/myths.json): 철학자·카드가 있는지, 글자 수
   errors.push(...validateMyths(content, loadMyths()));
+  // 1단계 테스트(content/quick-test.json, 12/8 초안): 갈래·점수 합·글자 수·결말이 빠짐없는지
+  errors.push(...validateQuickTest(loadQuickTest(), content.schools));
   // 승인되면 함께 적용할 변경(npm run approve가 적용·삭제)
   if (existsSync("content/pending-on-approve.json")) {
     const pending = pendingSchema.parse(JSON.parse(readFileSync("content/pending-on-approve.json", "utf8")));

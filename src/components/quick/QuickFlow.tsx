@@ -1,0 +1,676 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  quickResult,
+  totalSteps,
+  walk,
+  walkerState,
+  type Swipe,
+} from "@/lib/quick/flow";
+import {
+  QUICK_NICKNAME_KEY,
+  QUICK_NICKNAME_MAX,
+  cleanQuickNickname,
+  withName,
+} from "@/lib/quick/name";
+import {
+  actionLines,
+  actionText,
+  type QuickTest,
+} from "@/lib/quick/schema";
+import { EndingList } from "./EndingList";
+import { QuickEndingView, type PersonInfo } from "./QuickEnding";
+import { DepthScene } from "./DepthScene";
+import { ScenePreview } from "./ScenePreview";
+import {
+  POSE_MS,
+  QuickDefs,
+  RoadCharacter,
+  STILL_MS,
+  TURN_MS,
+} from "./RoadCharacter";
+import { buildLook } from "@/lib/quick/look";
+
+type Props = {
+  quick: QuickTest;
+  schools: { id: string; name: string }[];
+  people: PersonInfo[];
+  /** 결말마다 닿는 비율(무작위 기준, 빌드 때 모든 길을 셈). */
+  odds: Record<string, number>;
+  /** 결말마다 실제로 닿는 길 하나(개발용 바로가기). */
+  samples: Record<string, Swipe[]>;
+  /** 개발용 결말 바로가기를 보일지(SHOW_ENDING_SHORTCUTS). */
+  shortcuts: boolean;
+};
+
+/** 이만큼(px) 또는 카드 폭의 30% 넘게 끌면 넘어간다. */
+const THRESHOLD = 90;
+
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(양쪽에 행동 문장, 12/9 사용자 결정: 오른쪽 = 나서는 쪽 / 왼쪽 = 머무는 쪽) → 결말.
+ * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
+ * 답은 이 화면 상태에만 있다(기록·이벤트·서버 전송 없음, 초안).
+ */
+export function QuickFlow({
+  quick,
+  schools,
+  people,
+  odds,
+  samples,
+  shortcuts,
+}: Props) {
+  const [started, setStarted] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [fromList, setFromList] = useState(false);
+  const [swipes, setSwipes] = useState<Swipe[]>([]);
+  const [lastStory, setLastStory] = useState<string | null>(null);
+  const [announce, setAnnounce] = useState("");
+  const [nickInput, setNickInput] = useState("");
+  const [rest, setRest] = useState(false);
+  // 몸짓 컷 중(다음 카드는 숨김). 화면을 누르거나 넘기면 남은 연출을 건너뛴다(skip이 바뀜)
+  const [cut, setCut] = useState(false);
+  const [skip, setSkip] = useState(0);
+  const cutRef = useRef(false);
+  const cutTimer = useRef(0);
+  const total = totalSteps(quick);
+  const { next } = useMemo(() => walk(quick, swipes), [quick, swipes]);
+  const done = started && !next;
+  const nick = cleanQuickNickname(nickInput);
+  const who = nick ?? "당신";
+  const order = useMemo(() => schools.map((s) => s.id), [schools]);
+  const walker = useMemo(
+    () => walkerState(quick, schools, swipes),
+    [quick, schools, swipes],
+  );
+  const built = useMemo(() => buildLook(walker, order), [walker, order]);
+  const look = built.look;
+  const stageOf = useMemo(
+    () => quick.stages.flatMap((s, i) => s.slots.map(() => i)),
+    [quick],
+  );
+
+  const cardRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const hintYes = useRef<HTMLSpanElement>(null);
+  const hintNo = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const busy = useRef(false);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    dx: number;
+    horizontal: boolean | null;
+  } | null>(null);
+
+  const setOffset = (dx: number, cls = "") => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.className =
+      el.className.replace(/\s?quick-(fly|back|card-in)/g, "") +
+      (cls ? ` ${cls}` : "");
+    el.style.transform = dx
+      ? `translate3d(${dx}px, 0, 0) rotate(${dx / 18}deg)`
+      : "";
+    const r = Math.min(1, Math.abs(dx) / THRESHOLD);
+    if (hintYes.current) hintYes.current.style.opacity = String(dx > 0 ? r : 0);
+    if (hintNo.current) hintNo.current.style.opacity = String(dx < 0 ? r : 0);
+  };
+
+  const endCut = useCallback(() => {
+    window.clearTimeout(cutTimer.current);
+    cutRef.current = false;
+    setCut(false);
+  }, []);
+
+  /** 몸짓 컷 건너뛰기: 남은 연출 없이 바로 걷고 다음 카드를 보인다. */
+  const skipCut = useCallback(() => {
+    if (!cutRef.current) return;
+    endCut();
+    setSkip((n) => n + 1);
+  }, [endCut]);
+
+  const commit = useCallback(
+    (sw: Swipe) => {
+      if (!next) return;
+      const story = next.card[sw].story;
+      const after = [...swipes, sw];
+      const following = walk(quick, after).next;
+      // 장면 컷 동안 다음 카드(마지막이면 결말)를 숨긴다. 마지막 카드도 넘기는 화면 그대로(큰 칸)에서 보여 준 뒤 결말로
+      cutRef.current = true;
+      setCut(true);
+      window.clearTimeout(cutTimer.current);
+      cutTimer.current = window.setTimeout(
+        endCut,
+        reducedMotion() ? STILL_MS : POSE_MS,
+      );
+      setSwipes(after);
+      setLastStory(story);
+      setAnnounce(
+        following
+          ? `${actionText(next.card[sw].action)}. ${story} 다음 카드, ${following.stageName} ${after.length + 1}/${total}: ${following.card.text}`
+          : `${actionText(next.card[sw].action)}. ${story} 마지막 카드였어요. 결말을 보여 드려요.`,
+      );
+      busy.current = false;
+    },
+    [next, swipes, quick, total, endCut],
+  );
+
+  /** 카드를 그 방향으로 날려 보낸 뒤 다음 카드로. 동작 줄이기면 바로. */
+  const fly = useCallback(
+    (sw: Swipe) => {
+      // 컷 중 넘기기·버튼·키: 보지 못한 카드에 답하지 않게, 남은 연출만 건너뛰고 카드를 보인다
+      if (cutRef.current) return skipCut();
+      if (busy.current || !next) return;
+      busy.current = true;
+      setRest(false);
+      if (reducedMotion() || !cardRef.current) {
+        commit(sw);
+        return;
+      }
+      const w = cardRef.current.offsetWidth + 160;
+      setOffset(sw === "yes" ? w : -w, "quick-fly");
+      window.setTimeout(() => commit(sw), 240);
+    },
+    [next, commit, skipCut],
+  );
+
+  // 새 카드: 몸짓 컷이 끝나면(또는 건너뛰면) 가운데로 들어오고, 다 들어오면(CSS 지연) 장면을 흐리게
+  useEffect(() => {
+    if (!started || !next || cut) return;
+    setOffset(0, reducedMotion() ? "" : "quick-card-in");
+    queueMicrotask(() => setRest(true));
+  }, [started, next, cut]);
+
+  useEffect(() => () => window.clearTimeout(cutTimer.current), []);
+
+  /** 이전 카드로: 마지막 답을 빼면 점수·플래그·이야기·장면(뒤로 한 걸음)·캐릭터가 모두 그 앞 상태로 돌아간다. */
+  const back = useCallback(() => {
+    if (busy.current || !next) return;
+    if (!swipes.length) {
+      // 1번 카드에서 뒤로: 테스트 준비 화면(닉네임)으로
+      endCut();
+      setStarted(false);
+      setRest(false);
+      setAnnounce("테스트 준비 화면으로 돌아왔어요.");
+      window.setTimeout(
+        () => document.getElementById("quick-nickname")?.focus(),
+        0,
+      );
+      return;
+    }
+    const before = swipes.slice(0, -1);
+    const { steps, next: card } = walk(quick, before);
+    const last = steps.at(-1);
+    endCut();
+    setRest(false);
+    setSwipes(before);
+    setLastStory(last ? last.card[before[steps.length - 1]].story : null);
+    setAnnounce(
+      `이전 카드로 돌아왔어요. ${card!.stageName} ${before.length + 1}/${total}: ${card!.card.text}`,
+    );
+    if (!before.length) window.setTimeout(() => textRef.current?.focus(), 0);
+  }, [swipes, next, quick, total, endCut]);
+
+  // 브라우저·안드로이드 뒤로가기: 플레이 중엔 기록 한 칸을 깔아 두고, 뒤로가기마다 이전 카드(1번 카드면 준비 화면)로
+  const playing = started && !!next;
+  const backRef = useRef(back);
+  useEffect(() => {
+    backRef.current = back;
+  }, [back]);
+  const firstRef = useRef(true);
+  useEffect(() => {
+    firstRef.current = !swipes.length;
+  }, [swipes.length]);
+  useEffect(() => {
+    if (!playing) return;
+    if (!history.state?.quickPlay)
+      history.pushState({ ...history.state, quickPlay: true }, "");
+    const onPop = () => {
+      const first = firstRef.current;
+      backRef.current();
+      if (!first) history.pushState({ ...history.state, quickPlay: true }, "");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [playing]);
+  // 개발용 장면 컷 미리보기(?scene=q1-yes): 탭 숨김에도 쓰므로 여기서 선언
+  const [scene, setScene] = useState<string | null>(null);
+  // 플레이 중·장면 미리보기엔 모바일 아래 고정 탭을 숨긴다(버튼과 겹치지 않게, globals.css data-quick-play)
+  useEffect(() => {
+    const el = document.documentElement;
+    if (playing || scene) el.dataset.quickPlay = "";
+    else delete el.dataset.quickPlay;
+    return () => {
+      delete el.dataset.quickPlay;
+    };
+  }, [playing, scene]);
+
+  // 키보드 ←/→(입력 칸·수정 키 조합은 건드리지 않음)
+  useEffect(() => {
+    if (!started || done) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const t = e.target as HTMLElement | null;
+      if (
+        t &&
+        (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+      )
+        return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        fly("yes");
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        fly("no");
+      } else if (e.key === "Backspace" || e.key === "ArrowUp") {
+        e.preventDefault();
+        back();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started, done, fly, back]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      dx: 0,
+      horizontal: null,
+    };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    // 처음 움직인 방향으로 판단: 세로면 화면 스크롤에 맡긴다
+    if (d.horizontal === null && Math.hypot(dx, dy) > 6) {
+      d.horizontal = Math.abs(dx) > Math.abs(dy);
+      if (d.horizontal)
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (!d.horizontal) return;
+    d.dx = dx;
+    setOffset(dx);
+  };
+  const onPointerEnd = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!d.horizontal) return;
+    const limit = Math.min(
+      THRESHOLD,
+      (cardRef.current?.offsetWidth ?? 300) * 0.3,
+    );
+    if (Math.abs(d.dx) >= limit) fly(d.dx > 0 ? "yes" : "no");
+    else setOffset(0, "quick-back");
+  };
+
+  /** 개발용: 그 결말에 닿는 길로 결과 화면을 바로 연다(주소 #ending=<id>). */
+  const openEnding = useCallback(
+    (id: string) => {
+      const path = samples[id];
+      if (!path) return;
+      const { steps } = walk(quick, path);
+      setSwipes(path);
+      setLastStory(steps.at(-1)?.card[path[steps.length - 1]].story ?? null);
+      setStarted(true);
+      setFromList(true);
+      setAnnounce("");
+      history.replaceState(history.state, "", `#ending=${id}`);
+      window.setTimeout(() => {
+        document.getElementById("quick-ending-title")?.focus();
+        window.scrollTo(0, 0);
+      }, 0);
+    },
+    [quick, samples],
+  );
+
+  useEffect(() => {
+    if (!shortcuts) return;
+    const id = decodeURIComponent(
+      location.hash.match(/^#ending=([a-z0-9-]+)$/)?.[1] ?? "",
+    );
+    if (id && samples[id]) queueMicrotask(() => openEnding(id));
+  }, [shortcuts, samples, openEnding]);
+
+  // 끝까지 넘기면 결말 제목으로 초점
+  useEffect(() => {
+    if (done && !cut && !fromList)
+      document.getElementById("quick-ending-title")?.focus();
+  }, [done, cut, fromList]);
+
+  function reset(toList: boolean) {
+    setStarted(false);
+    setSwipes([]);
+    setLastStory(null);
+    setAnnounce("");
+    setFromList(false);
+    setListOpen(toList);
+    if (location.hash)
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    if (toList)
+      window.setTimeout(
+        () => document.getElementById("ending-list")?.scrollIntoView(),
+        0,
+      );
+  }
+
+  function start() {
+    setFromList(false);
+    setStarted(true);
+    setSwipes([]);
+    setLastStory(null);
+    try {
+      if (nick) localStorage.setItem(QUICK_NICKNAME_KEY, nick);
+      else localStorage.removeItem(QUICK_NICKNAME_KEY);
+    } catch {}
+    const first = walk(quick, []).next!;
+    setAnnounce(`${first.stageName} 1/${total}: ${first.card.text}`);
+    window.setTimeout(() => {
+      // 넘기는 화면(장면 + 답 버튼 + 뒤로)이 한 화면에 들어오게 장면 칸을 맨 위로(375×667에서 머리글을 밀어 올림)
+      sceneRef.current?.scrollIntoView({ block: "start" });
+      textRef.current?.focus({ preventScroll: true });
+    }, 0);
+  }
+
+  // 닉네임은 이 브라우저(localStorage)에만: 마운트 뒤에 읽는다
+  useEffect(() => {
+    try {
+      const v = cleanQuickNickname(localStorage.getItem(QUICK_NICKNAME_KEY));
+      if (v) queueMicrotask(() => setNickInput(v));
+    } catch {}
+  }, []);
+
+  // 개발용 장면 컷 미리보기(?scene=q1-right 또는 q1-yes, 바로가기 켤 때만)
+  useEffect(() => {
+    if (!shortcuts) return;
+    const v = new URLSearchParams(location.search).get("scene");
+    // -right/-left(12/9 좌우 이름)도 받는다: 오른쪽 = yes, 왼쪽 = no
+    const m = v?.match(/^(q\d+[ab]?)-(yes|no|right|left)$/);
+    if (m) {
+      const sw = m[2] === "right" ? "yes" : m[2] === "left" ? "no" : m[2];
+      queueMicrotask(() => setScene(`${m[1]}-${sw}`));
+    }
+  }, [shortcuts]);
+
+  const result = useMemo(
+    () => (done ? quickResult(quick, schools, people, swipes) : null),
+    [done, quick, schools, people, swipes],
+  );
+
+  if (scene)
+    return (
+      <div>
+        <QuickDefs />
+        <h1 className="sr-only">장면 컷 미리보기(개발용)</h1>
+        <ScenePreview quick={quick} schools={schools} scene={scene} />
+      </div>
+    );
+
+  return (
+    <div>
+      <QuickDefs />
+      {started && <h1 className="sr-only">1단계 테스트</h1>}
+      <div aria-live="polite" className="sr-only">
+        {announce}
+      </div>
+
+      {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에), 결말에선 노을 앞에 선 캐릭터 */}
+      <div
+        ref={sceneRef}
+        className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
+          !started ? "h-52" : next || cut ? "h-[34rem]" : "h-56"
+        }`}
+        onPointerDown={cut ? skipCut : undefined}
+      >
+        <DepthScene
+          stageOf={stageOf}
+          steps={swipes.length}
+          walkDelay={POSE_MS - TURN_MS}
+          skip={skip}
+        />
+        {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
+        <div
+          aria-hidden
+          className="quick-dim absolute inset-0 bg-bg"
+          data-on={started && !!next && rest && !cut}
+        />
+        <RoadCharacter
+          state={walker}
+          look={look}
+          pose={walker.marks.at(-1)?.pose}
+          steps={swipes.length}
+          skip={skip}
+          className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && (next || cut) ? "h-[11.5rem]" : "h-40"}`}
+        />
+        {started && next && (
+          <>
+            {/* 매달린 표지판 */}
+            <div className="absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
+              <div aria-hidden className="flex w-28 justify-between px-3">
+                <span className="h-3 w-px bg-muted" />
+                <span className="h-3 w-px bg-muted" />
+              </div>
+              <p className="rounded-md border border-muted bg-surface px-3 py-1 text-sm whitespace-nowrap text-muted shadow-sm">
+                <strong className="font-semibold text-ink">
+                  {next.stageName}
+                </strong>{" "}
+                · {swipes.length + 1} / {total}
+              </p>
+              <p className="mt-0.5 text-xs text-muted" data-nickname>
+                {who}의 인생
+              </p>
+            </div>
+            {/* 바로 앞 선택의 이야기(두 줄 높이 고정). 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색 */}
+            <p
+              data-story
+              className="absolute inset-x-4 top-[5rem] line-clamp-2 min-h-[2.7em] text-center text-[17px] leading-[1.35] font-medium text-ink [word-break:keep-all]"
+            >
+              <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">
+                {lastStory
+                  ? withName(lastStory, nick)
+                  : "아직 아무것도 없어요."}
+              </span>
+            </p>
+            <div
+              ref={cardRef}
+              key={next.card.id}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerEnd}
+              onPointerCancel={onPointerEnd}
+              className={`absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
+              data-card={next.card.id}
+            >
+              {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}
+              <span
+                ref={hintNo}
+                aria-hidden
+                className="absolute top-2 right-2 max-w-[70%] rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
+              >
+                {actionText(next.card.no.action)}
+              </span>
+              <span
+                ref={hintYes}
+                aria-hidden
+                className="absolute top-2 left-2 max-w-[70%] -rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
+              >
+                {actionText(next.card.yes.action)}
+              </span>
+              <p
+                ref={textRef}
+                tabIndex={-1}
+                className="my-auto text-[17px] font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
+              >
+                {next.card.text}
+              </p>
+              {!swipes.length && (
+                <p className="text-center text-xs text-muted">
+                  ← 끌거나 아래에서 고르기 →
+                </p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {!started && (
+        <div className="mt-6">
+          <p className="text-sm text-muted">
+            카드 {total}장 · 약 2분 <span className="text-draft">· 초안</span>
+          </p>
+          <h1 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">
+            1단계 테스트
+          </h1>
+          <p className="mt-2 leading-relaxed">{quick.intro}</p>
+          <div className="mt-5">
+            <label htmlFor="quick-nickname" className="text-sm font-semibold">
+              닉네임 <span className="font-normal text-muted">(선택)</span>
+            </label>
+            <input
+              id="quick-nickname"
+              type="text"
+              value={nickInput}
+              onChange={(e) =>
+                setNickInput(
+                  Array.from(e.target.value)
+                    .slice(0, QUICK_NICKNAME_MAX)
+                    .join(""),
+                )
+              }
+              maxLength={QUICK_NICKNAME_MAX}
+              placeholder="당신"
+              autoComplete="off"
+              className="mt-1 block w-full max-w-xs rounded-lg border border-line bg-surface px-3 py-2"
+            />
+          </div>
+          <button type="button" className="btn-primary mt-6" onClick={start}>
+            출발하기
+          </button>
+          {shortcuts && (
+            <div className="mt-8 border-t border-dashed border-line pt-4">
+              <button
+                type="button"
+                className="btn-quiet"
+                aria-expanded={listOpen}
+                aria-controls="ending-list-wrap"
+                onClick={() => setListOpen(!listOpen)}
+              >
+                <span className="btn-quiet-face">
+                  엔딩 바로가기(개발용)
+                  <span className="btn-quiet-mark" aria-hidden>
+                    {listOpen ? "▲" : "▼"}
+                  </span>
+                </span>
+              </button>
+              <div id="ending-list-wrap" hidden={!listOpen}>
+                {listOpen && (
+                  <EndingList
+                    quick={quick}
+                    schools={schools}
+                    odds={odds}
+                    samples={samples}
+                    onOpen={openEnding}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {started && next && (
+        <div>
+          {/* 답 버튼 = 그쪽 행동 문장(12/9 사용자 결정, 길면 두 줄). 이름(접근성)도 행동 문장 */}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {(["no", "yes"] as const).map((sw) => (
+              <button
+                key={sw}
+                type="button"
+                data-side={sw}
+                aria-label={actionText(next.card[sw].action)}
+                className="btn-secondary min-h-14 w-full gap-1 px-2 py-1.5 text-[15px] leading-snug"
+                onClick={() => fly(sw)}
+              >
+                {sw === "no" && (
+                  <span aria-hidden className="shrink-0 text-muted">
+                    ←
+                  </span>
+                )}
+                {/* 줄은 콘텐츠가 정한 자리(' / ')에서만 나눈다(12/9 '말을 / 건다' 신고): 조각마다 한 줄 */}
+                <span className="[word-break:keep-all]">
+                  {actionLines(next.card[sw].action).map((l, i) => (
+                    <span key={i} className="block">
+                      {l}
+                    </span>
+                  ))}
+                </span>
+                {sw === "yes" && (
+                  <span aria-hidden className="shrink-0 text-muted">
+                    →
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          {/* 뒤로: 답 버튼 바로 아래 가운데(사용자 12/8 "잘 안 보임"). 1번 카드면 준비 화면으로 */}
+          <div className="flex justify-center">
+            <button
+              type="button"
+              className="btn-quiet min-h-11 px-4 text-sm"
+              onClick={back}
+              aria-keyshortcuts="Backspace ArrowUp"
+              aria-label={
+                swipes.length
+                  ? "이전 카드로 돌아가기"
+                  : "처음 화면(테스트 준비)으로 돌아가기"
+              }
+            >
+              <span className="btn-quiet-face">
+                <span aria-hidden>←</span>{" "}
+                {swipes.length ? "이전 카드" : "처음으로"}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 마지막 카드의 장면 컷 동안: 이야기 줄만(결말은 컷이 끝나거나 건너뛰면) */}
+      {result && cut && lastStory && (
+        <p className="mt-4 text-center text-[17px] font-medium text-ink">
+          {withName(lastStory, nick)}
+        </p>
+      )}
+      {result && !cut && (
+        <QuickEndingView
+          result={result}
+          schools={schools}
+          people={people}
+          odds={odds[result.ending.id] ?? 0}
+          nickname={nick}
+          belongings={built.origins.map((o) => ({
+            name: o.name,
+            stageName: walker.marks[o.mark].stageName,
+            story: walker.marks[o.mark].story,
+          }))}
+          onRestart={() => reset(false)}
+          onBackToList={fromList ? () => reset(true) : undefined}
+        />
+      )}
+    </div>
+  );
+}
