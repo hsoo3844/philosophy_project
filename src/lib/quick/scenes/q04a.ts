@@ -25,16 +25,6 @@ const scenes: Record<string, Pose> = {
   raise: {
     frames: [
       {
-        // 1 이름이 불려 연설문을 쥐고 교단으로 걸어 나감(진땀)
-        at: [-60, 0],
-        to: [-44, 0],
-        legs: "walk",
-        A: [14, 44],
-        B: [-8, 56],
-        head: "rotate(4 0 22)",
-        fx: "boardA boardS podiumA kids sweat2",
-      },
-      {
         // 2 연단에서 연설문을 읽음: 손·목소리가 떨림
         at: [-44, 0],
         A: [18, 40],
@@ -83,14 +73,6 @@ const scenes: Record<string, Pose> = {
         B: [20, 46],
         fx: "boardN push",
         mate: { dir: 1, dx: -40, to: -30, f: { legs: "walk", rot: -4 } },
-      },
-      {
-        // 2 연단의 친구(연설), 나는 맨 뒤에서 박수
-        at: [-62, 0],
-        A: [14, 42],
-        B: [12, 43],
-        fx: "boardN podiumN kidsN clapsmall",
-        mate: { dx: 22, f: { A: [14, 46], B: [10, 48] } },
       },
       {
         // 3 친구가 꾸벅, 나는 뒤에서 제일 크게 박수(다른 아이들은 작게)

@@ -146,10 +146,50 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(page.locator("[data-walker]")).toBeVisible();
     await expectNoAxeViolations(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-    // 닉네임은 이 브라우저에만(다시 열면 채워져 있음)
+    // 닉네임은 이 브라우저에만(새 탭으로 다시 열면 채워져 있음, 결과는 그 탭에만이라 새 탭은 시작 화면)
+    const tab = await page.context().newPage();
+    await tab.goto("/test/quick/");
+    await waitHydrated(tab);
+    await expect(tab.getByLabel(/닉네임/)).toHaveValue("민지");
+    await expect(tab.getByRole("button", { name: "출발하기" })).toBeVisible();
+  });
+
+  // 사용자 12/10 "결과 페이지에서 철학자 관련 버튼 누르고 뒤로 가면 테스트 처음 화면으로 돌아감 → 결과 화면 유지"
+  test("결과 → 철학자 링크 → 뒤로: 같은 결과(제목·철학자·캐릭터·스크롤), '처음부터 다시 걷기' 뒤엔 시작 화면", mobileOnly, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    for (let i = 1; i <= TOTAL; i++) await answer(page, i % 2 ? "yes" : "no");
+    const title = page.locator("#quick-ending-title");
+    await expect(title).toBeVisible();
+    const result = page.locator("section[aria-labelledby=quick-ending-title]");
+    const before = { title: await title.textContent(), text: await result.textContent(), walker: await page.locator("[data-walker]").getAttribute("data-walker") };
+    const person = result.locator('a[href^="/philosophers/"]').first();
+    await person.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    expect(y).toBeGreaterThan(0);
+    await person.click();
+    await expect(page).toHaveURL(/\/philosophers\/[a-z-]+\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/test\/quick\/$/);
+    await expect(title).toHaveText(before.title!);
+    await expect(result).toHaveText(before.text!);
+    await expect(page.locator("[data-walker]")).toHaveAttribute("data-walker", before.walker!);
+    await expect(page.getByRole("button", { name: "출발하기" })).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(y);
+    // 카드(질문) 링크로 갔다 와도 같음
+    await result.locator('a[href^="/q/"]').first().click();
+    await expect(page).toHaveURL(/\/q\//);
+    await page.goBack();
+    await expect(title).toHaveText(before.title!);
+    // 처음부터 다시 걷기 → 시작 화면, 새로 고쳐도 시작 화면
+    await page.getByRole("button", { name: "처음부터 다시 걷기" }).click();
+    await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
     await page.reload();
     await waitHydrated(page);
-    await expect(page.getByLabel(/닉네임/)).toHaveValue("민지");
+    await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
+    await expect(title).toHaveCount(0);
   });
 
   test("넘기면 그 답의 장면 컷을 보여 준 뒤 걷고, 화면을 누르면 건너뛴다(모션 켬)", mobileOnly, async ({ page }) => {

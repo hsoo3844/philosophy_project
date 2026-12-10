@@ -95,14 +95,6 @@ const scenes: Record<string, Pose> = {
   /** q10 왼쪽 → 이불 속에서 영화 한 편. 완벽한 토요일이었다 */
   curl: {
     frames: [
-      // 1 토요일 달력 앞, 취소 문자를 읽고 반색
-      {
-        at: [-4, 0],
-        A: [15, 28],
-        B: [-4, 60],
-        head: "rotate(14 0 22)",
-        fx: "phone cancel calsat laugh",
-      },
       // 2 이불 속으로 쏙: 커튼 친 방, TV 불빛이 이불 위로
       {
         ...LIE,
@@ -141,16 +133,6 @@ const scenes: Record<string, Pose> = {
         B: [-4, 60],
         head: "rotate(-4 0 22)",
         fx: "phoneear call calsat contacts",
-      },
-      // 2 서둘러 나감
-      {
-        at: [-44, 0],
-        to: [-8, 0],
-        legs: "run",
-        rot: 10,
-        A: [18, 40],
-        B: [-14, 48],
-        fx: "street speed",
       },
       // 3 카페에서 마주 앉아 웃으며 이야기(정지 컷)
       {

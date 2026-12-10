@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 import quick from "../content/quick-test.json";
 import type { QuickTest } from "../src/lib/quick/schema";
 import { pathTo } from "../src/components/quick/ScenePreview";
-import { FADE_MS, FRAME_MS, TURN_MS } from "../src/lib/quick/scenes/kit";
+import { FADE_MS, FRAME_MS, FRAMES, TURN_MS } from "../src/lib/quick/scenes/kit";
 
 const base = process.env.QUICK_BASE ?? "http://localhost:3000";
 const sizes = [
@@ -63,7 +63,7 @@ async function main() {
           await page.evaluate(() =>
             document.getAnimations().forEach((a) => a.pause()),
           );
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < FRAMES; i++) {
             const t = TURN_MS + (i + 1) * FRAME_MS - FADE_MS;
             const r = await page.evaluate(
               ([t, i]) => {
@@ -113,7 +113,7 @@ async function main() {
   console.log(
     bad.length
       ? bad.join("\n")
-      : `넘침 없음(${ids.length}장 × 2 × 3장면 × ${sizes.length}크기)`,
+      : `넘침 없음(${ids.length}장 × 2 × ${FRAMES}장면 × ${sizes.length}크기)`,
   );
 }
 main().catch((e) => {

@@ -90,12 +90,6 @@ const scenes: Record<string, Pose> = {
       },
       {
         ...SIT,
-        A: [8, 21],
-        head: "rotate(-4 0 22)",
-        fx: "chair win potplant sunlow clock7 table teapot cup steam",
-      },
-      {
-        ...SIT,
         A: [14, 44],
         B: [11, 47],
         head: "rotate(-12 0 22)",
@@ -127,13 +121,6 @@ const scenes: Record<string, Pose> = {
   /** q15a 오른쪽 → 동네 도서관 봉사를 시작했다. 내 이름을 불러 주는 사람이 늘었다: 책꽂이에 책 꽂기 → 아이에게 그림책 건네기 → 이름표 말풍선으로 부르는 사람들에게 손 흔들기 */
   greet: {
     frames: [
-      {
-        at: [4, 0],
-        A: [24, 14],
-        B: [-2, 60],
-        head: "rotate(-10 0 22)",
-        fx: "shelf1 sign book",
-      },
       {
         A: [20, 46],
         head: "rotate(14 0 22)",

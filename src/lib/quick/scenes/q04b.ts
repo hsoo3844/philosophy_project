@@ -38,15 +38,6 @@ const scenes: Record<string, Pose> = {
   read: {
     frames: [
       {
-        // 1 조용한 도서관 구석, 책장 빈자리에서 한 권 꺼냄
-        at: [-4, 0],
-        to: [0, 0],
-        A: [18, 36],
-        B: [-4, 58],
-        head: "rotate(-4 0 22)",
-        fx: "shelfL libsign",
-      },
-      {
         // 2 창가 의자, 햇살 아래 펼쳐 읽음(앞쪽 장)
         ...SIT,
         at: [-14, 0],
@@ -82,16 +73,6 @@ const scenes: Record<string, Pose> = {
   /** q4b 오른쪽 → 용기 내 옆자리 아이에게 말을 걸었다. 오래 갈 친구가 생겼다(교실, 책·도서관 없음) */
   reach: {
     frames: [
-      {
-        // 1 교실 내 자리, 옆자리 아이를 힐끔(쭈뼛, 손은 목뒤)
-        ...SIT,
-        at: [-42, 0],
-        A: [4, 26],
-        B: [12, 56],
-        head: "rotate(-4 0 22)",
-        fx: "chairA deskA chairB deskB boardB shy2",
-        mate: { dir: 1, dx: 4, f: { dy: 26, legs: "sit", A: [18, 56], B: [14, 58] } },
-      },
       {
         // 2 일어나 다가가 "안녕" 말 걸기(친구가 돌아봄)
         at: [-22, 0],

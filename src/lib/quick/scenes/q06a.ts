@@ -1,4 +1,4 @@
-import { SIT, LIE, type Pose } from "./kit";
+import { SIT, type Pose } from "./kit";
 
 /** 오른쪽 위로 기운 빗금(그늘)을 사각형 안에 채운다. */
 const hatch = (x: number, y: number, w: number, h: number, gap = 2.2) => {
@@ -40,11 +40,6 @@ const scenes: Record<string, Pose> = {
         B: [14, 58],
         head: "rotate(8 0 22)",
         fx: "room win night chair workbench envelope twocoins",
-      },
-      {
-        ...LIE,
-        A: [14, 40],
-        fx: "room win night bed alarm dream nohand",
       },
       {
         A: [22, 22],
@@ -91,13 +86,6 @@ const scenes: Record<string, Pose> = {
         A: [20, 44],
         B: [-12, 52],
         fx: "tower gate idcard",
-      },
-      {
-        ...SIT,
-        A: [20, 58],
-        B: [14, 60],
-        head: "rotate(-20 0 22)",
-        fx: "chair desk monitor cal weekend",
       },
       {
         A: [22, 36],
