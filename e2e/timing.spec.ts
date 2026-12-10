@@ -29,7 +29,7 @@ test.describe("시간 기록(D1 /api/timing)", mobileOnly, () => {
   test("테스트: 문항 시간 29개 + 전체 시간이 run 하나로 묶여 가고, 답·닉네임·결과 주소는 없다", async ({ page }) => {
     test.slow();
     const cap = captureTiming(page);
-    await page.goto("/test/");
+    await page.goto("/test/#full");
     await waitHydrated(page);
     await (await fillNickname(page, "시간재기")).click();
 
@@ -69,7 +69,7 @@ test.describe("시간 기록(D1 /api/timing)", mobileOnly, () => {
 
   test("'이전'으로 돌아간 문항은 revisit", async ({ page }) => {
     const cap = captureTiming(page);
-    await page.goto("/test/");
+    await page.goto("/test/#full");
     await waitHydrated(page);
     await (await fillNickname(page, "되돌")).click();
     const [q0, q1] = quiz.questions;

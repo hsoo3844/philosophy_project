@@ -68,12 +68,17 @@ describe.skipIf(!hasOut)("지인 검증 참여 화면(링크를 받은 사람만
   });
 });
 
-describe.skipIf(!hasOut)("1단계(이지선다) 테스트 /test/quick/(초안)", () => {
-  it("검색 제외·사이트맵에 없음, 진입은 /test/ 시작 화면에만(홈엔 없음)", () => {
+describe.skipIf(!hasOut)("이지선다 테스트 /test/quick/(초안, 12/10부터 테스트 기본)", () => {
+  it("검색 제외·사이트맵에 없음, /test/ 주 버튼과 홈 테스트 링크가 이지선다로", () => {
     expect(meta(html("/test/quick/"), "robots")[0]).toContain("noindex");
     expect(readFileSync(`${OUT}/sitemap.xml`, "utf8")).not.toContain("/test/quick/");
-    expect(html("/test/")).toContain('href="/test/quick/"');
-    expect(html("/")).not.toContain('href="/test/quick/"');
+    // 사용자 12/10 "테스트 기본을 이지선다로"·"메인 페이지의 테스트 링크도 이지선다로"
+    const start = html("/test/").match(/<a[^>]*class="[^"]*btn-primary[^"]*"[^>]*>시작하기<\/a>/)?.[0] ?? "";
+    expect(start).toContain('href="/test/quick/"'); // 주 버튼 = 이지선다
+    expect(html("/test/")).toMatch(/href="#full"[^>]*>.*자세한 테스트\(\d+문항\)/); // 보조 = 자세한 테스트
+    const homeMain = html("/").match(/<main[\s\S]*<\/main>/)?.[0] ?? "";
+    expect(homeMain).toContain('href="/test/quick/"'); // 홈 테스트 링크 = 이지선다
+    expect(homeMain).not.toContain('href="/test/"'); // 홈 본문에서 기존 테스트로 가는 링크 없음(아래 탭 '테스트'는 /test/ 그대로)
   });
 });
 

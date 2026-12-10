@@ -27,7 +27,7 @@ test("홈과 질문 화면", async ({ page }) => {
 test("테스트를 끝까지 하면 결과와 '왜 이 결과?'", async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
-  await page.goto("/test/");
+  await page.goto("/test/#full");
   await waitHydrated(page);
   await fillNickname(page, "확인");
   await page.getByRole("button", { name: "시작하기" }).click();

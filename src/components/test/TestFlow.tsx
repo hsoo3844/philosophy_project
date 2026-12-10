@@ -12,13 +12,18 @@ import { markRandomResult } from "@/lib/scoring/random-result";
 import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest, type Answers } from "@/lib/scoring/score";
 import { QuestionStep } from "./QuestionStep";
-import { TestIntro } from "./TestIntro";
+import { TestIntro, TestPick } from "./TestIntro";
 
 type Props = {
   test: Test;
   schools: School[];
   philosophers: Philosopher[];
+  /** 이지선다 테스트 카드 수(시작 화면 안내 줄). */
+  quickTotal: number;
 };
+
+/** 자세한 테스트(닉네임 → 문항) 화면을 여는 주소 해시. /test/ 기본은 이지선다 시작 화면(사용자 12/10 "테스트 기본을 이지선다로"). */
+export const FULL_HASH = "#full";
 
 /** 진행 중인 답·닉네임을 이 탭에만 임시 저장한다(새로고침해도 이어서). 탭을 닫으면 사라지고, 서버로 보내지 않는다. */
 const PROGRESS_KEY = "test-progress:v3"; // 3판(선지 4개 새 문항 세트): 옛 진행 기록은 다른 문항이라 버린다
@@ -45,8 +50,16 @@ function readProgress(test: Test): Progress | null {
  * 성향 테스트: 시작 화면(닉네임·동의) → 문항 → 결과 링크.
  * 답과 닉네임은 서버로 보내지 않고 결과 링크의 '#' 뒤에만 담는다.
  */
-export function TestFlow({ test, schools, philosophers }: Props) {
+export function TestFlow({ test, schools, philosophers, quickTotal }: Props) {
   const [nickname, setNickname] = useState<string | null>(null);
+  // 시작 화면: 기본은 이지선다 안내(주 버튼 → /test/quick/), '#full'이면 자세한 테스트 닉네임 화면. 뒤로 가기(해시 바뀜)도 따른다.
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const sync = () => setFull(window.location.hash === FULL_HASH);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   // 첫 문항에서 '이전'으로 시작 화면에 돌아가도 닉네임을 그대로 채워 둔다(지인 테스트 피드백 12/3)
   const [draftNickname, setDraftNickname] = useState("");
   const [step, setStep] = useState(0);
@@ -147,13 +160,16 @@ export function TestFlow({ test, schools, philosophers }: Props) {
     window.location.assign(path + hash);
   }
 
+  if (!nickname && !full) {
+    return <TestPick quickTotal={quickTotal} total={test.questions.length} onRandom={randomResult} />;
+  }
+
   if (!nickname) {
     return (
       <ExplainProvider>
         <TestIntro
           total={test.questions.length}
           initialNickname={draftNickname}
-          onRandom={randomResult}
           onStart={(n) => {
             track("test_start", {});
             setNickname(n);
@@ -184,6 +200,7 @@ export function TestFlow({ test, schools, philosophers }: Props) {
           onClick={() => {
             if (step > 0) return setStep(step - 1);
             setDraftNickname(nickname);
+            setFull(true);
             setNickname(null);
           }}
           className="btn-secondary"

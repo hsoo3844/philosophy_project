@@ -23,7 +23,7 @@ export type StyleItem = {
  * 팝업은 하나만 두고 고른 결만 그린다(홈 DOM 절약). <dialog>라 포커스 가두기·Esc는 브라우저가,
  * 닫으면 누른 카드로 포커스가 돌아간다. 바깥(배경) 누르기·닫기 버튼으로도 닫힌다.
  */
-export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; testQuestions: number }) {
+export function StyleGallery({ styles, quickCards }: { styles: StyleItem[]; quickCards: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<StyleItem | null>(null);
 
@@ -147,10 +147,10 @@ export function StyleGallery({ styles, testQuestions }: { styles: StyleItem[]; t
               생각의 결은 철학자들을 비교하려고 거칠게 나눈 묶음이에요. 같은 결 안에서도 생각이 꽤 달라요.
             </p>
             <Link
-              href="/test/"
+              href="/test/quick/"
               className="btn-primary mt-4 sm:w-full"
             >
-              나는 어느 쪽일까? 테스트 해 보기 · {testQuestions}문항
+              나는 어느 쪽일까? 테스트 해 보기 · 카드 {quickCards}장
             </Link>
           </div>
         )}

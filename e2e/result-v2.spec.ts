@@ -213,7 +213,7 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     test("비활성 '다음' 버튼 글자 대비 4.5 이상", mobileOnly, async ({ page }) => {
-      await page.goto("/test/");
+      await page.goto("/test/#full");
       await waitHydrated(page);
       await (await fillNickname(page, "대비")).click();
       const next = page.getByRole("button", { name: "다음" });
