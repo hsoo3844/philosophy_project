@@ -206,8 +206,47 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await side(page, "yes").click();
     await expect(walker).toHaveAttribute("data-pose", quick.stages[0].slots[0][0].yes.pose);
     await expect(card).toBeHidden();
+    // 컷이 끝나도 걷는 동안엔 카드를 띄우지 않고, 걷기가 끝난 뒤 카드(사용자 12/10).
+    // 부하에 흔들리지 않게 페이지 안에서 '걷기 시작 → 카드 보임' 간격을 잰다(걷기 1.9 → 2.6초, 옆모습은 2.1초에 내려감)
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 5000 });
     await expect(card).toBeVisible();
+    const watch = (tapWhileWalking: boolean) =>
+      page.evaluate(
+        (tap) =>
+          new Promise<{ gap: number; walking: boolean }>((res) => {
+            const w = document.querySelector("[data-walker]")!;
+            (document.querySelector("button[data-side=yes]") as HTMLElement).click();
+            let started = 0;
+            const tick = () => {
+              const c = document.querySelector("[data-card]");
+              const hidden = !c || c.classList.contains("invisible");
+              if (!started && w.classList.contains("quick-walking") && hidden && !w.getAttribute("data-pose")) {
+                started = performance.now();
+                if (tap)
+                  w.parentElement!.dispatchEvent(
+                    new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch", isPrimary: true }),
+                  );
+              }
+              if (started && !hidden)
+                return res({ gap: performance.now() - started, walking: w.classList.contains("quick-walking") });
+              requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+        tapWhileWalking,
+      );
+    const walked = await watch(false);
+    expect(walked.gap).toBeGreaterThan(400); // 컷 끝(2.1초) → 걷기 끝(2.6초)
+    await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
+    // 걷는 도중 누르면 걸음 끝 자리(걷기 멈춤)로 가고 바로 카드
+    const tapped = await watch(true);
+    expect(tapped.gap).toBeLessThan(400);
+    expect(tapped.walking).toBe(false);
+    await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
+    for (const n of [3, 2]) {
+      await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
+      await expect(page.getByText(`${n} / ${TOTAL}`)).toBeVisible();
+    }
     // 다음 답: 컷 도중 장면을 누르면 바로 다음 카드(답은 더해지지 않음)
     await side(page, "no").click();
     await expect(walker).not.toHaveAttribute("data-pose", "");

@@ -24,6 +24,7 @@ import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
 import { ScenePreview } from "./ScenePreview";
 import {
+  CARD_AFTER_MS,
   POSE_MS,
   QuickDefs,
   RoadCharacter,
@@ -130,7 +131,7 @@ export function QuickFlow({
     setCut(false);
   }, []);
 
-  /** 몸짓 컷 건너뛰기: 남은 연출 없이 바로 걷고 다음 카드를 보인다. */
+  /** 몸짓 컷·걷기 건너뛰기: 남은 연출 없이 걸음 끝 자리로 가서 다음 카드를 보인다. */
   const skipCut = useCallback(() => {
     if (!cutRef.current) return;
     endCut();
@@ -144,12 +145,14 @@ export function QuickFlow({
       const after = [...swipes, sw];
       const following = walk(quick, after).next;
       // 장면 컷 동안 다음 카드(마지막이면 결말)를 숨긴다. 마지막 카드도 넘기는 화면 그대로(큰 칸)에서 보여 준 뒤 결말로
+      // 12/10 사용자 "걸어가는 중엔 카드 팝업 시키지 말고 다 걸어간 다음에": 다음 카드는 컷 + 걷기가 끝난 뒤(CARD_AFTER_MS).
+      // 그때까지 '컷 중'이라 누르면 걸음 끝 자리로 건너뛰고 카드. 마지막 카드의 결말은 예전처럼 컷이 끝나면(걷는 동안 결말 칸으로 줄어듦)
       cutRef.current = true;
       setCut(true);
       window.clearTimeout(cutTimer.current);
       cutTimer.current = window.setTimeout(
         endCut,
-        reducedMotion() ? STILL_MS : POSE_MS,
+        reducedMotion() ? STILL_MS : following ? CARD_AFTER_MS : POSE_MS,
       );
       setSwipes(after);
       setLastStory(story);
@@ -499,7 +502,7 @@ export function QuickFlow({
       <div
         ref={sceneRef}
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
-          !started ? "h-52" : next || cut ? "h-[34rem]" : "h-56"
+          !started ? "h-52" : next || cut ? "h-[36rem]" : "h-56"
         }${started && (next || cut) ? " quick-drag-area" : ""}`}
         data-drag-area={started && !!next ? "" : undefined}
         onPointerDown={started && (next || cut) ? onPointerDown : undefined}
@@ -525,6 +528,7 @@ export function QuickFlow({
           pose={walker.marks.at(-1)?.pose}
           steps={swipes.length}
           skip={skip}
+          tall={started && !!(next || cut)}
           className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && (next || cut) ? "h-[11.5rem]" : "h-40"}`}
         />
         {started && next && (
@@ -560,7 +564,7 @@ export function QuickFlow({
             <div
               ref={cardRef}
               key={next.card.id}
-              className={`absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
+              className={`absolute inset-x-[10%] top-[10.5rem] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
               data-card={next.card.id}
             >
               {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}

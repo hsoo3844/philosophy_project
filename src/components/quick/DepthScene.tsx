@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { WALK_MS } from "@/lib/quick/scenes/kit";
 
 /**
  * 1단계 테스트의 1인칭 깊이 장면(사용자 12/8 "화면 자체가 앞으로(안쪽으로) 나아가게").
@@ -15,7 +16,6 @@ const EYE = 1.6;
 const ROAD = 1.25;
 const FAR = 30;
 const NEAR = 0.45;
-const WALK_MS = 1000;
 
 /**
  * 길 끝의 '미지의 끝'(사용자 12/10 "저 멀리 있던 어떤 미지의 끝이 점점 다가온다"): 길 위에 아직 그려지지 않은 종이(안개 벽)의 아랫가장자리가
@@ -771,7 +771,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view?.w, view?.h, props]);
 
-  // 걸음: 카메라를 한 걸음 안쪽으로(1초 ease-in-out) + 아주 약한 위아래 흔들림 두 번
+  // 걸음: 카메라를 한 걸음 안쪽으로(WALK_MS ease-in-out) + 아주 약한 위아래 흔들림 두 번
   useEffect(() => {
     const target = steps * STEP_Z;
     const from = cam.current;
@@ -799,6 +799,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
       );
       placeEnd(cam.current);
       if (t < 1) raf = requestAnimationFrame(tick);
+      else pending.current = null;
     };
     const go = () => {
       r.classList.remove("quick-step");
@@ -807,18 +808,22 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
       t0 = performance.now();
       raf = requestAnimationFrame(tick);
     };
+    // 건너뛰기(화면 누름·다음 넘김): 걷기 전이든 걷는 중이든 걸음 끝 자리로 바로(12/10: 카드는 걷기가 끝난 뒤에 뜨므로)
     let timer = 0;
-    if (target > from && walkDelay) {
-      timer = window.setTimeout(() => {
-        pending.current = null;
-        go();
-      }, walkDelay);
-      pending.current = () => {
-        window.clearTimeout(timer);
-        pending.current = null;
-        go();
-      };
-    } else go();
+    pending.current = () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      r.classList.remove("quick-step");
+      pending.current = null;
+      cam.current = target;
+      props.forEach(
+        (p, i) => els.current[i] && place(p, target, els.current[i]!),
+      );
+      placeEnd(target);
+    };
+    if (target > from && walkDelay)
+      timer = window.setTimeout(go, walkDelay);
+    else go();
     return () => {
       pending.current = null;
       window.clearTimeout(timer);

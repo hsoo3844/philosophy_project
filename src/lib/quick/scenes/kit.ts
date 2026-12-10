@@ -118,6 +118,13 @@ export const FADE_MS = 180;
 export const FRAMES = 2;
 /** 컷 전체 = 돌아서기 + 장면 둘 + 숨 고르기 + 다시 돌아서기(이때 걷기 시작). */
 export const POSE_MS = TURN_MS + FRAMES * FRAME_MS + BREATH_MS + TURN_MS;
+/**
+ * 걷기 한 걸음(카메라 전진·캐릭터 걸음 두 번). 12/10 사용자 "걸어가는 중엔 카드 팝업 시키지 말고 다 걸어간 다음에" → 카드는 걷기가 끝난 뒤
+ * 들어오므로 대기가 늘어 1 → 0.7초로 줄여 균형(globals.css의 quick-bob·qw-* 0.7s와 같게).
+ */
+export const WALK_MS = 700;
+/** 답한 뒤 다음 카드가 들어오기 시작할 때까지: 컷(뒷모습으로 돌아서기 직전까지) + 걷기. 이 동안은 '컷 중'(누르면 건너뛰기만). */
+export const CARD_AFTER_MS = POSE_MS - TURN_MS + WALK_MS;
 /** 동작 줄이기: 마지막 장면을 정지 컷으로 이만큼. */
 export const STILL_MS = 1200;
 /** 옆모습 장면 축척과 바닥선(상반신 칸 viewBox 0~80 기준 y). */
