@@ -502,7 +502,7 @@ export function QuickFlow({
       <div
         ref={sceneRef}
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
-          !started ? "h-52" : next || cut ? "h-[36rem]" : "h-56"
+          !started ? "h-52" : next || cut ? "h-[32rem]" : "h-56"
         }${started && (next || cut) ? " quick-drag-area" : ""}`}
         data-drag-area={started && !!next ? "" : undefined}
         onPointerDown={started && (next || cut) ? onPointerDown : undefined}
@@ -564,7 +564,7 @@ export function QuickFlow({
             <div
               ref={cardRef}
               key={next.card.id}
-              className={`absolute inset-x-[10%] top-[10.5rem] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
+              className={`absolute inset-x-[10%] top-[8.75rem] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
               data-card={next.card.id}
             >
               {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}
