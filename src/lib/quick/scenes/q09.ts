@@ -29,14 +29,6 @@ const scenes: Record<string, Pose> = {
     frames: [
       {
         ...SIT,
-        A: [16, 60],
-        B: [10, 62],
-        head: "rotate(6 0 22)",
-        fx: "bench changed",
-        ex: { dx: 0, dir: -1, f: { ...SIT, rot: 8, A: [16, 58], B: [10, 60] } },
-      },
-      {
-        ...SIT,
         A: [12, 2],
         B: [10, 62],
         head: "rotate(-6 0 22)",
@@ -89,14 +81,6 @@ const scenes: Record<string, Pose> = {
         B: [12, 58],
         fx: "window9 night9 chair chair2 table tableshade cups talk",
         mate: { dx: 30, f: { ...SIT, A: [18, 56], B: [12, 58] } },
-      },
-      {
-        ...SIT,
-        rot: 8,
-        A: [22, 46],
-        B: [12, 58],
-        fx: "window9 night9 clock4 chair chair2 table tableshade cups cups2 tangle",
-        mate: { dx: 30, f: { ...SIT, rot: 8, A: [22, 46], B: [12, 58] } },
       },
       {
         ...SIT,

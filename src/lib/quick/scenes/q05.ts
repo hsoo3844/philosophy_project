@@ -44,14 +44,6 @@ const scenes: Record<string, Pose> = {
         ...DESK("drawer form inset smudge g12 taps", 18),
         A: [21, 57],
       },
-      {
-        ...SIT,
-        rot: -4,
-        A: [16, 20],
-        B: [12, 58],
-        head: "rotate(-6 0 22)",
-        fx: "chair desk drawer formbig sparkle",
-      },
     ],
     props: {
       line: {
@@ -77,14 +69,6 @@ const scenes: Record<string, Pose> = {
   /** q5 왼쪽 → 무난한 과를 적었다. 살다 보면 뭐든 되겠지(권하는 목록 → 시큰둥하게 그대로 베낌 → 뒤로 기대 느긋) */
   shrug: {
     frames: [
-      {
-        ...SIT,
-        A: [18, 58],
-        B: [12, 60],
-        head: "rotate(-12 0 22)",
-        fx: "chair desk drawer form list pen",
-        ex: { f: { A: [22, 34], B: [-6, 56] } },
-      },
       {
         ...DESK("drawer form plainline yawnsmall", 22),
         rot: 4,

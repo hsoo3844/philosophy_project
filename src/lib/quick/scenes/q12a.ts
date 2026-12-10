@@ -107,14 +107,6 @@ const scenes: Record<string, Pose> = {
         head: "rotate(14 0 22)",
         fx: "pfill ward",
       },
-      // 2 병실 앞 복도 의자에 노트북을 펴고 일함
-      {
-        ...SIT,
-        A: [15, 74],
-        B: [11, 75],
-        head: "rotate(18 0 22)",
-        fx: "corridor2 laptop2 bag tap",
-      },
       // 3 밤까지: 전화하며 노트북, 옆 의자엔 서류, 바닥엔 빈 잔(정지 컷)
       {
         ...SIT,
@@ -149,8 +141,6 @@ const scenes: Record<string, Pose> = {
         head: "rotate(10 0 22)",
         fx: "pfill ward clock basket",
       },
-      // 2 집에서 내 하루: 매트 위 기지개 스트레칭
-      { A: [6, 0], B: [2, 0], head: "rotate(-8 0 22)", fx: "home mat2" },
       // 3 매트에 앉아 미안함(작은 구름)을 가만히 바라봄(정지 컷)
       {
         ...GROUND,

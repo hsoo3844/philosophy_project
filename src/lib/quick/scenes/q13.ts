@@ -1,4 +1,4 @@
-import { GROUND, LIE_FLOOR, DESK, type Pose } from "./kit";
+import { GROUND, DESK, type Pose } from "./kit";
 
 /** q13 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q13-right(또는 -yes) · q13-left(-no) */
 
@@ -66,7 +66,6 @@ const scenes: Record<string, Pose> = {
         head: "rotate(16 0 22)",
         fx: "win night tissues tears sob",
       },
-      { ...LIE_FLOOR, fx: "win night tissues zhead" },
       {
         ...GROUND,
         rot: -6,
@@ -102,13 +101,6 @@ const scenes: Record<string, Pose> = {
         B: [-4, 62],
         head: "rotate(10 0 22)",
         fx: "list tick1 pot2 pour",
-      },
-      {
-        at: [-6, 0],
-        A: [20, 42],
-        B: [-3, 62],
-        head: "rotate(-4 0 22)",
-        fx: "list tick1 tick2 tick3 pot2 bloom dayw pen",
       },
     ],
     props: {

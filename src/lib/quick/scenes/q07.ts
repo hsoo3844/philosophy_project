@@ -1,4 +1,4 @@
-import { SIT, LIE, DESK, type Pose } from "./kit";
+import { SIT, DESK, type Pose } from "./kit";
 
 /** 오른쪽 위로 기운 빗금(그늘)을 사각형 안에 채운다. */
 const hatch = (x: number, y: number, w: number, h: number, gap = 2.2) => {
@@ -31,7 +31,6 @@ const scenes: Record<string, Pose> = {
         ...DESK("nightwin rejected fixlist deskshade", 18),
         A: [22, 57],
       },
-      { ...LIE, fx: "nightwin bed z nightstand" },
       {
         A: [18, 40],
         B: [-4, 58],
@@ -67,14 +66,6 @@ const scenes: Record<string, Pose> = {
   /** q7 왼쪽 → 그날 밤 생각했다. 일은 원래 대부분 뜻대로 안 되는구나: X 친 기획안 앞 머리 감싸기 → 새벽 창가 한숨 → '대부분 X' 생각 */
   sigh: {
     frames: [
-      {
-        ...SIT,
-        rot: 20,
-        A: [7, 13],
-        B: [5, 15],
-        head: "rotate(26 0 22)",
-        fx: "nightwin rejected chair desk deskshade",
-      },
       {
         rot: 6,
         A: [12, 54],

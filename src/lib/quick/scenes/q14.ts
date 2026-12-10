@@ -72,14 +72,6 @@ const scenes: Record<string, Pose> = {
   peel: {
     frames: [
       {
-        at: [-24, 0],
-        to: [-10, 0],
-        legs: "walk",
-        A: [14, 52],
-        B: [-12, 54],
-        fx: "pyeong jars sunrays orangebag",
-      },
-      {
         ...SIT,
         A: [16, 46],
         B: [12, 50],
@@ -133,14 +125,6 @@ const scenes: Record<string, Pose> = {
         B: [-5, 36],
         head: "rotate(-10 0 22)",
         fx: "late sparkle",
-      },
-      {
-        at: [-28, 0],
-        to: [-14, 0],
-        legs: "walk",
-        A: [-3, 34],
-        B: [-5, 36],
-        fx: "school",
       },
       {
         ...DESK("notebook pen classbd", 8),

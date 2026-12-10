@@ -57,18 +57,6 @@ const scenes: Record<string, Pose> = {
         fx: "slide slideshade skid kneedust",
       },
       {
-        // 2 사다리 오르기(뒤에 줄 선 아이)
-        at: [-54, 0],
-        to: [-46, -26],
-        legs: "climb",
-        rot: 4,
-        A: [10, 6],
-        B: [6, 14],
-        head: "rotate(-8 0 22)",
-        fx: "slide slideshade",
-        ex: { dx: -100, dir: 1, f: { A: [6, 56], B: [-4, 58] } },
-      },
-      {
         // 3 경사판 따라 미끄러져 내려옴(두 팔 번쩍)
         at: [-6, -38],
         to: [36, -17],
@@ -106,21 +94,6 @@ const scenes: Record<string, Pose> = {
         B: [7, 19],
         head: "rotate(-14 0 22)",
         fx: "tears wail skid2",
-      },
-      {
-        // 2 친구가 사탕을 들고 달려옴
-        ...GROUND,
-        at: [-20, 0],
-        rot: 12,
-        A: [9, 18],
-        B: [7, 20],
-        head: "rotate(-10 0 22)",
-        fx: "tears wail skid2",
-        ex: {
-          dx: 36,
-          to: 10,
-          f: { legs: "run", rot: 6, A: [20, 40], B: [-12, 50] },
-        },
       },
       {
         // 3 친구가 반 쪼갠 사탕 하나를 건넴, 나는 반쪽을 받아 듦(눈물 그침)

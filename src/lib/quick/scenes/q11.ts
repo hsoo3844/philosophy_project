@@ -68,14 +68,6 @@ const scenes: Record<string, Pose> = {
   /** q11 왼쪽 → 사람에게 거는 기대가 조금 줄었고, 마음은 조금 편해졌다 */
   ears: {
     frames: [
-      // 1 등 돌린 사람이 '나'를 두고 수군거림, 귀에 손을 대고 들음
-      {
-        at: [-30, 0],
-        A: [3, 15],
-        head: "rotate(8 0 22)",
-        fx: "earlines gossip2",
-        ex: { dx: 4, dir: 1, f: { A: [10, 20], B: [-4, 60] } },
-      },
       // 2 어깨 으쓱: 큰 기대(점선 하트)가 작은 하트로
       {
         at: [-22, 0],
@@ -105,14 +97,6 @@ const scenes: Record<string, Pose> = {
   /** q11 오른쪽 → 직접 찾아가 물었다. 어색했지만 오해 하나가 풀렸다 */
   give: {
     frames: [
-      // 1 그 사람 집 문을 두드림
-      {
-        at: [2, 0],
-        A: [17, 32],
-        B: [-4, 60],
-        fx: "doorshut knock",
-        ex: { hide: true },
-      },
       // 2 문이 열리고 마주 봄: 머리 긁으며 어색하게 묻기
       {
         at: [-6, 0],

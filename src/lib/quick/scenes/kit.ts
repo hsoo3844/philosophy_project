@@ -2,7 +2,7 @@
  * 몸짓 장면 컷 공용 틀(장면 담당은 고치지 않음, docs/content/quick-scenes.md). 형식·도우미·시간표·축척.
  *
  * 넘긴 직후 캐릭터가 **결과 이야기의 장면을 연기하는 짧은 컷**(사용자 12/8: "답에 맞는 행동", "행동할 때만 옆모습",
- * "아래가 잘리지 않게", "미끄럼틀-예는 진짜 미끄럼틀 타는 것처럼"). 옆모습 전신, 세 장면 + 장면 안 이동, 소품·배경 조각은 컷 동안만.
+ * "아래가 잘리지 않게", "미끄럼틀-예는 진짜 미끄럼틀 타는 것처럼"). 옆모습 전신, 두 장면(행동 → 결과, 12/10까지는 세 장면) + 장면 안 이동, 소품·배경 조각은 컷 동안만.
  * 원칙: 컷 = 그쪽 행동 문장(버튼 글자) → 결과 이야기 그대로(12/9 스토리 v2: yes = 오른쪽 나서는 쪽, no = 왼쪽 머무는 쪽).
  * 검수 기준: 이야기 문장을 가리고 그림만 봐도 그 문장을 쓸 수 있는가.
  *
@@ -67,7 +67,8 @@ export type SceneProps = {
   body?: Record<string, string>;
 };
 export type Pose = {
-  frames: [PoseFrame, PoseFrame, PoseFrame];
+  /** 두 장면: 행동 → 결과(12/10 사용자 "전환이 너무 빠름, 늦추거나 장면 수를 줄이셈" → 세 장면에서 가장 약한 한 장면을 뺌). */
+  frames: [PoseFrame, PoseFrame];
   mates?: "toward" | "away";
   extra?: Extra;
   props?: SceneProps;
@@ -101,20 +102,22 @@ export const DESK = (fx: string, head = 14): PoseFrame => ({
 export const HIDE: Actor = { hide: true };
 
 /* ───────── 시간표(ms)·축척: 화면 담당만 바꾼다 ─────────
- * 12/8 v11: "급하게 넘어간다"(v9) ↔ "너무 느리다"(v10 2.84초)의 중간. 컷 1.88초 + 카드 들어오기 0.4초 = 카드당 대기 약 2.3초.
- * 줄인 것은 이동·돌아서기·숨 고르기, 장면마다 머무름(약 0.2초)은 그대로. */
+ * 12/10 v12(사용자 "액션 장면 3~4장, 전환이 너무 빠름. 늦추거나 장면 개수를 줄이셈"): 세 장면 → 두 장면, 장면 하나 0.46 → 0.8초.
+ * 컷 1.88 → 2.1초(카드 들어오기 0.4초 포함 카드당 대기 약 2.3 → 2.5초), 장면마다 약 1초 보임. 이전: v11 "급하다" ↔ v10 "너무 느리다(2.84초)"의 중간. */
 /** 돌아서기(뒷모습 ↔ 옆모습). */
 export const TURN_MS = 200;
 /** 장면 하나: 겹쳐 바뀐 뒤 이동(at → to, MOVE_MS, ease-in-out), 나머지는 머무름. */
-export const FRAME_MS = 460;
+export const FRAME_MS = 800;
 /** 장면 안 이동 시간(장면 시작 + FADE_MS/2부터). */
-export const MOVE_MS = 170;
+export const MOVE_MS = 300;
 /** 마지막 장면 뒤 숨 고르기. */
 export const BREATH_MS = 100;
-/** 장면 사이 겹쳐 바뀌기. */
-export const FADE_MS = 100;
-/** 컷 전체 = 돌아서기 + 장면 셋 + 숨 고르기 + 다시 돌아서기(이때 걷기 시작). */
-export const POSE_MS = TURN_MS + 3 * FRAME_MS + BREATH_MS + TURN_MS;
+/** 장면 사이 겹쳐 바뀌기(급하지 않게 0.1 → 0.18초). */
+export const FADE_MS = 180;
+/** 장면 수(Pose.frames 길이). */
+export const FRAMES = 2;
+/** 컷 전체 = 돌아서기 + 장면 둘 + 숨 고르기 + 다시 돌아서기(이때 걷기 시작). */
+export const POSE_MS = TURN_MS + FRAMES * FRAME_MS + BREATH_MS + TURN_MS;
 /** 동작 줄이기: 마지막 장면을 정지 컷으로 이만큼. */
 export const STILL_MS = 1200;
 /** 옆모습 장면 축척과 바닥선(상반신 칸 viewBox 0~80 기준 y). */

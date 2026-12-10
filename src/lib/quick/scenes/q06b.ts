@@ -55,13 +55,6 @@ const scenes: Record<string, Pose> = {
       },
       {
         ...SIT,
-        A: [30, 54],
-        head: "rotate(8 0 22)",
-        fx: "nightwin team clock10 chair chair2 desk deskshade foil roll",
-        ex: { f: { ...SIT, A: [24, 56] } },
-      },
-      {
-        ...SIT,
         rot: -4,
         A: [8, 21],
         B: [12, 56],
@@ -98,14 +91,6 @@ const scenes: Record<string, Pose> = {
   /** q6b 오른쪽 → '오늘은 여기까지 할게요' 하고 6시에 나왔다: 6시 시계 확인 → 가방 메고 꾸벅 인사 → 해 질 녘 문 밖으로 */
   leave: {
     frames: [
-      {
-        ...SIT,
-        A: [20, 58],
-        B: [14, 60],
-        head: "rotate(-18 0 22)",
-        fx: "daywin clock6big chair chair2 desk monitor deskshade",
-        ex: { f: { ...SIT, rot: 6, A: [18, 58], B: [14, 60] } },
-      },
       {
         rot: 18,
         A: [14, 56],

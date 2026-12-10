@@ -551,7 +551,7 @@ dialog[open].animate-sheet {
   transform-box: view-box;
   transform-origin: 0 0;
 }
-/* 몸짓 컷(약 1.9초, kit.ts POSE_MS): 뒷모습이 옆으로 돌아서며 사라지고(0.2초) → 옆모습 세 장면(장면마다 이동 뒤 머무름)
+/* 몸짓 컷(약 2.1초, kit.ts POSE_MS): 뒷모습이 옆으로 돌아서며 사라지고(0.2초) → 옆모습 두 장면(장면마다 이동 뒤 머무름)
    → 숨 고르기 → 다시 뒷모습(0.2초, 이때 걷기 시작). 시간·지연은 인라인 animation으로 */
 .qt-back,
 .qt-side {
