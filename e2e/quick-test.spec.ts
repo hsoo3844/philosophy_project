@@ -219,7 +219,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(walker).toHaveAttribute("data-pose", quick.stages[0].slots[0][0].yes.pose);
     await expect(card).toBeHidden();
     // 컷이 끝나도 걷는 동안엔 카드를 띄우지 않고, 걷기가 끝난 뒤 카드(사용자 12/10).
-    // 부하에 흔들리지 않게 페이지 안에서 '걷기 시작 → 카드 보임' 간격을 잰다(걷기 1.9 → 2.6초, 옆모습은 2.1초에 내려감)
+    // 부하에 흔들리지 않게 페이지 안에서 '걷기 시작 → 카드 보임' 간격을 잰다(걷기 1.9 → 3.3초, 옆모습은 2.1초에 내려감)
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 5000 });
     await expect(card).toBeVisible();
     const watch = (tapWhileWalking: boolean) =>
@@ -248,7 +248,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
         tapWhileWalking,
       );
     const walked = await watch(false);
-    expect(walked.gap).toBeGreaterThan(400); // 컷 끝(2.1초) → 걷기 끝(2.6초)
+    expect(walked.gap).toBeGreaterThan(1000); // 컷 끝(2.1초) → 걷기 끝(3.3초)
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
     // 걷는 도중 누르면 걸음 끝 자리(걷기 멈춤)로 가고 바로 카드
     const tapped = await watch(true);
@@ -274,7 +274,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
   });
 
-  test("이야기 줄: 연한 띠에 본문색 글자, 카드가 들어오고 1초 뒤 사라지고 다음 답·이전 카드면 다시 보임(사용자 12/10)", mobileOnly, async ({ page }) => {
+  test("이야기 줄: 연한 띠에 본문색 글자, 답 뒤엔 컷·걷기 동안 보이다 카드가 나올 때 사라지고, 첫 카드·이전 카드는 1초 뒤(사용자 12/10)", mobileOnly, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/test/quick/");
@@ -282,7 +282,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await page.getByRole("button", { name: "출발하기" }).click();
     const story = page.locator("[data-story]");
     const opacity = () => story.evaluate((e) => Number(getComputedStyle(e).opacity));
-    // 첫 카드도 같은 규칙: 보였다가 1초 뒤 페이드
+    // 첫 카드(컷 없이 바로 뜸): 1초 보였다가 페이드
     await expect(page.locator("[data-card]")).toBeVisible();
     await expect(story).not.toHaveAttribute("data-gone");
     expect(await opacity()).toBe(1);
@@ -300,26 +300,29 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     });
     expect(colors.bg).toBe(colors.line);
     expect(colors.fg).toBe(colors.ink);
-    // 다음 답: 컷이 시작되면 새 이야기가 보이고, 걷기 뒤 카드 + 1초까지 남아 있음
+    // 다음 답: 컷이 시작되면 새 이야기가 보이고, 컷·걷기 동안 남아 있다가 카드가 나타나기 시작할 때 사라짐
     await side(page, "yes").click();
     await expect(story).not.toHaveAttribute("data-gone");
     await expect(story).toContainText(quick.stages[0].slots[0][0].yes.story.slice(0, 6));
     const t = await page.evaluate(
       () =>
-        new Promise<{ card: number; gone: number }>((res) => {
+        new Promise<{ card: number; gone: number; early: boolean }>((res) => {
           const t0 = performance.now();
           let card = 0;
+          let early = false;
           const tick = () => {
             const c = document.querySelector("[data-card]");
             if (!card && c && !c.classList.contains("invisible")) card = performance.now() - t0;
-            if (card && document.querySelector("[data-story][data-gone]")) return res({ card, gone: performance.now() - t0 });
+            if (!card && document.querySelector("[data-story][data-gone]")) early = true;
+            if (card && document.querySelector("[data-story][data-gone]")) return res({ card, gone: performance.now() - t0, early });
             requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
         }),
     );
-    expect(t.gone - t.card).toBeGreaterThan(850);
-    expect(t.gone - t.card).toBeLessThan(1600);
+    expect(t.early).toBe(false);
+    expect(t.card).toBeGreaterThan(3000); // 컷 2.1초 + 걷기 1.4초 동안 이야기가 보임
+    expect(t.gone - t.card).toBeLessThan(300);
     // 이전 카드: 그 앞 이야기로 돌아가 다시 보였다가 1초 뒤 사라짐
     await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();

@@ -120,12 +120,16 @@ export const FRAMES = 2;
 export const POSE_MS = TURN_MS + FRAMES * FRAME_MS + BREATH_MS + TURN_MS;
 /**
  * 걷기 한 걸음(카메라 전진·캐릭터 걸음 두 번). 12/10 사용자 "걸어가는 중엔 카드 팝업 시키지 말고 다 걸어간 다음에" → 카드는 걷기가 끝난 뒤
- * 들어오므로 대기가 늘어 1 → 0.7초로 줄여 균형(globals.css의 quick-bob·qw-* 0.7s와 같게).
+ * 들어오므로 대기가 늘어 1 → 0.7초로 줄였다가, 같은 날 사용자 "걸어가는 속도 너무 빨라 2배로" → 1.4초(걸음 두 번·흔들림 두 번은 그대로,
+ * 주기만 늘림). globals.css의 quick-bob·qw-* 1.4s와 같게.
  */
-export const WALK_MS = 700;
+export const WALK_MS = 1400;
 /** 답한 뒤 다음 카드가 들어오기 시작할 때까지: 컷(뒷모습으로 돌아서기 직전까지) + 걷기. 이 동안은 '컷 중'(누르면 건너뛰기만). */
 export const CARD_AFTER_MS = POSE_MS - TURN_MS + WALK_MS;
-/** 카드가 들어오기 시작하고 이만큼 뒤 이야기 줄이 사라지기 시작(globals.css .quick-story 0.7초 페이드). 12/10 사용자 "1초 정도 있다가 스르르". */
+/**
+ * 컷 없이 카드가 바로 뜰 때(첫 카드·이전 카드) 이 시간 뒤 이야기 줄이 사라지기 시작(globals.css .quick-story 0.7초 페이드).
+ * 답 뒤(컷·걷기 다음)엔 카드가 들어오기 시작할 때 바로(12/10 사용자 "카드 나올 때 사라지게").
+ */
 export const STORY_HOLD_MS = 1000;
 /** 동작 줄이기: 마지막 장면을 정지 컷으로 이만큼. */
 export const STILL_MS = 1200;
