@@ -68,6 +68,15 @@ describe.skipIf(!hasOut)("지인 검증 참여 화면(링크를 받은 사람만
   });
 });
 
+describe.skipIf(!hasOut)("1단계(이지선다) 테스트 /test/quick/(초안)", () => {
+  it("검색 제외·사이트맵에 없음, 진입은 /test/ 시작 화면에만(홈엔 없음)", () => {
+    expect(meta(html("/test/quick/"), "robots")[0]).toContain("noindex");
+    expect(readFileSync(`${OUT}/sitemap.xml`, "utf8")).not.toContain("/test/quick/");
+    expect(html("/test/")).toContain('href="/test/quick/"');
+    expect(html("/")).not.toContain('href="/test/quick/"');
+  });
+});
+
 describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
   it("모든 페이지에 WebSite JSON-LD가 하나", () => {
     expect(types(jsonLd(html("/"))).filter((t) => t === "WebSite")).toHaveLength(1);

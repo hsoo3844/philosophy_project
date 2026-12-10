@@ -89,6 +89,18 @@ export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Pr
       >
         시작하기
       </button>
+      {/* 이지선다(1단계) 테스트 진입(사용자 12/10 "이지선다 테스트 접근 방법도 만들어놔"). 홈은 아래쪽 테스트 진입 하나만이라 여기에만 둔다. */}
+      <div className="mt-4">
+        <Link href="/test/quick/" className="btn-quiet">
+          <span className="btn-quiet-face">
+            이지선다 테스트(1단계)
+            <span aria-hidden className="btn-quiet-mark">
+              ›
+            </span>
+          </span>
+        </Link>
+        <p className="text-xs text-muted">두 행동 중 하나를 골라 카드를 넘겨요 · 약 2분</p>
+      </div>
       {onRandom && (
         <div className="mt-6 border-t border-dashed border-line pt-3">
           <button type="button" onClick={onRandom} className="btn-quiet">

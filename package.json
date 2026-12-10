@@ -34,7 +34,9 @@
     "ai:export": "tsx scripts/ai-export.ts",
     "approve": "tsx scripts/approve.ts",
     "deploy:admin": "bash scripts/deploy-admin.sh",
-    "deploy:drafts": "bash scripts/deploy-drafts.sh"
+    "deploy:drafts": "bash scripts/deploy-drafts.sh",
+    "simulate:quick": "tsx scripts/simulate-quick.ts",
+    "shot:scene": "tsx scripts/shot-scene.ts"
   },
   "dependencies": {
     "next": "^16.4.6",
