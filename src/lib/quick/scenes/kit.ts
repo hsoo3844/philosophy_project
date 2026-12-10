@@ -125,6 +125,8 @@ export const POSE_MS = TURN_MS + FRAMES * FRAME_MS + BREATH_MS + TURN_MS;
 export const WALK_MS = 700;
 /** 답한 뒤 다음 카드가 들어오기 시작할 때까지: 컷(뒷모습으로 돌아서기 직전까지) + 걷기. 이 동안은 '컷 중'(누르면 건너뛰기만). */
 export const CARD_AFTER_MS = POSE_MS - TURN_MS + WALK_MS;
+/** 카드가 들어오기 시작하고 이만큼 뒤 이야기 줄이 사라지기 시작(globals.css .quick-story 0.7초 페이드). 12/10 사용자 "1초 정도 있다가 스르르". */
+export const STORY_HOLD_MS = 1000;
 /** 동작 줄이기: 마지막 장면을 정지 컷으로 이만큼. */
 export const STILL_MS = 1200;
 /** 옆모습 장면 축척과 바닥선(상반신 칸 viewBox 0~80 기준 y). */
