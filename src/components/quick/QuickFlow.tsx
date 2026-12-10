@@ -103,7 +103,6 @@ export function QuickFlow({
   const drag = useRef<{
     id: number;
     x: number;
-    y: number;
     dx: number;
     horizontal: boolean | null;
   } | null>(null);
@@ -277,12 +276,18 @@ export function QuickFlow({
     return () => window.removeEventListener("keydown", onKey);
   }, [started, done, fly, back]);
 
+  /**
+   * 끌기는 카드가 아니라 장면 칸 전체에서 받는다(사용자 12/10 모바일 "끌면 화면이 올라갔다 내려갔다 함, 터치 영역 넓히고 화면 드래그 막기").
+   * 넘기는 동안 장면 칸은 touch-action: none이라 그 안의 손가락 움직임은 페이지 스크롤·바운스가 되지 않고, 카드는 가로로만 움직인다.
+   * 장면 칸 밖(답 버튼·이전 카드 줄)은 그대로 스크롤된다. 컷 중 누르기는 전처럼 연출만 건너뛰고 답으로 치지 않는다.
+   */
   const onPointerDown = (e: React.PointerEvent) => {
-    if (busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (cutRef.current) return skipCut();
+    if (!next || busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     drag.current = {
       id: e.pointerId,
       x: e.clientX,
-      y: e.clientY,
       dx: 0,
       horizontal: null,
     };
@@ -291,13 +296,8 @@ export function QuickFlow({
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    // 처음 움직인 방향으로 판단: 세로면 화면 스크롤에 맡긴다
-    if (d.horizontal === null && Math.hypot(dx, dy) > 6) {
-      d.horizontal = Math.abs(dx) > Math.abs(dy);
-      if (d.horizontal)
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    }
+    // 장면 칸은 스크롤이 없으니 방향을 가려 받지 않는다: 손가락의 가로 성분만 카드에(세로·비스듬히 흔들려도 카드는 가로로만)
+    if (d.horizontal === null && Math.abs(dx) > 6) d.horizontal = true;
     if (!d.horizontal) return;
     d.dx = dx;
     setOffset(dx);
@@ -434,8 +434,12 @@ export function QuickFlow({
         ref={sceneRef}
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
           !started ? "h-52" : next || cut ? "h-[34rem]" : "h-56"
-        }`}
-        onPointerDown={cut ? skipCut : undefined}
+        }${started && (next || cut) ? " quick-drag-area" : ""}`}
+        data-drag-area={started && !!next ? "" : undefined}
+        onPointerDown={started && (next || cut) ? onPointerDown : undefined}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
       >
         <DepthScene
           stageOf={stageOf}
@@ -489,11 +493,7 @@ export function QuickFlow({
             <div
               ref={cardRef}
               key={next.card.id}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerEnd}
-              onPointerCancel={onPointerEnd}
-              className={`absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab touch-pan-y flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
+              className={`absolute inset-x-[10%] top-[calc(50%-70px)] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
               data-card={next.card.id}
             >
               {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}

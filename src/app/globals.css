@@ -98,6 +98,13 @@
 /* 1단계 테스트 플레이 중(QuickFlow): 모바일 아래 탭을 숨기고 홈 막대 여백만 남긴다 */
 html[data-quick-play] {
   --tabbar-h: env(safe-area-inset-bottom);
+  /* 넘기는 동안 화면 끝 바운스·당겨서 새로 고침 없음(사용자 12/10 "화면이 올라갔다 내려갔다") */
+  overscroll-behavior-y: none;
+}
+/* 1단계 테스트 장면 칸(넘기는 동안·컷 중): 손가락 움직임을 브라우저 스크롤·확대로 넘기지 않고 카드 끌기로만(QuickFlow onPointerDown) */
+.quick-drag-area {
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 @media (max-width: 39.99rem) {
   html[data-quick-play] [data-site-tabs] {

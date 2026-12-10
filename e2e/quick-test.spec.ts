@@ -218,4 +218,65 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/test/quick/");
   });
+
+  // 사용자 12/10 모바일 "끌어서 넘기면 화면이 올라갔다 내려갔다 함 → 터치 영역 넓히고 화면 드래그 막기"
+  for (const [w, h] of [
+    [375, 667],
+    [412, 915],
+  ] as const) {
+    test(`손가락 끌기(${w}×${h}): 장면 칸 어디서든 카드만 가로로, 페이지 스크롤·위치 변화 0, 비스듬·세로 끌기도 스크롤 0`, mobileOnly, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/test/quick/");
+      await waitHydrated(page);
+      await page.getByRole("button", { name: "출발하기" }).click();
+      await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+        cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+      const pos = () =>
+        page.evaluate(() => ({
+          y: window.scrollY,
+          top: document.querySelector("[data-drag-area]")!.getBoundingClientRect().top,
+          card: document.querySelector("[data-card]")!.getBoundingClientRect().left,
+        }));
+      const area = (await page.locator("[data-drag-area]").boundingBox())!;
+      const card = page.locator("[data-card]");
+      await expect(card).toBeVisible();
+      const before = await pos();
+
+      // 1) 카드 밖(장면 칸 아래쪽, 캐릭터 근처)에서 시작해 위아래로 흔들며 가로 40px: 카드만 가로로 움직이고 페이지는 그대로, 놓으면 제자리
+      const sx = area.x + area.width / 2;
+      const sy = area.y + area.height - 60;
+      await touch("touchStart", sx, sy);
+      for (let i = 1; i <= 8; i++) {
+        await touch("touchMove", sx + i * 5, sy + (i % 2 ? -30 : 30));
+        const p = await pos();
+        expect(p.y).toBe(before.y);
+        expect(p.top).toBe(before.top);
+      }
+      expect((await pos()).card).toBeGreaterThan(before.card + 20);
+      await touch("touchEnd");
+      await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
+      await expect.poll(async () => Math.round((await pos()).card)).toBe(Math.round(before.card));
+
+      // 2) 세로 끌기: 카드도 페이지도 움직이지 않음
+      await touch("touchStart", sx, area.y + 80);
+      for (let i = 1; i <= 8; i++) await touch("touchMove", sx + 2, area.y + 80 + i * 25);
+      const mid = await pos();
+      expect(mid.y).toBe(before.y);
+      expect(mid.top).toBe(before.top);
+      await touch("touchEnd");
+      await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
+
+      // 3) 임계값 넘게 오른쪽으로(비스듬히): 다음 카드, 그동안 페이지 그대로
+      await touch("touchStart", sx - 60, area.y + area.height / 2);
+      for (let i = 1; i <= 10; i++) {
+        await touch("touchMove", sx - 60 + i * 18, area.y + area.height / 2 + i * 4);
+        expect((await pos()).y).toBe(before.y);
+      }
+      await touch("touchEnd");
+      await expect(page.getByText(`2 / ${TOTAL}`)).toBeVisible();
+      expect((await pos()).y).toBe(before.y);
+    });
+  }
 });
