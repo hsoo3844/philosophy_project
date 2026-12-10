@@ -39,3 +39,20 @@ export function recommendOrder<T extends Item>(list: readonly T[], dateKey: stri
 export function advanceMs(text: string): number {
   return Math.round(Math.min(10_000, 6_000 + 80 * [...text].length));
 }
+
+/** 끌어서 넘기기(12/10 사용자 "드래그 해도 넘길 수 있게"): 상자 폭의 이 비율 넘게 옆으로 끌면 넘긴다. */
+export const DRAG_RATIO = 0.2;
+/** 빠르게 튕기면(px/ms) 짧게 끌어도 넘긴다. 손이 떨려 넘어가지 않게 최소 거리도 둔다. */
+export const FLICK_SPEED = 0.5;
+export const FLICK_MIN_PX = 24;
+
+/**
+ * 끌기를 놓았을 때 넘길 방향: 1 = 다음(왼쪽으로 끎), -1 = 이전(오른쪽으로 끎), 0 = 제자리로.
+ * dx: 끈 거리(px, 오른쪽 +), width: 상자 폭, velocity: 놓기 직전 속도(px/ms, 오른쪽 +).
+ */
+export function dragStep(dx: number, width: number, velocity: number): -1 | 0 | 1 {
+  const far = width > 0 && Math.abs(dx) >= width * DRAG_RATIO;
+  const flick = Math.abs(velocity) >= FLICK_SPEED && Math.abs(dx) >= FLICK_MIN_PX && Math.sign(velocity) === Math.sign(dx);
+  if (!far && !flick) return 0;
+  return dx < 0 ? 1 : -1;
+}
