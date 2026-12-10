@@ -194,15 +194,23 @@ export function QuickFlow({
   }, [started, next, cut]);
 
   /*
-   * 이야기 줄 사라짐(12/10 사용자 "다음 카드가 나타나고 1초 정도 있다가 스토리 문장 스르르 사라지게"): 카드가 들어오기 시작하고
-   * STORY_HOLD_MS 뒤 0.7초 페이드(동작 줄이기면 페이드 없이 숨김). 다음 답(컷 시작)·'이전 카드'면 걸음 수가 바뀌어 다시 보였다가 같은 규칙.
+   * 이야기 줄 사라짐(12/10 사용자 "카드가 나타나고 1초 정도 있다가 스르르" → 걷기를 2배(1.4초)로 늘린 뒤 "카드 나올 때 사라지게"):
+   * 답 뒤엔 컷·걷기 동안(약 3.3초) 보이고, 카드가 들어오기 시작할 때 0.7초 페이드(카드 들어오는 동작과 함께). 동작 줄이기면 바로 숨김.
+   * 컷 없이 카드가 바로 뜨는 경우(첫 카드 '아직 아무것도 없어요.'·'이전 카드'로 돌아옴)는 읽을 틈이 없으므로 STORY_HOLD_MS(1초) 뒤 사라짐.
    * 화면에서만 사라지고(opacity) DOM·낭독 순서엔 남는다: 답 직후 aria-live가 이미 이야기를 읽고, 다시 듣고 싶으면 그대로 찾을 수 있게.
    */
   const storyKey = `${swipes.length}${cut ? "c" : ""}`;
   const [storyGone, setStoryGone] = useState("");
+  const fromCut = useRef(false);
   useEffect(() => {
-    if (!started || !next || cut) return;
-    const t = window.setTimeout(() => setStoryGone(storyKey), STORY_HOLD_MS);
+    if (cut) {
+      fromCut.current = true;
+      return;
+    }
+    if (!started || !next) return;
+    const hold = fromCut.current ? 0 : STORY_HOLD_MS;
+    fromCut.current = false;
+    const t = window.setTimeout(() => setStoryGone(storyKey), hold);
     return () => window.clearTimeout(t);
   }, [started, next, cut, storyKey]);
 
@@ -565,7 +573,7 @@ export function QuickFlow({
             </div>
             {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
                 19px(긴 문장은 세 줄)·줄마다 띠. 12/10 "배경이 너무 대비돼, 주변이랑 비슷한 톤으로 구분되게만" → 진한 띠·종이색 글자 대신
-                선 색(--line, 종이보다 살짝 어둡게/다크는 살짝 밝게) 띠에 본문색 글자(글자 대비 라이트 12.9:1, 다크 9.7:1). 카드가 들어오고 1초 뒤 사라짐 */}
+                선 색(--line, 종이보다 살짝 어둡게/다크는 살짝 밝게) 띠에 본문색 글자(글자 대비 라이트 12.9:1, 다크 9.7:1). 카드가 들어오기 시작할 때 사라짐(첫 카드·이전 카드는 1초 뒤) */}
             <p
               data-story
               data-gone={storyGone === storyKey ? "" : undefined}
