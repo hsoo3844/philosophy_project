@@ -186,3 +186,155 @@ test("동작 줄이기면 넘길 때 움직임 클래스 없음", async ({ page,
   await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
   expect(await sentence(page).locator("a > span").first().getAttribute("class")).toBeNull();
 });
+
+/** 상자(테두리 있는 칸)·화살표·문장 칸의 화면 위치. */
+async function layout(page: Page) {
+  return box(page).evaluate((sec) => {
+    const r = (el: Element | null) => {
+      const q = el!.getBoundingClientRect();
+      return { l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width, h: q.height };
+    };
+    const card = sec.querySelector("h2")!.parentElement!;
+    return {
+      vw: document.documentElement.clientWidth,
+      card: r(card),
+      cardPadR: parseFloat(getComputedStyle(card).paddingRight),
+      prev: r(sec.querySelector("button[aria-label='이전 문장']")),
+      next: r(sec.querySelector("button[aria-label='다음 문장']")),
+      title: r(sec.querySelector("h2")),
+      quote: r(sec.querySelector("blockquote")),
+      link: r(sec.querySelector("blockquote a")),
+      caption: r(sec.querySelector("figcaption")),
+      titleText: sec.querySelector("h2")!.textContent,
+    };
+  });
+}
+
+/** 상자 가운데에서 dx만큼 마우스로 끈다(steps번에 나눠). 놓기 전 문장 칸의 transform을 돌려준다. */
+async function dragBy(page: Page, dx: number, steps = 12) {
+  const r = (await box(page).locator("blockquote").boundingBox())!;
+  const x = r.x + r.width / 2;
+  const y = r.y + r.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y, { steps });
+  const mid = await box(page).locator("figure").evaluate((el) => (el as HTMLElement).style.transform);
+  await page.mouse.up();
+  return mid;
+}
+
+test.describe("문장 추천: 배치(12/10 사용자)", () => {
+  for (const width of [375, 1280]) {
+    test(`${width}px: 화살표는 상자 양옆 바깥·화면 안·44px, 말한 사람은 상자 오른쪽 아래, 문장은 칸 세로 가운데`, async ({ page, request }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const day = await builtDay(request);
+      await open(page, day);
+      const L = await layout(page);
+      for (const b of [L.prev, L.next]) {
+        expect(b.w).toBeGreaterThanOrEqual(44);
+        expect(b.h).toBeGreaterThanOrEqual(44);
+        expect(b.l).toBeGreaterThanOrEqual(0);
+        expect(b.r).toBeLessThanOrEqual(L.vw);
+        // 세로로 상자 가운데쯤
+        expect(Math.abs((b.t + b.b) / 2 - (L.card.t + L.card.b) / 2)).toBeLessThanOrEqual(2);
+      }
+      expect(L.prev.r).toBeLessThanOrEqual(L.card.l);
+      expect(L.next.l).toBeGreaterThanOrEqual(L.card.r);
+      // 제목 줄에는 '문장 추천'만, 이름은 문장 아래 오른쪽 끝
+      expect(L.titleText).toBe("문장 추천");
+      expect(L.caption.t).toBeGreaterThanOrEqual(L.quote.b - 1);
+      expect(L.caption.b).toBeLessThanOrEqual(L.card.b);
+      const name = box(page).locator("[data-source]");
+      const nr = (await name.boundingBox())!;
+      expect(Math.abs(nr.x + nr.width - (L.card.r - 1 - L.cardPadR))).toBeLessThanOrEqual(2);
+      // 넘겨도: 문장은 칸 세로 가운데, 상자 높이 그대로
+      const next = box(page).getByRole("button", { name: "다음 문장" });
+      for (let k = 0; k < 6; k++) {
+        const M = await layout(page);
+        expect(M.card.h).toBe(L.card.h);
+        expect(Math.abs((M.link.t + M.link.b) / 2 - (M.quote.t + M.quote.b) / 2)).toBeLessThanOrEqual(1.5);
+        await next.click();
+        await expect(sentence(page)).toContainText(nth(day, k + 1).excerpt.ko);
+      }
+      await expectNoHorizontalOverflow(page);
+    });
+  }
+
+  test("화면 읽기: 링크 이름에 말한 사람, 보이는 이름 줄은 한 번만 읽힘", async ({ page, request }) => {
+    const day = await builtDay(request);
+    await open(page, day);
+    const it = nth(day, 0);
+    const person = content.philosophers.find((p) => p.id === it.philosopher)!.name;
+    await expect(box(page).getByRole("link")).toHaveAccessibleName(new RegExp(`— ${person}, 이 문장의 카드 보기$`));
+    await expect(box(page).locator("figcaption")).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+test.describe("문장 추천: 끌어서 넘기기(12/10 사용자)", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("마우스로 왼쪽으로 끌면 다음, 오른쪽이면 이전, 끄는 동안 따라옴, 끈 뒤 클릭(팝업) 무시", async ({ page, request }) => {
+    const day = await builtDay(request);
+    await open(page, day);
+    const w = (await layout(page)).card.w;
+    const mid = await dragBy(page, -w * 0.35);
+    expect(mid).toMatch(/^translateX\(-\d/);
+    await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL("/");
+    // 놓은 뒤 문장 칸은 제자리
+    expect(await box(page).locator("figure").evaluate((el) => (el as HTMLElement).style.transform)).toBe("");
+    await dragBy(page, w * 0.35);
+    await expect(sentence(page)).toContainText(nth(day, 0).excerpt.ko);
+    await dragBy(page, w * 0.35);
+    await expect(sentence(page)).toContainText(nth(day, -1).excerpt.ko);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(box(page).locator("[aria-live]")).toHaveAttribute("aria-live", "polite");
+  });
+
+  test("짧고 느리게 끌면 제자리로, 끈 다음 그냥 누르면 팝업은 열림", async ({ page, request }) => {
+    const day = await builtDay(request);
+    await open(page, day);
+    const w = (await layout(page)).card.w;
+    await dragBy(page, -w * 0.1, 30);
+    await expect(sentence(page)).toContainText(nth(day, 0).excerpt.ko);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // 제자리로 돌아가는 움직임 뒤 transform 없음
+    await expect.poll(() => box(page).locator("figure").evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+    await page.clock.runFor(1_000); // 끈 뒤 클릭 무시 시간(400ms) 지남
+    await box(page).locator("blockquote a").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL(`/q/${nth(day, 0).question}/#${nth(day, 0).id}`);
+  });
+
+  test("빠르게 튕기면 짧아도 넘김", async ({ page, request }) => {
+    const day = await builtDay(request);
+    await open(page, day);
+    // 속도는 이벤트 시각으로 재므로 브라우저 안에서 짧은 간격으로 보낸다(CDP 왕복 지연에 흔들리지 않게)
+    await box(page).locator("blockquote").evaluate(async (el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const ev = (type: string, dx: number) =>
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x + dx, clientY: y }));
+      const tick = () => new Promise((r) => setTimeout(r, 8));
+      ev("pointerdown", 0);
+      await tick();
+      ev("pointermove", -12);
+      await tick();
+      ev("pointermove", -40);
+      ev("pointerup", -40);
+    });
+    await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
+  });
+});
+
+test("동작 줄이기면 끄는 동안 따라오지 않고 넘김만", async ({ page, request }) => {
+  const day = await builtDay(request);
+  await open(page, day);
+  const w = (await layout(page)).card.w;
+  const mid = await dragBy(page, -w * 0.35);
+  expect(mid).toBe("");
+  await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
