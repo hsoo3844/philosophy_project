@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /**
  * 1단계 테스트의 1인칭 깊이 장면(사용자 12/8 "화면 자체가 앞으로(안쪽으로) 나아가게").
@@ -16,6 +16,16 @@ const ROAD = 1.25;
 const FAR = 30;
 const NEAR = 0.45;
 const WALK_MS = 1000;
+
+/**
+ * 길 끝의 '미지의 끝'(사용자 12/10 "저 멀리 있던 어떤 미지의 끝이 점점 다가온다"): 길 위에 아직 그려지지 않은 종이(안개 벽)의 아랫가장자리가
+ * 지평선 아래 몇 px에 있는지 = 땅 높이(지평선 ~ 장면 칸 아래끝) 대비 비율. 진행도 p(카메라 깊이 / 전체 걸음, 0 = 첫 카드, 1 = 결말)의
+ * 세제곱이라 초반엔 지평선에 거의 붙어 멀리, 중년부터 서서히, 노년(마지막 3~4장)에서 빨리 다가온다. 카메라와 같은 rAF로 움직여 문항마다 부드럽게.
+ */
+export const endFrac = (p: number) =>
+  END_FAR + (END_NEAR - END_FAR) * Math.min(1, Math.max(0, p)) ** 3;
+const END_FAR = 0.012;
+const END_NEAR = 0.5;
 
 type Kind =
   | "tree"
@@ -640,6 +650,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const els = useRef<(HTMLDivElement | null)[]>([]);
   const cam = useRef(steps * STEP_Z);
+  const uid = useId().replace(/:/g, "");
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
   const total = stageOf.length;
@@ -699,24 +710,50 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
     hy: size.h * 0.36,
   };
 
+  // 걷기 rAF는 걸음이 바뀔 때 만든 함수라, 그사이 장면 칸 크기가 바뀌면(마지막 카드 → 결말의 낮은 칸) 옛 크기로 그린다 → 늘 지금 크기를 읽게
+  const vref = useRef(view);
+  useLayoutEffect(() => {
+    vref.current = view;
+  });
+  const span = Math.max(1, total * STEP_Z);
+  /** 카메라 깊이 camZ에서 미지의 끝 경계가 놓인 깊이(카메라로부터). */
+  const endDepth = (camZ: number) => {
+    const v = vref.current;
+    return v ? (v.f * EYE) / (endFrac(camZ / span) * (v.h - v.hy)) : FAR;
+  };
+  const endRef = useRef<SVGGElement>(null);
+  /** 미지의 끝(안개 벽) 아랫가장자리를 카메라 깊이에 맞춰 옮긴다. */
+  const placeEnd = (camZ: number) => {
+    const v = vref.current;
+    if (!v || !endRef.current) return;
+    const y = v.hy + endFrac(camZ / span) * (v.h - v.hy);
+    endRef.current.setAttribute("transform", `translate(0 ${y.toFixed(1)})`);
+  };
+
   /** 카메라 깊이 camZ에서 소품 하나의 transform·opacity. */
   const place = (p: Prop, camZ: number, el: HTMLDivElement) => {
-    if (!view) return;
+    const v = vref.current;
+    if (!v) return;
     const d = p.z - camZ;
     if (d < NEAR || d > FAR) {
       if (el.style.display !== "none") el.style.display = "none";
       return;
     }
+    // 미지의 끝 너머는 그리지 않는다(끝 경계에서 한 걸음 사이에 옅어짐)
+    const dEnd = endDepth(camZ);
+    const veil = Math.min(1, Math.max(0, (dEnd - d) / 2.5));
+    if (veil <= 0) {
+      if (el.style.display !== "none") el.style.display = "none";
+      return;
+    }
     if (el.style.display === "none") el.style.display = "";
-    const s = view.f / d;
-    const x = view.w / 2 + p.x * s;
-    const y = view.hy + EYE * s;
+    const s = v.f / d;
+    const x = v.w / 2 + p.x * s;
+    const y = v.hy + EYE * s;
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${(s / 100).toFixed(4)})`;
     // 대기 원근: 멀수록 옅고(투명도) 가늘게(선 굵기). 굵기는 0.1px 단위로만 바꿔 다시 그리는 횟수를 줄인다
-    el.style.opacity = Math.min(
-      1,
-      (FAR - d) / 8,
-      0.4 + 0.6 * (1 - d / FAR) ** 1.5,
+    el.style.opacity = (
+      Math.min(1, (FAR - d) / 8, 0.4 + 0.6 * (1 - d / FAR) ** 1.5) * veil
     ).toFixed(2);
     const qw = Math.min(2.2, 0.5 + s / 140).toFixed(1);
     if (el.dataset.qw !== qw) {
@@ -730,6 +767,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
     props.forEach(
       (p, i) => els.current[i] && place(p, cam.current, els.current[i]!),
     );
+    placeEnd(cam.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view?.w, view?.h, props]);
 
@@ -746,6 +784,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
       props.forEach(
         (p, i) => els.current[i] && place(p, target, els.current[i]!),
       );
+      placeEnd(target);
       return;
     }
     const r = root.current!;
@@ -758,6 +797,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
       props.forEach(
         (p, i) => els.current[i] && place(p, cam.current, els.current[i]!),
       );
+      placeEnd(cam.current);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     const go = () => {
@@ -818,16 +858,66 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 <Far i={i} w={view.w} hy={view.hy} />
               </g>
             ))}
-            {/* 지평선과 길(소실점으로 모이는 두 선) */}
+            {/* 지평선과 길. 12/10 사용자 "소실점이 너무 뚜렷함 → 끝으로 갈수록 흐려지게": 두 선이 한 점에서 만나는 삼각형 대신
+                멀수록 가늘어지는(쐐기 모양 면) · 옅어지는(아래 진하고 지평선에서 0인 그라데이션) 선, 소실점 둘레엔 종이색 흐림 */}
+            <defs>
+              <linearGradient
+                id={`${uid}-road`}
+                gradientUnits="userSpaceOnUse"
+                x1={0}
+                y1={view.h}
+                x2={0}
+                y2={view.hy}
+              >
+                <stop offset={0} stopColor="currentColor" stopOpacity={1} />
+                <stop offset={0.5} stopColor="currentColor" stopOpacity={0.8} />
+                <stop offset={0.85} stopColor="currentColor" stopOpacity={0.25} />
+                <stop offset={1} stopColor="currentColor" stopOpacity={0} />
+              </linearGradient>
+              <radialGradient id={`${uid}-haze`}>
+                <stop offset={0} stopColor="var(--bg)" stopOpacity={0.95} />
+                <stop offset={1} stopColor="var(--bg)" stopOpacity={0} />
+              </radialGradient>
+              <linearGradient id={`${uid}-edge`} x1={0} y1={0} x2={0} y2={1}>
+                <stop offset={0} stopColor="var(--surface)" stopOpacity={1} />
+                <stop offset={1} stopColor="var(--surface)" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient
+                id={`${uid}-sky`}
+                gradientUnits="userSpaceOnUse"
+                x1={0}
+                y1={view.hy - 14}
+                x2={0}
+                y2={view.hy + 4}
+              >
+                <stop offset={0} stopColor="#fff" stopOpacity={0} />
+                <stop offset={1} stopColor="#fff" stopOpacity={1} />
+              </linearGradient>
+              <mask id={`${uid}-ground`} maskUnits="userSpaceOnUse">
+                <rect x={0} y={view.hy - 14} width={view.w} height={view.h} fill={`url(#${uid}-sky)`} />
+              </mask>
+            </defs>
             <path
               {...stroke}
               d={`M0 ${view.hy} L${view.w} ${view.hy}`}
               strokeDasharray="2 6"
             />
             <path
-              {...stroke}
-              style={{ strokeWidth: 1.6 }}
-              d={`M${view.w / 2 - (ROAD * view.f) / roadBottom} ${view.h} L${view.w / 2} ${view.hy} L${view.w / 2 + (ROAD * view.f) / roadBottom} ${view.h}`}
+              fill={`url(#${uid}-road)`}
+              d={[-1, 1]
+                .map((side) => {
+                  const x = view.w / 2 + (side * ROAD * view.f) / roadBottom;
+                  const c = view.w / 2;
+                  return `M${x - 0.9} ${view.h} L${x + 0.9} ${view.h} L${c + side * 0.4 + 0.12} ${view.hy} L${c + side * 0.4 - 0.12} ${view.hy}z`;
+                })
+                .join(" ")}
+            />
+            <ellipse
+              cx={view.w / 2}
+              cy={view.hy}
+              rx={view.w * 0.2}
+              ry={16}
+              fill={`url(#${uid}-haze)`}
             />
             {/* 길가 풀 자국·자갈(가까울수록 굵게) */}
             <path
@@ -841,6 +931,20 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 })
                 .join(" ")}
             />
+            {/* 미지의 끝(사용자 12/10): 길 저 끝에 아직 그려지지 않은 하얀 종이(안개 벽). 무엇인지 그리지 않는다.
+                아랫가장자리만 부드럽게 번지고 점선 하나로 경계를 비칠 뿐, 진행할수록 다가온다(placeEnd). 하늘(지평선 위)은 덮지 않는다 */}
+            <g mask={`url(#${uid}-ground)`}>
+              <g ref={endRef} data-quick-end>
+                <rect x={0} y={-view.h} width={view.w} height={view.h - 10} fill="var(--surface)" />
+                <rect x={0} y={-10} width={view.w} height={22} fill={`url(#${uid}-edge)`} />
+                <path
+                  {...fine}
+                  style={{ strokeWidth: 0.9, opacity: 0.6 }}
+                  strokeDasharray="1 6"
+                  d={`M0 1 q${view.w / 4} -3 ${view.w / 2} 0 t${view.w / 2} 0`}
+                />
+              </g>
+            </g>
           </svg>
           {props.map((p, i) => {
             const [w, h] = SIZE[p.kind];
