@@ -4,7 +4,7 @@ import { ACTIVE_PEOPLE, activeContent } from "../people/active";
 import { dailyCandidates } from "./daily";
 import { dailyPayload } from "./daily-payload";
 import { loadContent } from "./load";
-import { advanceMs, recommendOrder, recommendPool } from "./recommend";
+import { advanceMs, dragStep, recommendOrder, recommendPool } from "./recommend";
 
 const list = Array.from({ length: 30 }, (_, i) => ({ id: `q${i}-p`, question: `q${i}` }));
 
@@ -24,6 +24,28 @@ describe("문장 추천 차례·간격", () => {
     expect(advanceMs("가".repeat(15))).toBe(7_200);
     expect(advanceMs("가".repeat(45))).toBe(9_600);
     expect(advanceMs("가".repeat(60))).toBe(10_000);
+  });
+});
+
+describe("문장 추천 끌어서 넘기기(dragStep)", () => {
+  it("폭의 20% 넘게 끌면 넘김: 왼쪽 = 다음, 오른쪽 = 이전", () => {
+    expect(dragStep(-60, 300, 0)).toBe(1);
+    expect(dragStep(60, 300, 0)).toBe(-1);
+    expect(dragStep(-59, 300, 0)).toBe(0);
+    expect(dragStep(0, 300, 0)).toBe(0);
+  });
+
+  it("빠르게 튕기면 짧아도 넘김, 너무 짧거나 반대 방향 속도면 제자리", () => {
+    expect(dragStep(-30, 300, -0.8)).toBe(1);
+    expect(dragStep(30, 300, 0.8)).toBe(-1);
+    expect(dragStep(-10, 300, -2)).toBe(0); // 최소 거리 미만
+    expect(dragStep(-30, 300, 0.8)).toBe(0); // 끌고 되돌아오는 중
+    expect(dragStep(-30, 300, -0.3)).toBe(0); // 느림
+  });
+
+  it("폭을 모르면(0) 튕김만", () => {
+    expect(dragStep(-200, 0, 0)).toBe(0);
+    expect(dragStep(-200, 0, -1)).toBe(1);
   });
 });
 

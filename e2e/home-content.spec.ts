@@ -37,13 +37,15 @@ async function openHomeAt(page: Page, when: Date) {
 }
 
 test.describe("문장 추천(옛 오늘의 한 문장)", () => {
-  test("첫 문장은 한국 날짜로 고른 문장, 자정(KST)이 지나면 바뀜, 머리 줄은 철학자 이름만", async ({ page }) => {
+  test("첫 문장은 한국 날짜로 고른 문장, 자정(KST)이 지나면 바뀜, 말한 사람은 이름만", async ({ page }) => {
     const today = expectedDaily(NIGHT);
     await openHomeAt(page, NIGHT);
     await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
     const name = philosophers.find((p) => p.id === today.philosopher)!.name;
-    // 머리 줄: 이름만(사용자 12/9 "원문발췌, 이름 왼쪽에 점, 출처 없애. 이름만 남겨")
+    // 말한 사람: 이름만(사용자 12/9 "출처 없애. 이름만 남겨"), 제목 줄이 아니라 상자 오른쪽 아래 '— 이름'(12/10)
     await expect(daily(page).locator("[data-source]")).toHaveText(name);
+    await expect(daily(page).locator("figcaption")).toHaveText(`— ${name}`);
+    await expect(daily(page).getByRole("heading", { name: "문장 추천", exact: true })).toBeVisible();
     await expect(daily(page).getByText("원문 발췌")).toHaveCount(0);
     await expect(daily(page)).not.toContainText(today.source.book);
     await expect(daily(page).locator("figcaption .rounded-full")).toHaveCount(0); // 이름 앞 점
