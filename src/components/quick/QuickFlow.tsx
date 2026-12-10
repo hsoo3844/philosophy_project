@@ -46,6 +46,9 @@ type Props = {
 
 /** 이만큼(px) 또는 카드 폭의 30% 넘게 끌면 넘어간다. */
 const THRESHOLD = 90;
+/** 결과 되살리기(이 탭에만, 아래 설명): 답·마지막 이야기, 링크로 떠날 때의 스크롤 자리. */
+const QUICK_RESULT_KEY = "quick-result:v1";
+const QUICK_SCROLL_KEY = "quick-result-scroll:v1";
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -54,7 +57,7 @@ const reducedMotion = () =>
 /**
  * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(양쪽에 행동 문장, 12/9 사용자 결정: 오른쪽 = 나서는 쪽 / 왼쪽 = 머무는 쪽) → 결말.
  * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
- * 답은 이 화면 상태에만 있다(기록·이벤트·서버 전송 없음, 초안).
+ * 답은 이 화면 상태와, 결과에 닿으면 이 탭의 sessionStorage에만 있다(기록·이벤트·서버 전송 없음, 초안).
  */
 export function QuickFlow({
   quick,
@@ -343,13 +346,75 @@ export function QuickFlow({
     if (id && samples[id]) queueMicrotask(() => openEnding(id));
   }, [shortcuts, samples, openEnding]);
 
-  // 끝까지 넘기면 결말 제목으로 초점
+  const restored = useRef(false);
+  // 끝까지 넘기면 결말 제목으로 초점(되살린 결과는 초점 대신 떠날 때의 스크롤 자리로)
   useEffect(() => {
-    if (done && !cut && !fromList)
+    if (done && !cut && !fromList && !restored.current)
       document.getElementById("quick-ending-title")?.focus();
   }, [done, cut, fromList]);
 
+  /*
+   * 결과 되살리기(사용자 12/10 "결과 페이지에서 철학자 버튼 누르고 뒤로 가면 테스트 처음 화면으로 돌아감 → 결과 화면 유지"):
+   * 결과에 닿으면 답(오른쪽·왼쪽 15개)·마지막 이야기를 이 탭의 sessionStorage에만 두고, 결과 안 링크를 누를 때 스크롤 자리도 둔다.
+   * 뒤로 와서 이 화면이 다시 열리면 같은 결과·캐릭터·스크롤로. 주소(#)에 넣지 않는 이유: 공유할 결과가 아니고(초안) 답이 주소에 드러나지 않게.
+   * 탭을 닫거나 새 탭이면 시작 화면, '처음부터 다시 걷기'·'출발하기'는 지운다. 서버로 보내지 않는다.
+   */
+  useEffect(() => {
+    if (!done || cut) return;
+    try {
+      sessionStorage.setItem(
+        QUICK_RESULT_KEY,
+        JSON.stringify({ swipes, story: lastStory, fromList }),
+      );
+    } catch {}
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element | null)?.closest?.("a[href]")) return;
+      try {
+        sessionStorage.setItem(QUICK_SCROLL_KEY, String(Math.round(window.scrollY)));
+      } catch {}
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [done, cut, swipes, lastStory, fromList]);
+  useEffect(() => {
+    if (location.hash || new URLSearchParams(location.search).has("scene")) return;
+    let saved: { swipes?: unknown; story?: unknown; fromList?: unknown } | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(QUICK_RESULT_KEY) ?? "null");
+    } catch {}
+    const sw = saved?.swipes;
+    if (
+      !Array.isArray(sw) ||
+      !sw.every((x) => x === "yes" || x === "no") ||
+      walk(quick, sw as Swipe[]).next ||
+      walk(quick, sw as Swipe[]).steps.length !== sw.length
+    )
+      return;
+    let y = 0;
+    try {
+      y = Number(sessionStorage.getItem(QUICK_SCROLL_KEY)) || 0;
+    } catch {}
+    restored.current = true;
+    queueMicrotask(() => {
+      setSwipes(sw as Swipe[]);
+      setLastStory(typeof saved?.story === "string" ? saved.story : null);
+      setFromList(saved?.fromList === true);
+      setStarted(true);
+      // 한꺼번에 15걸음 건너온 것이라 마지막 장면 컷·걷기는 바로 끝낸다
+      setSkip((n) => n + 1);
+      window.setTimeout(() => window.scrollTo(0, y), 0);
+    });
+  }, [quick]);
+  const forgetResult = () => {
+    restored.current = false;
+    try {
+      sessionStorage.removeItem(QUICK_RESULT_KEY);
+      sessionStorage.removeItem(QUICK_SCROLL_KEY);
+    } catch {}
+  };
+
   function reset(toList: boolean) {
+    forgetResult();
     setStarted(false);
     setSwipes([]);
     setLastStory(null);
@@ -370,6 +435,7 @@ export function QuickFlow({
   }
 
   function start() {
+    forgetResult();
     setFromList(false);
     setStarted(true);
     setSwipes([]);
@@ -479,12 +545,13 @@ export function QuickFlow({
                 {who}의 인생
               </p>
             </div>
-            {/* 바로 앞 선택의 이야기(두 줄 높이 고정). 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색 */}
+            {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
+                19px(긴 문장은 세 줄)·줄마다 진한 띠에 종이색 글자(본문색↔바탕색 뒤집기라 라이트·다크 모두 대비 약 16:1, 그림 선과 겹쳐도 또렷) */}
             <p
               data-story
-              className="absolute inset-x-4 top-[5rem] line-clamp-2 min-h-[2.7em] text-center text-[17px] leading-[1.35] font-medium text-ink [word-break:keep-all]"
+              className="absolute inset-x-3 top-[4.5rem] line-clamp-3 min-h-[2.6em] text-center text-[19px] leading-[1.45] font-semibold text-bg [word-break:keep-all]"
             >
-              <span className="rounded bg-bg box-decoration-clone px-1.5 py-0.5">
+              <span data-story-text className="rounded-md bg-ink box-decoration-clone px-2 py-[0.2em]">
                 {lastStory
                   ? withName(lastStory, nick)
                   : "아직 아무것도 없어요."}

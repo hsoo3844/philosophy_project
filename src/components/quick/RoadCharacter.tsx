@@ -30,7 +30,7 @@ export { POSE_MS, STILL_MS, TURN_MS };
  * 자연스러운 사람 비율(머리 약 1/7.5). 허리 아래는 장면 아래 가장자리에서 잘린다. 자체 그림(특정 작품 화풍을 따르지 않음).
  * 걸음마다 어깨·머리 흔들림 두 번 + 팔 2프레임(quick-walking, 1초), 바뀐 부위 자리만 반짝(opacity). 동작 줄이기면 선 모습만.
  * 나이(age.ts): 카드마다 키·머리 비율·어깨·머리카락·기본 옷·굽은 등이 바뀌고 걷는 동안 서서히 변한다(transform 전환).
- * 넘긴 직후엔 옆모습으로 돌아서 그 답의 결과 이야기를 세 장면 컷으로 연기(poses.ts, POSE_MS), 다시 뒷모습으로 돌아 걷는다.
+ * 넘긴 직후엔 옆모습으로 돌아서 그 답의 결과 이야기를 두 장면 컷으로 연기(poses.ts, POSE_MS), 다시 뒷모습으로 돌아 걷는다.
  */
 
 const OUT = 0.75;
@@ -2221,7 +2221,7 @@ function SceneShell({
   );
 }
 
-/** 몸짓 컷(세 장면). still이면 마지막 장면만 정지(동작 줄이기). */
+/** 몸짓 컷(두 장면: 행동 → 결과, 12/10). still이면 마지막 장면만 정지(동작 줄이기). */
 function SideCut({
   look,
   form,
@@ -2244,7 +2244,7 @@ function SideCut({
         form={form}
         age={age}
         pose={pose}
-        frame={pose.frames[2]}
+        frame={pose.frames[pose.frames.length - 1]}
         poseHand={poseHand}
         t={null}
       />
@@ -2259,7 +2259,7 @@ function SideCut({
       {pose.frames.map((f, i) => {
         const start = i === 0 ? 0 : TURN_MS + i * FRAME_MS - FADE_MS / 2;
         const end =
-          i === 2 ? undefined : TURN_MS + (i + 1) * FRAME_MS - FADE_MS / 2;
+          i === pose.frames.length - 1 ? undefined : TURN_MS + (i + 1) * FRAME_MS - FADE_MS / 2;
         const t = { start, end };
         return (
           <g key={i} style={frameStyle(t)}>

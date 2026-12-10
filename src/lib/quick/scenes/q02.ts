@@ -41,16 +41,6 @@ const scenes: Record<string, Pose> = {
   crouch: {
     frames: [
       {
-        // 1 개미집 앞에 쪼그려 돋보기로 들여다봄(해는 높이)
-        at: [-46, 0],
-        ...CROUCH,
-        rot: 26,
-        A: [20, 60],
-        B: [10, 62],
-        head: "rotate(20 0 22)",
-        fx: "hills nest antsA sunhigh",
-      },
-      {
         // 2 개미 줄을 따라 쪼그린 채 옆으로(해가 기욺)
         at: [-40, 0],
         to: [-6, 0],
@@ -101,22 +91,6 @@ const scenes: Record<string, Pose> = {
           dx: 14,
           to: 4,
           f: { legs: "run", rot: 6, A: [16, 42], B: [-12, 50] },
-        },
-      },
-      {
-        // 2 술래: 팔 뻗어 쫓고, 아이들은 웃으며 달아남(해가 기욺)
-        at: [-52, 0],
-        to: [-30, 0],
-        legs: "run",
-        rot: 14,
-        A: [26, 38],
-        B: [-12, 50],
-        fx: "town townshade speed sunmid",
-        mate: {
-          dir: 1,
-          dx: 2,
-          to: 10,
-          f: { legs: "run", rot: 10, A: [14, 40], B: [-12, 48] },
         },
       },
       {

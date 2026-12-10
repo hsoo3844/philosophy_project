@@ -226,7 +226,7 @@ export function QuickEndingView({
           처음부터 다시 걷기
         </button>
       </div>
-      <p className="mt-3 text-xs text-muted">초안 · 답은 저장하지 않아요.</p>
+      <p className="mt-3 text-xs text-muted">초안 · 답은 서버로 보내지 않고, 이 탭에만 잠시 남아요(뒤로 오면 이 결과).</p>
     </section>
   );
 }

@@ -35,16 +35,6 @@ const scenes: Record<string, Pose> = {
   sleep: {
     frames: [
       {
-        // 1 밤, 책상에서 하품하며 책을 덮음(남은 쪽은 그대로)
-        ...SIT,
-        at: [-4, 0],
-        rot: 2,
-        A: [20, 52],
-        B: [8, 20],
-        head: "rotate(-14 0 22)",
-        fx: "chairD deskD shutbook win night yawn",
-      },
-      {
         // 2 이불 덮고 푹 잠(밤 창 · Z)
         ...LIE,
         fx: "bed win night zz3",
@@ -88,16 +78,6 @@ const scenes: Record<string, Pose> = {
         B: [14, 60],
         head: "rotate(16 0 22)",
         fx: "chairD deskD lampD win night pileL6 openbk sweat",
-      },
-      {
-        // 2 새벽 2시, 한 손으로 이마 짚고 계속 읽음(더미 절반 넘어감)
-        ...SIT,
-        at: [-4, 0],
-        rot: 8,
-        A: [20, 56],
-        B: [9, 20],
-        head: "rotate(20 0 22)",
-        fx: "chairD deskD lampD win night pileL3 pileR3 openbk clock2am cupD",
       },
       {
         // 3 창밖이 밝아올 때까지 마지막 권 붙잡고 필기(다 넘긴 더미)

@@ -67,13 +67,6 @@ const scenes: Record<string, Pose> = {
         fx: "bench sunset tree leaffall",
       },
       {
-        ...SIT,
-        A: [6, 40],
-        B: [-4, 52],
-        head: "rotate(-4 0 22)",
-        fx: "bench sunset tree leafdown breath closed",
-      },
-      {
         at: [6, 0],
         dy: 18,
         legs: "bend",
@@ -114,14 +107,6 @@ const scenes: Record<string, Pose> = {
         fx: "shake fear sweat",
         mate: { dx: 6 },
         ex: { dx: 6 },
-      },
-      {
-        at: [-10, 0],
-        rot: -2,
-        A: [22, 46],
-        B: [-2, 60],
-        head: "rotate(-6 0 22)",
-        fx: "fear shake",
       },
       {
         at: [-10, 0],

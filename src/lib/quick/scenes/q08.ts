@@ -18,15 +18,6 @@ const scenes: Record<string, Pose> = {
   savor: {
     frames: [
       {
-        at: [-38, 0],
-        to: [-14, 0],
-        legs: "walk",
-        A: [16, 46],
-        B: [-12, 52],
-        fx: "shopfront paycheck",
-        ex: { dx: -14, f: { A: [20, 14], B: [-4, 56] } },
-      },
-      {
         ...SIT,
         rot: 6,
         A: [9, 22],
@@ -76,14 +67,6 @@ const scenes: Record<string, Pose> = {
   /** q8 왼쪽 → 통장에 꼬박꼬박 모았다. 언제 무슨 일이 생길지 모르니까: 저금통에 동전 → 통장 칸이 다달이 차오름 → 비 오는 날 우산 아래 통장을 꼭 쥠 */
   coin: {
     frames: [
-      {
-        at: [6, 0],
-        rot: 10,
-        A: [18, 36],
-        B: [-4, 56],
-        head: "rotate(14 0 22)",
-        fx: "piggy coinfall coin",
-      },
       {
         ...SIT,
         A: [16, 50],

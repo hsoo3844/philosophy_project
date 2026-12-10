@@ -1,4 +1,4 @@
-import { DESK, LIE_FLOOR, type Pose } from "./kit";
+import { DESK, type Pose } from "./kit";
 
 /** q12b 장면 컷(오른쪽 · 왼쪽). 이 파일만 고친다: 형식은 docs/content/quick-scenes.md, 미리보기는 /test/quick/?scene=q12b-right(또는 -yes) · q12b-left(-no) */
 
@@ -84,14 +84,6 @@ const scenes: Record<string, Pose> = {
   /** q12b 왼쪽 → 계획 없는 계절을 보냈다. 그사이 길이 저절로 보였다 */
   relax: {
     frames: [
-      // 1 나무 그늘 풀밭에 누워 구름 구경
-      {
-        ...LIE_FLOOR,
-        dy: 36, // 머리를 돌리면 바닥선 아래로 1px 나가서 한 칸 올림
-        at: [-10, 0],
-        head: "rotate(-6 0 22)",
-        fx: "meadow tree",
-      },
       // 2 뒷짐 지고 느릿느릿: 잎 지고 눈 오고 꽃 핌(계절이 감)
       {
         at: [-22, 0],
@@ -120,14 +112,6 @@ const scenes: Record<string, Pose> = {
     frames: [
       // 1 다음 날 아침: 책상에서 이력서를 고쳐 씀(구겨진 초안이 휴지통에)
       DESK("resume redo morning pen", 18),
-      // 2 우체통에 봉투를 넣음
-      {
-        at: [-8, 0],
-        A: [24, 48],
-        B: [-4, 60],
-        head: "rotate(4 0 22)",
-        fx: "postbox env",
-      },
       // 3 가방 들고 성큼: 발자국 뒤로, 앞엔 새 건물과 아침 해(정지 컷)
       {
         at: [-22, 0],
