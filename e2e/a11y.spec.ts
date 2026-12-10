@@ -43,7 +43,7 @@ const core: Screen[] = [
   {
     name: "테스트 문항",
     open: async (page) => {
-      await page.goto("/test/");
+      await page.goto("/test/#full");
       await waitHydrated(page);
       await (await fillNickname(page, "접근성")).click();
       await page.locator(`input[name="${quiz.questions[0].id}"]`).first().check();
@@ -96,6 +96,14 @@ const others: Screen[] = [
     },
   },
   { name: "테스트 시작", still: true, open: async (page) => void (await page.goto("/test/")) },
+  {
+    name: "자세한 테스트 시작",
+    still: true,
+    open: async (page) => {
+      await page.goto("/test/#full");
+      await expect(page.getByLabel("닉네임")).toBeVisible();
+    },
+  },
   { name: "대주제", still: true, open: async (page) => void (await page.goto(`/topics/${content.topics[0].id}/`)) },
   { name: "철학자 목록", still: true, open: async (page) => void (await page.goto("/philosophers/")) },
   { name: "소개", still: true, open: async (page) => void (await page.goto("/about/")) },

@@ -39,7 +39,7 @@ export function VerifyBar() {
               </Link>
             )}
             <Link
-              href={done ? "/verify/survey/" : "/test/"}
+              href={done ? "/verify/survey/" : "/test/#full"}
               className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-accent px-4 text-sm font-semibold text-surface"
             >
               {done ? "다 봤으면 설문 하기 →" : "다음: 테스트 하기 →"}

@@ -158,7 +158,7 @@ export function QuickEndingView({
             </>
           )}
           <p className="mt-2 text-muted">
-            닮은 철학자는 2단계 테스트와 같은 방식(내 결 점수의 모양과 철학자
+            닮은 철학자는 자세한 테스트와 같은 방식(내 결 점수의 모양과 철학자
             성향 견주기)으로 골랐어요.
           </p>
         </div>
@@ -219,8 +219,8 @@ export function QuickEndingView({
       </div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Link href="/test/" className="btn-primary">
-          2단계 테스트로 더 자세히
+        <Link href="/test/#full" className="btn-primary">
+          자세한 테스트로 더 알아보기
         </Link>
         <button type="button" className="btn-secondary" onClick={onRestart}>
           처음부터 다시 걷기

@@ -7,10 +7,10 @@ const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 �
 
 test.describe("성향 테스트", () => {
   test("시작 화면: 얻는 것·문항 수·시간 안내, 첫 문항 '이전' → 시작 화면(닉네임·답 유지), 문항 화면 상단 제목·진행", async ({ page }) => {
-    await page.goto("/test/");
+    await page.goto("/test/#full");
     await waitHydrated(page);
     const n = quiz.questions.length;
-    await expect(page.getByText(new RegExp(`^${n}문항 · 약 \\d+분`))).toBeVisible();
+    await expect(page.getByText(new RegExp(`^자세한 테스트 · ${n}문항 · 약 \\d+분`))).toBeVisible();
     await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
     await expect(page.getByText(/가장 닮은 철학자와 그 이유\(점수를 준 내 답\), 내 생각의 결, 그 사람이라면 오늘 해 볼 것/)).toBeVisible();
     await (await fillNickname(page, "이전")).click();
@@ -36,7 +36,7 @@ test.describe("성향 테스트", () => {
       if (r.method() === "POST" && new URL(r.url()).pathname === "/api/count") sent.push(r.postData() ?? "");
     });
 
-    await page.goto("/test/");
+    await page.goto("/test/#full");
     await waitHydrated(page);
     const start = page.getByRole("button", { name: "시작하기" });
     await expect(start).toBeDisabled();

@@ -165,7 +165,7 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
     <div>
       {/* 12/4 사용자 결정: 아래 '테스트 공유'는 삭제(위 [결과 공유]와 헷갈림, 공유받은 결과엔 '나도 테스트'가 있음) */}
       <p>
-        <Link href="/test/" className="btn-quiet -my-2.5">
+        <Link href="/test/#full" className="btn-quiet -my-2.5">
           <span className="btn-quiet-face">
             테스트 다시 하기
             <span aria-hidden className="btn-quiet-mark">
