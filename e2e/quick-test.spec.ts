@@ -18,16 +18,28 @@ async function answer(page: Page, sw: "yes" | "no") {
   await side(page, sw).click();
 }
 
-test.describe("1단계 테스트(초안, /test/quick/)", () => {
-  test("테스트 탭 시작 화면의 '이지선다 테스트(1단계)'로 들어감(사용자 12/10)", async ({ page }) => {
+test.describe("이지선다 테스트(초안, /test/quick/)", () => {
+  // 사용자 12/10 "테스트 기본을 이지선다로": /test/ 주 버튼 '시작하기' = 이지선다, 자세한 테스트는 아래 조용한 버튼(#full)
+  test("테스트 탭 시작 화면: 주 버튼 '시작하기' → 이지선다, 아래 '자세한 테스트' → 닉네임 화면, 뒤로 → 다시 기본", async ({ page }) => {
     await page.goto("/test/");
     await waitHydrated(page);
-    const entry = page.getByRole("link", { name: "이지선다 테스트(1단계)" });
-    await expect(entry).toBeVisible();
+    await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
+    await expect(page.getByText(`카드 ${TOTAL}장 · 약 2분 · 정답 없음`)).toBeVisible();
+    const full = page.getByRole("link", { name: /^자세한 테스트\(\d+문항\)/ });
+    await expect(full).toHaveAttribute("href", "#full");
+    await waitHydrated(page, full);
+    await full.click();
+    await expect(page).toHaveURL(/\/test\/#full$/);
+    await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
+    await expect(page.getByLabel("닉네임")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
+
+    const entry = page.getByRole("main").getByRole("link", { name: "시작하기", exact: true });
     await expect(entry).toHaveAttribute("href", "/test/quick/");
     await entry.click();
     await expect(page).toHaveURL(/\/test\/quick\/$/);
-    await expect(page.getByRole("heading", { name: "1단계 테스트" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
     await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
   });
 
@@ -35,7 +47,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/test/quick/");
     await waitHydrated(page);
-    await expect(page.getByRole("heading", { name: "1단계 테스트" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
     await expectNoAxeViolations(page);
     await page.getByRole("button", { name: "출발하기" }).click();
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
@@ -69,7 +81,7 @@ test.describe("1단계 테스트(초안, /test/quick/)", () => {
     expect(quick.endings.map((e) => e.title)).toContain(shown);
     await expect(page.getByText("이 삶과 닮은 철학자")).toBeVisible();
     await expect(page.getByText(/이 결말에 닿는 비율 약/)).toBeVisible();
-    await expect(page.getByRole("link", { name: "2단계 테스트로 더 자세히" })).toHaveAttribute("href", "/test/");
+    await expect(page.getByRole("link", { name: "자세한 테스트로 더 알아보기" })).toHaveAttribute("href", "/test/#full");
     await expectNoAxeViolations(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });

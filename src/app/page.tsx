@@ -19,6 +19,8 @@ import { orderQuestions } from "@/lib/content/question-order";
 import { loadQuestionViews } from "@/lib/content/question-views";
 import seedOrder from "@/lib/content/seed-order.json";
 import { builtDaily } from "@/lib/content/daily-payload";
+import { totalSteps } from "@/lib/quick/flow";
+import { loadQuickTest } from "@/lib/quick/load";
 
 /**
  * 홈(사용자 요청 2026-12-02): 카테고리는 팝업에서 고르고, 그 질문 카드를 한 장씩 옆으로 넘긴다. 테스트는 아래.
@@ -50,7 +52,8 @@ export default function Home() {
     }
     return null;
   };
-  const nq = content.test.questions.length;
+  // 홈의 테스트 진입은 이지선다 테스트(/test/quick/, 사용자 12/10 "메인 페이지의 테스트 링크도 이지선다로"). 자세한 테스트는 테스트 탭에서.
+  const nc = totalSteps(loadQuickTest());
   const topics = visibleTopics(content);
   /** 철학자마다 공개 카드가 있는 (목록에 보이는) 질문 수: 테스트 마친 사람의 띠 '{철학자}가 답한 질문 n개'. */
   const visibleQ = new Set(topics.flatMap((t) => t.questions.map((q) => q.id)));
@@ -172,7 +175,7 @@ export default function Home() {
 
         {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 생각의 결 페르소나 카드 → 팝업 */}
         <StyleGallery
-          testQuestions={nq}
+          quickCards={nc}
           styles={content.schools.map((s) => ({
             id: s.id,
             name: s.name,
@@ -189,32 +192,33 @@ export default function Home() {
           }))}
         />
 
-        {/* 테스트: 홈에서 테스트로 가는 곳은 여기 하나(사용자 결정 2026-12-03). 계산 방식은 "왜?"로 */}
+        {/* 테스트: 홈에서 테스트로 가는 곳은 여기 하나(사용자 결정 2026-12-03, 생각 스타일 팝업 안 버튼 제외). 12/10부터 이지선다 테스트로. 계산 방식은 "왜?"로 */}
         <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <h2 id="test-title" className="text-lg font-bold">
             나와 닮은 철학자는 누구일까?
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            답 {nq}개로 철학자 {resultCandidates(content).length}명 가운데 가장 닮은 사람을 찾고, 어떤 답 때문인지 함께 보여 줘요.{" "}
+            두 행동 중 하나를 골라 카드 {nc}장을 넘기면, 닿은 인생 결말과 철학자 {resultCandidates(content).length}명 가운데 가장
+            닮은 사람을 보여 줘요. 약 2분.{" "}
             <WhyButton panelId="home-method" kind="method" inline>
               어떻게 계산하나?
             </WhyButton>
           </p>
           <ExplainPanel id="home-method">
-            선택지마다 생각의 결({content.schools
+            행동마다 생각의 결({content.schools
               .slice(0, 3)
               .map((s) => `‘${s.name}’`)
-              .join("·")} 등 {content.schools.length}가지) 점수가 정해져 있습니다. 고른 답의
-            점수를 결마다 더해 내 비율을 만들고, 철학자마다 매긴 성향(결마다 100점)과 모양이 가장 비슷한 사람을
-            고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결과 화면에는 점수를 준 내 답이
-            그대로 나오고, 답은 서버에 저장하지 않습니다.
+              .join("·")} 등 {content.schools.length}가지) 점수가 정해져 있습니다. 고른 행동의
+            점수를 결마다 더해 결말을 정하고, 철학자마다 매긴 성향(결마다 100점)과 모양이 가장 비슷한 사람을
+            고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결말 화면의 &lsquo;왜 이 결말?&rsquo;에
+            점수를 준 내 선택이 나오고, 답은 서버에 저장하지 않습니다.
           </ExplainPanel>
           <p className="mt-4">
             <Link
-              href="/test/"
+              href="/test/quick/"
               className="btn-primary"
             >
-              테스트 시작 · {nq}문항
+              테스트 시작 · 카드 {nc}장
             </Link>
           </p>
         </section>

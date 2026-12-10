@@ -6,12 +6,13 @@ import { endingOdds } from "@/lib/quick/flow";
 import { loadQuickTest } from "@/lib/quick/load";
 
 /**
- * 초안(사용자 12/8). 12/10부터 본 사이트에 있고 진입은 /test/ 시작 화면의 '이지선다 테스트(1단계)' 링크 하나(홈엔 없음).
+ * 초안(사용자 12/8). 12/10부터 본 사이트에 있고, 12/10 사용자 "테스트 기본을 이지선다로"·"메인 페이지의 테스트 링크도 이지선다로"부터
+ * /test/ 시작 화면의 주 버튼 '시작하기'와 홈 아래쪽 테스트 버튼이 여기로 온다. 화면 이름은 '이지선다 테스트'(진입과 같은 이름).
  * 공개 예정이 아니라 검색 제외(noindex)·사이트맵 제외는 그대로.
  */
 export const metadata: Metadata = {
-  title: "1단계 테스트(초안)",
-  description: "카드를 한 장씩 좌우로 넘기며 인생을 걸어가 보는 1단계 테스트 초안",
+  title: "이지선다 테스트(초안)",
+  description: "카드를 한 장씩 좌우로 넘기며 인생을 걸어가 보는 이지선다 테스트 초안",
   robots: { index: false, follow: false },
 };
 

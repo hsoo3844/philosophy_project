@@ -12,16 +12,14 @@ type Props = {
   onStart: (nickname: string) => void;
   /** '이전'으로 돌아왔을 때 이미 적은 닉네임. */
   initialNickname?: string;
-  /** 랜덤 결과(모든 환경에서 버튼이 보임, 사용자 12/7). */
-  onRandom?: () => void;
 };
 
 /**
- * 테스트 시작 화면: 닉네임 + 안내 한 줄(2026-12-02 결정은 동의 체크였으나, 외부 감사 12/3 지적을 사용자가 받아들여
+ * 자세한 테스트 시작 화면: 닉네임 + 안내 한 줄(2026-12-02 결정은 동의 체크였으나, 외부 감사 12/3 지적을 사용자가 받아들여
  * 필수 동의를 없앰: 테스트 답은 서버로 가지 않아 동의가 필요한 처리가 없고, 필수 아닌 처리에 동의를 강제하면 안 됨).
  * 흐름을 늘리지 않도록 한 화면에 모으고, 왜 묻는지는 접힌 설명 하나로만 둔다.
  */
-export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Props) {
+export function TestIntro({ total, onStart, initialNickname = "" }: Props) {
   const [nickname, setNickname] = useState(initialNickname);
   const clean = cleanNickname(nickname);
   const ready = clean !== null;
@@ -35,7 +33,7 @@ export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Pr
     >
       {/* 시작 전 설명(지인 테스트 피드백 12/3 "시작 전에 설명이 필요: 공감·목적·인사이트"). 새 화면 없이 같은 화면에 3줄. */}
       <p className="text-sm text-muted">
-        {total}문항 · 약 {minutesFor(total)}분 · 정답 없음
+        자세한 테스트 · {total}문항 · 약 {minutesFor(total)}분 · 정답 없음
       </p>
       <h2 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">나와 닮은 철학자 찾기</h2>
       <p className="mt-2 leading-relaxed">
@@ -89,17 +87,49 @@ export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Pr
       >
         시작하기
       </button>
-      {/* 이지선다(1단계) 테스트 진입(사용자 12/10 "이지선다 테스트 접근 방법도 만들어놔"). 홈은 아래쪽 테스트 진입 하나만이라 여기에만 둔다. */}
+    </form>
+  );
+}
+
+type PickProps = {
+  /** 이지선다 테스트 카드 수. */
+  quickTotal: number;
+  /** 자세한 테스트 문항 수. */
+  total: number;
+  /** 랜덤 결과(모든 환경에서 버튼이 보임, 사용자 12/7). */
+  onRandom?: () => void;
+};
+
+/**
+ * /test/ 기본 시작 화면(사용자 12/10 "테스트 기본을 이지선다로"): 주 버튼 '시작하기' = 이지선다 테스트(/test/quick/),
+ * 자세한 테스트는 아래 조용한 버튼(#full → 닉네임 화면). 주소를 바꾸지 않아 옛 /test/ 링크·결과 링크는 그대로 동작한다.
+ * 랜덤 결과(자세한 테스트 결과를 무작위로, 12/7 사용자 결정 '시작 화면 맨 아래')는 여기 맨 아래.
+ */
+export function TestPick({ quickTotal, total, onRandom }: PickProps) {
+  return (
+    <div>
+      <p className="text-sm text-muted">카드 {quickTotal}장 · 약 2분 · 정답 없음</p>
+      <h2 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">이지선다 테스트</h2>
+      <p className="mt-2 leading-relaxed">두 행동 중 하나를 골라 카드를 넘기며 한 사람의 인생을 걸어가 봐요.</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">
+        끝나면 닿은 결말과 나와 가장 닮은 철학자를 보여 드려요. 답은 서버로 보내지 않아요.
+      </p>
+      <Link href="/test/quick/" className="btn-primary mt-8 sm:w-full">
+        시작하기
+      </Link>
       <div className="mt-4">
-        <Link href="/test/quick/" className="btn-quiet">
+        {/* 같은 화면 안 전환이라 일반 a(해시만 바뀜 → TestFlow가 hashchange로 닉네임 화면을 연다) */}
+        <a href="#full" className="btn-quiet">
           <span className="btn-quiet-face">
-            이지선다 테스트(1단계)
+            {`자세한 테스트(${total}문항)`}
             <span aria-hidden className="btn-quiet-mark">
               ›
             </span>
           </span>
-        </Link>
-        <p className="text-xs text-muted">두 행동 중 하나를 골라 카드를 넘겨요 · 약 2분</p>
+        </a>
+        <p className="text-xs text-muted">
+          네 가지 답 중 하나를 골라 닮은 철학자와 그 이유를 자세히 봐요 · 약 {minutesFor(total)}분
+        </p>
       </div>
       {onRandom && (
         <div className="mt-6 border-t border-dashed border-line pt-3">
@@ -114,6 +144,6 @@ export function TestIntro({ total, onStart, initialNickname = "", onRandom }: Pr
           <p className="text-xs text-muted">답하지 않고 무작위 결과 구경하기 · 기록 안 됨</p>
         </div>
       )}
-    </form>
+    </div>
   );
 }

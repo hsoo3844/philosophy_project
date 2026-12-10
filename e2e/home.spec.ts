@@ -230,13 +230,16 @@ test.describe("홈 기억(이 탭 동안)", () => {
 });
 
 test.describe("홈 테스트 진입점", () => {
-  test("아래 '테스트 시작' 버튼 → /test/", async ({ page }) => {
+  // 사용자 12/10 "메인 페이지의 테스트 링크도 이지선다로": 홈의 테스트 링크는 모두 이지선다(/test/quick/), 기존 /test/로 가는 링크 없음
+  test("아래 '테스트 시작' 버튼 → 이지선다 테스트 /test/quick/", async ({ page }) => {
     await gotoHome(page);
     const start = page.getByRole("main").getByRole("link", { name: /^테스트 시작/ });
     await expect(start).toHaveCount(1); // 홈의 유일한 진입점
+    await expect(start).toHaveAttribute("href", "/test/quick/");
+    await expect(page.locator('main a[href="/test/"]')).toHaveCount(0);
     await start.click();
-    await expect(page).toHaveURL("/test/");
-    await expect(page.getByLabel("닉네임")).toBeVisible();
+    await expect(page).toHaveURL("/test/quick/");
+    await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
   });
 });
 

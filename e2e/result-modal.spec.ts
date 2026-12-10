@@ -129,7 +129,8 @@ test.describe("랜덤 결과(12/7 사용자 결정: 테스트 시작 화면에 �
     page.on("request", (r) => r.url().includes("/api/count") && counts.push(r.url()));
     await page.goto("/test/");
     await waitHydrated(page);
-    await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
+    // 12/10부터 /test/ 기본 시작 화면은 이지선다 안내, 랜덤 결과는 그 맨 아래
+    await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
     await expect(page.getByText("답하지 않고 무작위 결과 구경하기 · 기록 안 됨")).toBeVisible();
     const btn = page.getByRole("button", { name: /랜덤 결과/ });
     await waitHydrated(page, btn);

@@ -493,7 +493,7 @@ export function QuickFlow({
   return (
     <div>
       <QuickDefs />
-      {started && <h1 className="sr-only">1단계 테스트</h1>}
+      {started && <h1 className="sr-only">이지선다 테스트</h1>}
       <div aria-live="polite" className="sr-only">
         {announce}
       </div>
@@ -605,7 +605,7 @@ export function QuickFlow({
             카드 {total}장 · 약 2분 <span className="text-draft">· 초안</span>
           </p>
           <h1 className="mt-2 text-[1.75rem] font-bold leading-snug tracking-tight sm:text-3xl">
-            1단계 테스트
+            이지선다 테스트
           </h1>
           <p className="mt-2 leading-relaxed">{quick.intro}</p>
           <div className="mt-5">
