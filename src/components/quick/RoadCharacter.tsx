@@ -2386,15 +2386,16 @@ type Props = {
   skip?: number;
   className?: string;
   /**
-   * 걷는 동안 크게(12/10 사용자 "걸어가는 캐릭터 크기 좀 키워줘, 하반신 조금 더"): 뒷모습만 1.2배로, 아래로 무릎 위(y 94, 허리 아래 약 14)까지 보이게.
+   * 걷는 동안 크게(12/10 사용자 "걸어가는 캐릭터 크기 좀 키워줘, 하반신 조금 더"): 뒷모습만 1.1배로, 아래로 허벅지 중간(y 88, 허리 아래 약 8)까지.
+   * 12/10 1.2배·y 94는 장면 칸이 커져 375×667에서 답 버튼이 화면 밖으로 밀려 사용자 결정 "조금 덜 키움"으로 줄임(장면 칸 36 → 32rem, 카드는 이야기 아래 8.75rem).
    * 몸짓 컷(옆모습)은 원래 크기·구도 그대로(전환 장면은 손대지 않음).
    */
   tall?: boolean;
 };
 
 /** tall일 때 보이는 범위(viewBox 아래끝)와 배율. */
-const TALL_BOTTOM = 94;
-const TALL_K = 1.2;
+const TALL_BOTTOM = 88;
+const TALL_K = 1.1;
 
 export function RoadCharacter({
   state,
@@ -2513,7 +2514,7 @@ export function RoadCharacter({
       data-years={years}
     >
       {/* 상반신 구도: 허리 아래(y 80~)는 잘림. 어깨너머로 뒤따라가는 시점. 몸짓 컷 동안만 위로 넘쳐 전신.
-          tall(걷는 동안): 무릎 위(y 94)까지 보이고 1.2배 → 칸 높이의 94/80×1.2 = 141%, 아래끝·가운데 맞춤 */}
+          tall(걷는 동안): 허벅지 중간(y 88)까지 보이고 1.1배 → 칸 높이의 88/80×1.1 = 121%, 아래끝·가운데 맞춤 */}
       <svg
         viewBox={big ? `-60 0 120 ${TALL_BOTTOM}` : "-60 0 120 80"}
         preserveAspectRatio="xMidYMax meet"
