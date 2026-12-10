@@ -408,7 +408,7 @@ dialog[open].animate-sheet {
 /* 1단계 테스트(스와이프 카드, 12/8 초안): 1인칭 깊이 장면(DepthScene). 소품 transform은 JS(rAF)가 갱신하고,
    여기서는 걸음의 아주 약한 위아래 흔들림 한 번·먼 배경 바뀜·카드가 멀리서 다가오는 모양만. 동작 줄이기면 아래 전역 규칙이 모두 끈다. */
 .quick-step .quick-world {
-  animation: quick-bob 1s ease-in-out;
+  animation: quick-bob 0.7s ease-in-out; /* kit.ts WALK_MS */
 }
 /* 걸음 두 번의 리듬(위아래 흔들림 2회) */
 @keyframes quick-bob {
@@ -483,17 +483,17 @@ dialog[open].animate-sheet {
   opacity: 0;
 }
 .quick-walking .qw-stand {
-  animation: qw-hide 1s steps(1, end);
+  animation: qw-hide 0.7s steps(1, end);
 }
 .quick-walking .qw-a {
-  animation: qw-a 1s steps(1, end);
+  animation: qw-a 0.7s steps(1, end);
 }
 .quick-walking .qw-b {
-  animation: qw-b 1s steps(1, end);
+  animation: qw-b 0.7s steps(1, end);
 }
 /* 상반신 구도: 걸음은 어깨·머리의 위아래 흔들림 두 번 + 팔 흔들림(위 프레임) */
 .quick-walking > svg {
-  animation: qw-bob 1s ease-in-out;
+  animation: qw-bob 0.7s ease-in-out;
 }
 @keyframes qw-bob {
   20% {
@@ -626,4 +626,13 @@ dialog[open].animate-sheet {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* 걷는 동안 큰 캐릭터(RoadCharacter tall): 칸 아래끝·가운데에 맞춤. 가운데 맞춤은 translate 속성이라 걸음 흔들림(transform)과 겹치지 않는다 */
+.qw-tall {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  max-width: none;
 }
