@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { WALK_MS } from "@/lib/quick/scenes/kit";
 
 /**
@@ -20,10 +27,22 @@ const NEAR = 0.45;
 /**
  * 길 끝의 '미지의 끝'(사용자 12/10 "저 멀리 있던 어떤 미지의 끝이 점점 다가온다"): 길 위에 아직 그려지지 않은 종이(안개 벽)의 아랫가장자리가
  * 지평선 아래 몇 px에 있는지 = 땅 높이(지평선 ~ 장면 칸 아래끝) 대비 비율. 진행도 p(카메라 깊이 / 전체 걸음, 0 = 첫 카드, 1 = 결말)의
- * 세제곱이라 초반엔 지평선에 거의 붙어 멀리, 중년부터 서서히, 노년(마지막 3~4장)에서 빨리 다가온다. 카메라와 같은 rAF로 움직여 문항마다 부드럽게.
+ * 곡선(endCurve)은 10번 카드까지 거의 그대로, 그 뒤(노년) 빨리 다가온다. 카메라와 같은 rAF로 움직여 문항마다 부드럽게.
  */
 export const endFrac = (p: number) =>
-  END_FAR + (END_NEAR - END_FAR) * Math.min(1, Math.max(0, p)) ** 3;
+  END_FAR + (END_NEAR - END_FAR) * endCurve(p);
+/**
+ * 다가오는 곡선(0~1). 12/11 사용자 "터널이 너무 일찍부터 커져, 1~10번은 거의 커지지 않고 10번 이후 더 빨리":
+ * 10번 카드(p 0.6)까지는 0 → 0.03 아주 완만(지평선 위 작은 점), 그 뒤 가파르게 1까지(15번 카드 p 0.93에서 약 0.81 = 예전 세제곱과 같은 크기).
+ */
+const END_KNEE = 0.6;
+const END_KNEE_V = 0.03;
+export const endCurve = (p: number) => {
+  const t = Math.min(1, Math.max(0, p));
+  return t <= END_KNEE
+    ? END_KNEE_V * (t / END_KNEE) ** 2
+    : END_KNEE_V + (1 - END_KNEE_V) * ((t - END_KNEE) / (1 - END_KNEE)) ** 1.16;
+};
 const END_FAR = 0.012;
 const END_NEAR = 0.5;
 /**
@@ -832,8 +851,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
       );
       placeEnd(target);
     };
-    if (target > from && walkDelay)
-      timer = window.setTimeout(go, walkDelay);
+    if (target > from && walkDelay) timer = window.setTimeout(go, walkDelay);
     else go();
     return () => {
       pending.current = null;
@@ -887,7 +905,11 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
               >
                 <stop offset={0} stopColor="currentColor" stopOpacity={1} />
                 <stop offset={0.5} stopColor="currentColor" stopOpacity={0.8} />
-                <stop offset={0.85} stopColor="currentColor" stopOpacity={0.25} />
+                <stop
+                  offset={0.85}
+                  stopColor="currentColor"
+                  stopOpacity={0.25}
+                />
                 <stop offset={1} stopColor="currentColor" stopOpacity={0} />
               </linearGradient>
               <radialGradient id={`${uid}-haze`}>
@@ -895,10 +917,20 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 <stop offset={1} stopColor="var(--bg)" stopOpacity={0} />
               </radialGradient>
               <radialGradient id={`${uid}-glow`}>
-                <stop offset={0.45} stopColor="var(--quick-end)" stopOpacity={0.85} />
+                <stop
+                  offset={0.45}
+                  stopColor="var(--quick-end)"
+                  stopOpacity={0.85}
+                />
                 <stop offset={1} stopColor="var(--quick-end)" stopOpacity={0} />
               </radialGradient>
-              <filter id={`${uid}-soft`} x="-50%" y="-50%" width="200%" height="200%">
+              <filter
+                id={`${uid}-soft`}
+                x="-50%"
+                y="-50%"
+                width="200%"
+                height="200%"
+              >
                 <feGaussianBlur stdDeviation={0.12} />
               </filter>
             </defs>
@@ -940,18 +972,20 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 무엇인지 그리지 않는다. 가장자리는 부드럽게 번지고 연필 점선 아치 하나로만 입구를 비칠 뿐, 진행할수록 커지며 다가온다(placeEnd).
                 양옆 배경(집·나무·산)은 그대로 */}
             <g ref={endRef} data-quick-end>
-              <ellipse
-                cx={0}
-                cy={-TUNNEL_H * 0.5}
-                rx={TUNNEL_HALF * 1.9}
-                ry={TUNNEL_H * 0.95}
-                fill={`url(#${uid}-glow)`}
-              />
-              <path
-                fill="var(--quick-end)"
-                filter={`url(#${uid}-soft)`}
-                d={`M${-TUNNEL_HALF} 0.2 V${-(TUNNEL_H - TUNNEL_HALF)} A${TUNNEL_HALF} ${TUNNEL_HALF} 0 0 1 ${TUNNEL_HALF} ${-(TUNNEL_H - TUNNEL_HALF)} V0.2 Z`}
-              />
+              <g style={{ opacity: "var(--quick-end-o)" }}>
+                <ellipse
+                  cx={0}
+                  cy={-TUNNEL_H * 0.5}
+                  rx={TUNNEL_HALF * 1.9}
+                  ry={TUNNEL_H * 0.95}
+                  fill={`url(#${uid}-glow)`}
+                />
+                <path
+                  fill="var(--quick-end)"
+                  filter={`url(#${uid}-soft)`}
+                  d={`M${-TUNNEL_HALF} 0.2 V${-(TUNNEL_H - TUNNEL_HALF)} A${TUNNEL_HALF} ${TUNNEL_HALF} 0 0 1 ${TUNNEL_HALF} ${-(TUNNEL_H - TUNNEL_HALF)} V0.2 Z`}
+                />
+              </g>
               <path
                 {...fine}
                 vectorEffect="non-scaling-stroke"
