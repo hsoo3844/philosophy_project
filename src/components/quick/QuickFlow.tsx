@@ -14,11 +14,7 @@ import {
   cleanQuickNickname,
   withName,
 } from "@/lib/quick/name";
-import {
-  actionLines,
-  actionText,
-  type QuickTest,
-} from "@/lib/quick/schema";
+import { actionLines, actionText, type QuickTest } from "@/lib/quick/schema";
 import { EndingList } from "./EndingList";
 import { QuickEndingView, type PersonInfo } from "./QuickEnding";
 import { DepthScene } from "./DepthScene";
@@ -79,6 +75,8 @@ export function QuickFlow({
   const [rest, setRest] = useState(false);
   // 몸짓 컷 중(다음 카드는 숨김). 화면을 누르거나 넘기면 남은 연출을 건너뛴다(skip이 바뀜)
   const [cut, setCut] = useState(false);
+  // 이야기 줄 자리: 답 뒤(컷·걷기)엔 카드가 들어올 자리(이 걸음 수일 때), 컷 없이 카드가 바로 뜨는 첫 카드·'이전 카드'는 위쪽 원래 자리
+  const [storyMid, setStoryMid] = useState(-1);
   const [skip, setSkip] = useState(0);
   const cutRef = useRef(false);
   const cutTimer = useRef(0);
@@ -147,15 +145,17 @@ export function QuickFlow({
       const following = walk(quick, after).next;
       // 장면 컷 동안 다음 카드(마지막이면 결말)를 숨긴다. 마지막 카드도 넘기는 화면 그대로(큰 칸)에서 보여 준 뒤 결말로
       // 12/10 사용자 "걸어가는 중엔 카드 팝업 시키지 말고 다 걸어간 다음에": 다음 카드는 컷 + 걷기가 끝난 뒤(CARD_AFTER_MS).
-      // 그때까지 '컷 중'이라 누르면 걸음 끝 자리로 건너뛰고 카드. 마지막 카드의 결말은 예전처럼 컷이 끝나면(걷는 동안 결말 칸으로 줄어듦)
+      // 그때까지 '컷 중'이라 누르면 걸음 끝 자리로 건너뛰고 카드. 마지막 카드도 걷기가 끝난 뒤 결말(12/11 사용자 "마지막 선택지 뒤 걷는 중에 밑에 결과가 나와 몰입이 끊김"):
+      // 걷는 동안 결말은 DOM에 없고, 끝나기 0.4초 전부터 플레이 화면이 흐려지며 사라진 뒤 결말이 맨 위부터 나타남(건너뛰면 바로)
       cutRef.current = true;
       setCut(true);
       window.clearTimeout(cutTimer.current);
       cutTimer.current = window.setTimeout(
         endCut,
-        reducedMotion() ? STILL_MS : following ? CARD_AFTER_MS : POSE_MS,
+        reducedMotion() ? STILL_MS : CARD_AFTER_MS,
       );
       setSwipes(after);
+      setStoryMid(after.length);
       setLastStory(story);
       setAnnounce(
         following
@@ -197,22 +197,21 @@ export function QuickFlow({
    * 이야기 줄 사라짐(12/10 사용자 "카드가 나타나고 1초 정도 있다가 스르르" → 걷기를 2배(1.4초)로 늘린 뒤 "카드 나올 때 사라지게"):
    * 답 뒤엔 컷·걷기 동안(약 3.3초) 보이고, 카드가 들어오기 시작할 때 0.7초 페이드(카드 들어오는 동작과 함께). 동작 줄이기면 바로 숨김.
    * 컷 없이 카드가 바로 뜨는 경우(첫 카드 '아직 아무것도 없어요.'·'이전 카드'로 돌아옴)는 읽을 틈이 없으므로 STORY_HOLD_MS(1초) 뒤 사라짐.
+   * 자리(12/11 사용자 "카드 위치 중간에서 보이면 좋을 듯, 시선이 많이 안 움직이게"): 답 뒤엔 카드가 들어올 자리(위끝 맞춤: 가운데면 장면 컷 q8 등의 머리·소품을 가림) → 카드가 같은 자리에서
+   * 작게 → 커지며 덮고 이야기는 0.7초에 걸쳐 사라짐(크로스페이드). 첫 카드·'이전 카드'는 카드가 이미 그 자리라 위쪽 원래 자리에서 1초.
    * 화면에서만 사라지고(opacity) DOM·낭독 순서엔 남는다: 답 직후 aria-live가 이미 이야기를 읽고, 다시 듣고 싶으면 그대로 찾을 수 있게.
    */
   const storyKey = `${swipes.length}${cut ? "c" : ""}`;
   const [storyGone, setStoryGone] = useState("");
-  const fromCut = useRef(false);
+  const mid = started && storyMid === swipes.length;
   useEffect(() => {
-    if (cut) {
-      fromCut.current = true;
-      return;
-    }
-    if (!started || !next) return;
-    const hold = fromCut.current ? 0 : STORY_HOLD_MS;
-    fromCut.current = false;
-    const t = window.setTimeout(() => setStoryGone(storyKey), hold);
+    if (!started || !next || cut) return;
+    const t = window.setTimeout(
+      () => setStoryGone(storyKey),
+      mid ? 0 : STORY_HOLD_MS,
+    );
     return () => window.clearTimeout(t);
-  }, [started, next, cut, storyKey]);
+  }, [started, next, cut, storyKey, mid]);
 
   useEffect(() => () => window.clearTimeout(cutTimer.current), []);
 
@@ -245,7 +244,7 @@ export function QuickFlow({
   }, [swipes, next, quick, total, endCut]);
 
   // 브라우저·안드로이드 뒤로가기: 플레이 중엔 기록 한 칸을 깔아 두고, 뒤로가기마다 이전 카드(1번 카드면 준비 화면)로
-  const playing = started && !!next;
+  const playing = started && (!!next || cut);
   const backRef = useRef(back);
   useEffect(() => {
     backRef.current = back;
@@ -311,7 +310,8 @@ export function QuickFlow({
    */
   const onPointerDown = (e: React.PointerEvent) => {
     if (cutRef.current) return skipCut();
-    if (!next || busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!next || busy.current || (e.pointerType === "mouse" && e.button !== 0))
+      return;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     drag.current = {
       id: e.pointerId,
@@ -374,8 +374,13 @@ export function QuickFlow({
   const restored = useRef(false);
   // 끝까지 넘기면 결말 제목으로 초점(되살린 결과는 초점 대신 떠날 때의 스크롤 자리로)
   useEffect(() => {
-    if (done && !cut && !fromList && !restored.current)
-      document.getElementById("quick-ending-title")?.focus();
+    if (done && !cut && !fromList && !restored.current) {
+      // 결말은 맨 위부터(걷는 동안 아래로 스크롤했어도)
+      document
+        .getElementById("quick-ending-title")
+        ?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }, [done, cut, fromList]);
 
   /*
@@ -395,15 +400,23 @@ export function QuickFlow({
     const onClick = (e: MouseEvent) => {
       if (!(e.target as Element | null)?.closest?.("a[href]")) return;
       try {
-        sessionStorage.setItem(QUICK_SCROLL_KEY, String(Math.round(window.scrollY)));
+        sessionStorage.setItem(
+          QUICK_SCROLL_KEY,
+          String(Math.round(window.scrollY)),
+        );
       } catch {}
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
   }, [done, cut, swipes, lastStory, fromList]);
   useEffect(() => {
-    if (location.hash || new URLSearchParams(location.search).has("scene")) return;
-    let saved: { swipes?: unknown; story?: unknown; fromList?: unknown } | null = null;
+    if (location.hash || new URLSearchParams(location.search).has("scene"))
+      return;
+    let saved: {
+      swipes?: unknown;
+      story?: unknown;
+      fromList?: unknown;
+    } | null = null;
     try {
       saved = JSON.parse(sessionStorage.getItem(QUICK_RESULT_KEY) ?? "null");
     } catch {}
@@ -523,9 +536,16 @@ export function QuickFlow({
       {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에), 결말에선 노을 앞에 선 캐릭터 */}
       <div
         ref={sceneRef}
+        style={
+          result && cut && !reducedMotion()
+            ? {
+                animation: `quick-leave 0.4s ease-in ${CARD_AFTER_MS - 400}ms forwards`,
+              }
+            : undefined
+        }
         className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
           !started ? "h-52" : next || cut ? "h-[32rem]" : "h-56"
-        }${started && (next || cut) ? " quick-drag-area" : ""}`}
+        }${started && (next || cut) ? " quick-drag-area" : ""}${done && !cut ? " quick-fade-in" : ""}`}
         data-drag-area={started && !!next ? "" : undefined}
         onPointerDown={started && (next || cut) ? onPointerDown : undefined}
         onPointerMove={onPointerMove}
@@ -553,6 +573,28 @@ export function QuickFlow({
           tall={started && !!(next || cut)}
           className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && (next || cut) ? "h-[11.5rem]" : "h-40"}`}
         />
+        {started && (next || cut) && (
+          <>
+            {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
+                  19px(긴 문장은 세 줄)·줄마다 띠. 12/10 "배경이 너무 대비돼, 주변이랑 비슷한 톤으로 구분되게만" → 진한 띠·종이색 글자 대신
+                  선 색(--line, 종이보다 살짝 어둡게/다크는 살짝 밝게) 띠에 본문색 글자(글자 대비 라이트 12.9:1, 다크 9.7:1). 답 뒤엔 카드 자리(카드 위끝에 맞춤: 가운데면 장면 컷 q8 등 머리·소품을 가려서)에 보이다 카드가 들어오기 시작할 때 사라짐(첫 카드·이전 카드는 위쪽에서 1초 뒤) */}
+            <p
+              data-story
+              data-gone={storyGone === storyKey ? "" : undefined}
+              data-mid={mid ? "" : undefined}
+              className={`quick-story absolute inset-x-3 line-clamp-3 text-center ${mid ? "top-[8.75rem]" : "top-[4.5rem] min-h-[2.6em]"} text-[19px] leading-[1.45] font-semibold text-ink [word-break:keep-all]`}
+            >
+              <span
+                data-story-text
+                className="rounded-md bg-line box-decoration-clone px-2 py-[0.2em]"
+              >
+                {lastStory
+                  ? withName(lastStory, nick)
+                  : "아직 아무것도 없어요."}
+              </span>
+            </p>
+          </>
+        )}
         {started && next && (
           <>
             {/* 매달린 표지판 */}
@@ -571,20 +613,6 @@ export function QuickFlow({
                 {who}의 인생
               </p>
             </div>
-            {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
-                19px(긴 문장은 세 줄)·줄마다 띠. 12/10 "배경이 너무 대비돼, 주변이랑 비슷한 톤으로 구분되게만" → 진한 띠·종이색 글자 대신
-                선 색(--line, 종이보다 살짝 어둡게/다크는 살짝 밝게) 띠에 본문색 글자(글자 대비 라이트 12.9:1, 다크 9.7:1). 카드가 들어오기 시작할 때 사라짐(첫 카드·이전 카드는 1초 뒤) */}
-            <p
-              data-story
-              data-gone={storyGone === storyKey ? "" : undefined}
-              className="quick-story absolute inset-x-3 top-[4.5rem] line-clamp-3 min-h-[2.6em] text-center text-[19px] leading-[1.45] font-semibold text-ink [word-break:keep-all]"
-            >
-              <span data-story-text className="rounded-md bg-line box-decoration-clone px-2 py-[0.2em]">
-                {lastStory
-                  ? withName(lastStory, nick)
-                  : "아직 아무것도 없어요."}
-              </span>
-            </p>
             <div
               ref={cardRef}
               key={next.card.id}
@@ -690,8 +718,15 @@ export function QuickFlow({
 
       {started && next && (
         <div>
-          {/* 답 버튼 = 그쪽 행동 문장(12/9 사용자 결정, 길면 두 줄). 이름(접근성)도 행동 문장 */}
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          {/* 답 버튼 = 그쪽 행동 문장(12/9 사용자 결정, 길면 두 줄). 이름(접근성)도 행동 문장.
+              12/11 사용자 "선택지도 전환 진행 중에 안 보이고 카드랑 같이 나타나게, 미리 스포되는 느낌": 컷·걷기 동안엔 자리·높이는 둔 채
+              투명 + inert(누르기·포커스·낭독 제외), 카드가 들어올 때 함께 페이드인(건너뛰면 바로). 컷 중 건너뛰기는 장면 누르기·키로 */}
+          <div
+            className="quick-answers mt-3 grid grid-cols-2 gap-2"
+            data-hidden={cut ? "" : undefined}
+            inert={cut}
+            aria-hidden={cut || undefined}
+          >
             {(["no", "yes"] as const).map((sw) => (
               <button
                 key={sw}
@@ -744,27 +779,23 @@ export function QuickFlow({
         </div>
       )}
 
-      {/* 마지막 카드의 장면 컷 동안: 이야기 줄만(결말은 컷이 끝나거나 건너뛰면) */}
-      {result && cut && lastStory && (
-        <p className="mt-4 text-center text-[17px] font-medium text-ink">
-          {withName(lastStory, nick)}
-        </p>
-      )}
       {result && !cut && (
-        <QuickEndingView
-          result={result}
-          schools={schools}
-          people={people}
-          odds={odds[result.ending.id] ?? 0}
-          nickname={nick}
-          belongings={built.origins.map((o) => ({
-            name: o.name,
-            stageName: walker.marks[o.mark].stageName,
-            story: walker.marks[o.mark].story,
-          }))}
-          onRestart={() => reset(false)}
-          onBackToList={fromList ? () => reset(true) : undefined}
-        />
+        <div className="quick-fade-in">
+          <QuickEndingView
+            result={result}
+            schools={schools}
+            people={people}
+            odds={odds[result.ending.id] ?? 0}
+            nickname={nick}
+            belongings={built.origins.map((o) => ({
+              name: o.name,
+              stageName: walker.marks[o.mark].stageName,
+              story: walker.marks[o.mark].story,
+            }))}
+            onRestart={() => reset(false)}
+            onBackToList={fromList ? () => reset(true) : undefined}
+          />
+        </div>
       )}
     </div>
   );
