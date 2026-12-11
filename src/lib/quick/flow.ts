@@ -107,6 +107,10 @@ export type QuickResult = {
   because: Contribution[];
   /** 1위 결이 기대보다 높은 만큼(점). */
   lift: number;
+  /** 결마다 기대보다 높은 만큼(점, 결말 판정에 쓴 값 그대로). 결말 화면 '생각의 결' 막대. */
+  lifts: Record<string, number>;
+  /** 결 순위(lift 순, 같으면 1위 철학자 성향 → 결 순서). ranked[0]이 결말의 1위 결. */
+  ranked: string[];
   ranking: PersonMatch[];
   top: PersonMatch;
   hidden?: QuickHidden;
@@ -151,7 +155,7 @@ export function quickResult(
       order.indexOf(a) - order.indexOf(b),
   );
   const [first, second] = ranked;
-  const base = { ranking, top, lift: lift[first] };
+  const base = { ranking, top, lift: lift[first], lifts: lift, ranked };
 
   const hidden = quick.hidden.find((h) =>
     hiddenMatches(
