@@ -43,7 +43,7 @@ export function ConceptDetail({ entry: c, as: Heading = "h1" }: { entry: Concept
 
       <section aria-labelledby={`${titleId}-cards`} className="mt-6 border-t border-line pt-3">
         <Sub id={`${titleId}-cards`} className="text-xs font-semibold text-muted">
-          이 말이 나오는 카드
+          카드
         </Sub>
         <ul className="mt-1">
           {c.cards.map((r) => (

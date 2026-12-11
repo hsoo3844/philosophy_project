@@ -9,9 +9,9 @@ import type { School } from "@/lib/content/schema";
 import { josa } from "@/lib/ko/josa";
 
 const COPYRIGHT: Record<string, string> = {
-  expired: "저작권이 끝난 원전이라 원어에서 직접 옮겨 인용합니다.",
-  protected: "저작권이 있는 저작물이라 한 문장 이내로만 인용하고 출처를 밝힙니다.",
-  check: "국내 저작권 보호 기간을 확인하고 있어, 확인 전까지는 한 문장 이내로만 인용합니다.",
+  expired: "저작권이 끝난 원전, 원어에서 직접 옮김.",
+  protected: "저작권이 있는 저작물이라 한 문장 이내로 인용, 출처 표기.",
+  check: "국내 저작권 보호 기간 확인 중이라 한 문장 이내로 인용.",
 };
 
 /**
@@ -45,7 +45,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
       {crisis && (
         <section aria-labelledby="crisis-title" className="mt-8">
           <H id="crisis-title" className="text-lg font-bold">
-            이 사람도 흔들렸다
+            위기
           </H>
           <div className="mt-3">
             <CrisisStory crisis={crisis} />
@@ -54,7 +54,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
       )}
       <section aria-labelledby="claims-title" className="mt-8">
         <H id="claims-title" className="text-lg font-bold">
-          {p.name}의 주장
+          주장
           {thinker?.status === "draft" && (
             <span className="ml-2 rounded bg-draft-soft px-1.5 py-0.5 text-xs font-normal text-draft">검수 전</span>
           )}
@@ -69,10 +69,10 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
       {practices.length > 0 && (
         <section aria-labelledby="practice-title" className="mt-10">
           <H id="practice-title" className="text-lg font-bold">
-            오늘 해 볼 것
+            실천
           </H>
           <div className="mt-3">
-            <PracticeList items={practices} name={p.name} prefix={p.id} />
+            <PracticeList items={practices} prefix={p.id} />
           </div>
         </section>
       )}
@@ -95,7 +95,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
           </section>
           <section aria-labelledby="life-title" className="mt-10">
             <H id="life-title" className="text-lg font-bold">
-              생애 한눈에
+              생애
             </H>
             <ol className="mt-3 space-y-3 border-l-2 border-line pl-4">
               {thinker.life.map((l) => (
@@ -117,8 +117,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
         {/* 생각의 결은 이 설명 줄에만(12/9 머리 라벨 삭제). 막대를 읽는 설명으로: 결 이름·요약·뿌리 */}
         {school && (
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            생각의 결: &lsquo;{school.name}&rsquo; · {school.summary}. 뿌리는 {school.roots}. 생각하는 방식이 닮았다는 뜻이지, 그 학파에 속한다는
-            뜻은 아니에요.
+            생각의 결 &lsquo;{school.name}&rsquo;: {school.summary}. 뿌리: {school.roots}. 학파 구분은 아닙니다.
           </p>
         )}
         <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>
@@ -126,13 +125,13 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
           <ProfileBars schools={schools} profile={p.bars} label={p.name} />
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          막대는 {josa(p.name, "이")} 성향 테스트 {data.questions}문항을 성향대로 답했을 때 평균적으로 나올 비율이에요(대표 성향은 더 뾰족해요).
-          결과 화면의 내 막대와 같은 자로 잰 값이고, 한 사람의 사상을 숫자로 줄인 것이라 거칠 수밖에 없습니다.
+          막대는 {josa(p.name, "이")} 성향 테스트 {data.questions}문항을 성향대로 답했을 때의 평균 비율입니다(대표 성향은 더 뾰족함).
+          결과 화면의 내 막대와 같은 기준이고, 사상을 숫자로 줄인 거친 값입니다.
         </p>
       </section>
 
-      <H className="mt-10 text-lg font-bold">이 철학자가 답한 질문</H>
-      {appearances.length === 0 && <p className="mt-3 text-sm text-muted">이 철학자의 카드는 아직 준비 중입니다.</p>}
+      <H className="mt-10 text-lg font-bold">답한 질문</H>
+      {appearances.length === 0 && <p className="mt-3 text-sm text-muted">카드 준비 중</p>}
       <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface empty:hidden">
         {appearances.map((a) => (
           <li key={a.question}>

@@ -73,6 +73,6 @@ export function mythLinks(c: Content, m: Myth, drafts = showDrafts()): MythLink[
     const k = cards.get(id);
     if (k) out.push({ href: `/q/${k.question}/#${k.id}`, label: k.hook, note: `카드 · ${questions.get(k.question)?.title ?? ""}` });
   }
-  out.push({ href: `/philosophers/${m.philosopher}/`, label: `${name} 페이지`, note: "소개·생각·원문 더 보기" });
+  out.push({ href: `/philosophers/${m.philosopher}/`, label: `${name} 페이지`, note: "" });
   return out;
 }

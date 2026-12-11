@@ -58,7 +58,7 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
     const { answers, top } = longest();
     await page.goto(resultUrl(top, answers, "열두글자닉네임"));
     await waitHydrated(page);
-    const why = page.getByRole("button", { name: "왜 이 결과?" });
+    const why = page.getByRole("button", { name: "이유", exact: true });
     const box = (await why.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(await visibleBottom(page));
     await expectShareRightBelowCard(page);
@@ -86,7 +86,7 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
     for (const [id, answers] of found) {
       await page.goto(resultUrl(id, answers, "열두글자닉네임"));
       await waitHydrated(page);
-      const b = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
+      const b = (await page.getByRole("button", { name: "이유", exact: true }).boundingBox())!;
       const limit = await visibleBottom(page);
       if (b.y + b.height > limit) over.push(`${id} ${Math.round(b.y + b.height)}px > ${Math.round(limit)}px`);
     }
@@ -103,7 +103,7 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
       const id = rank(answers)[0].id;
       await page.goto(resultUrl(id, answers, "열두글자닉네임"));
       await waitHydrated(page);
-      const b = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
+      const b = (await page.getByRole("button", { name: "이유", exact: true }).boundingBox())!;
       const limit = await visibleBottom(page);
       if (b.y + b.height > limit) over.push(`${id} ${Math.round(b.y + b.height)}px > ${Math.round(limit)}px`);
     }

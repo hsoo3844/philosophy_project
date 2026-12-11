@@ -139,7 +139,7 @@ test.describe("홈 카테고리·보기 방식", () => {
     await page.keyboard.press("ArrowRight");
     await categoryButton(page).click();
     const sheet = dialog(page);
-    await expect(sheet.getByRole("heading", { name: "요즘 무슨 고민이 있어요?" })).toBeVisible();
+    await expect(sheet.getByRole("heading", { name: "카테고리" })).toBeVisible();
     const choice = sheet.getByRole("button", { name: /관계/ });
     const count = Number((await choice.innerText()).match(/질문 (\d+)개/)![1]);
     await choice.click();
@@ -281,7 +281,7 @@ test.describe("머리글 메뉴", () => {
   test("메뉴에는 탭에 있는 항목이 없고, '질문 전체보기' → 목록, 카테고리 링크 → 이동하며 닫힘", async ({ page }) => {
     await gotoHome(page);
     await menuButton(page).click();
-    for (const name of ["홈", "질문 카드", "철학자", "나와 닮은 철학자 찾기", "그 말, 진짜?", "개념 사전"])
+    for (const name of ["홈", "질문 카드", "철학자", "자세한 테스트", "명언 출처", "개념 사전"])
       await expect(siteMenu(page).getByRole("link", { name, exact: true })).toHaveCount(0);
     await expect(siteMenu(page).getByRole("link", { name: "정정 기록" })).toBeVisible();
     await siteMenu(page).getByRole("link", { name: "질문 전체보기" }).click();

@@ -81,7 +81,7 @@ export default async function ResultPage({ params }: Props) {
         <div>
           <p className="text-sm text-muted">
             {!candidate
-              ? "철학자 소개 · 아직 테스트 결과에는 나오지 않아요"
+              ? "철학자 소개 · 테스트 결과 후보 아님"
               : noAnswer
                 ? "철학자 소개"
                 : "성향 테스트 결과 · 가장 닮은 철학자"}
@@ -96,11 +96,10 @@ export default async function ResultPage({ params }: Props) {
       {noAnswer && candidate && (
         <section aria-labelledby="no-answer-title" className="rounded-xl border border-line bg-surface p-5">
           <h2 id="no-answer-title" className="text-lg font-semibold">
-            이 링크에는 답이 없어요
+            답이 없는 링크
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            그래서 나와 얼마나 닮았는지는 계산할 수 없어 {p.name} 소개만 보여요. 테스트를 하면 나와 닮은 철학자와 그 이유를 볼 수
-            있어요.
+            닮은 정도를 계산할 수 없어 {p.name} 소개만 보입니다.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <Link href="/test/" className="btn-primary">
@@ -129,20 +128,20 @@ export default async function ResultPage({ params }: Props) {
           <ProfileBars schools={content.schools} profile={p.bars} label={p.name} />
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          막대는 {josa(p.name, "이")} 성향 테스트 {content.test.questions.length}문항을 성향대로 답했을 때 평균적으로 나올 비율이에요(대표 성향은 더
-          뾰족해요).
+          막대는 {josa(p.name, "이")} 성향 테스트 {content.test.questions.length}문항을 성향대로 답했을 때의 평균 비율입니다(대표 성향은
+          더 뾰족함).
         </p>
       </section>
       {!(noAnswer && candidate) && (
       <section className="rounded-xl border border-line bg-surface p-5">
         <p className="text-sm leading-relaxed">
           {candidate
-            ? "이 링크에는 테스트 답이 담겨 있지 않아 철학자 소개만 보여요. 테스트를 하면 나와 얼마나, 왜 닮았는지와 나의 생각 스타일을 볼 수 있어요."
-            : `${josa(p.name, "은")} 공개된 카드가 아직 없어 성향 테스트 결과로는 나오지 않아요. 철학자 페이지에서 남긴 생각을 볼 수 있어요.`}
+            ? "테스트 답이 없는 링크라 철학자 소개만 보입니다."
+            : `${josa(p.name, "은")} 공개된 카드가 없어 성향 테스트 결과로 나오지 않습니다.`}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <Link href="/test/" className="btn-primary">
-            나도 테스트 하기
+            나도 테스트하기
           </Link>
           <Link href={`/philosophers/${p.id}/`} className="btn-quiet">
             <span className="btn-quiet-face">
@@ -159,9 +158,9 @@ export default async function ResultPage({ params }: Props) {
   ) : (
     <section>
       <p className="text-sm text-muted">성향 테스트 결과</p>
-      <h1 className="mt-1 text-2xl font-semibold leading-snug">철학자 명단이 바뀌었어요</h1>
+      <h1 className="mt-1 text-2xl font-semibold leading-snug">철학자 명단 변경</h1>
       <p className="mt-3 leading-relaxed text-muted">
-        예전 결과 링크예요. 링크에 답이 담겨 있으면 지금 명단에서 닮은 철학자를 다시 찾아 옮겨 가요. 옮겨 가지 않으면
+        예전 결과 링크입니다. 링크에 답이 있으면 지금 명단에서 닮은 철학자를 다시 찾아 옮겨 갑니다. 옮겨 가지 않으면
         테스트를 다시 해 주세요.
       </p>
       <Link href="/test/" className="btn-primary mt-6">

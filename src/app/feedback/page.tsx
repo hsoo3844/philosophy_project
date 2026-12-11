@@ -12,9 +12,6 @@ export default function FeedbackPage() {
   return (
     <div className="max-w-prose">
       <h1 className="text-3xl font-semibold">의견 보내기</h1>
-      <p className="mt-4 leading-relaxed text-muted">
-        혼자 만드는 사이트라 읽는 분의 한마디가 가장 큰 도움이 돼요. 짧아도 괜찮아요.
-      </p>
       <FeedbackForm />
     </div>
   );

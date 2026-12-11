@@ -108,9 +108,9 @@ test.describe("이지선다 결말: 생각의 결 막대·결말 종류 줄", ()
       expect(fills.slice(1).every((o) => o === "0.5")).toBe(true);
       // 막대는 '왜 이 결말?' 아래, 닮은 철학자 위
       const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
-      expect(await y("[data-quick-bars]")).toBeLessThan(await y("text=이 삶과 닮은 철학자"));
+      expect(await y("[data-quick-bars]")).toBeLessThan(await y("h3:text-is('닮은 철학자')"));
       const kind = page.locator("[data-ending-kind]");
-      await expect(kind).toContainText(/이 결말에 닿는 비율 약/);
+      await expect(kind).toContainText(/닿는 비율 약/);
       await expect(page.locator("section[aria-labelledby=quick-ending-title]")).not.toContainText(/결말 · (섞인|뚜렷한|짙은|히든)/);
       // 제목 바로 위에는 '○○의 인생'만
       await expect(page.locator("#quick-ending-title")).toHaveText(new RegExp(`^당신의 인생${quick.endings.find((e) => e.id === id)!.title}$`));
@@ -150,7 +150,7 @@ test("결말 소제목은 한 규칙(16px·굵게·본문색), 결말 제목보�
   const subs = [
     page.locator("#quick-ending-title [data-nickname]"),
     page.locator("#quick-bars-title"),
-    section.getByRole("heading", { name: "이 삶과 닮은 철학자" }),
+    section.getByRole("heading", { name: "닮은 철학자", exact: true }),
     page.locator("#quick-cards"),
   ];
   for (const s of subs) {

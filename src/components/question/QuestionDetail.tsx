@@ -34,8 +34,8 @@ export function QuestionDetail({ question, cards, people, corrections, concepts,
       </Heading>
 
       {/* 관점 축 문장: 왜 이 철학자들이 맞서는지. 설명 가능성 원칙상 접지 않고 항상 보인다. */}
-      <section aria-label="어디서 갈리나" className="mt-5 rounded-xl bg-accent-soft p-4">
-        <p className="text-xs font-semibold text-accent">어디서 갈리나</p>
+      <section aria-label="갈리는 지점" className="mt-5 rounded-xl bg-accent-soft p-4">
+        <p className="text-xs font-semibold text-accent">갈리는 지점</p>
         <p className="mt-1 leading-relaxed">{question.divide}</p>
       </section>
 

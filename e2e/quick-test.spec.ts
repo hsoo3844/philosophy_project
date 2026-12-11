@@ -24,13 +24,13 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await page.goto("/test/");
     await waitHydrated(page);
     await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
-    await expect(page.getByText(`카드 ${TOTAL}장 · 약 2분 · 정답 없음`)).toBeVisible();
+    await expect(page.getByText(`카드 ${TOTAL}장 · 약 2분`, { exact: true })).toBeVisible();
     const full = page.getByRole("link", { name: /^자세한 테스트\(\d+문항\)/ });
     await expect(full).toHaveAttribute("href", "#full");
     await waitHydrated(page, full);
     await full.click();
     await expect(page).toHaveURL(/\/test\/#full$/);
-    await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "자세한 테스트", exact: true })).toBeVisible();
     await expect(page.getByLabel("닉네임")).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
@@ -79,9 +79,9 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(title).toContainText("당신의 인생");
     const shown = (await title.textContent())!.replace("당신의 인생", "").trim();
     expect(quick.endings.map((e) => e.title)).toContain(shown);
-    await expect(page.getByText("이 삶과 닮은 철학자")).toBeVisible();
-    await expect(page.getByText(/이 결말에 닿는 비율 약/)).toBeVisible();
-    await expect(page.getByRole("link", { name: "자세한 테스트로 더 알아보기" })).toHaveAttribute("href", "/test/#full");
+    await expect(page.getByRole("heading", { name: "닮은 철학자", exact: true })).toBeVisible();
+    await expect(page.getByText(/닿는 비율 약/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "자세한 테스트", exact: true })).toHaveAttribute("href", "/test/#full");
     await expectNoAxeViolations(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
@@ -94,7 +94,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
       const ending = quick.endings.find((e) => e.id === id)!;
       await page.locator(`a[href="#ending=${id}"]`).click();
       await expect(page.locator("#quick-ending-title")).toContainText(ending.title);
-      await expect(page.getByText("이 삶과 닮은 철학자")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "닮은 철학자", exact: true })).toBeVisible();
       await page.getByRole("button", { name: /결말 목록으로/ }).click();
       await expect(page.locator(`a[href="#ending=${id}"]`)).toBeVisible();
     }
@@ -200,7 +200,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await page.goBack();
     await expect(title).toHaveText(before.title!);
     // 처음부터 다시 걷기 → 시작 화면, 새로 고쳐도 시작 화면
-    await page.getByRole("button", { name: "처음부터 다시 걷기" }).click();
+    await page.getByRole("button", { name: "다시 하기" }).click();
     await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
     await page.reload();
     await waitHydrated(page);

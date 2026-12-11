@@ -23,12 +23,11 @@ export default function PhilosophersPage() {
     <div>
       <h1 className="text-3xl font-semibold">철학자</h1>
       <p className="mt-3 leading-relaxed text-muted">
-        {content.philosophers.length}명을 생각하는 방식이 가장 가까운 &lsquo;생각의 결&rsquo;로 묶었습니다. 학파 이름이 아니라서, 같은 결에
-        있다고 같은 학파라는 뜻은 아닙니다. 성향 테스트 결과는{" "}
+        {content.philosophers.length}명을 생각하는 방식이 가장 가까운 &lsquo;생각의 결&rsquo;로 묶었습니다. 학파 구분은 아닙니다. 성향
+        테스트 결과는{" "}
         {candidates === content.philosophers.length
-          ? "이 가운데 내 답과 가장 닮은 사람으로 나옵니다."
-          : `카드가 공개된 ${candidates}명 가운데 내 답과 가장 닮은 사람으로 나옵니다.`}{" "}
-        이름을 누르면 그 사람의 생각과 근거, 원문 출처가 달린 카드를 볼 수 있어요.
+          ? "이 가운데 내 답과 가장 닮은 사람입니다."
+          : `카드가 공개된 ${candidates}명 가운데 내 답과 가장 닮은 사람입니다.`}
       </p>
       {/* 명단을 줄여(people/active.ts) 사람이 없는 결은 목록에서 뺀다 */}
       {content.schools.filter((s) => s.philosophers.length > 0).map((s) => (
