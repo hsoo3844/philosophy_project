@@ -8,6 +8,7 @@ import { withName } from "@/lib/quick/name";
 import { lookFromNames } from "@/lib/quick/portrait";
 import { LifePortrait } from "./LifePortrait";
 import { QuickSchoolBars } from "./QuickSchoolBars";
+import { SUBHEAD } from "./subhead";
 
 export type PersonInfo = {
   id: string;
@@ -95,7 +96,7 @@ export function QuickEndingView({
         className={`${onBackToList ? "mt-1" : "mt-4"} text-[1.75rem] font-bold leading-snug tracking-tight outline-none!`}
       >
         <span
-          className="block text-base font-semibold text-muted"
+          className={`block ${SUBHEAD}`}
           data-nickname
         >
           {nickname ?? "당신"}의 인생
@@ -154,7 +155,7 @@ export function QuickEndingView({
           )}
           {belongings.length > 0 && (
             <>
-              <h3 className="mt-3 font-semibold">이 사람이 지닌 것</h3>
+              <h3 className={`mt-3 ${SUBHEAD}`}>이 사람이 지닌 것</h3>
               <ul className="mt-1 space-y-1">
                 {belongings.map((b) => (
                   <li key={b.name}>
@@ -178,7 +179,7 @@ export function QuickEndingView({
       <QuickSchoolBars result={result} schools={schools} who={nickname} />
 
       <div className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-sm">
-        <h3 className="text-xs text-muted">이 삶과 닮은 철학자</h3>
+        <h3 className={SUBHEAD}>이 삶과 닮은 철학자</h3>
         <div className="mt-2 flex items-center gap-3">
           <Avatar id={person.id} name={person.name} size={56} />
           <div className="min-w-0">
@@ -204,7 +205,7 @@ export function QuickEndingView({
         </p>
         {person.cards.length > 0 && (
           <>
-            <h4 id="quick-cards" className="mt-4 text-xs text-muted">
+            <h4 id="quick-cards" className={`mt-4 ${SUBHEAD}`}>
               {person.name}의 카드
             </h4>
             <ul

@@ -132,3 +132,32 @@ test.describe("이지선다 결말: 생각의 결 막대·결말 종류 줄", ()
     expect(await list.innerHTML()).toBe(before);
   });
 });
+
+// 사용자 12/11 "소제목들 너무 작아서 안보여" · 막대 설명 줄 빼기
+test("결말 소제목은 한 규칙(16px·굵게·본문색), 결말 제목보다 작음, 막대 설명 줄 없음", async ({ page }) => {
+  await page.goto("/test/quick/#ending=lean-pessimist-community");
+  await waitHydrated(page);
+  const section = page.locator("section[aria-labelledby=quick-ending-title]");
+  await expect(section).toBeVisible();
+  await expect(section).not.toContainText("더 기운 만큼, 긴 순서");
+  const style = (loc: ReturnType<Page["locator"]>) =>
+    loc.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { size: parseFloat(s.fontSize), weight: Number(s.fontWeight), color: s.color };
+    });
+  const title = await style(page.locator("#quick-ending-title"));
+  const body = await style(section.locator("p.leading-relaxed").first());
+  const subs = [
+    page.locator("#quick-ending-title [data-nickname]"),
+    page.locator("#quick-bars-title"),
+    section.getByRole("heading", { name: "이 삶과 닮은 철학자" }),
+    page.locator("#quick-cards"),
+  ];
+  for (const s of subs) {
+    const st = await style(s);
+    expect(st.size).toBe(16);
+    expect(st.weight).toBeGreaterThanOrEqual(700);
+    expect(st.color).toBe(body.color);
+    expect(st.size).toBeLessThan(title.size);
+  }
+});
