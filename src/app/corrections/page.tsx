@@ -23,19 +23,18 @@ export default function CorrectionsPage() {
     <div className="max-w-prose">
       <h1 className="text-3xl font-semibold">정정 기록</h1>
       <p className="mt-4 leading-relaxed">
-        공개한 카드와 철학자 페이지에서 틀린 곳을 찾아 고친 내역입니다. 원문을 원전과 다시 대조하거나 독자 제보를 받아 고치면,
-        무엇을 왜 고쳤는지 여기에 남깁니다.
+        공개한 카드와 철학자 페이지에서 틀린 곳을 고친 내역입니다. 무엇을 왜 고쳤는지 남깁니다.
       </p>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        틀린 원문·번역·출처를 보셨다면{" "}
+        틀린 원문, 번역, 출처 제보:{" "}
         <Link href="/feedback/?from=%2Fcorrections%2F" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-ink">
           의견 보내기
         </Link>
-        로 알려 주세요. 확인해서 고치고 이곳에 적습니다(보낸 분의 정보는 적지 않습니다).
+        . 고친 뒤 여기에 적고, 보낸 사람 정보는 남기지 않습니다.
       </p>
 
       {list.length === 0 ? (
-        <p className="mt-8 text-sm text-muted">아직 고친 내역이 없습니다.</p>
+        <p className="mt-8 text-sm text-muted">고친 내역 없음</p>
       ) : (
         <ol className="mt-8 space-y-4">
           {list.map((x, i) => {

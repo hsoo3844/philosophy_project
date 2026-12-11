@@ -15,9 +15,9 @@ import { josa } from "@/lib/ko/josa";
  */
 
 const QUOTE: Record<Practice["quoteType"], { label: string; meaning: string }> = {
-  direct: { label: "직접 인용", meaning: "철학자의 문장을 그대로 옮겼어요" },
-  paraphrase: { label: "의역", meaning: "철학자의 말을 뜻이 바뀌지 않게 풀어 썼어요" },
-  interpretation: { label: "해석", meaning: "철학자의 생각을 지금 상황에 옮겨 우리가 정리했어요" },
+  direct: { label: "직접 인용", meaning: "철학자의 문장을 그대로 옮김" },
+  paraphrase: { label: "의역", meaning: "뜻이 바뀌지 않게 풀어 씀" },
+  interpretation: { label: "해석", meaning: "철학자의 생각을 지금 상황에 옮겨 우리가 정리함" },
 };
 
 /** 인용 수준 라벨 글자(결과 카드처럼 칩 없이 한 줄로 쓸 때). */
@@ -34,7 +34,7 @@ function QuoteBadge({ type }: { type: Practice["quoteType"] }) {
 const basisText = (b: Basis) => `${b.work}, ${b.locus}`;
 
 /** '{이름}이라면 오늘 이렇게' / 철학자 페이지 '오늘 해 볼 것'. */
-export function PracticeList({ items, name, prefix }: { items: Practice[]; name: string; prefix: string }) {
+export function PracticeList({ items, prefix }: { items: Practice[]; prefix: string }) {
   return (
     <ol className="space-y-3">
       {items.map((it) => {
@@ -48,7 +48,7 @@ export function PracticeList({ items, name, prefix }: { items: Practice[]; name:
             <p className="mt-1.5 text-xs text-muted">근거: 『{it.source.work}』</p>
             <div className="mt-2">
               <WhyButton panelId={panel} kind="practice">
-                왜 {josa(name, "이")} 이걸 권했나?
+                이유
               </WhyButton>
               <ExplainPanel id={panel}>
                 <p>{it.why}</p>
@@ -65,7 +65,7 @@ export function PracticeList({ items, name, prefix }: { items: Practice[]; name:
                   </figure>
                 )}
                 <p className="mt-2 text-xs text-muted">출처: {basisText(it.source)}</p>
-                <p className="mt-2 text-xs font-semibold text-muted">이 실천이 놓친 것</p>
+                <p className="mt-2 text-xs font-semibold text-muted">한계</p>
                 <p className="mt-0.5">{it.limits}</p>
               </ExplainPanel>
             </div>
@@ -80,7 +80,6 @@ export function PracticeList({ items, name, prefix }: { items: Practice[]; name:
 export function AskList({ items, name }: { items: AskItem[]; name: string }) {
   return (
     <>
-      <p className="mt-1 text-sm text-muted">답을 적거나 저장하지 않아요. 잠깐 떠올려 보기만 해도 돼요.</p>
       <ol className="mt-3 space-y-3">
         {items.map((q) => {
           const panel = `ask-${q.id}`;
@@ -89,12 +88,12 @@ export function AskList({ items, name }: { items: AskItem[]; name: string }) {
               <p className="font-semibold leading-snug">&ldquo;{q.question}&rdquo;</p>
               <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
                 <WhyButton panelId={panel} kind="ask">
-                  왜 이 질문?
+                  이유
                 </WhyButton>
                 {q.cardHref && (
                   <Link href={q.cardHref} className="btn-quiet">
                     <span className="btn-quiet-face">
-                      이 질문의 카드
+                      카드
                       <span aria-hidden className="btn-quiet-mark">
                         ›
                       </span>
@@ -103,8 +102,7 @@ export function AskList({ items, name }: { items: AskItem[]; name: string }) {
                 )}
               </div>
               <ExplainPanel id={panel}>
-                {josa(name, "이")} 직접 한 질문이 아니라, {basisText(q.basis)}의 생각을 지금 당신의 상황에 옮겨 만든
-                질문이에요.
+                {josa(name, "이")} 직접 한 질문이 아니라 {basisText(q.basis)}의 생각을 옮겨 만든 질문입니다.
               </ExplainPanel>
             </li>
           );
@@ -119,13 +117,13 @@ export function OppositeWord({ word, name }: { word: ToOpposite; name: string })
   return (
     <div className="mt-4 border-t border-line pt-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold text-muted">{josa(name, "이")} 당신에게 건네는 한마디</p>
+        <p className="text-xs font-semibold text-muted">{josa(name, "이")} 건네는 한마디</p>
         <QuoteBadge type={word.quoteType} />
       </div>
       <p className="mt-1 leading-relaxed">&ldquo;{word.text}&rdquo;</p>
       <div className="mt-1">
         <WhyButton panelId="opposite-word" kind="opposite_word">
-          왜 이 말?
+          이유
         </WhyButton>
         <ExplainPanel id="opposite-word">
           <p>{word.why}</p>
@@ -145,13 +143,13 @@ export function CrisisStory({ crisis }: { crisis: Crisis }) {
       <p className="text-xs text-muted">{crisis.age}</p>
       <h3 className="mt-0.5 font-semibold leading-snug">{crisis.title}</h3>
       <p className="mt-2 leading-relaxed">{crisis.story}</p>
-      <p className="mt-3 text-xs font-semibold text-muted">그때 붙잡은 생각</p>
+      <p className="mt-3 text-xs font-semibold text-muted">붙잡은 생각</p>
       <p className="mt-0.5 leading-relaxed">{crisis.heldOnto}</p>
       <p className="mt-3 text-xs text-muted">출처: {crisis.sources.map(basisText).join(" · ")}</p>
       {crisis.uncertain && (
         <div className="mt-1">
           <WhyButton panelId="crisis-uncertain" kind="crisis">
-            확실하지 않은 점
+            한계
           </WhyButton>
           <ExplainPanel id="crisis-uncertain">{crisis.uncertain}</ExplainPanel>
         </div>

@@ -112,7 +112,7 @@ function LazyPhilosopher({ id, name, schools, href }: { id: string; name: string
       </h2>
       {current && "error" in current ? (
         <p role="alert" className="mt-5 text-sm leading-relaxed text-draft">
-          내용을 불러오지 못했어요.{" "}
+          불러오지 못했습니다.{" "}
           <button
             type="button"
             onClick={() => {

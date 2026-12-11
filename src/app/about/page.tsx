@@ -31,7 +31,7 @@ export default function AboutPage() {
         곳이 아니라, 내 생각이 어느 쪽에 가까운지와 그 이유를 확인하는 곳입니다.
       </p>
 
-      <Section title="카드는 이렇게 만듭니다">
+      <Section title="카드 제작">
         <p>
           카드 초안과 번역은 AI가 원어에서 직접 만듭니다. 운영자가 읽고 승인한 카드만 사이트에 올라가고, 카드마다 승인한
           날짜가 기록됩니다. 다만 운영자는 철학 전공자가 아니고, 모든 원문을 한 문장씩 대조하지는 못했습니다. 그래서 카드마다
@@ -44,8 +44,8 @@ export default function AboutPage() {
         </p>
         <p>
           카드 맨 위 문장에는 <strong>직접 인용</strong>, <strong>의역</strong>, <strong>해석</strong> 중 하나가 붙습니다.
-          철학자가 실제로 한 말인지, 우리가 풀어 쓴 말인지 구분하기 위해서입니다. 카드마다 &lsquo;이 요약이 놓친
-          것&rsquo;을 적어 짧은 요약의 한계를 밝힙니다.
+          철학자가 실제로 한 말인지, 우리가 풀어 쓴 말인지 구분하기 위해서입니다. 카드마다 &lsquo;한계&rsquo;에 짧은
+          요약이 놓친 것을 적습니다.
         </p>
       </Section>
 
@@ -60,9 +60,8 @@ export default function AboutPage() {
       <Section title="성향 테스트">
         <p>
           고른 답마다 가까운 &lsquo;생각의 결&rsquo;(생각하는 방식 7가지)에 점수를 주고, 그 비율이 철학자들의 성향과 얼마나 닮았는지 견줘 가장 닮은
-          사람을 보여줍니다. 결과 화면에서 나와 그 사람의 비율을 나란히 볼 수 있고, &ldquo;왜?&rdquo;를 누르면 어떤 답이 몇
-          점을 줬는지 그대로 볼 수 있습니다. 몇 개의 질문으로 한 사람의 생각을 단정할 수는 없으니, 대화의
-          출발점으로만 봐 주세요.
+          사람을 보여줍니다. 결과 화면에서 나와 그 사람의 비율을 나란히 보고, 막대를 누르면 어떤 답이 몇 점을 줬는지
+          나옵니다. 몇 개의 질문으로 한 사람의 생각을 단정할 수는 없습니다.
         </p>
       </Section>
 
@@ -75,7 +74,7 @@ export default function AboutPage() {
         <details className="group text-sm">
           <summary className="btn-quiet">
             <span className="btn-quiet-face">
-              이미지 출처 {Object.keys(portraits).length}건 보기
+              이미지 출처 {Object.keys(portraits).length}건
               <span aria-hidden className="btn-quiet-mark text-[0.625rem] group-open:hidden">
                 ▼
               </span>

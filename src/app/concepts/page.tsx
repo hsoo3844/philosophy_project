@@ -22,8 +22,8 @@ export default function ConceptsPage() {
       <h1 className="text-3xl font-bold tracking-tight">개념 사전</h1>
       {/* 이게 무엇이고 어떤 자료로 만들었는지 한 줄(사용자 12/7 "Explainability가 중요") */}
       <p className="mt-3 leading-relaxed text-muted">
-        카드에 나오는 철학 개념 {entries.length}개를 원어와 함께 한 줄로 풀었어요. 낱말마다 그 철학자의 원전에서 나오는 곳을 확인해
-        출처로 적었고, 누르면 예시·출처와 그 말이 나오는 카드가 나와요. 가나다순.
+        카드에 나오는 철학 개념 {entries.length}개를 원어와 함께 한 줄로 풀었습니다. 출처는 그 철학자의 원전에서 확인한 곳입니다.
+        가나다순.
       </p>
       <ConceptBrowser entries={entries} />
     </div>

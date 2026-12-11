@@ -215,7 +215,7 @@ export function TestFlow({ test, schools, philosophers, quickTotal }: Props) {
           {last ? "결과 보기" : "다음"}
         </button>
       </div>
-      <p className="mt-6 text-xs leading-relaxed text-muted">정답은 없어요. 가장 가까운 것 하나를 고르세요.</p>
+      <p className="mt-6 text-xs leading-relaxed text-muted">정답 없음. 가장 가까운 것 하나.</p>
     </form>
   );
 }

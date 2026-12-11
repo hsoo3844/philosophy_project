@@ -16,7 +16,7 @@ test.describe("생각의 결", mobileOnly, () => {
     await page.goto("/philosophers/");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "철학자" })).toBeVisible();
-    await expect(main).toContainText("같은 학파라는 뜻은 아닙니다");
+    await expect(main).toContainText("학파 구분은 아닙니다");
     await expect(main).not.toContainText(OLD_LABEL);
 
     // 명단을 줄여(12/9) 사람이 없는 결은 목록에서 빠진다
@@ -63,9 +63,9 @@ test.describe("철학자 페이지(모두): 이름·머리에 결 라벨 없음�
       // 머리의 '● 생각의 결 · ○○' 라벨은 뺐다(사용자 12/9). 결 이름은 성향 설명 줄에 남는다
       await expect(main.locator("header").getByText(/생각의 결/)).toHaveCount(0);
       // 라벨 줄('생각의 결: …')에만 옛 '○○ 계열'이 없어야 한다(profileNote 같은 설명 문장은 학파명을 그대로 쓸 수 있음)
-      const labelLine = main.locator("p").filter({ hasText: /^생각의 결:/ });
+      const labelLine = main.locator("p").filter({ hasText: /^생각의 결 ‘/ });
       await expect(labelLine).toContainText(school.name);
-      await expect(labelLine).toContainText(`뿌리는 ${school.roots}`);
+      await expect(labelLine).toContainText(`뿌리: ${school.roots}`);
       await expect(labelLine).not.toContainText(OLD_LABEL);
     });
   }

@@ -27,7 +27,7 @@ export function ClaimList({
               <p className="font-semibold">{idea.text}</p>
               <p className="text-xs text-muted">{idea.source}</p>
               <WhyButton panelId={panel} kind="claim">
-                왜 그렇게 봤나?
+                이유
               </WhyButton>
               <ExplainPanel id={panel}>
                 <p>{claim.why}</p>
@@ -43,12 +43,12 @@ export function ClaimList({
                       </p>
                     </blockquote>
                     <figcaption className="mt-1 text-xs text-muted">
-                      {claim.quote.location} · 원어에서 직접 옮김
+                      {claim.quote.location} · 원어 직역
                     </figcaption>
                   </figure>
                 )}
                 <p className="mt-3 text-xs">
-                  <span className="font-semibold">반론·한계</span>{" "}
+                  <span className="font-semibold">한계</span>{" "}
                   {claim.limits}
                 </p>
               </ExplainPanel>

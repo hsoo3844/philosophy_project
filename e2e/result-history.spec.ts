@@ -35,7 +35,7 @@ test.describe("지난 결과와 비교", mobileOnly, () => {
     await expect(past).toBeVisible();
     await expect(past).toContainText(new RegExp(`지난번\\(\\d+/\\d+\\)엔 ${nameOf(a)}`));
     // 비교 줄은 결론 카드 안 '왜 이 결과?' 바로 아래, 공유 줄은 카드 바깥 바로 아래(12/7)
-    const why = (await page.getByRole("button", { name: "왜 이 결과?" }).boundingBox())!;
+    const why = (await page.getByRole("button", { name: "이유", exact: true }).boundingBox())!;
     const pastBox = (await past.boundingBox())!;
     expect(pastBox.y).toBeGreaterThanOrEqual(why.y + why.height - 1);
     await expectShareRightBelowCard(page);
@@ -55,6 +55,6 @@ test.describe("지난 결과와 비교", mobileOnly, () => {
     await tab.goto(resultUrl(a, first));
     await waitHydrated(tab);
     await expect(tab.getByText("나와 가장 닮은 철학자")).toBeVisible();
-    await expect(tab.getByRole("link", { name: "나도 테스트 해 보기" })).toHaveCount(0);
+    await expect(tab.getByRole("link", { name: "나도 테스트하기" })).toHaveCount(0);
   });
 });

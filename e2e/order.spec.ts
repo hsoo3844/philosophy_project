@@ -17,11 +17,11 @@ test("카드 넘기기 '전체'는 고정 무작위 순서, 순서 이유는 '�
   await expect(cards).toHaveCount(ordered.length);
   for (const [i, q] of ordered.slice(0, 5).entries()) await expect(cards.nth(i)).toContainText(q.title);
 
-  await expect(page.getByText("순서는 무작위로 정해 두었어요.")).toBeVisible();
-  const why = page.getByRole("button", { name: "왜?" }).first();
+  await expect(page.getByText("무작위 순서.")).toBeVisible();
+  const why = page.getByRole("button", { name: "기준" }).first();
   await why.click();
   const panel = page.locator(`[id="${await why.getAttribute("aria-controls")}"]`);
-  await expect(panel).toContainText("한 번 섞어 둔 순서");
+  await expect(panel).toContainText("한 번 섞은 순서");
 });
 
 test("대주제를 고르면 그 안에서도 같은 순서", async ({ page }) => {
@@ -44,7 +44,7 @@ test("전체보기 '전체'는 같은 순서의 한 목록, 질문마다 붙던 
   await expect(rows.first()).toContainText(ordered[0].title);
   await expect(rows.last()).toContainText(ordered[ordered.length - 1].title);
   await expect(list).toContainText("무작위 순");
-  await expect(list.getByRole("button", { name: "왜 이 순서?" })).toHaveCount(0);
+  await expect(list.getByRole("button", { name: "기준" })).toHaveCount(0);
   // 이 화면의 접근성(axe) 검사는 a11y.spec.ts '홈 전체보기'(같은 상태)
 });
 

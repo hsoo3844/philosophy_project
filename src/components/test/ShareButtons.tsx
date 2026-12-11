@@ -91,7 +91,7 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
       const who = nickname ? `${nickname}님과` : "나와";
       return { text: `${who} 가장 닮은 철학자는 ${josa(personName, "이래")}요. 결과 보기 →`, url: resultUrl };
     }
-    return { text: `나와 닮은 철학자는 누구일까? ${questionCount}문항 사유 성향 테스트 →`, url: `${window.location.origin}/test/` };
+    return { text: `닮은 철학자 찾기: ${questionCount}문항 사유 성향 테스트 →`, url: `${window.location.origin}/test/` };
   }
 
   async function share(kind: Kind) {
@@ -120,7 +120,7 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
     <>
       {copyFailed && (
         <div role="alert" className="mt-3 basis-full rounded-lg border border-draft bg-draft-soft p-3 text-sm">
-          <p className="text-ink">복사하지 못했어요. 아래 링크를 길게 눌러(또는 선택해) 직접 복사해 주세요.</p>
+          <p className="text-ink">복사하지 못했습니다. 아래 링크를 길게 눌러 복사해 주세요.</p>
           <label className="sr-only" htmlFor={fallbackId}>
             공유할 링크
           </label>
@@ -135,7 +135,7 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
       )}
       {imageFailed && (
         <p role="alert" className="mt-2 basis-full text-sm text-draft">
-          이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.
+          이미지를 만들지 못했습니다. 다시 눌러 주세요.
         </p>
       )}
       <p role="status" className="sr-only">
@@ -151,10 +151,10 @@ export function ShareButtons({ part, resultUrl, personName, personId, nickname, 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           {/* 이미지는 인스타 스토리 크기(9:16) */}
           <button type="button" onClick={saveImage} disabled={busy} className={btn}>
-            {busy ? "만드는 중…" : done === "image" ? "저장했어요" : "이미지 저장"}
+            {busy ? "만드는 중…" : done === "image" ? "저장됨" : "이미지 저장"}
           </button>
           <button type="button" onClick={() => share("result")} className={btn}>
-            {done === "result" ? "복사했어요" : "결과 공유"}
+            {done === "result" ? "복사됨" : "결과 공유"}
           </button>
         </div>
         {failed}

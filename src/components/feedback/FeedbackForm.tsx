@@ -16,11 +16,11 @@ export function feedbackHref(from?: string) {
 }
 
 const MESSAGES: Partial<Record<FeedbackError, string>> = {
-  "too short": `조금만 더 적어 주세요(${FEEDBACK_MIN}자 이상).`,
-  "too long": `${FEEDBACK_MAX}자까지 보낼 수 있어요.`,
-  duplicate: "같은 의견이 이미 도착했어요. 고마워요!",
-  busy: "지금 의견이 많이 몰렸어요. 잠시 뒤 다시 보내 주세요.",
-  "too many": "오늘 이 인터넷 연결에서 보낼 수 있는 의견 수(10건)를 넘었어요. 내일 다시 보내 주세요.",
+  "too short": `${FEEDBACK_MIN}자 이상 적어 주세요.`,
+  "too long": `${FEEDBACK_MAX}자까지 보낼 수 있습니다.`,
+  duplicate: "같은 의견이 이미 도착했습니다.",
+  busy: "의견이 몰렸습니다. 조금 뒤 다시 보내 주세요.",
+  "too many": "오늘 이 연결에서 보낼 수 있는 의견 수(10건)를 넘었습니다. 내일 다시 보내 주세요.",
 };
 
 export function FeedbackForm() {
@@ -50,7 +50,7 @@ export function FeedbackForm() {
   if (!feedbackEnabled) {
     return (
       <p className="mt-6 leading-relaxed">
-        지금은 의견 받기를 준비하고 있어요. 그동안은 메일로 보내 주세요:{" "}
+        의견은 메일로:{" "}
         <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent underline underline-offset-4">
           {CONTACT_EMAIL}
         </a>
@@ -62,14 +62,14 @@ export function FeedbackForm() {
     return (
       <section className="mt-6 rounded-xl border border-line bg-surface p-5">
         <h2 ref={done} tabIndex={-1} className="font-semibold outline-none">
-          의견 고마워요!
+          보냈습니다
         </h2>
         <p className="mt-2 text-sm leading-relaxed">
-          운영자가 하나하나 읽고 콘텐츠와 화면을 고칠 때 참고할게요. 누가 보냈는지 알 수 없어 따로 답장은 드리지 못해요.
+          운영자가 읽고 수정에 참고합니다. 보낸 사람을 알 수 없어 답장은 없습니다.
         </p>
         <Link href={from ?? "/"} className="btn-quiet mt-2 -mb-2.5">
           <span className="btn-quiet-face">
-            {from ? "보던 화면으로 돌아가기" : "홈으로"}
+            {from ? "보던 화면으로" : "홈으로"}
             <span aria-hidden className="btn-quiet-mark">
               ›
             </span>
@@ -103,9 +103,9 @@ export function FeedbackForm() {
         setState("done");
         return;
       }
-      setError((code && MESSAGES[code]) || "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      setError((code && MESSAGES[code]) || "보내지 못했습니다. 다시 시도해 주세요.");
     } catch {
-      setError("보내지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
+      setError("보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요.");
     }
     setState("idle");
   }
@@ -132,7 +132,7 @@ export function FeedbackForm() {
           className={`${field} resize-y leading-relaxed`}
         />
         <div className="mt-1 flex justify-between gap-3 text-xs text-muted">
-          <span id={ids.hint}>{prompt ?? "불편한 점, 틀린 내용, 바라는 점 무엇이든요."}</span>
+          <span id={ids.hint}>{prompt ?? "불편한 점, 틀린 내용, 바라는 점"}</span>
           <span id={ids.count} className="shrink-0 tabular-nums">
             {body.length} / {FEEDBACK_MAX}자
           </span>
@@ -141,7 +141,7 @@ export function FeedbackForm() {
 
       <div>
         <label htmlFor={ids.page} className="text-sm font-semibold">
-          어느 화면에 대한 의견? <span className="font-normal text-muted">(선택)</span>
+          화면 <span className="font-normal text-muted">(선택)</span>
         </label>
         <select id={ids.page} value={page} onChange={(e) => setPage(e.target.value)} className={field}>
           <option value="">고르지 않음</option>
@@ -167,7 +167,7 @@ export function FeedbackForm() {
       </div>
 
       <p className="text-xs leading-relaxed text-muted">
-        저장되는 것: 의견 글, 고른 화면, 보낸 시각. 이름·이메일·IP 주소는 받거나 저장하지 않고, 1년 뒤 지워요.{" "}
+        저장: 의견 글, 고른 화면, 보낸 시각(1년 뒤 삭제). 이름, 이메일, IP 주소는 저장하지 않습니다.{" "}
         <Link href="/privacy/" className="underline underline-offset-4 hover:text-ink">
           개인정보처리방침
         </Link>

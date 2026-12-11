@@ -63,7 +63,7 @@ test.describe("결과 화면 위계(#81)", () => {
     const bars = page.locator("#result-bars");
     await expect(bars.getByRole("heading", { name: "생각의 결 비율" })).toBeVisible();
     await expect(bars.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) })).toBeVisible();
-    const why = page.getByRole("button", { name: "왜 이 결과?" });
+    const why = page.getByRole("button", { name: "이유", exact: true });
     // 결론 카드 길이는 결과 사람(별명·특징 줄)마다 달라 휴대폰 첫 화면 끝에 걸치기도 한다(12/4: 735~901px).
     // 특정 결과의 위치에 기대지 않도록, 스크롤해서 보이는지만 확인한다.
     await why.scrollIntoViewIfNeeded();
@@ -74,7 +74,7 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(why).toHaveAttribute("aria-expanded", "true");
     await expect(panel).toBeVisible();
     await expect(panel).toContainText("%p");
-    await expect(panel).toContainText("어떻게 골랐나요?");
+    await expect(panel).toContainText("계산");
     await expect(panel).toContainText("가장 먼 사람");
     await expect(panel.getByRole("list", { name: /생각의 결 비율/ })).toHaveCount(0);
     // 다른 묶음(이 사람이 당신에게·비교)은 펼침 없는 링크 카드
@@ -83,8 +83,8 @@ test.describe("결과 화면 위계(#81)", () => {
 
   test("다음 행동: 홈 이동 주요 버튼 하나(/#me=철학자) + 결론 아래 작은 링크, 공유는 보조", async ({ page }) => {
     await openResult(page);
-    const cta = page.getByRole("region", { name: "다른 철학자들의 생각도 궁금하다면" });
-    const button = cta.getByRole("link", { name: "질문 카드 둘러보기 →" });
+    const cta = page.getByRole("region", { name: "질문 둘러보기" });
+    const button = cta.getByRole("link", { name: "질문 카드 →" });
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute("href", `/#me=${top}`);
     await expect(cta).toContainText(nameOf(top));
@@ -119,12 +119,12 @@ test.describe("결과 화면 위계(#81)", () => {
   test("4묶음: 결론 카드 → 이 사람이 당신에게 → 다른 철학자와 비교 → 다음 행동, 아래 묶음은 2열 링크 카드", async ({ page }) => {
     await openResult(page);
     const h2 = await page.locator("main h2:visible").allInnerTexts();
-    expect(h2.slice(-2)).toEqual(["다른 철학자와 비교", "다른 철학자들의 생각도 궁금하다면"]);
+    expect(h2.slice(-2)).toEqual(["다른 철학자", "질문 둘러보기"]);
     // 12/7 사용자 결정: 막대 섹션 '생각의 결 비율'이 결론 카드 아래 따로 늘 보인다(제목 하나 더)
     expect(h2).toContain("생각의 결 비율");
     expect(h2.length).toBeLessThanOrEqual(4);
     // 비교 묶음: 그다음 2명 + 가장 먼 1명, 모두 철학자 페이지로 가는 링크(펼침 아님)
-    const compare = page.getByRole("region", { name: "다른 철학자와 비교" });
+    const compare = page.getByRole("region", { name: "다른 철학자", exact: true });
     const tiles = compare.getByRole("link");
     await expect(tiles).toHaveCount(3);
     for (const t of await tiles.all()) {
@@ -132,10 +132,10 @@ test.describe("결과 화면 위계(#81)", () => {
       expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
     // 묶음 제목은 h3 하나씩(12/7: 카드마다 붙던 같은 라벨을 올림), 카드 안에는 라벨 없음
-    await expect(compare.getByRole("heading", { level: 3 })).toHaveText(["그다음으로 닮은 사람", "가장 먼 사람"]);
-    await expect(compare.getByRole("list", { name: "그다음으로 닮은 사람" }).getByRole("link")).toHaveCount(2);
+    await expect(compare.getByRole("heading", { level: 3 })).toHaveText(["다음으로 닮은 사람", "가장 먼 사람"]);
+    await expect(compare.getByRole("list", { name: "다음으로 닮은 사람" }).getByRole("link")).toHaveCount(2);
     await expect(compare.getByRole("list", { name: "가장 먼 사람" }).getByRole("link")).toHaveCount(1);
-    for (const t of await tiles.all()) await expect(t).not.toContainText(/그다음으로 닮은 사람|가장 먼 사람/);
+    for (const t of await tiles.all()) await expect(t).not.toContainText(/다음으로 닮은 사람|가장 먼 사람/);
     await expect(compare).toContainText(GRADE);
     // 모바일에서도 2열: 첫 두 카드가 같은 줄
     const [a, b] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
@@ -148,7 +148,7 @@ test.describe("결과 화면 위계(#81)", () => {
   test("'계열별 비율' 목록은 없고, '나 vs 닮은 철학자' 막대가 근거를 품음: 1위 = 결론 계열, 나 = 파란 막대·그 사람 = 결 색 빗금, 줄을 열면 점수 준 내 답, Esc로 그 줄로", async ({ page }) => {
     await openResult(page);
     await expect(page.getByRole("heading", { name: /^계열별 비율/ })).toHaveCount(0);
-    await page.getByRole("button", { name: "왜 이 결과?" }).click();
+    await page.getByRole("button", { name: "이유", exact: true }).click();
     const list = page.getByRole("list", { name: new RegExp(`${nameOf(top)}의 생각의 결 비율`) });
     // 줄 = 목록의 직속 항목(펼친 근거 안의 목록은 빼고)
     const rows = list.locator(":scope > li");
@@ -156,7 +156,7 @@ test.describe("결과 화면 위계(#81)", () => {
     const first = rows.first().getByRole("button");
     await expect(first).toContainText(schoolName(style.main));
     await expect(first).toContainText(/[+−±]\d+%p/);
-    await expect(first).toHaveAccessibleName(new RegExp(`${schoolName(style.main)}.*왜 \\d+%인지 점수를 준 내 답 보기`));
+    await expect(first).toHaveAccessibleName(new RegExp(`${schoolName(style.main)}.*점수를 준 내 답`));
     // 줄마다 내 막대(파랑) 하나 + 그 사람 막대(그 사람 결 색) 하나
     await expect(list.locator(".bg-accent")).toHaveCount(schools.length);
     await expect(list.locator("[data-their-bar]")).toHaveCount(schools.length);
@@ -167,7 +167,7 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(first).toHaveAttribute("aria-expanded", "true");
     const panel = page.locator(`[id="${await first.getAttribute("aria-controls")}"]`);
     await expect(panel).toBeVisible();
-    await expect(panel).toContainText(/이 점수를 준 내 답|점수를 준 답이 없어요/);
+    await expect(panel).toContainText(/점수를 준 내 답|점수를 준 답 없음/);
     // 한 번에 하나: 다른 줄을 열면 앞 줄은 닫힘
     const second = rows.nth(1).getByRole("button");
     await second.click();
@@ -278,12 +278,12 @@ test.describe("의견 보내기 · 새 질문 제안(#83)", () => {
     await waitHydrated(page);
     const body = page.getByLabel("의견", { exact: true });
     const before = await body.getAttribute("placeholder");
-    await page.getByLabel(/어느 화면에 대한 의견/).selectOption({ label: "새 질문 제안" });
+    await page.getByRole("combobox", { name: /^화면/ }).selectOption({ label: "새 질문 제안" });
     await expect(body).not.toHaveAttribute("placeholder", before!);
     await expect(body).toHaveAccessibleDescription(/^(?!불편한 점, 틀린 내용)/);
     await body.fill("이별한 사람에게 다시 연락해도 될까?");
     await page.getByRole("button", { name: "보내기" }).click();
-    await expect(page.getByRole("heading", { name: "의견 고마워요!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "보냈습니다" })).toBeVisible();
     expect(sent).toMatchObject({ page: "area:idea", body: "이별한 사람에게 다시 연락해도 될까?" });
   });
 });
@@ -298,7 +298,7 @@ test.describe("결과 이미지 저장(스토리 9:16, 결론 카드 구성)", (
     await page.getByRole("button", { name: "이미지 저장" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toBe(`galimgil-${nameOf(top)}.png`);
-    await expect(page.getByRole("button", { name: "저장했어요" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "저장됨" })).toBeVisible();
     await expect(page.getByText("이미지를 만들지 못했어요")).toHaveCount(0);
     // 닉네임이 담긴 이미지가 바깥으로 나가지 않는다: 보내는 요청(POST 등)도, 닉네임이 담긴 요청도 없음.
     // 예외는 하루 합계 카운터(결정 9-c) 하나: 이름만 담은 {"name":"image_save"}
@@ -314,7 +314,7 @@ test.describe("응원 한 문장(content/cheer.json)", () => {
     const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
     const cheer = (content.cheers ?? []).find((c) => c.thinker === top && c.status === "approved");
     const main = schools.find((s) => s.id === style.main)!;
-    await page.getByRole("button", { name: "왜 이 결과?" }).click();
+    await page.getByRole("button", { name: "이유", exact: true }).click();
     if (cheer) {
       await expect(card).toContainText(cheer.text.replace(/\*\*/g, ""));
       await expect(page.locator("#why-result")).toContainText(cheer.basis.work);

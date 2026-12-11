@@ -118,12 +118,7 @@ export default function Home() {
             {SITE_TAGLINE}
           </h1>
           <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted sm:mt-3 sm:text-base">
-            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다.{" "}
-            {/* 모바일은 첫 화면에 카드가 더 보이도록 사용법 문장을 줄인다(카드에 '눌러서 보기'가 있다) */}
-            <span className="hidden sm:inline">
-              카테고리를 고르고 카드를 옆으로 넘겨 보세요. 누르면 철학자별 카드와
-              원문 근거가 열려요.
-            </span>
+            질문 하나를 두고 철학자들이 어디서 갈리는지 나란히 봅니다.
           </p>
         </section>
 
@@ -162,20 +157,19 @@ export default function Home() {
 
         {/* 순서 안내는 사실대로 한 줄(사용자 결정 2026-12-04): 처음엔 고정 무작위, 열람이 쌓이면 최근 2주 많이 연 순 */}
         <p className="text-xs text-muted">
-          {order.mode === "views" ? "최근 2주 동안 많이 열어 본 질문부터예요." : "순서는 무작위로 정해 두었어요."}{" "}
+          {order.mode === "views" ? "최근 2주 많이 연 순서." : "무작위 순서."}{" "}
           <WhyButton panelId="home-order" kind="sort" inline>
-            왜?
+            기준
           </WhyButton>
         </p>
         <ExplainPanel id="home-order">
           {order.mode === "views"
-            ? "질문을 연 횟수를 매일 새벽에 모아 다시 정해요. 날짜별 합계 숫자만 세고, 누가 열었는지는 남기지 않아요. 공감 수나 어느 관점이 옳은지와는 상관없어요."
-            : "아직 열어 본 횟수가 적어서, 한 번 섞어 둔 순서를 모두에게 똑같이 보여 줘요. 횟수가 쌓이면 최근 2주 동안 많이 열어 본 질문부터 보여 줄 거예요."}
+            ? "질문을 연 횟수로 매일 새벽 다시 정합니다. 날짜별 합계만 세고 누가 열었는지는 남기지 않습니다. 공감 수나 관점의 옳고 그름과는 무관합니다."
+            : "열람 수가 아직 적어 한 번 섞은 순서를 모두에게 같게 보여 줍니다. 열람이 쌓이면 최근 2주 많이 연 순서로 바뀝니다."}
         </ExplainPanel>
 
         {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 생각의 결 페르소나 카드 → 팝업 */}
         <StyleGallery
-          quickCards={nc}
           styles={content.schools.map((s) => ({
             id: s.id,
             name: s.name,
@@ -195,30 +189,26 @@ export default function Home() {
         {/* 테스트: 홈에서 테스트로 가는 곳은 여기 하나(사용자 결정 2026-12-03, 생각 스타일 팝업 안 버튼 제외). 12/10부터 이지선다 테스트로. 계산 방식은 "왜?"로 */}
         <section aria-labelledby="test-title" className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <h2 id="test-title" className="text-lg font-bold">
-            나와 닮은 철학자는 누구일까?
+            닮은 철학자 찾기
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            두 행동 중 하나를 골라 카드 {nc}장을 넘기면, 닿은 인생 결말과 철학자 {resultCandidates(content).length}명 가운데 가장
-            닮은 사람을 보여 줘요. 약 2분.{" "}
+            카드 {nc}장마다 두 행동 중 하나를 고르면 인생 결말과 철학자 {resultCandidates(content).length}명 중 가장 닮은
+            사람이 나옵니다. 약 2분.{" "}
             <WhyButton panelId="home-method" kind="method" inline>
-              어떻게 계산하나?
+              계산
             </WhyButton>
           </p>
           <ExplainPanel id="home-method">
-            행동마다 생각의 결({content.schools
-              .slice(0, 3)
-              .map((s) => `‘${s.name}’`)
-              .join("·")} 등 {content.schools.length}가지) 점수가 정해져 있습니다. 고른 행동의
-            점수를 결마다 더해 결말을 정하고, 철학자마다 매긴 성향(결마다 100점)과 모양이 가장 비슷한 사람을
-            고릅니다. 누구나 고르기 쉬운 평균적인 답의 몫은 조금 덜어 내고 견줍니다. 결말 화면의 &lsquo;왜 이 결말?&rsquo;에
-            점수를 준 내 선택이 나오고, 답은 서버에 저장하지 않습니다.
+            행동마다 생각의 결 {content.schools.length}가지 점수가 정해져 있습니다. 고른 행동의 점수를 결마다 더해 결말을
+            정하고, 철학자마다 매긴 성향(결마다 100점)과 모양이 가장 비슷한 사람을 고릅니다. 누구나 고르기 쉬운 평균적인 답의
+            몫은 조금 덜어 내고 견줍니다. 점수를 준 내 선택은 결말 화면의 &lsquo;이유&rsquo;에 나오고, 답은 서버에 저장하지 않습니다.
           </ExplainPanel>
           <p className="mt-4">
             <Link
               href="/test/quick/"
               className="btn-primary"
             >
-              테스트 시작 · 카드 {nc}장
+              테스트 시작
             </Link>
           </p>
         </section>
@@ -243,11 +233,6 @@ export default function Home() {
           </section>
         )}
 
-        {/* 읽는 법: 한 줄로 */}
-        <p className="text-xs leading-relaxed text-muted">
-          <span className="font-semibold">읽는 법</span> 질문을 열면 먼저 생각이 어디서 갈리는지와 갈래마다 선 철학자가
-          보이고, 그 아래 철학자 카드에 한 줄 요약과 인용 수준(직접 인용·의역·해석), 원문과 위치가 있어요.
-        </p>
       </div>
     </ExplainProvider>
   );

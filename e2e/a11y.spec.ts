@@ -36,7 +36,7 @@ const core: Screen[] = [
       await track(page).locator('li[data-active="true"] a').first().click();
       await expect(page.getByRole("dialog").locator("article").first()).toBeVisible();
       await page.getByRole("dialog").getByRole("button", { name: /^자세히/ }).first().click();
-      await page.getByRole("dialog").getByRole("button", { name: /원어로 보기/ }).first().click();
+      await page.getByRole("dialog").getByRole("button", { name: /^원어/ }).first().click();
     },
     scope: "dialog[open]",
   },
@@ -56,7 +56,7 @@ const core: Screen[] = [
       await expect(page.locator("#top-person")).toBeVisible();
       // 근거 묶음('왜 이 결과?')을 연 상태로 검사. 막대 섹션은 12/7부터 처음부터 보인다
       await waitHydrated(page);
-      await page.getByRole("button", { name: "왜 이 결과?" }).click();
+      await page.getByRole("button", { name: "이유", exact: true }).click();
       await expect(page.locator("#why-result")).toBeVisible();
     },
   },
@@ -65,7 +65,7 @@ const core: Screen[] = [
     open: async (page) => {
       await page.goto("/philosophers/kant/");
       await waitHydrated(page);
-      await page.getByRole("button", { name: /왜 그렇게 봤나/ }).first().click();
+      await page.getByRole("button", { name: "이유" }).first().click();
     },
   },
 ];

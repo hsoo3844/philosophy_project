@@ -35,7 +35,7 @@ describe("의견 화면 값", () => {
   });
 
   it("'새 질문 제안'을 고르면 글 상자 안내만 바뀐다", () => {
-    expect(bodyPrompt("area:idea")).toBe("어떤 고민을 철학자들에게 묻고 싶나요?");
+    expect(bodyPrompt("area:idea")).toBe("철학자들에게 묻고 싶은 고민");
     expect(bodyPrompt("")).toBeNull();
     expect(bodyPrompt("area:test")).toBeNull();
     expect(bodyPrompt("area:toString")).toBeNull();

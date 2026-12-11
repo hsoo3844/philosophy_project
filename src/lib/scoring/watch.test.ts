@@ -14,8 +14,8 @@ describe("조심할 점: 결론 카드 앞문장 / 전체 문장", () => {
   it("결 7개: 해요체, 결론 카드 앞문장은 두 줄 안(lead 포함 41자 이내, 375px 측정 기준), 공유 이미지는 잘리지 않음(2줄 × 29자)", () => {
     for (const s of c.schools) {
       expect(s.watchOut, s.id).toMatch(/요$/);
-      expect(`이럴 땐 조심: ${watchShort(s.watchOut)}`.length, s.id).toBeLessThanOrEqual(41);
-      const full = `이럴 땐 조심: ${s.watchOut}`;
+      expect(`조심할 점: ${watchShort(s.watchOut)}`.length, s.id).toBeLessThanOrEqual(41);
+      const full = `조심할 점: ${s.watchOut}`;
       expect(wrap(full, 29, 2).join(" ").replace(/\s+/g, ""), s.id).toBe(full.replace(/\s+/g, ""));
     }
   });

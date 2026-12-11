@@ -1,5 +1,5 @@
 /**
- * '그 말, 진짜?' 화면 글자·주소. 브라우저 코드(팝업)도 쓰므로 zod를 가져오지 않는다(스키마는 myths.ts).
+ * '명언 출처' 화면 글자·주소. 브라우저 코드(팝업)도 쓰므로 zod를 가져오지 않는다(스키마는 myths.ts).
  */
 
 /** 판정 4가지. */
@@ -16,5 +16,5 @@ export const MYTH_VERDICTS: Record<MythVerdict, { text: string; meaning: string 
 /** 항목 주소. 목록에서 누르면 팝업이 열리고 주소창은 이 주소로 바뀐다(질문 팝업과 같은 방식). */
 export const mythHref = (id: string) => `/myths/${id}/`;
 
-/** 탭(메뉴)·목록 제목. 후보: '그 말, 진짜?'(채택) · '명언 팩트체크' · '진짜 출처'. */
-export const MYTHS_TITLE = "그 말, 진짜?";
+/** 탭(메뉴)·목록 제목. 탭 이름과 같게(12/11 질문형 제목 정리, 옛 '그 말, 진짜?'). */
+export const MYTHS_TITLE = "명언 출처";
