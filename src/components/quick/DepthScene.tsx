@@ -885,7 +885,7 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
             className="absolute inset-0"
             width={view.w}
             height={view.h}
-            style={{ "--qw": "0.9px", ...(SKETCH && { willChange: "transform" }) } as React.CSSProperties}
+            style={{ "--qw": "0.9px", ...(SKETCH ? { willChange: "transform" } : {}) } as React.CSSProperties}
           >
             {/* 연필 소묘 필터(SKETCH)는 움직이지 않는 배경 묶음에만 한 번: 먼 배경·지평선·길·풀 자국.
                 매 프레임 옮겨지는 터널 입구는 아래 다른 svg로 떼어, 이 svg는 자기 층(will-change)에서 한 번만 그려지게(걷는 동안 필터를 다시 돌리지 않음) */}

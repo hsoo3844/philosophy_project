@@ -21,7 +21,10 @@ function stats(gaps: number[]) {
 }
 
 async function main() {
-  const browser = await chromium.launch();
+  // FPS_GPU=1: GPU 합성·래스터로(실기기에 가깝게). 기본은 headless 소프트웨어 합성(비관적)
+  const browser = await chromium.launch(
+    process.env.FPS_GPU ? { args: ["--enable-gpu", "--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] } : {},
+  );
   try {
     const ctx = await browser.newContext({
       viewport: { width: 375, height: 667 },
@@ -145,7 +148,7 @@ async function main() {
         const [from, to] = process.env.FPS_BREAKDOWN === "cut" ? [cs, ws] : [ws, we];
         if (!from.some((s, i) => e.ts >= s && e.ts <= (to[i] ?? 0))) continue;
         const thread = names.get(`${e.pid}:${e.tid}`) ?? "";
-        if (thread !== "CrRendererMain") continue;
+        if (!process.env.FPS_ALL_THREADS && thread !== "CrRendererMain") continue;
         const k = `${thread}|${e.name}`;
         sum[k] = (sum[k] ?? 0) + e.dur / 1000;
       }
