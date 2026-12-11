@@ -353,7 +353,15 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     expect(t.early).toBe(false);
     expect(t.card).toBeGreaterThan(3000); // 컷 2.1초 + 걷기 1.4초 동안 이야기가 보임
     expect(t.gone - t.card).toBeLessThan(300);
-    const [sb, cb] = [await story.boundingBox(), await page.locator("[data-card]").boundingBox()];
+    // 카드는 멀리서 작게 → 커지며 들어오므로(0.4초) 이야기 자리를 먼저 재고, 카드는 움직임이 끝난 뒤 잰다
+    const sb = await story.boundingBox();
+    await page.waitForFunction(() =>
+      document
+        .querySelector("[data-card]")!
+        .getAnimations()
+        .every((a) => (a as CSSAnimation).animationName !== "quick-card-in" || a.playState === "finished"),
+    );
+    const cb = await page.locator("[data-card]").boundingBox();
     expect(Math.abs(sb!.y + sb!.height / 2 - (cb!.y + cb!.height / 2))).toBeLessThan(2); // 카드 자리 세로 가운데(12/11)
     // 이전 카드: 그 앞 이야기로 돌아가 다시 보였다가 1초 뒤 사라짐
     await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
