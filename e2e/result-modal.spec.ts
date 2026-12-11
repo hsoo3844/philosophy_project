@@ -74,7 +74,7 @@ test.describe("결과 화면 팝업(12/7)", () => {
     await expect(dlg).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/philosophers/${id}/$`));
     await expect(dlg.getByRole("heading", { level: 2, name: nameOf(id) })).toBeVisible();
-    await expect(dlg.getByRole("heading", { level: 3, name: "이 철학자가 답한 질문" })).toBeVisible();
+    await expect(dlg.getByRole("heading", { level: 3, name: "답한 질문" })).toBeVisible();
     await expectNoAxeViolations(page);
 
     await page.keyboard.press("Escape");
@@ -117,7 +117,7 @@ test.describe("결과 화면 팝업(12/7)", () => {
 
   test("새로 시작하는 버튼은 이동 그대로: '질문 카드 둘러보기'", async ({ page }) => {
     await openResult(page);
-    await page.getByRole("link", { name: "질문 카드 둘러보기 →" }).click();
+    await page.getByRole("link", { name: "질문 카드 →" }).click();
     await expect(page).not.toHaveURL(/\/result\//);
     await expect(page.locator("dialog[open]")).toHaveCount(0);
   });
@@ -131,14 +131,14 @@ test.describe("랜덤 결과(12/7 사용자 결정: 테스트 시작 화면에 �
     await waitHydrated(page);
     // 12/10부터 /test/ 기본 시작 화면은 이지선다 안내, 랜덤 결과는 그 맨 아래
     await expect(page.getByRole("heading", { name: "이지선다 테스트" })).toBeVisible();
-    await expect(page.getByText("답하지 않고 무작위 결과 구경하기 · 기록 안 됨")).toBeVisible();
+    await expect(page.getByText("기록 안 됨", { exact: true })).toBeVisible();
     const btn = page.getByRole("button", { name: /랜덤 결과/ });
     await waitHydrated(page, btn);
     await btn.click();
     await expect(page).toHaveURL(/\/result\/[\w-]+\/#r=/);
     await expect(page.locator("#top-person")).toBeVisible();
     await expect(page.getByText("랜덤 결과(기록 안 됨)")).toBeVisible();
-    await expect(page.getByRole("link", { name: "나도 테스트 해 보기" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "나도 테스트하기" })).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), HISTORY_KEY)).toBeNull();
     expect(counts).toEqual([]);
   });

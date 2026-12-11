@@ -17,19 +17,19 @@ test.describe("감사 4차", () => {
     const hash = full.slice(full.indexOf("#r=")).split(".")[0];
     for (const cut of [5, 8, 10, hash.length - 1]) {
       await page.goto(`/result/${top}/${hash.slice(0, cut)}`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("이 결과 링크는 다시 계산할 수 없어요");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("다시 계산할 수 없는 결과 링크");
       await expect(page.getByText(/문항 중 \d+문항의 답으로/)).toHaveCount(0);
       await expect(page.getByRole("link", { name: "테스트 다시 하기" })).toBeVisible();
     }
     await page.goto("/result/buddha/#r=3F1fgKR");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("이 결과 링크는 다시 계산할 수 없어요");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("다시 계산할 수 없는 결과 링크");
   });
 
   test("'왜 이 결과?'는 Esc로 닫히고 포커스가 버튼으로, 열린 '왜?'(막대 줄)가 있으면 그것부터", async ({ page, isMobile }) => {
     await page.goto(resultUrl(top, answers));
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await waitHydrated(page);
-    const why = page.getByRole("button", { name: "왜 이 결과?" });
+    const why = page.getByRole("button", { name: "이유", exact: true });
     const panel = page.locator("#why-result");
     await why.click();
     await expect(panel).toBeVisible();

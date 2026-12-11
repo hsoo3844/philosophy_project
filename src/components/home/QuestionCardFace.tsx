@@ -109,7 +109,7 @@ export function QuestionCardFace({
           <span className="tabular-nums">
             {open < total ? `철학자 ${total}명 · ${total - open}명은 준비 중` : `철학자 ${total}명`}
           </span>
-          <span className="font-semibold text-accent">눌러서 보기 →</span>
+          <span className="font-semibold text-accent">보기 →</span>
         </span>
       </span>
     </>

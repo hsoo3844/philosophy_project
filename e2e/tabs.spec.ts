@@ -110,7 +110,7 @@ test.describe("개념 사전", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/concepts/");
     await expect(page.getByRole("heading", { level: 1, name: "개념 사전" })).toBeVisible();
-    await expect(page.locator("main > div > p").first()).toContainText("원전에서 나오는 곳을 확인해");
+    await expect(page.locator("main > div > p").first()).toContainText("원전에서 확인한 곳");
     const items = page.locator("main ul").first().getByRole("link");
     // 공개 풀이 수(명단 10명·숨긴 질문(12/9)으로 누를 카드가 없는 풀이는 빠진다)
     await expect(items).toHaveCount((content.concepts ?? []).filter((x) => x.status === "approved").length);
@@ -125,7 +125,7 @@ test.describe("개념 사전", () => {
     await expect(dlg).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(dlg).toContainText("출처:");
-    await expect(dlg.getByRole("heading", { name: "이 말이 나오는 카드" })).toBeVisible();
+    await expect(dlg.getByRole("heading", { name: "카드", exact: true })).toBeVisible();
     await expectNoAxeViolations(page, "dialog");
 
     const card = dlg.locator('a[href^="/q/"]').first();
@@ -140,7 +140,7 @@ test.describe("개념 사전", () => {
 
     await page.goto(href);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("main")).toContainText("이 말이 나오는 카드");
+    await expect(page.locator("main")).toContainText("카드");
     await expect(mainTabs(page).locator('[aria-current="page"]')).toHaveText("개념 사전");
   });
 });

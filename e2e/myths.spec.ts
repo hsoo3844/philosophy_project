@@ -46,7 +46,7 @@ test.describe("그 말, 진짜?", () => {
     // 원어·확인한 자료: 처음엔 접힘 → 펼치면 원문(lang)과 자료 링크(새 탭)
     const original = dialog.locator(`[lang="${m.quote.lang}"]`);
     await expect(original).toBeHidden();
-    await dialog.getByText("원어 · 확인한 자료").click();
+    await dialog.locator("summary", { hasText: "원어" }).click();
     await expect(original).toHaveText(m.quote.text);
     const src = dialog.getByRole("link", { name: m.sources[0].label });
     await expect(src).toHaveAttribute("href", m.sources[0].url);

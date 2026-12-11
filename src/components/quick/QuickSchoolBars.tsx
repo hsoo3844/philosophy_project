@@ -4,8 +4,6 @@ import { SUBHEAD } from "./subhead";
 type Props = {
   result: Pick<QuickResult, "lifts" | "ranked">;
   schools: { id: string; name: string }[];
-  /** 제목에 붙는 이름(닉네임, 없으면 '나'). */
-  who: string | null;
 };
 
 /** 막대 길이(%): 가장 낮은 결 6% ~ 가장 높은 결 100%. 모두 같으면 모두 100%. */
@@ -29,14 +27,14 @@ const sizeWord = (w: number) => (w >= 67 ? "큼" : w >= 34 ? "중간" : "작음"
  * 숫자는 보이지 않고 길이로만(가장 낮은 결이 짧은 끝, 가장 높은 결이 꽉 참). 흑백: 1위만 본문색, 나머지는 흐리게.
  * 철학자 페이지 성향 막대(ProfileBars)와 같은 높이·둥근 막대·바탕 선(--line). 화면 읽기: 목록 + 순위·상대 크기 글.
  */
-export function QuickSchoolBars({ result, schools, who }: Props) {
+export function QuickSchoolBars({ result, schools }: Props) {
   const ids = result.ranked;
   const width = barWidths(result.lifts, ids);
   const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
   return (
     <section className="mt-6" aria-labelledby="quick-bars-title">
       <h3 id="quick-bars-title" className={SUBHEAD}>
-        {who ?? "나"}의 생각의 결
+        생각의 결
       </h3>
       <ol className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2" data-quick-bars>
         {ids.map((id, i) => (

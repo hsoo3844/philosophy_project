@@ -168,7 +168,7 @@ describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
     const card = list.find((x) => x.target.type === "card");
     if (card) {
       const k = approved.find((x) => x.id === card.target.id)!;
-      expect(body(html(`/q/${k.question}/`))).toMatch(/고친 기록 \d+건/);
+      expect(body(html(`/q/${k.question}/`))).toMatch(/정정 \d+건/);
       expect(readFileSync(`${OUT}/data/q/${k.question}.json`, "utf8")).toContain(card.summary);
     }
     expect(html("/").includes('href="/corrections/"')).toBe(true);

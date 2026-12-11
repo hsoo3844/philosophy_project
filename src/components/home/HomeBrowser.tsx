@@ -463,7 +463,7 @@ export function HomeBrowser({
             aria-hidden
           />
           <h2 id="topic-sheet-title" className="font-semibold">
-            요즘 무슨 고민이 있어요?
+            카테고리
           </h2>
           <ul className="mt-4 space-y-2">
             {[
@@ -473,7 +473,7 @@ export function HomeBrowser({
                       id: ME,
                       name: `${mePerson.name}의 답`,
                       count: meItems.length,
-                      sample: `${mePerson.name}${subjectParticle(mePerson.name)} 답한 질문만 넘겨 보기`,
+                      sample: `${mePerson.name}${subjectParticle(mePerson.name)} 답한 질문`,
                     },
                   ]
                 : []),
@@ -481,7 +481,7 @@ export function HomeBrowser({
                 id: ALL,
                 name: "전체",
                 count: items.length,
-                sample: "모든 질문을 한 번에 넘겨 보기",
+                sample: "모든 카테고리",
               },
               ...topics,
             ].map((t) => (
