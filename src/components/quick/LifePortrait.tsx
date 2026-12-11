@@ -832,8 +832,9 @@ export function LifePortrait({ result, look, nickname, className = "" }: Props) 
     </g>
   );
   return (
+    // 모바일은 헤더 바로 아래에 붙으므로 위 테두리 없음(헤더 아래 선과 두 겹이 되지 않게, 12/11), 넓은 화면은 둥근 상자 테두리
     <figure
-      className={`quick-paper relative -mx-4 overflow-hidden border-y border-line bg-bg sm:mx-0 sm:rounded-2xl sm:border ${className}`}
+      className={`quick-paper relative -mx-4 overflow-hidden border-b border-line bg-bg sm:mx-0 sm:rounded-2xl sm:border ${className}`}
       data-portrait={portraitKey(result, look)}
       data-setting={plan.setting}
     >
