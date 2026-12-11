@@ -155,7 +155,9 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     expect(seen.size).toBeGreaterThan(1);
     await expect(page.locator("#quick-ending-title")).toContainText("민지의 인생");
     await expect(page.locator("section[aria-labelledby=quick-ending-title]")).not.toContainText("당신은");
-    await expect(page.locator("[data-walker]")).toBeVisible();
+    // 결말에선 길 장면 대신 '살아온 삶' 그림(12/11, quick-portrait.spec.ts), 대체 글에 닉네임
+    await expect(page.locator("[data-walker]")).toBeHidden();
+    await expect(page.locator("[data-portrait] svg[role=img]")).toHaveAttribute("aria-label", /여든 살 민지, /);
     await expectNoAxeViolations(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     // 닉네임은 이 브라우저에만(새 탭으로 다시 열면 채워져 있음, 결과는 그 탭에만이라 새 탭은 시작 화면)
