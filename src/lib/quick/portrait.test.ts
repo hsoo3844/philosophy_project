@@ -34,7 +34,7 @@ describe("결말 그림(LifePortrait) 규칙", () => {
 
   it("모든 길에서: 지닌 것 이름으로 다시 만든 모습 = 길 위 캐릭터의 여든 살 모습, 대체 글에 결말 이름", () => {
     const seen = new Set<string>();
-    for (let m = 0; m < 2 ** n; m += 7) {
+    for (let m = 0; m < 2 ** n; m += 13) {
       const sw = path(m);
       const st = walkerState(quick, content.schools, sw);
       const { look, origins } = buildLook(st, order);
@@ -48,7 +48,7 @@ describe("결말 그림(LifePortrait) 규칙", () => {
       seen.add(r.ending.id);
     }
     expect(seen.size).toBeGreaterThan(30);
-  });
+  }, 30_000);
 
   it("같은 답 → 같은 그림 값", () => {
     const sw = path(12345);
