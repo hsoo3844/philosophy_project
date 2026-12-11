@@ -17,7 +17,7 @@ export type FeedbackArea = keyof typeof FEEDBACK_AREAS;
 
 /** 고른 항목에 따라 글 상자 안내를 바꿀 때의 문구. 없으면 null(기본 안내). 입력 칸은 늘리지 않는다. */
 const BODY_PROMPTS: Partial<Record<FeedbackArea, string>> = {
-  idea: "어떤 고민을 철학자들에게 묻고 싶나요?",
+  idea: "철학자들에게 묻고 싶은 고민",
 };
 export function bodyPrompt(page: string): string | null {
   const key = page.startsWith("area:") ? page.slice(5) : "";

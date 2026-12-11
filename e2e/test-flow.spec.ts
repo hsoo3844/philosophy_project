@@ -10,12 +10,12 @@ test.describe("성향 테스트", () => {
     await page.goto("/test/#full");
     await waitHydrated(page);
     const n = quiz.questions.length;
-    await expect(page.getByText(new RegExp(`^자세한 테스트 · ${n}문항 · 약 \\d+분`))).toBeVisible();
-    await expect(page.getByRole("heading", { name: "나와 닮은 철학자 찾기" })).toBeVisible();
-    await expect(page.getByText(/가장 닮은 철학자와 그 이유\(점수를 준 내 답\), 내 생각의 결, 그 사람이라면 오늘 해 볼 것/)).toBeVisible();
+    await expect(page.getByText(new RegExp(`^${n}문항 · 약 \\d+분`))).toBeVisible();
+    await expect(page.getByRole("heading", { name: "자세한 테스트", exact: true })).toBeVisible();
+    await expect(page.getByText(/가장 닮은 철학자와 이유, 내 생각의 결, 실천/)).toBeVisible();
     await (await fillNickname(page, "이전")).click();
 
-    await expect(page.locator("main").getByText("나와 닮은 철학자 찾기")).toBeVisible();
+    await expect(page.locator("main").getByText("자세한 테스트", { exact: true })).toBeVisible();
     await expect(page.getByText(`1 / ${n}`)).toBeVisible();
     const first = page.locator(`input[type=radio][name="${quiz.questions[0].id}"]`).nth(1);
     await first.check();
@@ -59,10 +59,10 @@ test.describe("성향 테스트", () => {
     await expect(page.getByText("검사님의 생각 스타일")).toBeVisible();
 
     // 근거는 '왜 이 결과?' 하나에 접혀 있다(12/3 4묶음)
-    const why = page.getByRole("button", { name: "왜 이 결과?" });
+    const why = page.getByRole("button", { name: "이유", exact: true });
     await why.click();
     await expect(why).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#why-result")).toContainText("어떻게 골랐나요?");
+    await expect(page.locator("#why-result")).toContainText("계산");
 
     // 같은 링크를 다른 사람이 열어도 같은 결과
     const url = page.url();
@@ -79,11 +79,11 @@ test.describe("성향 테스트", () => {
     await expect(page).toHaveURL(url);
     await expect(top).toContainText(nameOf(expected));
     await expect(page.getByRole("button", { name: "결과 공유" })).toBeVisible();
-    await expect(page.getByText("이 링크에는 답이 없어요")).toHaveCount(0);
+    await expect(page.getByText("답이 없는 링크")).toHaveCount(0);
     // 다른 철학자 주소는 되살리지 않고 '답이 없어요'
     const another = rank(answersBy(pick)).find((p) => p.id !== expected)!.id;
     await page.goto(`/result/${another}/`);
-    await expect(page.getByRole("heading", { name: "이 링크에는 답이 없어요" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "답이 없는 링크" })).toBeVisible();
     await expect(page).not.toHaveURL(/#r=/);
   });
 
@@ -96,8 +96,8 @@ test.describe("성향 테스트", () => {
     await expect(page).toHaveURL(new RegExp(`/result/${second}/#`));
     // 결론 카드에는 한 줄, 고른 기준 설명은 '왜 이 결과?' 안(12/4 한 화면 맞추기)
     await expect(page.getByText(/점으로 같아요$/)).toContainText(nameOf(first));
-    await page.getByRole("button", { name: "왜 이 결과?" }).click();
-    await expect(page.locator("#why-result")).toContainText("이 결과 링크에 담긴 사람을 먼저");
+    await page.getByRole("button", { name: "이유", exact: true }).click();
+    await expect(page.locator("#why-result")).toContainText("결과 링크에 담긴 사람을 먼저");
 
     await page.goto(resultUrl(other, answers));
     await expect(page).toHaveURL(new RegExp(`/result/${first}/#`));
@@ -112,7 +112,7 @@ test.describe("성향 테스트", () => {
     await expect(page.getByText("민지님의 생각 스타일")).toBeVisible();
 
     await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
-    await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "다시 계산할 수 없는 결과 링크" })).toBeVisible();
   });
 
   test("29번째 문항을 더하기 전 4판·3판 링크(28문항) → 그때와 같은 철학자, 다른 주소로 열어도 4판 그대로 옮김", mobileOnly, async ({ page }) => {
@@ -134,7 +134,7 @@ test.describe("성향 테스트", () => {
     await expect(page.locator("#top-person")).toContainText(nameOf(expected));
 
     await page.goto(`/result/${gone}/`);
-    await expect(page.getByRole("heading", { name: "철학자 명단이 바뀌었어요" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "철학자 명단 변경" })).toBeVisible();
   });
 
   test("공개 카드가 없는 철학자는 결과로 나오지 않는다: 그 사람 주소로 오면 후보 1위로 옮김", mobileOnly, async ({ page }) => {
@@ -147,7 +147,7 @@ test.describe("성향 테스트", () => {
 
   test("답 코드가 있지만 풀 수 없는 링크(옛 문항 세트의 2판 등) → 다시 계산할 수 없다는 안내, 철학자를 결과처럼 보이지 않음", mobileOnly, async ({ page }) => {
     await page.goto("/result/schopenhauer/#r=2ZZWWRKIOfiDm5");
-    await expect(page.getByRole("heading", { level: 1, name: "이 결과 링크는 다시 계산할 수 없어요" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "다시 계산할 수 없는 결과 링크" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: nameOf("schopenhauer") })).toHaveCount(0);
     await expect(page.getByText("답이 담겨 있지 않아")).toHaveCount(0);
     await page.getByRole("link", { name: "테스트 다시 하기" }).click();
@@ -156,7 +156,7 @@ test.describe("성향 테스트", () => {
 
   test("답이 없는 결과 링크 → '이 링크에는 답이 없어요' + 철학자 소개, 결과처럼 보이지 않음", mobileOnly, async ({ page }) => {
     await page.goto("/result/kant/");
-    await expect(page.getByRole("heading", { name: "이 링크에는 답이 없어요" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "답이 없는 링크" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: nameOf("kant") })).toBeVisible();
     await expect(page.getByText("성향 테스트 결과 · 가장 닮은 철학자")).toHaveCount(0);
     await page.getByRole("link", { name: "테스트 하기", exact: true }).click();

@@ -18,7 +18,7 @@ test("결과 → '질문 카드 둘러보기' → 띠 → 그 철학자 질문 �
   await expect(page.locator("#top-person")).toContainText(name);
 
   // ① 결과 → 홈(#me=철학자)
-  await page.getByRole("link", { name: "질문 카드 둘러보기 →" }).click();
+  await page.getByRole("link", { name: "질문 카드 →" }).click();
   await expect(page).toHaveURL(new RegExp(`/#me=${top}$`));
   await waitHydrated(page);
 
@@ -47,5 +47,5 @@ test("결과 → '질문 카드 둘러보기' → 띠 → 그 철학자 질문 �
   await expect(page).toHaveURL((u) => u.pathname + u.hash === resultPath);
   await expect(page.locator("#top-person")).toContainText(name);
   await expect(page.getByRole("button", { name: "결과 공유" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "왜 이 결과?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "이유", exact: true })).toBeVisible();
 });

@@ -9,7 +9,7 @@ export const CORRECTION_KINDS = {
   location: "위치",
   label: "인용 수준 라벨",
   hook: "굵은 한 줄",
-  limits: "이 요약이 놓친 것",
+  limits: "한계",
   school: "생각의 결",
   schoolName: "생각의 결 이름",
   intro: "철학자 소개",

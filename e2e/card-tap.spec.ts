@@ -24,7 +24,7 @@ test.describe("카드 탭 펼침", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     // 원어 펼치기('왜?' 버튼)는 그 동작만
-    const why = card.getByRole("button", { name: /원어로 보기/ });
+    const why = card.getByRole("button", { name: /^원어/ });
     await why.tap();
     await expect(why).toHaveAttribute("aria-expanded", "true");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");

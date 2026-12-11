@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!m) return {};
   const who = getContent().philosophers.find((p) => p.id === m.philosopher)?.name ?? m.philosopher;
   return pageMeta({
-    title: `“${m.claim}” — ${who}의 말일까?`,
+    title: `“${m.claim}” — ${who}의 말로 도는 문장`,
     description: m.summary,
     path: mythHref(m.id),
     ...DEFAULT_OG,

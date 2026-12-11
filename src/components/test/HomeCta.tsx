@@ -16,13 +16,13 @@ export function HomeCta({ personId, name, children }: { personId: string; name: 
   return (
     <section aria-labelledby="home-cta-title" className="rounded-2xl border border-line bg-surface p-5">
       <h2 id="home-cta-title" className="font-semibold">
-        다른 철학자들의 생각도 궁금하다면
+        질문 둘러보기
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-muted">
-        {josa(name, "이")} 답한 질문부터, 같은 고민에 철학자들이 어디서 갈리는지 나란히 볼 수 있어요.
+        {josa(name, "이")} 답한 질문부터 철학자들이 갈리는 지점을 나란히 봅니다.
       </p>
       <Link href={homeHref(personId)} className="btn-primary mt-4">
-        질문 카드 둘러보기 →
+        질문 카드 →
       </Link>
       {/* 공유(보조 버튼)는 같은 '다음 행동' 묶음 안에 */}
       {children && <div className="mt-4">{children}</div>}

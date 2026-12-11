@@ -68,11 +68,11 @@ function BrokenLink() {
     <section aria-labelledby="broken-title">
       <p className="text-sm text-muted">성향 테스트 결과</p>
       <h1 id="broken-title" className="mt-1 text-2xl font-semibold leading-snug">
-        이 결과 링크는 다시 계산할 수 없어요
+        다시 계산할 수 없는 결과 링크
       </h1>
       <p className="mt-3 leading-relaxed text-muted">
-        링크에 답이 담겨 있지만, 테스트 문항이 바뀌었거나 링크 일부가 잘려서 같은 결과를 다시 만들 수 없어요. 잘못된
-        결과를 보여 주지 않으려고 계산하지 않았어요. 테스트를 다시 하면 지금 기준의 결과와 그 이유를 볼 수 있어요.
+        테스트 문항이 바뀌었거나 링크 일부가 잘려 같은 결과를 다시 만들 수 없습니다. 잘못된 결과를 보이지 않으려고 계산하지
+        않았습니다.
       </p>
       <Link href="/test/" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface">
         테스트 다시 하기
@@ -90,7 +90,7 @@ function TryItYourself() {
     <p className="mt-2 border-t border-line pt-2 text-sm">
       <Link href="/test/" className="btn-quiet -my-2.5">
         <span className="btn-quiet-face">
-          나도 테스트 해 보기
+          나도 테스트하기
           <span aria-hidden className="btn-quiet-mark">
             ›
           </span>
@@ -299,7 +299,6 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
 
         {feedbackEnabled && (
           <p className="text-sm text-muted">
-            결과가 어색하거나 하고 싶은 말이 있나요?{" "}
             {/* 경로만 넘긴다: 주소의 #a=…(답·닉네임)는 의견에 담기지 않는다 */}
             <Link href={feedbackHref(`/result/${personId}/`)} className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-ink">
               의견 보내기

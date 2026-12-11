@@ -60,7 +60,7 @@ export function MythDetail({
           <details className="group mt-2">
             <summary className="btn-quiet -my-2.5">
               <span className="btn-quiet-face">
-                원어 · 확인한 자료
+                원어
                 <span aria-hidden className="btn-quiet-mark text-[0.625rem] group-open:hidden">
                   ▼
                 </span>
@@ -113,7 +113,7 @@ export function MythDetail({
               <li key={l.href}>
                 <Link href={l.href} className="flex min-h-12 flex-col justify-center px-4 py-2.5 hover:bg-accent-soft">
                   <span className="font-semibold">{l.label}</span>
-                  <span className="text-xs text-muted">{l.note}</span>
+                  {l.note && <span className="text-xs text-muted">{l.note}</span>}
                 </Link>
               </li>
             ))}

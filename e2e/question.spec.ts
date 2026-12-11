@@ -28,7 +28,7 @@ test.describe("질문 팝업", () => {
     const id = new URL(page.url()).pathname.split("/")[2];
     const question = content.topics.flatMap((t) => t.questions).find((q) => q.id === id)!;
     await expect(dlg.getByRole("heading", { level: 2, name: question.title })).toBeVisible();
-    await expect(dlg.getByRole("region", { name: "어디서 갈리나" })).toBeVisible();
+    await expect(dlg.getByRole("region", { name: "갈리는 지점" })).toBeVisible();
     await expect(dlg.locator("article").first()).toBeVisible();
   });
 
@@ -38,7 +38,7 @@ test.describe("질문 팝업", () => {
     await gotoHome(page);
     await track(page).locator('li[data-active="true"] a').first().click();
     const dlg = dialog(page);
-    await expect(dlg.getByRole("alert")).toContainText("내용을 불러오지 못했어요");
+    await expect(dlg.getByRole("alert")).toContainText("불러오지 못했습니다");
     fail = false;
     await dlg.getByRole("button", { name: "다시 시도" }).click();
     await expect(dlg.locator("article").first()).toBeVisible();
@@ -53,7 +53,7 @@ test.describe("질문 팝업", () => {
     const toggles = dlg.getByRole("button", { name: /^자세히/ });
     await toggles.nth(0).click();
     await toggles.nth(0).click();
-    const whys = dlg.getByRole("button", { name: /원어로 보기/ });
+    const whys = dlg.getByRole("button", { name: /^원어/ });
     expect(await whys.count()).toBeGreaterThan(1);
     await whys.nth(0).click();
     await expect(whys.nth(0)).toHaveAttribute("aria-expanded", "true");
@@ -76,7 +76,7 @@ test.describe("질문 팝업", () => {
   test("Esc는 펼친 '왜?' 설명을 먼저 닫고, 한 번 더 누르면 팝업을 닫는다", async ({ page }) => {
     const dlg = await openModal(page);
     await dlg.getByRole("button", { name: /^자세히/ }).first().click();
-    const why = dlg.getByRole("button", { name: /원어로 보기/ }).first();
+    const why = dlg.getByRole("button", { name: /^원어/ }).first();
     await why.click();
     await expect(why).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");

@@ -1,4 +1,3 @@
-import { josaOnly } from "../src/lib/ko/josa";
 import { farthestPerson } from "../src/lib/scoring/people";
 import { answersBy, candidates, content, nameOf, rank, resultUrl } from "./content";
 import { expect, expectNoAxeViolations, test, waitHydrated } from "./fixtures";
@@ -38,11 +37,11 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
     await waitHydrated(page);
     const name = nameOf(withGrowth!);
     const items = approved(content.practices.find((p) => p.thinker === withGrowth)!.items).slice(0, 2);
-    const region = page.getByRole("region", { name: new RegExp(`^${name}(이|가) 당신에게$`) });
+    const region = page.getByRole("region", { name: new RegExp(`^${name}의 제안$`) });
 
     // 카드마다 붙던 라벨은 묶음 제목(h3) 하나로(12/7): 목록 이름이 그 제목, 카드 안에는 라벨 없음
-    const practiceList = region.getByRole("list", { name: `${name}${josaOnly(name, "이라면")} 오늘 이렇게` });
-    await expect(region.getByRole("heading", { level: 3, name: `${name}${josaOnly(name, "이라면")} 오늘 이렇게` })).toBeVisible();
+    const practiceList = region.getByRole("list", { name: "실천", exact: true });
+    await expect(region.getByRole("heading", { level: 3, name: "실천", exact: true })).toBeVisible();
     const practiceTiles = practiceList.getByRole("link");
     await expect(practiceTiles).toHaveCount(items.length);
     for (const it of items) await expect(region).toContainText(it.title);
@@ -51,13 +50,12 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
       // 인용 수준 라벨은 원문 발췌 옆에만(감사 4차 #2): 실천 카드에는 근거 출처만
       await expect(t).toContainText("근거: 『");
       await expect(t).not.toContainText(/직접 인용|의역|해석/);
-      await expect(t).not.toContainText("오늘 이렇게");
     }
     for (const it of drafts(content.practices.find((p) => p.thinker === withGrowth)!.items)) await expect(page.getByText(it.title)).toHaveCount(0);
 
     const ask = content.asks.find((a) => a.thinker === withGrowth)!.askYou;
     const shown = approved(ask).slice(0, 2);
-    const askTiles = region.getByRole("list", { name: "지금 당신에게 묻는 질문" }).getByRole("link");
+    const askTiles = region.getByRole("list", { name: "질문", exact: true }).getByRole("link");
     await expect(askTiles).toHaveCount(shown.length);
     for (const q of drafts(ask)) await expect(page.getByText(q.question)).toHaveCount(0);
     const publicCards = new Map(content.cards.filter((c) => c.status === "approved").map((c) => [c.id, c]));
@@ -68,7 +66,7 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
       await expect(askTiles.nth(i)).not.toContainText("지금 당신에게 묻는 질문");
     }
 
-    const farTile = page.getByRole("region", { name: "다른 철학자와 비교" }).getByRole("list", { name: "가장 먼 사람" }).getByRole("link");
+    const farTile = page.getByRole("region", { name: "다른 철학자", exact: true }).getByRole("list", { name: "가장 먼 사람" }).getByRole("link");
     await expect(farTile).toHaveCount(1);
     await expect(farTile).toContainText(nameOf(far));
     await expect(farTile).toContainText(word.text);
@@ -80,15 +78,15 @@ test.describe("결과 화면: 오늘 이렇게 · 지금 묻는 질문 · 건네
     await page.goto(resultUrl(withGrowth!, hit!.answers));
     await waitHydrated(page);
     await expect(page.getByRole("button", { name: /더 보기|^펼치기/ })).toHaveCount(0);
-    await page.getByRole("list", { name: /오늘 이렇게$/ }).getByRole("link").first().click();
+    await page.getByRole("list", { name: "실천", exact: true }).getByRole("link").first().click();
     await expect(page).toHaveURL(new RegExp(`/philosophers/${withGrowth}/#practice-title$`));
     // 12/7: 결과 화면에서는 철학자 팝업으로 열리고 '오늘 해 볼 것'으로 내려가 있다
     const dlg = page.getByRole("dialog");
     await expect(dlg.locator("#practice-title")).toBeInViewport();
-    const practiceWhy = dlg.getByRole("button", { name: /이걸 권했나/ }).first();
+    const practiceWhy = dlg.locator("section[aria-labelledby=practice-title]").getByRole("button", { name: "이유" }).first();
     await practiceWhy.click();
     const panel = page.locator(`[id="${await practiceWhy.getAttribute("aria-controls")}"]`);
-    await expect(panel).toContainText("이 실천이 놓친 것");
+    await expect(panel).toContainText("한계");
     await expect(panel).toContainText("출처:");
     // 실천 제목 옆에는 인용 수준 칩이 없고, 원문 발췌가 있으면 그 옆에만
     const item = practiceWhy.locator("xpath=ancestor::li[1]");
@@ -108,16 +106,16 @@ test.describe("철학자 페이지: 이 사람도 흔들렸다 · 오늘 해 볼
     test.skip(!crisis, "승인된 '흔들렸다' 이야기가 없음");
     await page.goto(`/philosophers/${crisis!.thinker}/`);
     await waitHydrated(page);
-    const region = page.getByRole("region", { name: "이 사람도 흔들렸다" });
+    const region = page.getByRole("region", { name: "위기" });
     await expect(region).toContainText(crisis!.title);
     await expect(region).toContainText(crisis!.heldOnto);
     if (crisis!.uncertain) {
       await expect(page.getByText(crisis!.uncertain)).toBeHidden();
-      await region.getByRole("button", { name: "확실하지 않은 점" }).click();
+      await region.getByRole("button", { name: "한계" }).click();
       await expect(page.getByText(crisis!.uncertain)).toBeVisible();
     }
     const items = approved(content.practices.find((p) => p.thinker === crisis!.thinker)?.items ?? []);
-    if (items.length) await expect(page.getByRole("region", { name: "오늘 해 볼 것" }).getByRole("listitem")).toHaveCount(items.length);
+    if (items.length) await expect(page.getByRole("region", { name: "실천" }).getByRole("listitem")).toHaveCount(items.length);
     await expectNoAxeViolations(page);
   });
 
@@ -125,7 +123,7 @@ test.describe("철학자 페이지: 이 사람도 흔들렸다 · 오늘 해 볼
     test.skip(!draftCrisis, "초안 이야기가 없음");
     await page.goto(`/philosophers/${draftCrisis!.thinker}/`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("region", { name: "이 사람도 흔들렸다" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "위기" })).toHaveCount(0);
     await expect(page.getByText(draftCrisis!.story)).toHaveCount(0);
   });
 });
@@ -135,7 +133,7 @@ test("홈 카테고리 팝업: '요즘 무슨 고민이 있어요?'와 대주제
   await waitHydrated(page);
   await page.getByRole("button", { name: /카테고리/ }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("heading", { name: "요즘 무슨 고민이 있어요?" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "카테고리" })).toBeVisible();
   const visible = new Set(content.cards.filter((c) => c.status === "approved").map((c) => c.question));
   const topic = content.topics.find((t) => t.questions.some((q) => q.keyword && visible.has(q.id)))!;
   const words = topic.questions.filter((q) => q.keyword && visible.has(q.id)).map((q) => q.keyword!).slice(0, 4);

@@ -50,7 +50,7 @@ test.describe("문장 추천(옛 오늘의 한 문장)", () => {
     await expect(daily(page)).not.toContainText(today.source.book);
     await expect(daily(page).locator("figcaption .rounded-full")).toHaveCount(0); // 이름 앞 점
     // 원어·'왜 이 문장?'·'더 보기'는 뺐다(사용자 12/9)
-    await expect(daily(page).getByRole("button", { name: /원어로 보기|왜 이 문장|더 보기/ })).toHaveCount(0);
+    await expect(daily(page).getByRole("button", { name: /^원어|왜 이 문장|더 보기/ })).toHaveCount(0);
 
     const tomorrow = expectedDaily(NEXT_DAY);
     expect(tomorrow.id, "후보가 2장 이상이면 다음 날은 다른 카드").not.toBe(today.id);

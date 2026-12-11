@@ -23,7 +23,7 @@ export type StyleItem = {
  * 팝업은 하나만 두고 고른 결만 그린다(홈 DOM 절약). <dialog>라 포커스 가두기·Esc는 브라우저가,
  * 닫으면 누른 카드로 포커스가 돌아간다. 바깥(배경) 누르기·닫기 버튼으로도 닫힌다.
  */
-export function StyleGallery({ styles, quickCards }: { styles: StyleItem[]; quickCards: number }) {
+export function StyleGallery({ styles }: { styles: StyleItem[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<StyleItem | null>(null);
 
@@ -41,7 +41,7 @@ export function StyleGallery({ styles, quickCards }: { styles: StyleItem[]; quic
         생각 스타일 {styles.length}가지
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-muted">
-        생각하는 방식이 닮은 철학자끼리 묶었어요. 같은 학파라는 뜻은 아니에요.
+        생각하는 방식이 닮은 철학자끼리 묶었습니다. 학파 구분은 아닙니다.
       </p>
       {/* 모바일 폭: 두 장 + 세 번째가 약 24px 보이게(넘길 수 있다는 단서, 디자인 리뷰 12/3). 왼쪽 여백은 scroll-padding으로 지킨다 */}
       <ul
@@ -99,7 +99,7 @@ export function StyleGallery({ styles, quickCards }: { styles: StyleItem[]; quic
             <p className="mt-2 text-sm leading-relaxed text-muted">{current.summary}</p>
             <p className="mt-1 text-xs leading-relaxed text-muted">뿌리: {current.roots}</p>
 
-            <h4 className="mt-5 text-xs font-semibold text-muted">이렇게 생각해요</h4>
+            <h4 className="mt-5 text-xs font-semibold text-muted">생각하는 방식</h4>
             <ul className="mt-1.5 space-y-1.5 text-sm leading-relaxed">
               {current.thinking.map((t) => (
                 <li key={t} className="flex gap-2">
@@ -125,7 +125,7 @@ export function StyleGallery({ styles, quickCards }: { styles: StyleItem[]; quic
             {current.people.length > 0 && (
               <>
                 <h4 className="mt-5 text-xs font-semibold text-muted">
-                  이 결로 생각한 사람들 <span className="font-normal">— 같은 학파라는 뜻은 아니에요</span>
+                  철학자
                 </h4>
                 <ul data-school={current.id} className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {current.people.map((p) => (
@@ -144,13 +144,13 @@ export function StyleGallery({ styles, quickCards }: { styles: StyleItem[]; quic
             )}
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              생각의 결은 철학자들을 비교하려고 거칠게 나눈 묶음이에요. 같은 결 안에서도 생각이 꽤 달라요.
+              비교를 위해 거칠게 나눈 묶음이라 같은 결 안에서도 생각이 꽤 다릅니다.
             </p>
             <Link
               href="/test/quick/"
               className="btn-primary mt-4 sm:w-full"
             >
-              나는 어느 쪽일까? 테스트 해 보기 · 카드 {quickCards}장
+              테스트 시작
             </Link>
           </div>
         )}

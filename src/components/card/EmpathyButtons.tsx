@@ -73,7 +73,7 @@ export function EmpathyButtons({ card }: { card: string }) {
   const anyCount = showCount("near") || showCount("far");
   return (
     <div className="mt-5">
-      <div className="flex gap-2" role="group" aria-label="이 생각, 나와 비교하면">
+      <div className="flex gap-2" role="group" aria-label="공감">
         {(Object.keys(EMPATHY_LABELS) as EmpathyKind[]).map((kind) => (
           <button
             key={kind}
@@ -91,18 +91,17 @@ export function EmpathyButtons({ card }: { card: string }) {
       {error && (
         <p role="alert" className="mt-2 text-xs text-draft">
           {error === "limited"
-            ? "오늘 이 인터넷 연결에서 이 카드에 누른 횟수가 많아 더 셀 수 없어요. 내일 다시 눌러 주세요."
-            : "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요."}
+            ? "오늘 이 연결에서 누른 횟수가 상한에 닿았습니다. 내일 다시 눌러 주세요."
+            : "저장하지 못했습니다. 다시 눌러 주세요."}
         </p>
       )}
       <div className="mt-2" hidden={!anyCount}>
         <WhyButton panelId={panelId} kind="empathy" card={card}>
-          이 숫자는?
+          집계
         </WhyButton>
         <ExplainPanel id={panelId}>
-          이 카드를 읽은 사람들이 &lsquo;{EMPATHY_LABELS.near}&rsquo; 또는 &lsquo;{EMPATHY_LABELS.far}&rsquo;를 누른
-          횟수입니다. 한 브라우저에서 카드 하나에 한 번만 셉니다. 한 인터넷 연결에서는 같은 카드를 하루 50번까지만 셉니다.
-          누가 눌렀는지는 저장하지 않고, 카드 순서를 정하는 데도 쓰지 않습니다.
+          &lsquo;{EMPATHY_LABELS.near}&rsquo;·&lsquo;{EMPATHY_LABELS.far}&rsquo;를 누른 횟수입니다. 한 브라우저에서 카드마다 한 번,
+          한 연결에서 같은 카드를 하루 50번까지만 셉니다. 누가 눌렀는지는 저장하지 않고 카드 순서에도 쓰지 않습니다.
         </ExplainPanel>
       </div>
     </div>

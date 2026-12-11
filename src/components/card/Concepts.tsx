@@ -101,7 +101,7 @@ export function ConceptScope({ cardId, concepts, children }: { cardId: string; c
               className="btn-quiet mt-3"
             >
               <span className="btn-quiet-face">
-                {current.who} 더 보기
+                {current.who} 페이지
                 <span aria-hidden className="btn-quiet-mark">
                   ›
                 </span>

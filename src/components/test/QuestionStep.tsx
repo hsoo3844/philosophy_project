@@ -23,7 +23,7 @@ export function QuestionStep({ question, index, total, value, onChange }: Props)
     <fieldset>
       {/* 테스트 제목 + 진행(지인 테스트 피드백 12/3 "테스트 상단에 제목이 안 보임"). 한 줄이라 첫 화면을 밀지 않는다. */}
       <p className="flex items-baseline justify-between gap-3 text-sm" aria-hidden>
-        <span className="font-semibold">나와 닮은 철학자 찾기</span>
+        <span className="font-semibold">자세한 테스트</span>
         <span className="tabular-nums text-muted">
           {index + 1} / {total}
         </span>

@@ -52,7 +52,7 @@ export function featureLines(main: School, extra: School | null, full = false): 
   return [
     ...main.thinking.map((t) => ({ key: t, text: t })),
     ...(extra ? [{ key: "extra", lead: `‘${extra.name}’ 한 스푼`, text: extra.thinking[0] }] : []),
-    { key: "watch", lead: "이럴 땐 조심", text: full ? main.watchOut : watchShort(main.watchOut) },
+    { key: "watch", lead: "조심할 점", text: full ? main.watchOut : watchShort(main.watchOut) },
   ];
 }
 
@@ -128,12 +128,12 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
 
       <section aria-labelledby="compare-title">
         <h2 id="compare-title" className="font-semibold">
-          다른 철학자와 비교
+          다른 철학자
         </h2>
         {/* 카드마다 붙던 같은 라벨은 묶음 제목(h3) 하나로(사용자 12/7). 모바일: 닮은 2명 2열 + 가장 먼 1명 전체 폭, sm 이상: 한 줄 3칸 */}
         <div className="mt-3 grid gap-4 sm:grid-cols-3 sm:gap-3">
           <div className="flex flex-col sm:col-span-2">
-            <GroupTitle id="next-title">그다음으로 닮은 사람</GroupTitle>
+            <GroupTitle id="next-title">다음으로 닮은 사람</GroupTitle>
             <ul aria-labelledby="next-title" className="mt-2 grid flex-1 grid-cols-2 gap-3">
               {next.map((m) => {
                 const p = byId.get(m.id)!;
@@ -309,7 +309,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           className="btn-quiet"
         >
           <span className="btn-quiet-face">
-            왜 이 결과?
+            이유
             <span aria-hidden className="btn-quiet-mark text-[0.625rem]">
               {open ? "▲" : "▼"}
             </span>
@@ -317,14 +317,14 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         </button>
       </div>
       {afterShare}
-      <div id="why-result" role="region" aria-label="왜 이 결과?" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
+      <div id="why-result" role="region" aria-label="이유" hidden={!open} className="mt-2 space-y-5 border-t border-line pt-4">
         <div>
           <h2 className="text-sm font-semibold">
-            {josa(me, "과")} {top.name}, 얼마나 닮았나
+            닮은 정도
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">
             {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
-            {shared.length > 0 && ` · 둘 다 평균보다 ${shared.join(", ")} 쪽이 두드러져요.`} {top.profileNote}
+            {shared.length > 0 && ` · 둘 다 평균보다 ${shared.join(", ")} 쪽이 높습니다.`} {top.profileNote}
           </p>
           {echoes.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm">
@@ -332,12 +332,12 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
                 const card = cards.find((c) => c.id === e.cardId);
                 return (
                   <li key={e.questionId}>
-                    내가 고른 &lsquo;{e.optionText}&rsquo;{josaOnly(e.optionText, "은")} {top.name}의 생각과 이어져요.
+                    내가 고른 &lsquo;{e.optionText}&rsquo;{josaOnly(e.optionText, "은")} {top.name}의 생각과 이어집니다.
                     {card?.hook && (
                       <>
                         {" "}
                         <ModalLink to={{ kind: "question", question: card.question, card: card.id }} className="text-accent underline underline-offset-4">
-                          &lsquo;{card.hook}&rsquo; 카드 보기
+                          &lsquo;{card.hook}&rsquo; 카드
                         </ModalLink>
                       </>
                     )}
@@ -348,17 +348,17 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           )}
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {cheer
-              ? `응원 문장은 ${top.name}의 『${cheer.basis.work}』 ${cheer.basis.locus}에 기댄 문장이에요(${QUOTE_LABEL[cheer.quoteType]}).`
-              : `응원 문장은 ‘${main.name}’ 결의 공통 설명이에요.`}
+              ? `응원 문장 출처: ${top.name}, 『${cheer.basis.work}』 ${cheer.basis.locus}(${QUOTE_LABEL[cheer.quoteType]}).`
+              : `응원 문장: ‘${main.name}’ 결의 공통 설명.`}
           </p>
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold">왜 이 생각 스타일?</h2>
+          <h2 className="text-sm font-semibold">생각 스타일</h2>
           <p className="mt-1 text-sm leading-relaxed">
-            {`‘${main.name}’에서 평균적인 답은 ${style.baseline[main.id]}%인데, ${josa(me, "은")} ${result.percents[main.id]}%예요(+${style.gap[main.id]}%p).`}{" "}
-            생각의 결 {schools.length}가지 가운데 평균보다 가장 많이 높아요.
-            {extra && ` ‘${extra.name}’도 +${style.gap[extra.id]}%p로 두드러져 '한 스푼'으로 넣었어요.`}
+            {`‘${main.name}’: 평균적인 답 ${style.baseline[main.id]}%, ${me} ${result.percents[main.id]}%(+${style.gap[main.id]}%p).`}{" "}
+            생각의 결 {schools.length}가지 중 평균보다 가장 높습니다.
+            {extra && ` ‘${extra.name}’도 +${style.gap[extra.id]}%p라 '한 스푼'으로 넣었습니다.`}
             {style.because.length > 0 && " 가장 크게 기여한 내 답:"}
           </p>
           {style.because.length > 0 && (
@@ -374,9 +374,9 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
 
         {tension && (
           <div>
-            <h2 className="text-sm font-semibold">왜 흔들리는 지점?</h2>
+            <h2 className="text-sm font-semibold">흔들리는 지점</h2>
             <p className="mt-1 text-sm leading-relaxed">
-              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높아요(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 다른 쪽으로 당기는 결이라, 둘 다 높으면 고를 때 마음이 이쪽저쪽 오가기 쉬워요. 그렇게 나온 내 답:`}
+              {`‘${schoolName.get(tension.pair[0])}’${josaOnly(schoolName.get(tension.pair[0])!, "과")} ‘${schoolName.get(tension.pair[1])}’${josaOnly(schoolName.get(tension.pair[1])!, "이")} 둘 다 평균보다 높습니다(+${tension.gaps[0]}%p, +${tension.gaps[1]}%p). 서로 반대로 당기는 결이라 고를 때 마음이 오가기 쉽습니다. 그렇게 나온 내 답:`}
             </p>
             <ul className="mt-1.5 space-y-1 text-sm">
               {tension.because.map((c, i) => (
@@ -387,54 +387,53 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               ))}
             </ul>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              ‘{main.name}’ 결은 이럴 땐 조심: {main.watchOut}
+              ‘{main.name}’ 결의 조심할 점: {main.watchOut}
             </p>
           </div>
         )}
         {/* 흔들리는 지점이 없으면 결론 카드엔 조심할 점 앞문장만 보이므로, 다독이는 뒷문장까지 여기서 */}
         {!tension && watchShort(main.watchOut) !== main.watchOut && (
           <p className="text-sm leading-relaxed text-muted">
-            ‘{main.name}’ 결은 이럴 땐 조심: {main.watchOut}
+            ‘{main.name}’ 결의 조심할 점: {main.watchOut}
           </p>
         )}
 
         <div>
-          <h2 className="text-sm font-semibold">왜 {josa(far.name, "이")} 가장 먼 사람?</h2>
+          <h2 className="text-sm font-semibold">가장 먼 사람</h2>
           <p className="mt-1 text-sm leading-relaxed">
-            {philosophers.length}명 가운데 내 비율과 방향이 가장 다른 사람이에요({closeness(farMatch.similarity)} · {farMatch.similarity}점).
-            {farMatch.tied > 1 && ` 같은 점수인 사람이 ${farMatch.tied}명이라, 그중 명단 순서가 앞선 ${josa(far.name, "을")} 골랐어요.`}
+            {philosophers.length}명 중 내 비율과 방향이 가장 다른 사람입니다({closeness(farMatch.similarity)} · {farMatch.similarity}점).
+            {farMatch.tied > 1 && ` 같은 점수가 ${farMatch.tied}명이라 명단 순서가 앞선 ${josa(far.name, "을")} 골랐습니다.`}
             {contrast && (
               <>
                 {" "}
                 &lsquo;{contrast.prompt}&rsquo;에서 {josa(me, "은")} &lsquo;{contrast.chosenText}&rsquo;
                 {josaOnly(contrast.chosenText, "을")} 골랐지만, {far.name}에 가까운 답은 &lsquo;{contrast.altText}&rsquo;
-                {josaOnly(contrast.altText, "이었")}어요.
+                {josaOnly(contrast.altText, "이었")}습니다.
               </>
-            )}{" "}
-            틀렸다는 뜻이 아니라, 가장 먼 생각도 한 번쯤 들어 보라는 뜻이에요.
+            )}
           </p>
         </div>
 
         <div>
-          <h2 className="text-sm font-semibold">어떻게 골랐나요?</h2>
+          <h2 className="text-sm font-semibold">계산</h2>
           {tied.length > 0 && (
             <p className="mt-1 text-sm leading-relaxed">
-              {tied.join(", ")}도 닮음 {ranking[0].similarity}점으로 같아요. 같을 때는 이 결과 링크에 담긴 사람을 먼저 보여 줘요.
+              {tied.join(", ")}도 닮음 {ranking[0].similarity}점으로 같습니다. 같으면 결과 링크에 담긴 사람을 먼저 보여 줍니다.
             </p>
           )}
           <p className="mt-1 text-sm leading-relaxed">
-            답마다 생각의 결 {schools.length}가지에 점수가 붙어요. 누구나 고르기 쉬운 평균적인 답(막대의 세로선)을 조금 덜어 낸 내 모양을
-            철학자 {philosophers.length}명의 성향과 견줘, 모양이 가장 비슷한 사람을 골랐어요. 닮음은 0~100점이고 50점이 &lsquo;닮지도 다르지도
-            않음&rsquo;이라, 80점이 80% 같다는 뜻은 아니에요.
+            답마다 생각의 결 {schools.length}가지에 점수가 붙습니다. 평균적인 답(막대의 세로선)을 조금 덜어 낸 내 모양을 철학자{" "}
+            {philosophers.length}명의 성향과 견줘 가장 비슷한 사람을 고릅니다. 닮음은 0~100점이고 50점이 &lsquo;닮지도 다르지도
+            않음&rsquo;이라, 80점이 80% 같다는 뜻은 아닙니다.
           </p>
         </div>
 
       </div>
 
       {/* '이 요약이 놓친 것'은 접지 않는 근거(design.md 1장). 따로 상자를 두지 않고 결론 카드 맨 아래 한 줄로. */}
-      <aside aria-label="이 요약이 놓친 것" className="mt-3 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-muted">
-        <span className="font-semibold">이 요약이 놓친 것</span> · {Object.keys(answers).length}개 질문의 답과 철학자 성향을 숫자로 거칠게
-        견준 결과예요. 별명은 재미로 붙였고, 한 사람을 단정하지 않아요.
+      <aside aria-label="한계" className="mt-3 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-muted">
+        <span className="font-semibold">한계</span> · {Object.keys(answers).length}개 질문의 답과 철학자 성향을 숫자로 거칠게
+        견준 결과입니다. 별명은 재미로 붙였고 사람을 단정하지 않습니다.
       </aside>
     </section>
   );
@@ -456,7 +455,7 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
   const groups = [
     {
       key: "practice",
-      title: `${josa(top.name, "이라면")} 오늘 이렇게`,
+      title: "실천",
       items: practices.map((it) => (
         <Tile key={it.id} to={{ kind: "philosopher", id: top.id, name: top.name, section: "practice-title" }}>
           <span className="block font-semibold leading-snug">{it.title}</span>
@@ -468,7 +467,7 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
     },
     {
       key: "ask",
-      title: "지금 당신에게 묻는 질문",
+      title: "질문",
       items: asks.map((q) => (
         <Tile key={q.id} to={askTarget(q.cardHref, top)}>
           <span className="line-clamp-3 font-semibold leading-snug">&ldquo;{q.question}&rdquo;</span>
@@ -492,7 +491,7 @@ function ForYou({ top, growth, cards, test, answers }: { top: Philosopher; growt
   return (
     <section aria-labelledby="for-you-title">
       <h2 id="for-you-title" className="font-semibold">
-        {josa(top.name, "이")} 당신에게
+        {top.name}의 제안
       </h2>
       <div className="mt-3 space-y-4">
         {groups.map((g) => (

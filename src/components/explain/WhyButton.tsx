@@ -8,13 +8,13 @@ type Props = {
   inline?: boolean;
   /** 이 버튼이 여닫는 ExplainPanel의 id. */
   panelId: string;
-  /** "왜 이 관점에?"처럼 질문 형태로 쓴다. */
+  /** 명사 1~2단어(이유·계산·기준·한계·원어 등, 12/11 사용자 "질문형 라벨 금지"). 같은 역할은 사이트 전체에서 같은 낱말. */
   children: React.ReactNode;
   kind: ExplainKind;
   card?: string;
 };
 
-/** "왜 ~?" 버튼. 누르면 같은 panelId의 ExplainPanel을 연다. 홀로 놓이면 조용한 버튼(btn-quiet), 문장 끝이면 inline 글자. */
+/** 펼침 버튼(옛 "왜 ~?"). 누르면 같은 panelId의 ExplainPanel을 연다. 홀로 놓이면 조용한 버튼(btn-quiet), 문장 끝이면 inline 글자. */
 export function WhyButton({ panelId, children, kind, card, inline = false }: Props) {
   const { openId, toggle } = useExplain();
   const open = openId === panelId;
