@@ -1,4 +1,5 @@
 import type { QuickResult } from "@/lib/quick/flow";
+import { SUBHEAD } from "./subhead";
 
 type Props = {
   result: Pick<QuickResult, "lifts" | "ranked">;
@@ -34,12 +35,9 @@ export function QuickSchoolBars({ result, schools, who }: Props) {
   const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
   return (
     <section className="mt-6" aria-labelledby="quick-bars-title">
-      <h3 id="quick-bars-title" className="text-xs text-muted">
+      <h3 id="quick-bars-title" className={SUBHEAD}>
         {who ?? "나"}의 생각의 결
       </h3>
-      <p className="mt-0.5 text-xs text-muted [word-break:keep-all]">
-        고른 답이 무작위로 넘겼을 때보다 더 기운 만큼, 긴 순서
-      </p>
       <ol className="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2" data-quick-bars>
         {ids.map((id, i) => (
           <li key={id} className="contents" data-bar={id} data-width={width[id]}>
