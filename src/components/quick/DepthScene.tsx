@@ -26,6 +26,12 @@ export const endFrac = (p: number) =>
   END_FAR + (END_NEAR - END_FAR) * Math.min(1, Math.max(0, p)) ** 3;
 const END_FAR = 0.012;
 const END_NEAR = 0.5;
+/**
+ * 미지의 끝 = 길이 들어가는 터널 입구(12/11 사용자 "노년 화면에서 안개가 너무 수평으로 퍼져 있어서 그림 안 그린 것 같음, 중앙에 터널 모양"):
+ * 월드 단위 크기(길 반폭 ROAD 1.25). 반폭 1.4·높이 2.6의 둥근 아치, 안은 아무것도 그리지 않은 밝은 빛. 경계 깊이에 원근으로 놓여 다가올수록 커진다.
+ */
+const TUNNEL_HALF = 1.4;
+const TUNNEL_H = 2.6;
 
 type Kind =
   | "tree"
@@ -727,7 +733,11 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
     const v = vref.current;
     if (!v || !endRef.current) return;
     const y = v.hy + endFrac(camZ / span) * (v.h - v.hy);
-    endRef.current.setAttribute("transform", `translate(0 ${y.toFixed(1)})`);
+    const u = (y - v.hy) / EYE; // 그 깊이에서 월드 1단위 = u px
+    endRef.current.setAttribute(
+      "transform",
+      `translate(${(v.w / 2).toFixed(1)} ${y.toFixed(1)}) scale(${u.toFixed(3)})`,
+    );
   };
 
   /** 카메라 깊이 camZ에서 소품 하나의 transform·opacity. */
@@ -739,9 +749,10 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
       if (el.style.display !== "none") el.style.display = "none";
       return;
     }
-    // 미지의 끝 너머는 그리지 않는다(끝 경계에서 한 걸음 사이에 옅어짐)
+    // 미지의 끝 너머 중 터널 입구 안에 들어오는 것만 그리지 않는다(양옆 배경은 그대로, 끝 경계에서 한 걸음 사이에 옅어짐)
     const dEnd = endDepth(camZ);
-    const veil = Math.min(1, Math.max(0, (dEnd - d) / 2.5));
+    const inside = Math.abs(p.x) < TUNNEL_HALF * 1.2 * (d / dEnd);
+    const veil = inside ? Math.min(1, Math.max(0, (dEnd - d) / 2.5)) : 1;
     if (veil <= 0) {
       if (el.style.display !== "none") el.style.display = "none";
       return;
@@ -883,24 +894,13 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 <stop offset={0} stopColor="var(--bg)" stopOpacity={0.95} />
                 <stop offset={1} stopColor="var(--bg)" stopOpacity={0} />
               </radialGradient>
-              <linearGradient id={`${uid}-edge`} x1={0} y1={0} x2={0} y2={1}>
-                <stop offset={0} stopColor="var(--surface)" stopOpacity={1} />
-                <stop offset={1} stopColor="var(--surface)" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient
-                id={`${uid}-sky`}
-                gradientUnits="userSpaceOnUse"
-                x1={0}
-                y1={view.hy - 14}
-                x2={0}
-                y2={view.hy + 4}
-              >
-                <stop offset={0} stopColor="#fff" stopOpacity={0} />
-                <stop offset={1} stopColor="#fff" stopOpacity={1} />
-              </linearGradient>
-              <mask id={`${uid}-ground`} maskUnits="userSpaceOnUse">
-                <rect x={0} y={view.hy - 14} width={view.w} height={view.h} fill={`url(#${uid}-sky)`} />
-              </mask>
+              <radialGradient id={`${uid}-glow`}>
+                <stop offset={0.45} stopColor="var(--quick-end)" stopOpacity={0.85} />
+                <stop offset={1} stopColor="var(--quick-end)" stopOpacity={0} />
+              </radialGradient>
+              <filter id={`${uid}-soft`} x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation={0.12} />
+              </filter>
             </defs>
             <path
               {...stroke}
@@ -936,19 +936,29 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 })
                 .join(" ")}
             />
-            {/* 미지의 끝(사용자 12/10): 길 저 끝에 아직 그려지지 않은 하얀 종이(안개 벽). 무엇인지 그리지 않는다.
-                아랫가장자리만 부드럽게 번지고 점선 하나로 경계를 비칠 뿐, 진행할수록 다가온다(placeEnd). 하늘(지평선 위)은 덮지 않는다 */}
-            <g mask={`url(#${uid}-ground)`}>
-              <g ref={endRef} data-quick-end>
-                <rect x={0} y={-view.h} width={view.w} height={view.h - 10} fill="var(--surface)" />
-                <rect x={0} y={-10} width={view.w} height={22} fill={`url(#${uid}-edge)`} />
-                <path
-                  {...fine}
-                  style={{ strokeWidth: 0.9, opacity: 0.6 }}
-                  strokeDasharray="1 6"
-                  d={`M0 1 q${view.w / 4} -3 ${view.w / 2} 0 t${view.w / 2} 0`}
-                />
-              </g>
+            {/* 미지의 끝(사용자 12/10 → 12/11 터널): 길이 들어가는 가운데에 둥근 입구, 안은 아직 그려지지 않은 밝은 빛.
+                무엇인지 그리지 않는다. 가장자리는 부드럽게 번지고 연필 점선 아치 하나로만 입구를 비칠 뿐, 진행할수록 커지며 다가온다(placeEnd).
+                양옆 배경(집·나무·산)은 그대로 */}
+            <g ref={endRef} data-quick-end>
+              <ellipse
+                cx={0}
+                cy={-TUNNEL_H * 0.5}
+                rx={TUNNEL_HALF * 1.9}
+                ry={TUNNEL_H * 0.95}
+                fill={`url(#${uid}-glow)`}
+              />
+              <path
+                fill="var(--quick-end)"
+                filter={`url(#${uid}-soft)`}
+                d={`M${-TUNNEL_HALF} 0.2 V${-(TUNNEL_H - TUNNEL_HALF)} A${TUNNEL_HALF} ${TUNNEL_HALF} 0 0 1 ${TUNNEL_HALF} ${-(TUNNEL_H - TUNNEL_HALF)} V0.2 Z`}
+              />
+              <path
+                {...fine}
+                vectorEffect="non-scaling-stroke"
+                style={{ strokeWidth: 0.9, opacity: 0.55 }}
+                strokeDasharray="1 6"
+                d={`M${-TUNNEL_HALF * 1.08} 0 V${-(TUNNEL_H - TUNNEL_HALF)} A${TUNNEL_HALF * 1.08} ${TUNNEL_HALF * 1.08} 0 0 1 ${TUNNEL_HALF * 1.08} ${-(TUNNEL_H - TUNNEL_HALF)} V0`}
+              />
             </g>
           </svg>
           {props.map((p, i) => {
