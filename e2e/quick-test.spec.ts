@@ -266,11 +266,26 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 300 });
     await expect(card).toBeVisible();
     await expect(page.getByText(`3 / ${TOTAL}`)).toBeVisible();
-    // 컷 도중 버튼을 눌러도 건너뛰기만(보지 못한 카드에 답하지 않음)
+    // 컷·걷기 동안 답 버튼(다음 카드의 행동 문장)은 자리만 두고 안 보이고·못 누르고·포커스 안 됨(사용자 12/11 "미리 스포되는 느낌")
+    const answers = page.locator(".quick-answers");
+    await expect(answers).not.toHaveAttribute("data-hidden");
+    await expect.poll(() => answers.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+    const h0 = (await answers.boundingBox())!.height;
+    await side(page, "yes").focus();
     await side(page, "yes").click();
+    await expect(answers).toHaveAttribute("data-hidden", "");
+    expect(await answers.evaluate((e) => getComputedStyle(e).opacity)).toBe("0");
+    expect((await answers.boundingBox())!.height).toBe(h0);
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".quick-answers"))).toBe(false);
+    await expect(answers.getByRole("button")).toHaveCount(0); // inert: 낭독·접근성 트리에서 빠짐
+    await side(page, "yes").click({ force: true, timeout: 1000 }).catch(() => {});
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
-    await side(page, "yes").click();
+    // 키(→)로는 건너뛰기만(보지 못한 카드에 답하지 않음), 카드와 함께 버튼이 보임
+    await page.keyboard.press("ArrowRight");
     await expect(walker).toHaveAttribute("data-pose", "", { timeout: 300 });
+    await expect(card).toBeVisible();
+    await expect(answers).not.toHaveAttribute("data-hidden");
+    await expect.poll(() => answers.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
     await expect(page.getByText(`4 / ${TOTAL}`)).toBeVisible();
   });
 
@@ -304,6 +319,8 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await side(page, "yes").click();
     await expect(story).not.toHaveAttribute("data-gone");
     await expect(story).toContainText(quick.stages[0].slots[0][0].yes.story.slice(0, 6));
+    // 답 뒤 이야기는 카드가 들어올 자리(카드 위끝)에서, 시선이 위로 가지 않게(사용자 12/11)
+    await expect(story).toHaveAttribute("data-mid", "");
     const t = await page.evaluate(
       () =>
         new Promise<{ card: number; gone: number; early: boolean }>((res) => {
@@ -323,12 +340,62 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     expect(t.early).toBe(false);
     expect(t.card).toBeGreaterThan(3000); // 컷 2.1초 + 걷기 1.4초 동안 이야기가 보임
     expect(t.gone - t.card).toBeLessThan(300);
+    const [sb, cb] = [await story.boundingBox(), await page.locator("[data-card]").boundingBox()];
+    expect(Math.abs(sb!.y - cb!.y)).toBeLessThan(2);
     // 이전 카드: 그 앞 이야기로 돌아가 다시 보였다가 1초 뒤 사라짐
     await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
     await expect(story).not.toHaveAttribute("data-gone");
     await expect(story).toContainText("아직 아무것도 없어요.");
+    await expect(story).not.toHaveAttribute("data-mid");
     await expect(story).toHaveAttribute("data-gone", "", { timeout: 2000 });
+  });
+
+  test("마지막 답 뒤: 컷·걷기가 끝날 때까지 결말이 없고, 끝나면 맨 위부터 결말(사용자 12/11)", mobileOnly, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    for (let i = 0; i < TOTAL - 1; i++) await answer(page, i % 2 ? "yes" : "no");
+    await ready(page);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.evaluate(() => window.scrollTo(0, 200));
+    const t = await page.evaluate(
+      () =>
+        new Promise<{ early: boolean; at: number }>((res) => {
+          const t0 = performance.now();
+          let early = false;
+          (document.querySelector("button[data-side=yes]") as HTMLElement).click();
+          const tick = () => {
+            const end = document.getElementById("quick-ending-title");
+            const walking = document.querySelector("[data-walker]")?.closest(".quick-drag-area");
+            if (end && walking) early = true;
+            if (end) return res({ early, at: performance.now() - t0 });
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+    expect(t.early).toBe(false);
+    expect(t.at).toBeGreaterThan(3000); // 컷 2.1초 + 걷기 1.4초
+    await expect(page.locator("#quick-ending-title")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator("[data-story]")).toHaveCount(0);
+  });
+
+  test("마지막 답 뒤 컷 중 누르면 바로 결말", mobileOnly, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    for (let i = 0; i < TOTAL - 1; i++) await answer(page, "yes");
+    await ready(page);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await side(page, "no").click();
+    await expect(page.locator("[data-walker]")).not.toHaveAttribute("data-pose", "");
+    await expect(page.locator("#quick-ending-title")).toHaveCount(0);
+    await page.locator("[data-walker]").locator("..").click({ position: { x: 12, y: 12 } });
+    await expect(page.locator("#quick-ending-title")).toBeVisible({ timeout: 500 });
   });
 
   test("1번 카드에서 뒤로(버튼·브라우저) → 준비 화면, 그 밖엔 이전 카드. 플레이 중엔 아래 탭 숨김, 667에서 버튼이 화면 안", mobileOnly, async ({ page }) => {
