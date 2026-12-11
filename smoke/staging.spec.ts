@@ -24,7 +24,7 @@ test("홈과 질문 화면", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("테스트를 끝까지 하면 결과와 '왜 이 결과?'", async ({ page }) => {
+test("테스트를 끝까지 하면 결과와 '이유'", async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
   await page.goto("/test/#full");
@@ -37,7 +37,7 @@ test("테스트를 끝까지 하면 결과와 '왜 이 결과?'", async ({ page 
   }
   await expect(page).toHaveURL(/\/result\/[\w-]+\/#r=/);
   await expect(page.locator("#top-person")).toHaveText(/\d+점/);
-  await page.getByRole("button", { name: "왜 이 결과?" }).click();
+  await page.getByRole("button", { name: "이유", exact: true }).click();
   await expect(page.locator("#why-result")).toBeVisible();
   expect(errors).toEqual([]);
 });
