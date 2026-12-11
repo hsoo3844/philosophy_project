@@ -15,6 +15,8 @@
   --ink: #1e1d1b;
   --muted: #5e5a54;
   --line: #e3e1df;
+  /* 1단계 장면 '미지의 끝' 터널 안 빛: 라이트는 흰 종이, 다크는 바탕보다 꽤 밝은 회색(--surface로는 거의 안 보여서) */
+  --quick-end: #ffffff;
   --accent: #51525b;
   --accent-soft: #ebebed;
   --draft: #6e6962;
@@ -55,6 +57,7 @@
   --ink: #ecebe9;
   --muted: #aca8a1;
   --line: #3b3936;
+  --quick-end: #4a4743;
   --accent: #b1b2ba;
   --accent-soft: #35363c;
   --draft: #c1beb9;
@@ -120,6 +123,7 @@ html[data-quick-play] {
     --ink: #ecebe9;
     --muted: #aca8a1;
     --line: #3b3936;
+  --quick-end: #4a4743;
     --accent: #b1b2ba;
     --accent-soft: #35363c;
     --draft: #c1beb9;
