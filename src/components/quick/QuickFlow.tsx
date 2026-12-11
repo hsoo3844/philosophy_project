@@ -533,123 +533,126 @@ export function QuickFlow({
         {announce}
       </div>
 
-      {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에), 결말에선 노을 앞에 선 캐릭터 */}
-      <div
-        ref={sceneRef}
-        style={
-          result && cut && !reducedMotion()
-            ? {
-                animation: `quick-leave 0.4s ease-in ${CARD_AFTER_MS - 400}ms forwards`,
-              }
-            : undefined
-        }
-        className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
-          !started ? "h-52" : next || cut ? "h-[32rem]" : "h-56"
-        }${started && (next || cut) ? " quick-drag-area" : ""}${done && !cut ? " quick-fade-in" : ""}`}
-        data-drag-area={started && !!next ? "" : undefined}
-        onPointerDown={started && (next || cut) ? onPointerDown : undefined}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-      >
-        <DepthScene
-          stageOf={stageOf}
-          steps={swipes.length}
-          walkDelay={POSE_MS - TURN_MS}
-          skip={skip}
-        />
-        {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
+      {/* 1인칭 장면: 시작 전엔 낮게, 넘기는 동안은 크게(표지판·이야기·캐릭터·카드가 장면 위에).
+          결말에선 그리지 않는다(12/11 결말 맨 위 '살아온 삶' 그림이 대신. 예전엔 노을 앞 캐릭터 칸 → CSS로 숨기면 빈 줄이 남아서 아예 빼기) */}
+      {!(done && !cut) && (
         <div
-          aria-hidden
-          className="quick-dim absolute inset-0 bg-bg"
-          data-on={started && !!next && rest && !cut}
-        />
-        <RoadCharacter
-          state={walker}
-          look={look}
-          pose={walker.marks.at(-1)?.pose}
-          steps={swipes.length}
-          skip={skip}
-          tall={started && !!(next || cut)}
-          className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && (next || cut) ? "h-[11.5rem]" : "h-40"}`}
-        />
-        {started && (next || cut) && (
-          <>
-            {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
+          ref={sceneRef}
+          style={
+            result && cut && !reducedMotion()
+              ? {
+                  animation: `quick-leave 0.4s ease-in ${CARD_AFTER_MS - 400}ms forwards`,
+                }
+              : undefined
+          }
+          className={`relative -mx-4 overflow-hidden border-y border-line bg-bg select-none sm:mx-0 sm:rounded-2xl sm:border ${
+            !started ? "h-52" : next || cut ? "h-[32rem]" : "h-56"
+          }${started && (next || cut) ? " quick-drag-area" : ""}`}
+          data-drag-area={started && !!next ? "" : undefined}
+          onPointerDown={started && (next || cut) ? onPointerDown : undefined}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+        >
+          <DepthScene
+            stageOf={stageOf}
+            steps={swipes.length}
+            walkDelay={POSE_MS - TURN_MS}
+            skip={skip}
+          />
+          {/* 카드가 멈춰 있는 동안만 장면을 종이색으로 덮는다(걸을 땐 걷힘) */}
+          <div
+            aria-hidden
+            className="quick-dim absolute inset-0 bg-bg"
+            data-on={started && !!next && rest && !cut}
+          />
+          <RoadCharacter
+            state={walker}
+            look={look}
+            pose={walker.marks.at(-1)?.pose}
+            steps={swipes.length}
+            skip={skip}
+            tall={started && !!(next || cut)}
+            className={`absolute bottom-0 left-1/2 -translate-x-1/2 ${started && (next || cut) ? "h-[11.5rem]" : "h-40"}`}
+          />
+          {started && (next || cut) && (
+            <>
+              {/* 바로 앞 선택의 이야기. 12/9 사용자 "글씨가 작아 안 보임" → 17px·본문색, 12/10 "글씨 좀 키우고 글자 배경색, 잘 안 보인다" →
                   19px(긴 문장은 세 줄)·줄마다 띠. 12/10 "배경이 너무 대비돼, 주변이랑 비슷한 톤으로 구분되게만" → 진한 띠·종이색 글자 대신
                   선 색(--line, 종이보다 살짝 어둡게/다크는 살짝 밝게) 띠에 본문색 글자(글자 대비 라이트 12.9:1, 다크 9.7:1). 답 뒤엔 카드 자리(카드 위끝에 맞춤: 가운데면 장면 컷 q8 등 머리·소품을 가려서)에 보이다 카드가 들어오기 시작할 때 사라짐(첫 카드·이전 카드는 위쪽에서 1초 뒤) */}
-            <p
-              data-story
-              data-gone={storyGone === storyKey ? "" : undefined}
-              data-mid={mid ? "" : undefined}
-              className={`quick-story absolute inset-x-3 line-clamp-3 text-center ${mid ? "top-[8.75rem]" : "top-[4.5rem] min-h-[2.6em]"} text-[19px] leading-[1.45] font-semibold text-ink [word-break:keep-all]`}
-            >
-              <span
-                data-story-text
-                className="rounded-md bg-line box-decoration-clone px-2 py-[0.2em]"
-              >
-                {lastStory
-                  ? withName(lastStory, nick)
-                  : "아직 아무것도 없어요."}
-              </span>
-            </p>
-          </>
-        )}
-        {started && next && (
-          <>
-            {/* 매달린 표지판 */}
-            <div className="absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
-              <div aria-hidden className="flex w-28 justify-between px-3">
-                <span className="h-3 w-px bg-muted" />
-                <span className="h-3 w-px bg-muted" />
-              </div>
-              <p className="rounded-md border border-muted bg-surface px-3 py-1 text-sm whitespace-nowrap text-muted shadow-sm">
-                <strong className="font-semibold text-ink">
-                  {next.stageName}
-                </strong>{" "}
-                · {swipes.length + 1} / {total}
-              </p>
-              <p className="mt-0.5 text-xs text-muted" data-nickname>
-                {who}의 인생
-              </p>
-            </div>
-            <div
-              ref={cardRef}
-              key={next.card.id}
-              className={`absolute inset-x-[10%] top-[8.75rem] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
-              data-card={next.card.id}
-            >
-              {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}
-              <span
-                ref={hintNo}
-                aria-hidden
-                className="absolute top-2 right-2 max-w-[70%] rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
-              >
-                {actionText(next.card.no.action)}
-              </span>
-              <span
-                ref={hintYes}
-                aria-hidden
-                className="absolute top-2 left-2 max-w-[70%] -rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
-              >
-                {actionText(next.card.yes.action)}
-              </span>
               <p
-                ref={textRef}
-                tabIndex={-1}
-                className="my-auto text-[17px] font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
+                data-story
+                data-gone={storyGone === storyKey ? "" : undefined}
+                data-mid={mid ? "" : undefined}
+                className={`quick-story absolute inset-x-3 line-clamp-3 text-center ${mid ? "top-[8.75rem]" : "top-[4.5rem] min-h-[2.6em]"} text-[19px] leading-[1.45] font-semibold text-ink [word-break:keep-all]`}
               >
-                {next.card.text}
+                <span
+                  data-story-text
+                  className="rounded-md bg-line box-decoration-clone px-2 py-[0.2em]"
+                >
+                  {lastStory
+                    ? withName(lastStory, nick)
+                    : "아직 아무것도 없어요."}
+                </span>
               </p>
-              {!swipes.length && (
-                <p className="text-center text-xs text-muted">
-                  ← 끌거나 아래에서 고르기 →
+            </>
+          )}
+          {started && next && (
+            <>
+              {/* 매달린 표지판 */}
+              <div className="absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
+                <div aria-hidden className="flex w-28 justify-between px-3">
+                  <span className="h-3 w-px bg-muted" />
+                  <span className="h-3 w-px bg-muted" />
+                </div>
+                <p className="rounded-md border border-muted bg-surface px-3 py-1 text-sm whitespace-nowrap text-muted shadow-sm">
+                  <strong className="font-semibold text-ink">
+                    {next.stageName}
+                  </strong>{" "}
+                  · {swipes.length + 1} / {total}
                 </p>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+                <p className="mt-0.5 text-xs text-muted" data-nickname>
+                  {who}의 인생
+                </p>
+              </div>
+              <div
+                ref={cardRef}
+                key={next.card.id}
+                className={`absolute inset-x-[10%] top-[8.75rem] flex h-[140px] cursor-grab flex-col rounded-2xl border border-line bg-surface px-4 py-3 shadow-md active:cursor-grabbing${cut ? " invisible" : ""}`}
+                data-card={next.card.id}
+              >
+                {/* 끌기 힌트: 끄는 쪽의 행동 문장이 도장처럼 떠오름(오른쪽으로 끌면 오른쪽 행동이 왼쪽 위에) */}
+                <span
+                  ref={hintNo}
+                  aria-hidden
+                  className="absolute top-2 right-2 max-w-[70%] rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
+                >
+                  {actionText(next.card.no.action)}
+                </span>
+                <span
+                  ref={hintYes}
+                  aria-hidden
+                  className="absolute top-2 left-2 max-w-[70%] -rotate-3 rounded-md border-2 border-accent bg-surface px-2 py-0.5 text-sm leading-snug font-bold text-accent opacity-0 [word-break:keep-all]"
+                >
+                  {actionText(next.card.yes.action)}
+                </span>
+                <p
+                  ref={textRef}
+                  tabIndex={-1}
+                  className="my-auto text-[17px] font-bold leading-snug tracking-tight outline-none! [word-break:keep-all]"
+                >
+                  {next.card.text}
+                </p>
+                {!swipes.length && (
+                  <p className="text-center text-xs text-muted">
+                    ← 끌거나 아래에서 고르기 →
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {!started && (
         <div className="mt-6">
@@ -780,7 +783,9 @@ export function QuickFlow({
       )}
 
       {result && !cut && (
-        <div className="quick-fade-in">
+        // 결말은 헤더 바로 아래 '살아온 삶' 그림부터(12/11 사용자 "빈 줄 없애고 정리"): 모바일은 본문 위 여백(main py-6)을 상쇄,
+        // 그림 위 테두리가 헤더 아래 선과 맞닿는다. 넓은 화면은 그림이 둥근 상자라 여백 그대로
+        <div className="quick-fade-in -mt-6 sm:mt-0">
           <QuickEndingView
             result={result}
             schools={schools}

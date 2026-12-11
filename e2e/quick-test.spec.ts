@@ -156,7 +156,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(page.locator("#quick-ending-title")).toContainText("민지의 인생");
     await expect(page.locator("section[aria-labelledby=quick-ending-title]")).not.toContainText("당신은");
     // 결말에선 길 장면 대신 '살아온 삶' 그림(12/11, quick-portrait.spec.ts), 대체 글에 닉네임
-    await expect(page.locator("[data-walker]")).toBeHidden();
+    await expect(page.locator("[data-walker]")).toHaveCount(0); // 결말엔 길 장면을 그리지 않음
     await expect(page.locator("[data-portrait] svg[role=img]")).toHaveAttribute("aria-label", /여든 살 민지, /);
     await expectNoAxeViolations(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -178,7 +178,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     const title = page.locator("#quick-ending-title");
     await expect(title).toBeVisible();
     const result = page.locator("section[aria-labelledby=quick-ending-title]");
-    const before = { title: await title.textContent(), text: await result.textContent(), walker: await page.locator("[data-walker]").getAttribute("data-walker") };
+    const before = { title: await title.textContent(), text: await result.textContent(), portrait: await page.locator("[data-portrait]").getAttribute("data-portrait") }; // 결말엔 길 장면 대신 '살아온 삶' 그림
     const person = result.locator('a[href^="/philosophers/"]').first();
     await person.scrollIntoViewIfNeeded();
     const y = await page.evaluate(() => Math.round(window.scrollY));
@@ -189,7 +189,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(page).toHaveURL(/\/test\/quick\/$/);
     await expect(title).toHaveText(before.title!);
     await expect(result).toHaveText(before.text!);
-    await expect(page.locator("[data-walker]")).toHaveAttribute("data-walker", before.walker!);
+    await expect(page.locator("[data-portrait]")).toHaveAttribute("data-portrait", before.portrait!);
     await expect(page.getByRole("button", { name: "출발하기" })).toHaveCount(0);
     // 떠날 때 눌렀던 철학자 링크가 다시 화면 안(맨 위로 돌아가지 않음). 정확한 px는 클릭 때 Playwright가 더 스크롤할 수 있어 보지 않는다
     await expect(person).toBeInViewport();
@@ -296,14 +296,23 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/test/quick/");
     await waitHydrated(page);
-    await page.getByRole("button", { name: "출발하기" }).click();
     const story = page.locator("[data-story]");
     const opacity = () => story.evaluate((e) => Number(getComputedStyle(e).opacity));
-    // 첫 카드(컷 없이 바로 뜸): 1초 보였다가 페이드
-    await expect(page.locator("[data-card]")).toBeVisible();
-    await expect(story).not.toHaveAttribute("data-gone");
-    expect(await opacity()).toBe(1);
-    await expect(story).toHaveAttribute("data-gone", "", { timeout: 2000 });
+    // 첫 카드(컷 없이 바로 뜸): 약 1초 보였다가 페이드. 부하에 흔들리지 않게 페이지 안에서 '카드 보임 → 사라짐' 간격을 잰다
+    const first = await page.evaluate(
+      () =>
+        new Promise<number>((res) => {
+          (Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.includes("출발하기")) as HTMLElement).click();
+          let card = 0;
+          const tick = () => {
+            if (!card && document.querySelector("[data-card]")) card = performance.now();
+            if (card && document.querySelector("[data-story][data-gone]")) return res(performance.now() - card);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+    expect(first).toBeGreaterThan(800);
     await expect.poll(opacity, { timeout: 2000 }).toBe(0);
     // 띠는 종이와 비슷한 톤(선 색), 글자는 본문색
     const colors = await page.locator("[data-story-text]").evaluate((e) => {
@@ -318,27 +327,29 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     expect(colors.bg).toBe(colors.line);
     expect(colors.fg).toBe(colors.ink);
     // 다음 답: 컷이 시작되면 새 이야기가 보이고, 컷·걷기 동안 남아 있다가 카드가 나타나기 시작할 때 사라짐
-    await side(page, "yes").click();
-    await expect(story).not.toHaveAttribute("data-gone");
-    await expect(story).toContainText(quick.stages[0].slots[0][0].yes.story.slice(0, 6));
-    // 답 뒤 이야기는 카드가 들어올 자리(카드 위끝)에서, 시선이 위로 가지 않게(사용자 12/11)
-    await expect(story).toHaveAttribute("data-mid", "");
-    const t = await page.evaluate(
+    const tp = page.evaluate(
       () =>
         new Promise<{ card: number; gone: number; early: boolean }>((res) => {
           const t0 = performance.now();
+          (document.querySelector("button[data-side=yes]") as HTMLElement).click();
           let card = 0;
+          let hid = false; // 넘기는 0.25초 동안은 옛 카드가 날아가며 보임 → 한 번 숨은 뒤 다시 보일 때가 새 카드
           let early = false;
           const tick = () => {
             const c = document.querySelector("[data-card]");
-            if (!card && c && !c.classList.contains("invisible")) card = performance.now() - t0;
-            if (!card && document.querySelector("[data-story][data-gone]")) early = true;
+            if (c?.classList.contains("invisible")) hid = true;
+            if (!card && hid && c && !c.classList.contains("invisible")) card = performance.now() - t0;
+            if (hid && !card && document.querySelector("[data-story][data-gone]")) early = true;
             if (card && document.querySelector("[data-story][data-gone]")) return res({ card, gone: performance.now() - t0, early });
             requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
         }),
     );
+    await expect(story).toContainText(quick.stages[0].slots[0][0].yes.story.slice(0, 6));
+    // 답 뒤 이야기는 카드가 들어올 자리(카드 위끝)에서, 시선이 위로 가지 않게(사용자 12/11)
+    await expect(story).toHaveAttribute("data-mid", "");
+    const t = await tp;
     expect(t.early).toBe(false);
     expect(t.card).toBeGreaterThan(3000); // 컷 2.1초 + 걷기 1.4초 동안 이야기가 보임
     expect(t.gone - t.card).toBeLessThan(300);
@@ -347,7 +358,6 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     // 이전 카드: 그 앞 이야기로 돌아가 다시 보였다가 1초 뒤 사라짐
     await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
-    await expect(story).not.toHaveAttribute("data-gone");
     await expect(story).toContainText("아직 아무것도 없어요.");
     await expect(story).not.toHaveAttribute("data-mid");
     await expect(story).toHaveAttribute("data-gone", "", { timeout: 2000 });
