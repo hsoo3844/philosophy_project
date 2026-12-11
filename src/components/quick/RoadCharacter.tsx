@@ -420,7 +420,7 @@ function Arms({
   );
 }
 
-function HandItem({
+export function HandItem({
   kind,
   at: [hx, hy],
 }: {
@@ -749,7 +749,7 @@ function Back({ kind }: { kind: string }) {
   return null;
 }
 
-function Neck({ kind }: { kind: string }) {
+export function Neck({ kind }: { kind: string }) {
   switch (kind) {
     case "tie":
     case "loose-tie": {
@@ -946,7 +946,7 @@ function Arm({ kind }: { kind: string }) {
   }
 }
 
-function HeadWear({ kind }: { kind: string }) {
+export function HeadWear({ kind }: { kind: string }) {
   switch (kind) {
     case "sleepcap":
       return (
