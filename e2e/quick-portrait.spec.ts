@@ -85,3 +85,79 @@ test.describe("이지선다 결말 그림", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
 });
+
+// 사용자 12/11 "막대 차트로 적용해" · "짙은 삶 드문 결말 등 이거랑 ~의 인생이 같이 있으니깐 글자가 몰려있어서 보기 힘듦"
+test.describe("이지선다 결말: 생각의 결 막대·결말 종류 줄", () => {
+  for (const id of ["deep-stoic", "h-all-yes", "mix-community"])
+    test(`${id}: 막대 7개(목록·순위 글), 긴 순서, 1위만 진하게, 결말 종류·드문 결말은 비율 줄에('결말 ·' 없음)`, async ({ page }) => {
+      await page.goto(`/test/quick/#ending=${id}`);
+      await waitHydrated(page);
+      const list = page.locator("[data-quick-bars]");
+      await expect(list).toBeVisible();
+      const bars = list.locator("li");
+      await expect(bars).toHaveCount(7);
+      const widths = await bars.evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-width"))));
+      expect(widths[0]).toBe(100);
+      for (let i = 1; i < 7; i++) expect(widths[i]).toBeLessThanOrEqual(widths[i - 1]);
+      await expect(bars.first()).toContainText("1위, 가장 큼");
+      await expect(bars.nth(1)).toContainText("2위");
+      const fills = await bars.evaluateAll((els) =>
+        els.map((e) => getComputedStyle(e.querySelector("[aria-hidden] > span")!).opacity),
+      );
+      expect(fills[0]).toBe("1");
+      expect(fills.slice(1).every((o) => o === "0.5")).toBe(true);
+      // 막대는 '왜 이 결말?' 아래, 닮은 철학자 위
+      const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
+      expect(await y("[data-quick-bars]")).toBeLessThan(await y("text=이 삶과 닮은 철학자"));
+      const kind = page.locator("[data-ending-kind]");
+      await expect(kind).toContainText(/이 결말에 닿는 비율 약/);
+      await expect(page.locator("section[aria-labelledby=quick-ending-title]")).not.toContainText(/결말 · (섞인|뚜렷한|짙은|히든)/);
+      // 제목 바로 위에는 '○○의 인생'만
+      await expect(page.locator("#quick-ending-title")).toHaveText(new RegExp(`^당신의 인생${quick.endings.find((e) => e.id === id)!.title}$`));
+    });
+
+  test("같은 답 → 같은 막대(새로 고침 되살리기)", mobileOnly, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    await answerAll(page);
+    const list = page.locator("[data-quick-bars]");
+    await expect(list).toBeVisible();
+    const before = await list.innerHTML();
+    await page.reload();
+    await waitHydrated(page);
+    await expect(list).toBeVisible();
+    expect(await list.innerHTML()).toBe(before);
+  });
+});
+
+// 사용자 12/11 "소제목들 너무 작아서 안보여" · 막대 설명 줄 빼기
+test("결말 소제목은 한 규칙(16px·굵게·본문색), 결말 제목보다 작음, 막대 설명 줄 없음", async ({ page }) => {
+  await page.goto("/test/quick/#ending=lean-pessimist-community");
+  await waitHydrated(page);
+  const section = page.locator("section[aria-labelledby=quick-ending-title]");
+  await expect(section).toBeVisible();
+  await expect(section).not.toContainText("더 기운 만큼, 긴 순서");
+  const style = (loc: ReturnType<Page["locator"]>) =>
+    loc.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { size: parseFloat(s.fontSize), weight: Number(s.fontWeight), color: s.color };
+    });
+  const title = await style(page.locator("#quick-ending-title"));
+  const body = await style(section.locator("p.leading-relaxed").first());
+  const subs = [
+    page.locator("#quick-ending-title [data-nickname]"),
+    page.locator("#quick-bars-title"),
+    section.getByRole("heading", { name: "이 삶과 닮은 철학자" }),
+    page.locator("#quick-cards"),
+  ];
+  for (const s of subs) {
+    const st = await style(s);
+    expect(st.size).toBe(16);
+    expect(st.weight).toBeGreaterThanOrEqual(700);
+    expect(st.color).toBe(body.color);
+    expect(st.size).toBeLessThan(title.size);
+  }
+});

@@ -15,8 +15,9 @@
   --ink: #1e1d1b;
   --muted: #5e5a54;
   --line: #e3e1df;
-  /* 1단계 장면 '미지의 끝' 터널 안 빛: 라이트는 흰 종이, 다크는 바탕보다 꽤 밝은 회색(--surface로는 거의 안 보여서) */
+  /* 1단계 장면 '미지의 끝' 터널 안: 라이트는 흰 빛(불투명), 다크는 어두운 안개(반투명, 아래 다크 블록) */
   --quick-end: #ffffff;
+  --quick-end-o: 1;
   --accent: #51525b;
   --accent-soft: #ebebed;
   --draft: #6e6962;
@@ -57,7 +58,9 @@
   --ink: #ecebe9;
   --muted: #aca8a1;
   --line: #3b3936;
-  --quick-end: #4a4743;
+  /* 다크: 어두운 안개(12/11 사용자 "어두운 테마일 때는 어둡게, 투명도 중간 정도로 안개처럼"), 바탕(#1f1e1d)보다 어둡게 반투명 */
+  --quick-end: #0d0c0c;
+  --quick-end-o: 0.55;
   --accent: #b1b2ba;
   --accent-soft: #35363c;
   --draft: #c1beb9;
@@ -123,7 +126,9 @@ html[data-quick-play] {
     --ink: #ecebe9;
     --muted: #aca8a1;
     --line: #3b3936;
-  --quick-end: #4a4743;
+  /* 다크: 어두운 안개(12/11 사용자 "어두운 테마일 때는 어둡게, 투명도 중간 정도로 안개처럼"), 바탕(#1f1e1d)보다 어둡게 반투명 */
+  --quick-end: #0d0c0c;
+  --quick-end-o: 0.55;
     --accent: #b1b2ba;
     --accent-soft: #35363c;
     --draft: #c1beb9;

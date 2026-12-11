@@ -7,6 +7,8 @@ import type { QuickResult } from "@/lib/quick/flow";
 import { withName } from "@/lib/quick/name";
 import { lookFromNames } from "@/lib/quick/portrait";
 import { LifePortrait } from "./LifePortrait";
+import { QuickSchoolBars } from "./QuickSchoolBars";
+import { SUBHEAD } from "./subhead";
 
 export type PersonInfo = {
   id: string;
@@ -87,19 +89,14 @@ export function QuickEndingView({
           </span>
         </button>
       )}
-      <p className={`text-sm text-muted${onBackToList ? "" : " mt-4"}`}>
-        결말 · {TIER[tier]}
-        {rare && (
-          <span className="ml-1 font-semibold text-ink">· 드문 결말</span>
-        )}
-      </p>
+      {/* 결말 종류·드문 결말은 제목 위가 아니라 닿는 비율 줄로(사용자 12/11 "제목 주변 글자가 몰려 보기 힘듦": 희귀도는 비율과 같은 정보) */}
       <h2
         id="quick-ending-title"
         tabIndex={-1}
-        className="mt-1 text-[1.75rem] font-bold leading-snug tracking-tight outline-none!"
+        className={`${onBackToList ? "mt-1" : "mt-4"} text-[1.75rem] font-bold leading-snug tracking-tight outline-none!`}
       >
         <span
-          className="block text-base font-semibold text-muted"
+          className={`block ${SUBHEAD}`}
           data-nickname
         >
           {nickname ?? "당신"}의 인생
@@ -109,8 +106,10 @@ export function QuickEndingView({
       <p className="mt-3 leading-relaxed [word-break:keep-all]">
         {withName(ending.story, nickname)}
       </p>
-      <p className="mt-3 text-sm text-muted">
-        이 결말에 닿는 비율 약 {oddsText(odds)}
+      <p className="mt-3 text-sm text-muted" data-ending-kind>
+        {TIER[tier]}
+        {rare && <span className="font-semibold text-ink"> · 드문 결말</span>}
+        {" · "}이 결말에 닿는 비율 약 {oddsText(odds)}
       </p>
 
       <details className="mt-3">
@@ -156,7 +155,7 @@ export function QuickEndingView({
           )}
           {belongings.length > 0 && (
             <>
-              <h3 className="mt-3 font-semibold">이 사람이 지닌 것</h3>
+              <h3 className={`mt-3 ${SUBHEAD}`}>이 사람이 지닌 것</h3>
               <ul className="mt-1 space-y-1">
                 {belongings.map((b) => (
                   <li key={b.name}>
@@ -176,8 +175,11 @@ export function QuickEndingView({
         </div>
       </details>
 
+      {/* 생각의 결 막대: '왜 이 결말?'의 1위·2위 결을 일곱 결 전체 모양으로 보이고, 같은 모양을 견준 닮은 철학자로 이어짐 */}
+      <QuickSchoolBars result={result} schools={schools} who={nickname} />
+
       <div className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-sm">
-        <h3 className="text-xs text-muted">이 삶과 닮은 철학자</h3>
+        <h3 className={SUBHEAD}>이 삶과 닮은 철학자</h3>
         <div className="mt-2 flex items-center gap-3">
           <Avatar id={person.id} name={person.name} size={56} />
           <div className="min-w-0">
@@ -203,7 +205,7 @@ export function QuickEndingView({
         </p>
         {person.cards.length > 0 && (
           <>
-            <h4 id="quick-cards" className="mt-4 text-xs text-muted">
+            <h4 id="quick-cards" className={`mt-4 ${SUBHEAD}`}>
               {person.name}의 카드
             </h4>
             <ul
