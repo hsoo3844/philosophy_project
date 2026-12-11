@@ -23,6 +23,8 @@ import {
   type SceneProps,
 } from "@/lib/quick/poses";
 import { BODY_FX, F, FRONT, HAND_FX, L } from "@/lib/quick/scenes/props";
+import { sketch, SKETCH, toneFill } from "@/lib/quick/style";
+import { SketchFilters, SketchHatches } from "./SketchDefs";
 
 export { CARD_AFTER_MS, POSE_MS, STILL_MS, STORY_HOLD_MS, TURN_MS };
 
@@ -46,8 +48,8 @@ const ln = (w = OUT) =>
     strokeLinejoin: "round",
   }) as const;
 const pp = (w = OUT) => ({ ...ln(w), fill: "var(--bg)" }) as const;
-const lead = (o: number, w = IN) =>
-  ({ ...ln(w), fill: "currentColor", fillOpacity: o }) as const;
+/** 회색 칠: 연필 소묘(SKETCH)면 해칭·교차 해칭, 아니면 단색(style.ts toneFill). */
+const lead = (o: number, w = IN) => ({ ...ln(w), ...toneFill(o) }) as const;
 
 /** 손 자리(주인공 좌표). */
 const HAND = { R: [15, 64], L: [-15, 64] } as const;
@@ -93,6 +95,12 @@ export function QuickDefs() {
         >
           <path d="M0 0 V6" stroke="var(--muted)" strokeWidth="1.2" />
         </pattern>
+        {SKETCH && (
+          <>
+            <SketchFilters />
+            <SketchHatches />
+          </>
+        )}
       </defs>
     </svg>
   );
@@ -2523,6 +2531,8 @@ export function RoadCharacter({
         style={big ? { height: `${((TALL_BOTTOM / 80) * TALL_K * 100).toFixed(1)}%` } : undefined}
         overflow={posing ? "visible" : undefined}
       >
+        {/* 연필 소묘 필터는 그림 전체에 한 번(부위·프레임마다 걸지 않음) */}
+        <g {...sketch("fig")}>
         <Figure
           key={posing ? `p${posing.n}` : "w"}
           look={look}
@@ -2532,6 +2542,7 @@ export function RoadCharacter({
           still={posing?.still}
           poseHand={state.marks.at(-1)?.look.hand ?? ""}
         />
+        </g>
         {steps !== undefined &&
           !posing &&
           track.n > 0 &&

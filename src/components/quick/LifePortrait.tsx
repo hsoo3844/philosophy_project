@@ -12,6 +12,8 @@ import {
   type PortraitPlan,
 } from "@/lib/quick/portrait";
 import { HandItem, HeadWear, Neck } from "./RoadCharacter";
+import { SketchFilters, SketchHatches } from "./SketchDefs";
+import { sketch, SKETCH, toneFill } from "@/lib/quick/style";
 
 /**
  * 결말 화면 맨 위 그림(사용자 12/11): 이 사람이 살아온 삶을 한눈에.
@@ -34,8 +36,8 @@ const ln = (w = OUT) =>
     strokeLinejoin: "round",
   }) as const;
 const pp = (w = OUT) => ({ ...ln(w), fill: "var(--bg)" }) as const;
-const lead = (o: number, w = IN) =>
-  ({ ...ln(w), fill: "currentColor", fillOpacity: o }) as const;
+/** 회색 칠: 연필 소묘(SKETCH)면 해칭·교차 해칭(이 svg 안의 lp- 무늬), 아니면 단색. */
+const lead = (o: number, w = IN) => ({ ...ln(w), ...toneFill(o, "lp") }) as const;
 
 /** 장면 바닥(몸 좌표 84 = 장면 100). */
 const FLOOR = 100;
@@ -853,8 +855,14 @@ export function LifePortrait({ result, look, nickname, className = "" }: Props) 
           <pattern id="lp-muted" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
             <path d="M0 0 V2.4" stroke="var(--muted)" strokeWidth="0.4" />
           </pattern>
+          {SKETCH && (
+            <>
+              <SketchFilters prefix="lp" kinds={["fig"]} />
+              <SketchHatches prefix="lp" />
+            </>
+          )}
         </defs>
-        <g>
+        <g {...sketch("fig", "lp")}>
           <SceneBack plan={plan} />
           {neighbors > 0 && <Neighbors n={neighbors} />}
           {plan.accent && <AccentProp kind={plan.accent} />}

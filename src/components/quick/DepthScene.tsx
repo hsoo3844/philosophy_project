@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { WALK_MS } from "@/lib/quick/scenes/kit";
+import { sketch, SKETCH } from "@/lib/quick/style";
 
 /**
  * 1단계 테스트의 1인칭 깊이 장면(사용자 12/8 "화면 자체가 앞으로(안쪽으로) 나아가게").
@@ -16,6 +17,8 @@ const EYE = 1.6;
 const ROAD = 1.25;
 const FAR = 30;
 const NEAR = 0.45;
+/** 소품 선 굵기(--qw)를 바꾸는 단위(px). */
+const QW_STEP = SKETCH ? 0.3 : 0.1;
 
 /**
  * 길 끝의 '미지의 끝'(사용자 12/10 "저 멀리 있던 어떤 미지의 끝이 점점 다가온다"): 길 위에 아직 그려지지 않은 종이(안개 벽)의 아랫가장자리가
@@ -766,7 +769,8 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
     el.style.opacity = (
       Math.min(1, (FAR - d) / 8, 0.4 + 0.6 * (1 - d / FAR) ** 1.5) * veil
     ).toFixed(2);
-    const qw = Math.min(2.2, 0.5 + s / 140).toFixed(1);
+    // 연필 소묘(SKETCH)면 0.3px 단위로: 굵기가 바뀔 때마다 그 소품을 필터째 다시 그려서(래스터) 횟수를 줄인다(12/11 측정)
+    const qw = (Math.round(Math.min(2.2, 0.5 + s / 140) / QW_STEP) * QW_STEP).toFixed(1);
     if (el.dataset.qw !== qw) {
       el.dataset.qw = qw;
       el.style.setProperty("--qw", `${qw}px`);
@@ -863,8 +867,11 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
             className="absolute inset-0"
             width={view.w}
             height={view.h}
-            style={{ "--qw": "0.9px" } as React.CSSProperties}
+            style={{ "--qw": "0.9px", ...(SKETCH && { willChange: "transform" }) } as React.CSSProperties}
           >
+            {/* 연필 소묘 필터(SKETCH)는 움직이지 않는 배경 묶음에만 한 번: 먼 배경·지평선·길·풀 자국.
+                매 프레임 옮겨지는 터널 입구는 아래 다른 svg로 떼어, 이 svg는 자기 층(will-change)에서 한 번만 그려지게(걷는 동안 필터를 다시 돌리지 않음) */}
+            <g {...sketch("scene")}>
             {SETS.map((_, i) => (
               <g
                 key={i}
@@ -936,6 +943,14 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                 })
                 .join(" ")}
             />
+            </g>
+          </svg>
+          <svg
+            className="absolute inset-0"
+            width={view.w}
+            height={view.h}
+            style={{ "--qw": "0.9px" } as React.CSSProperties}
+          >
             {/* 미지의 끝(사용자 12/10 → 12/11 터널): 길이 들어가는 가운데에 둥근 입구, 안은 아직 그려지지 않은 밝은 빛.
                 무엇인지 그리지 않는다. 가장자리는 부드럽게 번지고 연필 점선 아치 하나로만 입구를 비칠 뿐, 진행할수록 커지며 다가온다(placeEnd).
                 양옆 배경(집·나무·산)은 그대로 */}
@@ -979,7 +994,9 @@ export function DepthScene({ stageOf, steps, walkDelay = 0, skip = 0 }: Props) {
                   viewBox={`0 0 ${w * 100} ${h * 100}`}
                   overflow="visible"
                 >
-                  <Art kind={p.kind} />
+                  <g {...sketch("prop")}>
+                    <Art kind={p.kind} />
+                  </g>
                 </svg>
               </div>
             );
