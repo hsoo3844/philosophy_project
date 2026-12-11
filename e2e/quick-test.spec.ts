@@ -354,7 +354,7 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     expect(t.card).toBeGreaterThan(3000); // 컷 2.1초 + 걷기 1.4초 동안 이야기가 보임
     expect(t.gone - t.card).toBeLessThan(300);
     const [sb, cb] = [await story.boundingBox(), await page.locator("[data-card]").boundingBox()];
-    expect(Math.abs(sb!.y - cb!.y)).toBeLessThan(2);
+    expect(Math.abs(sb!.y + sb!.height / 2 - (cb!.y + cb!.height / 2))).toBeLessThan(2); // 카드 자리 세로 가운데(12/11)
     // 이전 카드: 그 앞 이야기로 돌아가 다시 보였다가 1초 뒤 사라짐
     await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
     await expect(page.getByText(`1 / ${TOTAL}`)).toBeVisible();
