@@ -468,6 +468,18 @@ dialog[open].animate-sheet {
     auto,
     5px 5px;
 }
+/* 결말 화면(12/11 '살아온 삶' 그림): 맨 위 그림(LifePortrait)이 이 자리를 대신하므로, 그 앞의 길 장면(캐릭터가 든 칸)은 숨긴다.
+   display:none이면 장면 크기가 0이 되어 DepthScene 계산이 깨지므로(NaN) 크기는 두고 흐름에서 빼 안 보이게만.
+   길 장면은 그대로 붙어 있어(되살리기·data-walker 유지) '처음부터 다시 걷기'에서 바로 돌아온다. */
+div:has(> [data-walker]):has(~ [data-quick-ending], ~ * [data-quick-ending]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 /* 카드가 멈춰 있는 동안 장면을 종이색으로 덮는 막(opacity만, 다크는 --bg가 바뀜) */
 .quick-dim {
   opacity: 0;

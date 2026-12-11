@@ -5,6 +5,8 @@ import { Avatar } from "@/components/avatar/Avatar";
 import { closeness } from "@/lib/scoring/people";
 import type { QuickResult } from "@/lib/quick/flow";
 import { withName } from "@/lib/quick/name";
+import { lookFromNames } from "@/lib/quick/portrait";
+import { LifePortrait } from "./LifePortrait";
 
 export type PersonInfo = {
   id: string;
@@ -46,7 +48,7 @@ export function oddsText(p: number) {
 }
 
 /**
- * 1단계 결말 화면: 결말 이름·이야기 → 닿는 비율(무작위 기준) → '왜 이 결말?'(접힘) → 닮은 철학자와 그 카드 1~2장 → 2단계 테스트.
+ * 1단계 결말 화면: 맨 위 '살아온 삶' 그림(LifePortrait) → 결말 이름·이야기 → 닿는 비율(무작위 기준) → '왜 이 결말?'(접힘) → 닮은 철학자와 그 카드 1~2장 → 2단계 테스트.
  * 기록·이벤트 없음(초안).
  */
 export function QuickEndingView({
@@ -63,10 +65,20 @@ export function QuickEndingView({
   const person = people.find((p) => p.id === top.id)!;
   const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
   const rare = tier === "hidden" || odds < 0.01;
+  // 맨 위 '살아온 삶' 그림: 지닌 것 이름으로 여든 살 모습을 다시 만든다(같은 답 → 같은 그림)
+  const look = lookFromNames(belongings.map((b) => b.name));
   return (
-    <section className="mt-6" aria-labelledby="quick-ending-title">
+    <section
+      aria-labelledby="quick-ending-title"
+      data-quick-ending
+    >
+      <LifePortrait result={result} look={look} nickname={nickname} />
       {onBackToList && (
-        <button type="button" className="btn-quiet mb-2" onClick={onBackToList}>
+        <button
+          type="button"
+          className="btn-quiet mt-2 mb-2"
+          onClick={onBackToList}
+        >
           <span className="btn-quiet-face">
             <span className="btn-quiet-mark" aria-hidden>
               ‹
@@ -75,7 +87,7 @@ export function QuickEndingView({
           </span>
         </button>
       )}
-      <p className="text-sm text-muted">
+      <p className={`text-sm text-muted${onBackToList ? "" : " mt-4"}`}>
         결말 · {TIER[tier]}
         {rare && (
           <span className="ml-1 font-semibold text-ink">· 드문 결말</span>
@@ -226,7 +238,6 @@ export function QuickEndingView({
           처음부터 다시 걷기
         </button>
       </div>
-      <p className="mt-3 text-xs text-muted">초안 · 답은 서버로 보내지 않고, 이 탭에만 잠시 남아요(뒤로 오면 이 결과).</p>
     </section>
   );
 }
