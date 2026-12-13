@@ -85,7 +85,7 @@ export function ogSections(c: Content): OgSection[] {
         p.id,
         `<div style="flex:none;width:420px;height:420px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 14px ${schoolColor(p.school).soft},0 0 0 18px ${schoolColor(p.school).line}">${face(p.id, 420)}</div>
        <div style="min-width:0">
-         <div style="font-size:30px;color:${T.muted}">나와 닮은 철학자는?</div>
+         <div style="font-size:30px;color:${T.muted}">닮은 철학자 테스트</div>
          <div style="font-size:92px;font-weight:700;color:${T.ink};line-height:1.1;margin-top:8px">${esc(p.name)}</div>
          <div style="font-size:30px;color:${T.muted};margin-top:12px">${esc(p.years)}</div>
          <div style="font-size:28px;color:${T.muted};margin-top:6px;display:flex;align-items:center;gap:10px">생각의 결 · <span style="display:inline-flex;align-items:center;gap:10px;color:${schoolColor(p.school).fg};font-weight:700"><span style="width:14px;height:14px;border-radius:50%;background:${schoolColor(p.school).fg}"></span>${esc(school.get(p.school)!)}</span></div>
