@@ -69,7 +69,7 @@ export const getCard = (c: Content, id: string) => {
 };
 export const person = (c: Content, id: string) => c.philosophers.find((p) => p.id === id)!;
 
-/** 철학자 카드 한 장: 결론(hook) → 인용 수준 라벨 → 원문 발췌·출처 → 이 요약이 놓친 것. annotate면 부분마다 번호를 붙인다. */
+/** 철학자 카드 한 장: 결론(hook) → 인용 수준 라벨 → 원문 발췌·출처 → 한계. annotate면 부분마다 번호를 붙인다. */
 export function cardInner(c: Content, q: Question, k: Card, annotate = false) {
   const p = person(c, k.philosopher);
   const label = QUOTE_LABEL[k.quoteType];
@@ -90,7 +90,7 @@ export function cardInner(c: Content, q: Question, k: Card, annotate = false) {
       <div style="display:flex;gap:16px;align-items:flex-start">${b(2)}<div style="font-size:38px;color:${T.ink};line-height:1.5">“${esc(k.excerpt.ko)}”</div></div>
       <div style="display:flex;gap:16px;align-items:center;margin-top:18px">${b(3)}<div style="font-size:28px;color:${T.muted}">출처: 『${esc(k.source.book)}』 ${esc(k.source.location)}</div></div>
     </div>
-    <div style="margin-top:auto;display:flex;gap:16px;align-items:flex-start">${b(4)}<div style="font-size:26px;color:${T.muted};line-height:1.5"><b style="color:${T.ink}">이 요약이 놓친 것</b> · ${esc(k.limits)}</div></div>`;
+    <div style="margin-top:auto;display:flex;gap:16px;align-items:flex-start">${b(4)}<div style="font-size:26px;color:${T.muted};line-height:1.5"><b style="color:${T.ink}">한계</b> · ${esc(k.limits)}</div></div>`;
 }
 
 /** '이미지로 저장'용 카드 한 장: 위에 질문 제목, 아래 이름표(쪽 번호 없음). 닉네임·답·공감 수는 넣지 않는다. */

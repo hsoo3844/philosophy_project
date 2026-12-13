@@ -133,7 +133,7 @@ ${d.defsSvg.replace(/<svg[^>]*>|<\/svg>/g, "")}
 <rect width="1080" height="1920" fill="#F5F4F3"/>
 <rect x="60" y="100" width="960" height="1720" rx="48" fill="#FDFDFD" stroke="${main.line}" stroke-width="4"/>
 ${out.join("\n")}
-<text x="540" y="1760" font-size="32" text-anchor="middle" ${FONT} fill="${MUTED}">나와 닮은 철학자는? ${esc(d.siteHost)}</text>
+<text x="540" y="1760" font-size="32" text-anchor="middle" ${FONT} fill="${MUTED}">닮은 철학자 테스트 · ${esc(d.siteHost)}</text>
 </svg>`;
 }
 

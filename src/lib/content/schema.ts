@@ -314,7 +314,7 @@ export const crisisSchema = z
 /**
  * 철학자별 응원 한 문장(content/cheer.json, 2026-12-03 제안). 결과 화면 결론 카드의 응원 문장이 지금은 생각의 결 공통
  * 문장(schools[].strength)이라, 철학자마다 그 사람의 실제 생각에 기댄 한 문장을 둔다. 근거 없는 칭찬은 쓰지 않고
- * '~라고 그는 봤어요' 구도로 쓴다. approved만 배포 화면에 쓰고(없으면 결 공통 문장), 초안 미리보기에서는 초안도.
+ * 의역은 '~다고 했다', 해석은 '~다고 봤다'로 쓴다(12/14 문구 정리, 옛 '~다고 그는 봤어요'). approved만 배포 화면에 쓰고(없으면 결 공통 문장), 초안 미리보기에서는 초안도.
  */
 export const CHEER_MAX = 50;
 export const cheerSchema = z.strictObject({

@@ -25,7 +25,7 @@ function fake(gap: Record<string, number>, contributions: Record<string, Contrib
 }
 
 describe("흔들리는 지점(C1)", () => {
-  it("짝마다 두 방향 문장이 있고(32자 이내, 해요체), 짝은 모두 지금 생각의 결 id", () => {
+  it("짝마다 두 방향 문장이 있고(32자 이내, 한다체), 짝은 모두 지금 생각의 결 id", () => {
     const ids = new Set(c.schools.map((s) => s.id));
     expect(Object.keys(TENSION_LINES).sort()).toEqual(TENSION_PAIRS.map(([a, b]) => `${a}|${b}`).sort());
     for (const [a, b] of TENSION_PAIRS) {
@@ -33,7 +33,7 @@ describe("흔들리는 지점(C1)", () => {
       expect(a).not.toBe(b);
       for (const line of TENSION_LINES[`${a}|${b}`]) {
         expect(line.length, line).toBeLessThanOrEqual(32);
-        expect(line, line).toMatch(/요$/);
+        expect(line, line).toMatch(/다$/);
       }
     }
   });
@@ -83,8 +83,8 @@ describe("흔들리는 지점(C1)", () => {
 
   it("문장: 더 높은 결의 마음이 먼저(짝 순서가 뒤집혀도 그 방향 문장)", () => {
     const t = (pair: [string, string]): Tension => ({ pair, gaps: [5, 3], because: [contrib("q1", 2), contrib("q2", 2)] });
-    expect(tensionSentence(t(["stoic", "epicurean"]))).toBe("계획대로 해내고 싶다가도, 지금을 그냥 즐기고 싶어져요");
-    expect(tensionSentence(t(["epicurean", "stoic"]))).toBe("지금을 즐기고 싶다가도, 계획대로 해내야 할 것 같아져요");
+    expect(tensionSentence(t(["stoic", "epicurean"]))).toBe("계획대로 해내려 하면서도 지금을 즐기고 싶어 한다");
+    expect(tensionSentence(t(["epicurean", "stoic"]))).toBe("지금을 즐기다가도 해야 할 일이 마음에 걸린다");
     for (const [a, b] of TENSION_PAIRS) {
       expect(tensionSentence(t([a, b]))).toBe(TENSION_LINES[`${a}|${b}`][0]);
       expect(tensionSentence(t([b, a]))).toBe(TENSION_LINES[`${a}|${b}`][1]);
