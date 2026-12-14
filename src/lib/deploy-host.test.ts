@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isPreviewDeployment, isReadOnlyDeployment } from "./deploy-host";
+import { canonicalRedirect, isPreviewDeployment, isReadOnlyDeployment } from "./deploy-host";
 
 describe("미리보기 주소 구분", () => {
   it("develop·drafts 별칭·배포 해시 주소는 미리보기, 본 주소·로컬·다른 사이트는 아니다", () => {
@@ -49,5 +49,37 @@ describe("wrangler.toml의 D1 분리", () => {
     expect(previewAll).toMatch(/^D1_ENV\s*=\s*"staging"/m);
     expect(production).not.toContain("D1_ENV");
     expect(toml).not.toContain("[env.production");
+  });
+});
+
+describe("공식 주소로 넘기기(canonicalRedirect)", () => {
+  const go = (url: string, method = "GET") => canonicalRedirect(new Request(url, { method }));
+
+  it("본 pages.dev 주소의 GET·HEAD 화면 요청은 같은 경로·쿼리로 gallimgil.com에 301", () => {
+    const r = go("https://philosophy-project.pages.dev/q/work-overtime/?from=insta#c1");
+    expect(r?.status).toBe(301);
+    expect(r?.headers.get("location")).toBe("https://gallimgil.com/q/work-overtime/?from=insta");
+    expect(go("https://philosophy-project.pages.dev/")?.headers.get("location")).toBe("https://gallimgil.com/");
+    expect(go("https://PHILOSOPHY-PROJECT.pages.dev/test/", "HEAD")?.status).toBe(301);
+  });
+
+  it("/api/*·POST 등은 넘기지 않는다", () => {
+    expect(go("https://philosophy-project.pages.dev/api/timing")).toBeNull();
+    expect(go("https://philosophy-project.pages.dev/api")).toBeNull();
+    expect(go("https://philosophy-project.pages.dev/feedback/", "POST")).toBeNull();
+    expect(go("https://philosophy-project.pages.dev/apidocs/")?.status).toBe(301);
+  });
+
+  it("미리보기 별칭·공식 주소·로컬은 그대로", () => {
+    expect(go("https://develop.philosophy-project.pages.dev/q/x/")).toBeNull();
+    expect(go("https://drafts.philosophy-project.pages.dev/")).toBeNull();
+    expect(go("https://3f2a1b4c.philosophy-project.pages.dev/")).toBeNull();
+    expect(go("https://gallimgil.com/")).toBeNull();
+    expect(go("http://127.0.0.1:8788/")).toBeNull();
+  });
+
+  it("공식 주소는 미리보기가 아니라 본 D1에 쓴다", () => {
+    expect(isPreviewDeployment("https://gallimgil.com/api/empathy")).toBe(false);
+    expect(isReadOnlyDeployment("https://gallimgil.com/api/timing")).toBe(false);
   });
 });

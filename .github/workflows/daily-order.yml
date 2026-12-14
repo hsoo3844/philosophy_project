@@ -44,7 +44,7 @@ jobs:
         env:
           NEXT_PUBLIC_EMPATHY: "1"
           NEXT_PUBLIC_FEEDBACK: "1"
-          NEXT_PUBLIC_SITE_URL: https://philosophy-project.pages.dev
+          NEXT_PUBLIC_SITE_URL: https://gallimgil.com
         run: npm run build
       - name: Cloudflare Pages 배포
         run: npx --yes wrangler@4 pages deploy out --project-name philosophy-project --branch main --commit-hash "$(git rev-parse HEAD)" --commit-message "매일 질문 순서 갱신 - $(git log -1 --pretty=%s)"

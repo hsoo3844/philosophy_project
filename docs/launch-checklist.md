@@ -5,7 +5,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 ## 계정·배포
 - [x] Cloudflare 계정·`wrangler login` (12/2)
 - [x] D1 `philosophy-empathy` 생성(APAC), `wrangler.toml`에 id (12/2)
-- [x] Pages 프로젝트 `philosophy-project`, 첫 배포 → https://philosophy-project.pages.dev (12/2)
+- [x] Pages 프로젝트 `philosophy-project`, 첫 배포 → https://philosophy-project.pages.dev (12/2). 공식 주소는 https://gallimgil.com(12/14, custom domain, pages.dev 본 주소는 301)
 - [x] Cloudflare API 토큰 → GitHub secret `CLOUDFLARE_API_TOKEN`, 변수 `CLOUDFLARE_ACCOUNT_ID` (12/2)
 - [x] 자동 배포: (12/4부터 브랜치 운영) PR → develop 검사 통과·자동 병합 → staging 배포·확인 → main 승격 → `deploy` 작업(D1 마이그레이션 → 질문 열람 수 읽기 `npm run views:fetch` → 빌드 → `wrangler pages deploy` → `npm run verify:deploy`) (12/2 처음, 12/4 복구·강화)
   - 12/4: 토큰 secret이 비면 '건너뜀(성공)'이 아니라 실패로 끝남(#163, 빈 secret이 등록돼 배포가 조용히 빠지던 문제). 문서만 바뀐 PR(`docs/`·루트 `.md`)은 배포하지 않음. 수동 배포는 `gh workflow run check.yml --ref main`(늘 배포).
@@ -77,7 +77,7 @@ M8 완료 기준. '공개 전 할 일'이 모두 체크되면 공개한다. (담
 - [x] 테스트 변별 개선: '그 사람처럼 답하면 그 사람' 24/24 (12/4, t29 + 아퀴나스 성향 조정)
 
 ## 나중에 (사용자 결정 12/2)
-- [ ] 도메인 구매·Pages 연결, `NEXT_PUBLIC_SITE_URL` 교체 — 구매는 끝남(gallimgil.com, 사용자 12/7). 연결·공식 주소 전환은 미정
+- [x] 도메인 구매·Pages 연결, `NEXT_PUBLIC_SITE_URL` 교체 — gallimgil.com 구매(12/7)·Pages custom domain 연결 → 공식 주소 전환(12/14 사용자 결정 "주소 gallimgil.com 통일"): canonical·og·sitemap·JSON-LD가 gallimgil.com, 본 pages.dev 주소의 화면 요청은 `functions/_middleware.ts`가 같은 경로로 301(미리보기 별칭·`/api/*` 제외, 정적 파일은 `public/_routes.json`에서 함수 호출 제외)
 - [ ] 푸코 초상: 사용자 지정 사진으로 교체(12/7, 1970년 미국판 『The Order of Things』 표지 사진, 제리 바우어 1934–2010을 연필 소묘로), 권리 상태 미국에서만 PD(PD-US-dust-jacket)·미국 밖은 보호 중일 수 있음(위험 중간) — 권리자 연락 시 재확인. 베유 사진은 확정 판결 없는 PD-ID-France 근거라 더 확실한 원본·유족 허락이 생기면 교체
 - [ ] GA4 속성·측정 ID(`NEXT_PUBLIC_GA_ID`), 데이터 보존 2개월(방침 2번과 맞춤), 실시간 보고서로 이벤트 확인 · CSP에 gtag 허용·맞춤 정의 등록(목록 `docs/analytics.md`, 12/9)
 
@@ -97,7 +97,7 @@ GA4는 나중에(12/2). 그 대신 개인정보를 늘리지 않는 두 가지�
 1. Cloudflare 대시보드 → Workers & Pages → `philosophy-project` → **Metrics** 탭 → Web Analytics **Enable**.
    (Pages가 다음 배포부터 비콘 스크립트 `static.cloudflareinsights.com/beacon.min.js`를 HTML에 자동으로 넣는다.)
 2. 켠 뒤 한 번 다시 배포(`gh workflow run check.yml --ref main`)해 HTML에 비콘이 들어가게 한다.
-3. 확인: 실사이트 HTML에 `cloudflareinsights` 가 있는지(`curl -s https://philosophy-project.pages.dev/ | grep -c cloudflareinsights`), 몇 분 뒤 대시보드 Web Analytics에 방문이 보이는지.
+3. 확인: 실사이트 HTML에 `cloudflareinsights` 가 있는지(`curl -s https://gallimgil.com/ | grep -c cloudflareinsights`), 몇 분 뒤 대시보드 Web Analytics에 방문이 보이는지.
 - CSP(H5, 2026-12-07): 스크립트는 이 사이트 + 페이지마다 인라인 스크립트 해시 + `https://static.cloudflareinsights.com`만 실행된다(빌드 뒤 HTML의 `<meta>` CSP, `scripts/csp-lib.ts`, `npm run build`·`build:e2e` 뒤 자동). 브라우저 연결은 `public/_headers`의 `connect-src 'self' https://cloudflareinsights.com`(비콘 수집 주소). `npm run check:built`가 모든 HTML의 해시·허용 범위를 확인한다. 새 바깥 스크립트·연결을 붙이면 `SCRIPT_SOURCES`·`_headers`에 정확한 호스트만 더한다.
 - H5 첫 배포 뒤 한 번 확인: 실사이트 개발자 도구 콘솔에 CSP 위반이 없고, 몇 분 뒤 Web Analytics에 방문이 계속 들어오는지.
 - 어드민(`philosophy-admin`)에는 켜지 않는다.

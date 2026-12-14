@@ -42,6 +42,8 @@ database_name = "$DB_NAME"
 database_id = "$DB_ID"
 TOML
 printf '/ /admin/ 302\n' > "$STAGE/out/_redirects"
+# 본 사이트용 함수 경로 표(정적 파일을 함수에서 뺌)를 쓰면 어드민 정적 파일이 기본 인증을 건너뛴다 → 지우고 wrangler 기본(모든 경로)
+rm -f "$STAGE/out/_routes.json"
 printf 'User-agent: *\nDisallow: /\n' > "$STAGE/out/robots.txt"
 # 본 사이트 public/_headers 대신 어드민 헤더(검색 제외 + 틀 넣기 금지 등 기본 보안 헤더)
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: DENY\n  Content-Security-Policy: frame-ancestors '"'"'none'"'"'\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n' > "$STAGE/out/_headers"
