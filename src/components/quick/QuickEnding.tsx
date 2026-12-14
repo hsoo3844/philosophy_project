@@ -7,6 +7,7 @@ import type { QuickResult } from "@/lib/quick/flow";
 import { withName } from "@/lib/quick/name";
 import { lookFromNames } from "@/lib/quick/portrait";
 import { LifePortrait } from "./LifePortrait";
+import { QuickShareButton } from "./QuickShareButton";
 import { QuickSchoolBars } from "./QuickSchoolBars";
 import { SUBHEAD } from "./subhead";
 
@@ -50,7 +51,7 @@ export function oddsText(p: number) {
 }
 
 /**
- * 1단계 결말 화면: 맨 위 '살아온 삶' 그림(LifePortrait) → 결말 이름·이야기 → 닿는 비율(무작위 기준) → '왜 이 결말?'(접힘) → 닮은 철학자와 그 카드 1~2장 → 2단계 테스트.
+ * 1단계 결말 화면: 맨 위 '살아온 삶' 그림(LifePortrait) → 결말 이름·이야기 → 닿는 비율(무작위 기준) → '왜 이 결말?'(접힘) → 닮은 철학자와 그 카드 1~2장 → 2단계 테스트·다시 하기·공유.
  * 기록·이벤트 없음(초안).
  */
 export function QuickEndingView({
@@ -230,13 +231,15 @@ export function QuickEndingView({
         )}
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Link href="/test/#full" className="btn-primary">
+      {/* 끝까지 읽은 뒤의 행동 한 줄: [자세한 테스트] 아래 모바일은 [다시 하기][공유] 반반, 640px 이상은 한 줄(공유는 12/14 사용자 요청) */}
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        <Link href="/test/#full" className="btn-primary col-span-2">
           자세한 테스트
         </Link>
         <button type="button" className="btn-secondary" onClick={onRestart}>
           다시 하기
         </button>
+        <QuickShareButton endingId={ending.id} title={ending.title} className="btn-secondary" />
       </div>
     </section>
   );

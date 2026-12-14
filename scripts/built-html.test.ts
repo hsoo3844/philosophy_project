@@ -80,6 +80,14 @@ describe.skipIf(!hasOut)("이지선다 테스트 /test/quick/(초안, 12/10부�
     expect(homeMain).toContain('href="/test/quick/"'); // 홈 테스트 링크 = 이지선다
     expect(homeMain).not.toContain('href="/test/"'); // 홈 본문에서 기존 테스트로 가는 링크 없음(아래 탭 '테스트'는 /test/ 그대로)
   });
+
+  it("결말 공유 페이지(12/14): 검색 제외·사이트맵에 없음, 결말 OG 이미지", () => {
+    const doc = html("/test/quick/ending/lean-epicurean-community/");
+    expect(meta(doc, "robots")[0]).toContain("noindex");
+    expect(meta(doc, "og:image")[0]).toBe(`${SITE_URL}/og/quick/lean-epicurean-community.jpg`);
+    expect(existsSync(`${OUT}/og/quick/lean-epicurean-community.jpg`)).toBe(true);
+    expect(readFileSync(`${OUT}/sitemap.xml`, "utf8")).not.toContain("/test/quick/ending/");
+  });
 });
 
 describe.skipIf(!hasOut)("빌드된 HTML의 meta·JSON-LD", () => {
