@@ -1,4 +1,7 @@
 import type { QuickResult } from "./flow";
+
+/** 그림에 쓰는 결말 값만(결말 공유 페이지는 답 없이 결말 id로 만든다, lib/quick/share.ts). */
+export type PortraitResult = Pick<QuickResult, "ending" | "tier" | "schools">;
 import { ITEMS, type Look } from "./look";
 
 /**
@@ -235,7 +238,7 @@ export type PortraitPlan = {
   cue: string;
 };
 
-export function portraitPlan(result: QuickResult): PortraitPlan {
+export function portraitPlan(result: PortraitResult): PortraitPlan {
   const id = result.ending.id;
   const cue = CUE[id] ?? "";
   if (result.tier === "hidden") {
@@ -326,7 +329,7 @@ export function companionText(look: Look): string {
 
 /** 그림 대체 글: 결말 이름 · 장면 · 지닌 것 · 곁의 사람. */
 export function portraitAlt(
-  result: QuickResult,
+  result: PortraitResult,
   look: Look,
   nickname: string | null,
 ): string {
@@ -349,7 +352,7 @@ export function portraitAlt(
 }
 
 /** 같은 그림인지 견주는 값(e2e·되살리기 확인용). */
-export function portraitKey(result: QuickResult, look: Look): string {
+export function portraitKey(result: PortraitResult, look: Look): string {
   const p = portraitPlan(result);
   return [
     result.ending.id,
