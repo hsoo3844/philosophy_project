@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { buildIdInHtml, mismatches, pagesToVerify, type PageResult } from "./verify-deploy-lib";
 
-const site = (process.env.SITE_URL ?? "https://philosophy-project.pages.dev").replace(/\/$/, "");
+const site = (process.env.SITE_URL ?? "https://gallimgil.com").replace(/\/$/, "");
 const tries = Number(process.env.VERIFY_TRIES ?? 12);
 const waitMs = Number(process.env.VERIFY_WAIT_MS ?? 10_000);
 const ci = process.env.GITHUB_ACTIONS === "true";

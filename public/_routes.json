@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Pages Functions를 부를 경로. 루트 _middleware(본 pages.dev → gallimgil.com 301)가 화면 주소에 걸리도록 /* 를 넣고, 정적 파일 묶음·화면 이동 데이터(.txt)는 빼서 무료 함수 사용량을 아낀다. 어드민 배포(scripts/deploy-admin.sh)는 이 파일을 지운다.",
+  "include": ["/*"],
+  "exclude": ["/_next/*", "/*.txt", "/empathy-cards.json", "/og/*", "/card/*", "/portraits/*", "/data/*", "/logo.svg", "/favicon.ico", "/icon.svg", "/apple-icon.png"]
+}

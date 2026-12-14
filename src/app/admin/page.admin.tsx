@@ -13,7 +13,7 @@ import { getContent } from "@/lib/content/data";
  */
 export const metadata: Metadata = { title: "어드민", robots: { index: false, follow: false } };
 
-const SITE = "https://philosophy-project.pages.dev";
+const SITE = "https://gallimgil.com";
 const DRAFTS = "https://drafts.philosophy-project.pages.dev";
 /** 지인 검증 1차 기간(어드민 하루 합계의 기간 버튼과 같은 값). */
 const VERIFY_PERIOD = COUNT_PERIODS[0];
@@ -23,6 +23,12 @@ type Decision = { date: string; text: string; who?: "사용자" | "메인"; why?
 
 /** 결정 기록. 새 결정은 맨 위에. 12/3부터 자율 진행 모드라 누가 정했는지와 이유를 함께 적는다. */
 const DECISIONS: Decision[] = [
+  {
+    date: "2026-12-14",
+    who: "사용자",
+    text: "공식 주소를 https://gallimgil.com 으로 통일(NEXT_PUBLIC_SITE_URL 교체 → canonical·og·sitemap·JSON-LD). 본 pages.dev 주소로 온 화면 요청은 같은 경로로 301, 미리보기 별칭과 /api/* 는 그대로.",
+    why: "이지선다 결말 공유가 생겨 공유 링크·미리보기 주소를 하나로. gallimgil.com은 Pages custom domain으로 이미 연결돼 있었음.",
+  },
   {
     date: "2026-12-07",
     who: "사용자",

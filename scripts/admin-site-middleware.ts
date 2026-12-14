@@ -1,6 +1,6 @@
 /**
  * 어드민 프로젝트(philosophy-admin) 전용 루트 미들웨어. scripts/deploy-admin.sh가 배포 폴더의 functions/_middleware.ts로 넣는다.
- * 본 사이트에는 넣지 않는다(루트 미들웨어는 모든 요청에서 돌아 무료 사용량을 쓰므로).
+ * 본 사이트의 루트 미들웨어(functions/_middleware.ts, pages.dev → gallimgil.com 301)와는 다른 파일이다.
  *
  * 왜 루트인가(외부 감사 2026-12-03): /admin 경로에만 거는 미들웨어는 디코딩 전 경로로 판단해서,
  * /%61dmin/ 처럼 인코딩한 경로가 인증 없이 정적 파일로 열렸다. 어드민 프로젝트는 모든 경로를 막는다.

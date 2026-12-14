@@ -17,7 +17,7 @@
 1. 프로필 사진: `out-marketing/upload/00-setup-0-profile/profile.png`
 2. 이름: `갈림길 | 같은 질문, 다른 철학자`
 3. 소개글: `launch-kit.md` 맨 위의 2안(추천)
-4. 링크: `https://philosophy-project.pages.dev` (제목 `질문 둘러보기 · 나와 닮은 철학자 찾기`)
+4. 링크: `https://gallimgil.com` (제목 `질문 둘러보기 · 나와 닮은 철학자 찾기`)
 5. 고정 게시물 3개를 아래 표 순서(pin3 → pin2 → pin1)로 올리고 셋 다 '프로필에 고정'. 고정 뒤 프로필에서 왼쪽부터 '서비스 소개 → 테스트 → 카드 읽는 법'인지 확인
 6. 공개일(2027-02-15) 전까지는 고정 게시물만 둔다
 
