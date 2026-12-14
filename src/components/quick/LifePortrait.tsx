@@ -1,13 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { QuickResult } from "@/lib/quick/flow";
 import type { Look } from "@/lib/quick/look";
 import {
   portraitAlt,
   portraitKey,
   portraitPlan,
   type Accent,
+  type PortraitResult,
   type Pose,
   type PortraitPlan,
 } from "@/lib/quick/portrait";
@@ -809,7 +809,7 @@ function EmptyWind() {
 }
 
 type Props = {
-  result: QuickResult;
+  result: PortraitResult;
   look: Look;
   nickname: string | null;
   className?: string;

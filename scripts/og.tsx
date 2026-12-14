@@ -14,12 +14,14 @@ import { ogSections } from "./og-sheet";
  * 콘텐츠 검사가 지금 콘텐츠와 해시가 다르면 '이미지 낡음'으로 실패한다(scripts/image-manifest.ts).
  *
  * - public/og/default.jpg, public/og/<철학자>.jpg: 사이트·철학자·결과 페이지
+ * - public/og/quick/<결말>.jpg: 이지선다 결말 공유 페이지(결말 62개). 결말 제목·이야기·그림을 바꾸면 다시 돌린다.
  * - public/og/q/<질문>.jpg: 질문 페이지(질문 + 갈래 이름 + 갈래별 철학자 얼굴). 질문·갈래·카드를 바꾸면 다시 돌린다.
  *   배포 기준 공개 질문만 그린다. 얼굴은 카드가 있는 철학자(초안 포함).
  */
 const c = loadContent();
 const out = "public/og";
 mkdirSync(`${out}/q`, { recursive: true });
+mkdirSync(`${out}/quick`, { recursive: true });
 const sections = ogSections(c);
 const html = `<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}</style>${renderToStaticMarkup(<PencilDefs />)}${sections.map((s) => s.html).join("")}`;
 
@@ -34,7 +36,8 @@ async function main() {
   // 전부 다시 그리므로 장부도 통째로 새로 쓴다.
   writeManifest(OG_MANIFEST, Object.fromEntries(sections.map((s) => [s.key, hashHtml(s.html)])));
   const q = sections.filter((s) => s.key.startsWith("q/")).length;
-  console.log(`링크 미리보기 이미지: 사이트·철학자 ${sections.length - q}장 → ${out}/, 질문 ${q}장 → ${out}/q/ (장부 ${OG_MANIFEST})`);
+  const k = sections.filter((s) => s.key.startsWith("quick/")).length;
+  console.log(`링크 미리보기 이미지: 사이트·철학자 ${sections.length - q - k}장 → ${out}/, 질문 ${q}장 → ${out}/q/, 이지선다 결말 ${k}장 → ${out}/quick/ (장부 ${OG_MANIFEST})`);
 }
 
 main();
