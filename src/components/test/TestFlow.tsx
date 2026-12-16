@@ -8,7 +8,7 @@ import { ActiveTimer, watchVisibility } from "@/lib/analytics/timing";
 import { logTiming, newRun } from "@/lib/timing/client";
 import { cleanNickname, decodeAnswers, encodeAnswers, resultHash } from "@/lib/scoring/answers";
 import { saveLastResult } from "@/lib/scoring/last-result";
-import { markRandomResult } from "@/lib/scoring/random-result";
+import { goRandomResult } from "@/lib/scoring/go-random-result";
 import { rankPeople } from "@/lib/scoring/people";
 import { scoreTest, type Answers } from "@/lib/scoring/score";
 import { QuestionStep } from "./QuestionStep";
@@ -147,18 +147,8 @@ export function TestFlow({ test, schools, philosophers, quickTotal }: Props) {
     window.location.assign(path + hash);
   }
 
-  // 랜덤 결과(12/7): 문항마다 무작위로 고른 답을 실제 계산 그대로. 내 결과로 저장하지 않고(saveLastResult 없음)
-  // test_complete도 세지 않는다. 결과 화면은 표시를 보고 기록·이벤트를 남기지 않는다.
-  function randomResult() {
-    const random: Answers = Object.fromEntries(
-      test.questions.map((q) => [q.id, q.options[Math.floor(Math.random() * q.options.length)].id]),
-    );
-    const person = rankPeople(scoreTest(test, schools, random), test, schools, philosophers)[0].id;
-    const path = `/result/${person}/`;
-    const hash = resultHash(test, random, null);
-    markRandomResult(path, hash);
-    window.location.assign(path + hash);
-  }
+  // 랜덤 결과(12/7): 결과 화면의 '다른 랜덤 결과'와 같은 함수(기록·이벤트·지난 결과에 안 남음)
+  const randomResult = () => goRandomResult(test, schools, philosophers);
 
   if (!nickname && !full) {
     return <TestPick quickTotal={quickTotal} total={test.questions.length} onRandom={randomResult} />;

@@ -62,7 +62,7 @@ export function HomeBrowser({
   const [view, setView] = useSessionState("home-view", "cards", ["cards", "list"] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
-  // 테스트를 마친 사람(#me=<철학자>): 띠나 카테고리 팝업에서 그 철학자가 답한 질문만 볼 수 있다(디자인 리뷰 12/3)
+  // 테스트를 마친 사람(#me=<철학자>): 처음부터 그 철학자가 답한 질문만(점검 12/16 A1). 카테고리 팝업에서 다른 카테고리로 바꿀 수 있다
   const me = useMe();
   const mePerson = me ? people.find((p) => p.id === me) : undefined;
   // 카드 갈래 초상의 결 색 고리(2026-12-03 시각 보강)
@@ -80,7 +80,7 @@ export function HomeBrowser({
   // 보던 카드 기억(사용자 제보 2026-12-02: 다른 페이지에 갔다 오면 첫 카드로 돌아감).
   // 카드 목록이 그려질 때 저장된 카드로 바로 스크롤만 한다 → 스크롤 처리(onScroll)가 '지금 카드'를 맞춘다.
   useEffect(() => {
-    if (view !== "cards" || resetting.current) return;
+    if (view !== "cards" || meOnly || resetting.current) return; // 철학자 필터 덱은 첫 카드부터
     let saved: string | null = null;
     try {
       saved = sessionStorage.getItem(CARD_KEY);
