@@ -2,7 +2,7 @@ import Link from "next/link";
 import { josa } from "@/lib/ko/josa";
 
 /**
- * 결과 → 홈 주소. 홈이 해시를 읽어 '{그 철학자}가 답한 질문 n개' 띠를 보여 준다.
+ * 결과 → 홈 주소. 홈이 해시를 읽어 처음부터 그 철학자가 답한 질문 카드만 보여 준다(띠의 ×로 전체).
  * 해시라 서버·통계로 가지 않고 저장도 안 한다.
  */
 export const homeHref = (personId: string) => `/#me=${personId}`;
