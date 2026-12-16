@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import quick from "../content/quick-test.json";
 import { answersBy, quiz, rank, resultUrl } from "./content";
 import { expect, fillNickname, mainTabs, mobileOnly, test, waitHydrated } from "./fixtures";
 
@@ -24,6 +25,15 @@ function captureTiming(page: Page) {
 
 /** 탭 닫기·문서 이동 때의 pagehide. 실제 문서 이동 중 보낸 요청은 Playwright가 못 볼 수 있어 이벤트만 직접 낸다. */
 const pagehide = (page: Page) => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false })));
+
+const QUICK_TOTAL = quick.stages.reduce((n, s) => n + s.slots.length, 0);
+/** 이지선다: 몸짓 컷 중이면 장면을 눌러 건너뛰고 카드가 보일 때 오른쪽(yes)·왼쪽(no) 버튼으로 답한다(quick-test.spec과 같음). */
+async function quickAnswer(page: Page, sw: "yes" | "no") {
+  const card = page.locator("[data-card]");
+  if (!(await card.isVisible())) await page.locator("[data-walker]").locator("..").click({ position: { x: 12, y: 12 } });
+  await expect(card).toBeVisible();
+  await page.locator(`button[data-side=${sw}]`).click();
+}
 
 test.describe("시간 기록(D1 /api/timing)", mobileOnly, () => {
   test("테스트: 문항 시간 29개 + 전체 시간이 run 하나로 묶여 가고, 답·닉네임·결과 주소는 없다", async ({ page }) => {
@@ -121,5 +131,58 @@ test.describe("시간 기록(D1 /api/timing)", mobileOnly, () => {
     await pagehide(page);
     await expect.poll(() => cap.items().map((x) => x.t)).toContain("philosophers");
     expect(cap.items().filter((x) => x.t === "result")).toEqual([]);
+  });
+
+  test("이지선다(12/16): 카드 고민 시간·완주가 run 하나로, 결말 화면 시간, 고른 쪽·닉네임은 없다", async ({ page }) => {
+    test.slow();
+    const cap = captureTiming(page);
+    await page.goto("/test/quick/");
+    const nick = page.getByLabel(/닉네임/);
+    await waitHydrated(page, nick);
+    await nick.fill("이지기록");
+    await page.getByRole("button", { name: "출발하기" }).click();
+
+    // 1번 카드를 넘긴 뒤 '이전 카드'로 돌아와 다시 넘김 → 같은 카드가 revisit으로 한 번 더
+    await quickAnswer(page, "yes");
+    await expect(page.getByText(`2 / ${QUICK_TOTAL}`)).toBeVisible();
+    await page.getByRole("button", { name: "이전 카드로 돌아가기" }).click();
+    await expect(page.getByText(`1 / ${QUICK_TOTAL}`)).toBeVisible();
+    for (let i = 1; i <= QUICK_TOTAL; i++) await quickAnswer(page, i % 3 ? "no" : "yes");
+    await expect(page.locator("#quick-ending-title")).toBeVisible();
+
+    await expect.poll(() => cap.items().filter((x) => x.e === "test_complete").length).toBe(1);
+    const runs = new Set(cap.bodies.filter((b) => b.items.some((x) => x.e !== "page_time")).map((b) => b.run));
+    expect(runs.size).toBe(1);
+    expect([...runs][0]).toMatch(/^[0-9a-f]{16}$/);
+    const cards = cap.items().filter((x) => x.e === "question_time");
+    expect(cards).toHaveLength(QUICK_TOTAL + 1);
+    const ids = new Set(quick.stages.flatMap((s) => s.slots.flat().map((c) => c.id)));
+    for (const c of cards) {
+      expect(ids.has(c.t), c.t).toBe(true);
+      expect(c.changes).toBe(0);
+      expect(c.ms).toBeGreaterThanOrEqual(0);
+    }
+    expect(cards[0]).toMatchObject({ pos: 1, revisit: false });
+    expect(cards[1]).toMatchObject({ t: cards[0].t, pos: 1, revisit: true });
+    expect(cards.slice(1).map((c) => c.pos)).toEqual(Array.from({ length: QUICK_TOTAL }, (_, i) => i + 1));
+    const done = cap.items().find((x) => x.e === "test_complete")!;
+    // 결말 id는 방침 문구 결정 전까지 끔(QuickFlow QUICK_ENDING_TIMING): "quick"만. 켜면 "quick:<결말 id>"
+    expect(done.t === "quick" || quick.endings.some((e) => done.t === `quick:${e.id}`), done.t).toBe(true);
+    expect(done.ms).toBeGreaterThan(0);
+
+    // 결말 화면을 떠나면 page_time(quick_result, 스크롤 구간) 한 번, run 없음
+    await pagehide(page);
+    await expect.poll(() => cap.items().filter((x) => x.t === "quick_result").length).toBe(1);
+    const r = cap.items().find((x) => x.t === "quick_result")!;
+    expect([0, 25, 50, 75, 100]).toContain(r.scroll);
+    expect(cap.bodies.find((b) => b.items.includes(r))!.run).toBeUndefined();
+
+    // 정해진 칸만: 고른 쪽(yes/no)·닉네임·행동 문장이 끼지 않게
+    const allowed = ["e", "t", "ms", "pos", "changes", "revisit", "scroll"];
+    for (const x of cap.items()) expect(Object.keys(x).filter((k) => !allowed.includes(k))).toEqual([]);
+    const all = cap.raw.join("\n");
+    expect(all).not.toContain("이지기록");
+    expect(all).not.toMatch(/"(yes|no)"/);
+    for (const b of cap.raw) expect(b.length).toBeLessThanOrEqual(4096);
   });
 });
