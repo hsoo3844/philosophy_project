@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Content } from "../src/lib/content/schema";
+import type { QuickTest } from "../src/lib/quick/schema";
 import { cardImage, getQuestion } from "./card-sheet";
 import { ogSections } from "./og-sheet";
 
@@ -24,9 +25,9 @@ export function cardHashes(c: Content): Manifest {
   );
 }
 
-/** OG 이미지마다(default, 철학자, q/<질문>) 지금 콘텐츠 기준 HTML 해시. */
-export function ogHashes(c: Content): Manifest {
-  return Object.fromEntries(ogSections(c).map((s) => [s.key, hashHtml(s.html)]));
+/** OG 이미지마다(default, 철학자, q/<질문>, quick/<결말>, quick-story/<결말>) 지금 콘텐츠 기준 HTML 해시. */
+export function ogHashes(c: Content, quick?: QuickTest): Manifest {
+  return Object.fromEntries(ogSections(c, quick).map((s) => [s.key, hashHtml(s.html)]));
 }
 
 export function readManifest(file: string): Manifest {
