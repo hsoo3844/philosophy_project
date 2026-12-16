@@ -12,7 +12,7 @@ import type { Answers, ScoreResult } from "@/lib/scoring/score";
 import type { ResultGrowth } from "@/lib/content/data";
 import type { ThinkingStyle } from "@/lib/scoring/style";
 import { findTension, tensionSentence } from "@/lib/scoring/tension";
-import { watchShort } from "@/lib/scoring/watch";
+import { schoolVerdict } from "@/lib/verdict/verdict";
 import { CompareBars } from "./CompareBars";
 import { ModalLink, ResultModals, type ModalTarget } from "./ResultModals";
 
@@ -45,15 +45,15 @@ type Props = {
 };
 
 /**
- * 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다.
- * 조심할 점은 결론 카드에선 앞문장만(두 줄 안), 공유 이미지(full)는 다독이는 뒷문장까지.
- * 한 스푼 결 라벨은 화면은 별명(persona, 12/16), 공유 이미지(full)는 다시 그리기 전까지 이름(name).
+ * 특징 줄(12/16 단정형 개편, 사용자 "누군가 내 불명확한 성향을 파악해서 명시적으로 알려주고 단정짓는걸 좋아함"):
+ * 장면 3줄(content/school-verdict.json) + 마지막 줄 = 흔들리는 지점(C1, 내 답 근거)이 있으면 그것, 없으면 겉과 속 한 문장.
+ * 옛 특징 줄(schools.json thinking 3줄·한 스푼·조심할 점)은 이 블록으로 대체했고, 조심할 점은 '이유' 안. 결론 카드와 공유 이미지가 같이 쓴다.
  */
-export function featureLines(main: School, extra: School | null, full = false): { key: string; lead?: string; text: string }[] {
+export function verdictLines(main: School, tensionText: string | null): { key: string; lead?: string; text: string }[] {
+  const v = schoolVerdict(main.id)!;
   return [
-    ...main.thinking.map((t) => ({ key: t, text: t })),
-    ...(extra ? [{ key: "extra", lead: `‘${full ? extra.name : extra.persona}’ 한 스푼`, text: extra.thinking[0] }] : []),
-    { key: "watch", lead: "조심할 점", text: full ? main.watchOut : watchShort(main.watchOut) },
+    ...v.scenes.map((t) => ({ key: t, text: t })),
+    tensionText ? { key: "tension", lead: "흔들리는 지점", text: tensionText } : { key: "sides", text: v.twoSides },
   ];
 }
 
@@ -248,9 +248,10 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   const echoes = echoesFor(top.id, test, cards, answers);
   // 흔들리는 지점(C1): 있으면 '이럴 땐 조심' 줄 자리를 대신한다(같은 높이라 첫 화면 그대로). 조심할 점은 '왜 이 결과?' 안으로.
   const tension = findTension(result, style, schools);
-  const lines = featureLines(main, extra).map((l) =>
-    l.key === "watch" && tension ? { key: "tension", lead: "흔들리는 지점", text: tensionSentence(tension) } : l,
-  );
+  const lines = verdictLines(main, tension ? tensionSentence(tension) : null);
+  const verdict = schoolVerdict(main.id)!;
+  // 단정 주어: 내 결과는 '당신', 닉네임이 있으면 'OO님', 공유받은 결과는 '이 사람'
+  const you = me === "나" ? "당신" : me;
 
   return (
     <section aria-labelledby="top-person" data-school={style.main} className="school-card rounded-2xl border border-sc-line bg-surface px-3.5 pb-5 pt-3 shadow-sm sm:px-5 sm:pt-4">
@@ -285,22 +286,14 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         {top.years} · {top.intro}.
       </p>
 
-      {/* 생각 스타일: 제목 없이 바로(사용자 요청 12/3 '이 스타일 자세히' 제목 제거). 별명 → 결 요약(12/16 라벨은 별명 한 벌) → 응원 → 특징 줄 */}
-      <div className="mt-2.5 border-t border-line pt-2.5">
-        <p className="text-sm text-muted">{me}의 생각 스타일</p>
-        <p className="mt-0.5">
-          <span className="school-chip text-2xl font-bold leading-tight tracking-tight text-sc">{main.persona}</span>
+      {/* 단정 블록(12/16): '당신은 ○○형이다'(별명 = 결 라벨) → 한 문장 정의(옛 결 요약 줄 자리, summary와 겹치지 않게 대체) → 장면 3줄 + 흔들리는 지점 또는 겉과 속 → 자주 듣는 말 → 응원 한 문장.
+          근거('왜 이 형?')는 '이유' 안 '생각 스타일'(1위 결 계산·기여한 내 답) */}
+      <div className="mt-2.5 border-t border-line pt-2.5" data-verdict>
+        <p className="text-2xl font-bold leading-tight tracking-tight">
+          {josa(you, "은")} <span className="school-chip text-sc">{main.persona}</span>이다
         </p>
-        <p className="mt-0.5 text-sm">
-          {main.summary}
-          {/* '한 스푼'은 아래 특징 줄('‘△△’ 한 스푼: …')에 있다 */}
-        </p>
-        {/* 응원 한 문장: 그 철학자의 승인된 문장이 있으면 그것(인용 수준 라벨은 늘 보임), 없으면 생각의 결 공통 문장 */}
-        <p className="mt-1.5 line-clamp-2 leading-snug">
-          <Emph text={cheer?.text ?? main.strength} />
-          {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
-        </p>
-        <ul className="mt-1.5 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
+        <p className="mt-0.5 font-semibold leading-snug">{verdict.verdict}</p>
+        <ul className="mt-1 divide-y divide-line border-y border-line" aria-label="내 생각의 특징">
           {lines.map((l) => (
             <li key={l.key} className="line-clamp-2 py-0.5 text-sm leading-snug">
               {l.lead && <strong className="font-semibold">{l.lead}: </strong>}
@@ -308,6 +301,14 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
             </li>
           ))}
         </ul>
+        <p className="mt-1 truncate text-sm text-muted">
+          자주 듣는 말 <span className="text-ink">&ldquo;{verdict.heard[0]}&rdquo;</span>
+        </p>
+        {/* 응원 한 문장: 그 철학자의 승인된 문장이 있으면 그것(인용 수준 라벨은 늘 보임), 없으면 생각의 결 공통 문장 */}
+        <p className="mt-1 line-clamp-2 text-sm leading-snug">
+          <Emph text={cheer?.text ?? main.strength} />
+          {cheer && <span className="ml-1.5 whitespace-nowrap text-xs text-muted">{QUOTE_LABEL[cheer.quoteType]}</span>}
+        </p>
       </div>
 
       {/* [이미지 저장][결과 공유]는 카드 바깥 바로 아래 따로(사용자 12/7). 카드 안 이 줄은 '왜 이 결과?' 하나 */}
@@ -369,8 +370,8 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           <h2 className="text-sm font-semibold">생각 스타일</h2>
           <p className="mt-1 text-sm leading-relaxed">
             {`‘${main.persona}’: 평균적인 답 ${style.baseline[main.id]}%, ${me} ${result.percents[main.id]}%(+${style.gap[main.id]}%p).`}{" "}
-            생각의 결 {schools.length}가지 중 평균보다 가장 높습니다.
-            {extra && ` ‘${extra.persona}’도 +${style.gap[extra.id]}%p라 '한 스푼'으로 넣었습니다.`}
+            생각의 결 {schools.length}가지 중 평균보다 가장 높아 {main.persona}으로 봅니다. 위 문장들은 {main.persona} 결을 설명한 것입니다.
+            {extra && ` ‘${extra.persona}’도 +${style.gap[extra.id]}%p로 두 번째입니다.`}
             {style.because.length > 0 && " 가장 크게 기여한 내 답:"}
           </p>
           {style.because.length > 0 && (
@@ -403,8 +404,8 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
             </p>
           </div>
         )}
-        {/* 흔들리는 지점이 없으면 결론 카드엔 조심할 점 앞문장만 보이므로, 다독이는 뒷문장까지 여기서 */}
-        {!tension && watchShort(main.watchOut) !== main.watchOut && (
+        {/* 흔들리는 지점이 없으면 조심할 점은 여기서(결론 카드 특징 줄은 장면·겉과 속, 12/16) */}
+        {!tension && (
           <p className="text-sm leading-relaxed text-muted">
             ‘{main.persona}’ 결의 조심할 점: {main.watchOut}
           </p>
@@ -429,7 +430,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
       {/* '이 요약이 놓친 것'은 접지 않는 근거(design.md 1장). 따로 상자를 두지 않고 결론 카드 맨 아래 한 줄로. */}
       <aside aria-label="한계" className="mt-3 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-muted">
         <span className="font-semibold">한계</span> · {Object.keys(answers).length}개 질문의 답과 철학자 성향을 숫자로 거칠게
-        견준 결과입니다. 별명은 재미로 붙였고 사람을 단정하지 않습니다.
+        견준 결과입니다. 유형 문장은 가장 높은 결 하나의 설명이라 모든 답을 담지 않습니다.
       </aside>
     </section>
   );

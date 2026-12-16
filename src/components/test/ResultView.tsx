@@ -28,7 +28,9 @@ import {
 import { closeness, rankPeople } from "@/lib/scoring/people";
 import { scoreTest } from "@/lib/scoring/score";
 import { thinkingStyle } from "@/lib/scoring/style";
-import { PeopleBlock, featureLines, type ResultCardRef } from "./PeopleBlock";
+import { PeopleBlock, verdictLines, type ResultCardRef } from "./PeopleBlock";
+import { findTension, tensionSentence } from "@/lib/scoring/tension";
+import { schoolVerdict } from "@/lib/verdict/verdict";
 import { HomeCta } from "./HomeCta";
 import { ShareButtons } from "./ShareButtons";
 
@@ -236,7 +238,8 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
   const style = thinkingStyle(result, test, schools);
   const person = philosophers.find((p) => p.id === personId)!;
   const mainSchool = schools.find((s) => s.id === style.main)!;
-  const extraSchool = style.extra ? schools.find((s) => s.id === style.extra)! : null;
+  const verdict = schoolVerdict(mainSchool.id)!;
+  const tension = findTension(result, style, schools);
   const total = test.questions.length;
   // 공유 버튼 두 자리(결론 카드 바로 아래 '결과', 아래 '테스트')가 같은 값을 쓴다
   const shareProps = {
@@ -249,14 +252,12 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
     image: {
       grade: `${closeness(ranking[0].similarity)} · ${ranking[0].similarity}점`,
       persona: mainSchool.persona,
-      styleLines: [`‘${mainSchool.name}’ 쪽이 가장 두드러져요`, ...(extraSchool ? [`+ ‘${extraSchool.name}’ 한 스푼`] : [])],
+      you: nickname ? `${nickname}님` : !own && !random ? "이 사람" : "당신",
+      verdict: verdict.verdict,
+      heard: verdict.heard[0],
       cheer: cheer?.text ?? mainSchool.strength,
-      // 이미지는 4줄까지: 생각 방식 2줄 + (한 스푼 또는 3번째 생각) + 조심할 점
-      features: (() => {
-        const all = featureLines(mainSchool, extraSchool, true);
-        const watch = all[all.length - 1];
-        return [...all.slice(0, extraSchool ? 2 : 3), ...(extraSchool ? [all[3]] : []), watch];
-      })(),
+      // 결론 카드와 같은 특징 줄: 장면 3 + 흔들리는 지점(있으면) 또는 겉과 속(12/16 단정형)
+      features: verdictLines(mainSchool, tension ? tensionSentence(tension) : null),
       mainSchool: mainSchool.id,
       personSchool: person.school,
     },

@@ -11,6 +11,7 @@ import type { Content } from "../src/lib/content/schema";
 import { validateContent } from "../src/lib/content/validate";
 import { loadQuickTest } from "../src/lib/quick/load";
 import { validateQuickTest } from "../src/lib/quick/validate";
+import { verdictProblems } from "../src/lib/verdict/verdict";
 
 const QUOTE_TEXT = { direct: "직접 인용", paraphrase: "의역", interpretation: "해석" } as const;
 
@@ -93,6 +94,14 @@ try {
   errors.push(...validateMyths(content, loadMyths()));
   // 1단계 테스트(content/quick-test.json, 12/8 초안): 갈래·점수 합·글자 수·결말이 빠짐없는지
   errors.push(...validateQuickTest(loadQuickTest(), content.schools));
+  // 결과 단정 문장(content/school-verdict.json, 12/16): 결 7개 모두·'다.'로 끝남·금지 표현·길이
+  errors.push(
+    ...verdictProblems(
+      JSON.parse(readFileSync("content/school-verdict.json", "utf8")),
+      content.schools.map((s) => s.id),
+      loadQuickTest().endings.map((e) => e.id),
+    ),
+  );
   // 승인되면 함께 적용할 변경(npm run approve가 적용·삭제)
   if (existsSync("content/pending-on-approve.json")) {
     const pending = pendingSchema.parse(JSON.parse(readFileSync("content/pending-on-approve.json", "utf8")));
