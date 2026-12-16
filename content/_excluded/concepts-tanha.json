@@ -1,0 +1,24 @@
+{
+  "id": "tanha",
+  "term": "갈애",
+  "original": {
+    "text": "taṇhā",
+    "lang": "pi"
+  },
+  "philosopher": "buddha",
+  "definition": "목마른 사람이 물을 찾듯 무언가를 붙잡으려는 마음. 붓다는 이것을 괴로움이 생기는 원인으로 봤다.",
+  "example": "답장이 늦을 때마다 휴대폰을 몇 번이고 다시 확인하게 되는 마음.",
+  "source": {
+    "book": "법구경(담마파다)",
+    "location": "16장 216게 · 『상윳따 니카야』 56:11 둘째 진리"
+  },
+  "match": [
+    "갈애"
+  ],
+  "cards": [
+    "relation-love-buddha"
+  ],
+  "related": [],
+  "status": "approved",
+  "reviewedAt": "2026-12-07"
+}

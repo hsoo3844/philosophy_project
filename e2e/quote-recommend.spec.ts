@@ -219,7 +219,9 @@ async function layout(page: Page) {
 
 /** 상자 가운데에서 dx만큼 마우스로 끈다(steps번에 나눠). 놓기 전 문장 칸의 transform을 돌려준다. */
 async function dragBy(page: Page, dx: number, steps = 12) {
-  const r = (await box(page).locator("blockquote").boundingBox())!;
+  // 모바일은 아래 고정 탭 바가 화면 아래끝 문장을 가릴 수 있어(질문이 늘어 문장 추천이 아래로 감) 가운데로 굴린 뒤 끈다
+  await box(page).locator("blockquote").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const r =(await box(page).locator("blockquote").boundingBox())!;
   const x = r.x + r.width / 2;
   const y = r.y + r.height / 2;
   await page.mouse.move(x, y);

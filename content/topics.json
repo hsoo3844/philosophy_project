@@ -16,7 +16,8 @@
             "name": "일은 자기실현",
             "philosophers": [
               "marx",
-              "simone-weil"
+              "simone-weil",
+              "sigmund-freud"
             ]
           },
           {
@@ -77,7 +78,8 @@
               "zhuangzi",
               "montaigne",
               "seneca",
-              "marx"
+              "marx",
+              "epicurus"
             ]
           },
           {
@@ -180,7 +182,8 @@
             "name": "기계가 아니라 쓰는 방식을 묻는다",
             "philosophers": [
               "marx",
-              "plato"
+              "plato",
+              "nietzsche"
             ]
           },
           {
@@ -244,7 +247,6 @@
             "name": "혼자서도 온전하다",
             "philosophers": [
               "schopenhauer",
-              "buddha",
               "rousseau"
             ]
           }
@@ -263,14 +265,14 @@
             "name": "사랑은 받기보다 하는 것",
             "philosophers": [
               "aristotle",
-              "thomas-aquinas"
+              "thomas-aquinas",
+              "nietzsche"
             ]
           },
           {
             "id": "love-as-drive",
             "name": "사랑은 충동·집착",
             "philosophers": [
-              "buddha",
               "sigmund-freud"
             ]
           },
@@ -343,7 +345,8 @@
             "name": "깊은 친구 몇이면 충분하다",
             "philosophers": [
               "aristotle",
-              "montaigne"
+              "montaigne",
+              "buddha"
             ]
           },
           {
@@ -378,7 +381,8 @@
             "name": "내 길은 내가 선택한다",
             "philosophers": [
               "sartre",
-              "thomas-aquinas"
+              "thomas-aquinas",
+              "kant"
             ]
           }
         ]
@@ -421,7 +425,8 @@
             "id": "let-go",
             "name": "변하는 것은 흘려보낸다",
             "philosophers": [
-              "marcus-aurelius"
+              "marcus-aurelius",
+              "buddha"
             ]
           },
           {
@@ -460,7 +465,8 @@
             "id": "marriage-friendship",
             "name": "사랑보다 우정의 동반",
             "philosophers": [
-              "montaigne"
+              "montaigne",
+              "schopenhauer"
             ]
           },
           {
@@ -485,7 +491,8 @@
             "name": "기대는 것도 서로를 위한 일",
             "philosophers": [
               "montaigne",
-              "simone-weil"
+              "simone-weil",
+              "buddha"
             ]
           },
           {
@@ -637,7 +644,8 @@
             "id": "let-it-out",
             "name": "울어야 풀린다",
             "philosophers": [
-              "thomas-aquinas"
+              "thomas-aquinas",
+              "kant"
             ]
           },
           {
@@ -651,7 +659,8 @@
             "id": "bear-well",
             "name": "일어난 일보다 견디는 나를 본다",
             "philosophers": [
-              "marcus-aurelius"
+              "marcus-aurelius",
+              "buddha"
             ]
           }
         ]
@@ -785,7 +794,8 @@
             "id": "death-as-season",
             "name": "죽음도 계절처럼 돈다",
             "philosophers": [
-              "zhuangzi"
+              "zhuangzi",
+              "schopenhauer"
             ]
           }
         ]
