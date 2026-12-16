@@ -37,6 +37,14 @@ async function openHomeAt(page: Page, when: Date) {
 }
 
 test.describe("문장 추천(옛 오늘의 한 문장)", () => {
+  test("자리: 질문 카드 아래, 순서 기준 다음(사용자 결정 12/16 B7: 내 고민 고르기가 먼저)", async ({ page }) => {
+    await gotoHome(page);
+    const top = (l: ReturnType<Page["locator"]>) => l.evaluate((e) => e.getBoundingClientRect().top);
+    const cards = await top(page.getByRole("region", { name: "질문 카드" }));
+    expect(await top(daily(page))).toBeGreaterThan(cards);
+    expect(await top(daily(page))).toBeGreaterThan(await top(counter(page)));
+  });
+
   test("첫 문장은 한국 날짜로 고른 문장, 자정(KST)이 지나면 바뀜, 말한 사람은 이름만", async ({ page }) => {
     const today = expectedDaily(NIGHT);
     await openHomeAt(page, NIGHT);
@@ -132,7 +140,9 @@ test.describe("문장 추천: HTML에 미리 그리기", () => {
       await waitHydrated(page);
       await expect(daily(page).locator("blockquote")).toContainText(old.excerpt.ko);
       await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
-      const below = () => counter(page).evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+      // 문장 추천은 질문 카드 아래(12/16 B7) → 그 아래 '닮은 철학자 찾기' 제목 위치로 잰다
+      const below = () =>
+        page.getByRole("heading", { name: "닮은 철학자 찾기" }).evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
       const y0 = await below();
       release();
       await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
