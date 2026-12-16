@@ -55,16 +55,13 @@ export function HomeBrowser({
   /** 철학자 이름·결(테스트 마친 사람의 '그 철학자가 답한 질문' 띠, 카드의 결 표시). 홈 철학자 보기는 12/9에 뺐다. */
   people: BrowserPerson[];
 }) {
-  // 보기 방식·카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
+  // 카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
   const [topic, setTopic] = useSessionState("home-topic", ALL, [
     ALL,
     ...topics.map((t) => t.id),
   ]);
   // 지금 카드: 덱(카테고리·철학자 필터)이 바뀌면 0부터(덱 이름과 함께 기억)
   const [pos, setPos] = useState({ deck: "", i: 0 });
-  // 예전 '전체보기'(목록) 값. 홈 버튼은 없앴고(B3 12/16) 전체 목록은 카테고리 시트 안에 있다.
-  // 머리글 메뉴 '질문 전체보기'가 아직 이 값을 "list"로 넣으므로, 들어오면 시트를 열고 카드 보기로 되돌린다(메뉴를 없애면 이 처리도 지운다)
-  const [view, setView] = useSessionState("home-view", "cards", ["cards", "list"] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   // 시트가 열린 동안만 전체 목록을 그린다(홈 DOM 줄이기, 12/4)
@@ -107,16 +104,6 @@ export function HomeBrowser({
     // 목록이 새로 그려질 때(카테고리가 바뀔 때)만 되돌린다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckKey]);
-
-  // 메뉴 '질문 전체보기'(home-view = list) → 전체 목록이 있는 시트
-  useEffect(() => {
-    if (view !== "list") return;
-    const t = requestAnimationFrame(() => {
-      setView("cards");
-      openSheet();
-    });
-    return () => cancelAnimationFrame(t);
-  }, [view, setView, openSheet]);
 
   // 시트 안 목록에서 연 질문 팝업으로 뒤로·앞으로 돌아오면 시트부터 연다(질문 팝업은 시트 위에 다시 열린다, RouteDialog restoreKey).
   // 레이아웃 효과: 시트가 먼저 열려야 질문 팝업이 그 위에 쌓인다

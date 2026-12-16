@@ -146,12 +146,12 @@ test.describe("개념 사전", () => {
 });
 
 test.describe("머리글 테마 버튼", () => {
-  test("모든 너비에서 버튼 하나: 기기 설정 → 밝게 → 어둡게 → 기기 설정, 새로고침해도 유지, 머리글 상호작용 요소 3개", async ({ page }) => {
+  test("모든 너비에서 버튼 하나: 기기 설정 → 밝게 → 어둡게 → 기기 설정, 새로고침해도 유지, 머리글 상호작용 요소 2개", async ({ page }) => {
     await page.goto("/about/");
     await waitHydrated(page);
     const header = page.locator("body > header > div").first();
-    // 로고·테마·메뉴(탭 줄은 따로)
-    await expect(header.locator("a:visible, button:visible")).toHaveCount(3);
+    // 로고·테마(탭 줄은 따로, ☰ 메뉴는 12/16 없앰)
+    await expect(header.locator("a:visible, button:visible")).toHaveCount(2);
     const theme = header.getByRole("button", { name: /^화면 테마:/ });
     await expect(theme).toHaveAccessibleName("화면 테마: 기기 설정. 누르면 밝게");
     const box = (await theme.boundingBox())!;

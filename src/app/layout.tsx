@@ -4,12 +4,13 @@ import { Analytics } from "@/components/Analytics";
 import { LogoMark } from "@/components/LogoMark";
 import { PageTimeByPath } from "@/components/PageTime";
 import { PencilDefs } from "@/components/avatar/PencilDefs";
-import { SiteMenu } from "@/components/SiteMenu";
 import { SiteTabs, SiteTabsSpacer } from "@/components/SiteTabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerifyBar } from "@/components/verify/VerifyBar";
+import { FeedbackLink } from "@/components/feedback/FeedbackLink";
+import { feedbackEnabled } from "@/components/feedback/FeedbackForm";
 import { JsonLd } from "@/components/JsonLd";
-import { getContent, showDrafts, visibleTopics } from "@/lib/content/data";
+import { getContent, visibleTopics } from "@/lib/content/data";
 import { loadMyths, publishedMyths } from "@/lib/content/myths-data";
 import { websiteLd } from "@/lib/seo/jsonld";
 import { INSTAGRAM, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
@@ -60,16 +61,8 @@ export default function RootLayout({
                 {SITE_TAGLINE}
               </span>
             </Link>
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <SiteMenu
-                showChat={showDrafts()}
-                topics={visibleTopics(getContent()).map((t) => ({
-                  id: t.id,
-                  name: t.name,
-                }))}
-              />
-            </div>
+            {/* ☰ 메뉴는 없앰(12/16 사용자 결정): 항목 9개 중 8개가 탭·홈·꼬리말에 있었고, 남은 '의견 보내기'는 꼬리말로 */}
+            <ThemeToggle />
           </div>
           {/* 늘 보이는 탭 5개(사용자 12/7): 모바일은 아래 고정 바, 640px 이상은 이 자리(머리글 아래 줄) */}
           <SiteTabs showMyths={showMyths} />
@@ -94,6 +87,11 @@ export default function RootLayout({
                     </Link>
                   </li>
                 ))}
+                {feedbackEnabled && (
+                  <li>
+                    <FeedbackLink className="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-ink" />
+                  </li>
+                )}
                 {/* 공식 인스타그램(2026-12-03): 텍스트 링크만, 새 탭. 추적 스크립트·임베드 없음 */}
                 <li>
                   <a
