@@ -8,6 +8,7 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-12-16)
+- 철학자 페이지 depth 정리(12/16 사용자 '사이트 depth, explainability 고도화', depth 점검 A4·A6, 브랜치 `feat/depth-philosopher`): ① '생각의 성향'(③ 내 성향과의 맞음)을 주장 바로 다음으로(위기·주장·성향·실천·핵심 개념·생애·답한 질문, `PhilosopherBody`라 결과 철학자 팝업도 같음), 니체 375 제목 y 2539 → 1234(1280 2297 → 1142) ② 철학자 상세 머리 '홈 › 철학자'·대주제 페이지 머리 '홈 ›' 경로 링크 삭제(탭이 aria-current로 위치 전달·같은 길), 상호작용 요소 철학자 13 → 11, 대주제 work 5 → 4. 문장 변경 없음.
 - 화면 depth·배치 이유 점검(12/16 사용자 "depth는 최대한 적게, 배치는 그 이유가 명확해야함", 브랜치 `feat/depth-audit`, 문서만): 화면별 요소 수(전→후 기준값)·홈/결과/결말 출발 depth 지도·중복 경로·배치별 이유 표·개선 후보 A1~A7(바로 구현)·B1~B7(결정 필요) → `docs/product/depth-audit-2026-12-16.md`.
 - 꼬리말·소개 출처 줄이기(12/16 사용자 "depth는 최대한 적게", 점검 문서 A5·A7, 브랜치 `feat/depth-footer-about`): 꼬리말 '철학자' 링크 삭제(늘 보이는 탭과 같은 길, 꼬리말 링크 5 → 4). 소개 '이미지 출처'는 공개 철학자(`ACTIVE_PEOPLE`) 초상만(`activePortraits` in `lib/people/active.ts`, 24 → 10건, `content/portraits.json`은 그대로).
 - 이지선다 측정 붙이기(12/16 사용자 요청 '이지선다 측정 붙이기', 브랜치 `feat/quick-metrics`): 기존 시간 기록(`/api/timing` → D1 `timing_log`, 마이그레이션 없음)에 카드별 고민 시간(`question_time` t=카드 id·pos·ms·revisit, 카드가 보인 때부터 고를 때까지)·완주(`test_complete` t=`quick`)·결말 화면(`page_time` `quick_result`+스크롤)을 붙임, 그만둔 지점은 회차 run의 마지막 pos로 쿼리. 화면 변화 0, GA4·하루 합계 없음, 고른 쪽·닉네임 없음, 카드 id 19장·결말 id 62개 목록 검사(`timing/schema.ts`). **결말 id(`quick:<id>`)는 꺼 둠**(`QuickFlow.tsx` `QUICK_ENDING_TIMING`): 방침이 '결과는 저장 안 함'이라 문구 결정 뒤 켬. 확인 쿼리 3개 `docs/analytics.md`. e2e `timing.spec.ts`.
