@@ -14,7 +14,7 @@ const best = (school: string) => (q: (typeof quiz.questions)[number]) =>
   [...q.options].sort((a, b) => (b.scores[school] ?? 0) - (a.scores[school] ?? 0))[0].id;
 const mixed = Object.fromEntries(quiz.questions.map((q, i) => [q.id, best(i % 2 ? "epicurean" : "stoic")(q)]));
 const single = Object.fromEntries(quiz.questions.map((q) => [q.id, best("stoic")(q)]));
-const name = (id: string) => schools.find((s) => s.id === id)!.name;
+const name = (id: string) => schools.find((s) => s.id === id)!.persona;
 
 test.beforeEach(({ page }) => markOwnResult(page));
 

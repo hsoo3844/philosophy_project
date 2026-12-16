@@ -121,7 +121,7 @@ function PastCompare({
   const name = philosophers.find((p) => p.id === prev.person)?.name;
   const order = schools.map((s) => s.id);
   const changes = biggestChanges(prev.percents, current, order);
-  const schoolName = (id: string) => schools.find((s) => s.id === id)!.name;
+  const schoolName = (id: string) => schools.find((s) => s.id === id)!.persona;
   const was = name ? `${name}${josa(name, "이").endsWith("이") ? "이었어요" : "였어요"}` : null;
   return (
     <div className="mt-2 border-t border-line pt-2 text-sm leading-relaxed text-muted" aria-label="지난 결과와 비교">

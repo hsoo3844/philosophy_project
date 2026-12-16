@@ -39,7 +39,7 @@ export default function QuickTestPage() {
       .slice(0, 2)
       .map((c) => ({ id: c.id, hook: c.hook, questionId: c.question, question: questionTitle.get(c.question) ?? "" })),
   }));
-  const schools = content.schools.map((s) => ({ id: s.id, name: s.name }));
+  const schools = content.schools.map((s) => ({ id: s.id, persona: s.persona }));
   const odds = endingOdds(quick, schools, people);
   return (
     <div className="mx-auto max-w-xl">

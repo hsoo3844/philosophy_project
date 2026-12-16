@@ -3,7 +3,7 @@ import { SUBHEAD } from "./subhead";
 
 type Props = {
   result: Pick<QuickResult, "lifts" | "ranked">;
-  schools: { id: string; name: string }[];
+  schools: { id: string; persona: string }[];
 };
 
 /** 막대 길이(%): 가장 낮은 결 6% ~ 가장 높은 결 100%. 모두 같으면 모두 100%. */
@@ -30,7 +30,7 @@ const sizeWord = (w: number) => (w >= 67 ? "큼" : w >= 34 ? "중간" : "작음"
 export function QuickSchoolBars({ result, schools }: Props) {
   const ids = result.ranked;
   const width = barWidths(result.lifts, ids);
-  const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
+  const name = (id: string) => schools.find((s) => s.id === id)?.persona ?? id;
   return (
     <section className="mt-6" aria-labelledby="quick-bars-title">
       <h3 id="quick-bars-title" className={SUBHEAD}>

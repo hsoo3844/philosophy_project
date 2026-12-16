@@ -81,7 +81,7 @@ export function philosopherQuestionCount(content: Content, p: Philosopher, draft
 export function philosopherDescription(content: Content, p: Philosopher, drafts?: boolean) {
   const school = content.schools.find((s) => s.id === p.school);
   const n = philosopherQuestionCount(content, p, drafts);
-  const head = `${p.name}(${p.years}${school ? `, 생각의 결 ${school.name}` : ""}): ${p.intro}.`;
+  const head = `${p.name}(${p.years}${school ? `, 생각의 결 ${school.persona}` : ""}): ${p.intro}.`;
   const tail =
     n > 0 ? ` 일상 질문 ${n}개에 대한 관점과 남긴 생각 3가지를 출처와 함께 봅니다.` : " 남긴 생각 3가지를 출처와 함께 봅니다.";
   return head + tail;
