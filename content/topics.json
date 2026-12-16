@@ -247,7 +247,6 @@
             "name": "혼자서도 온전하다",
             "philosophers": [
               "schopenhauer",
-              "buddha",
               "rousseau"
             ]
           }
@@ -274,7 +273,6 @@
             "id": "love-as-drive",
             "name": "사랑은 충동·집착",
             "philosophers": [
-              "buddha",
               "sigmund-freud"
             ]
           },
@@ -598,8 +596,7 @@
             "name": "마땅한 일에는 알맞게 화내라",
             "philosophers": [
               "aristotle",
-              "thomas-aquinas",
-              "confucius"
+              "thomas-aquinas"
             ]
           }
         ]
@@ -815,8 +812,7 @@
             "id": "born-good",
             "name": "본래 선한데 세상이 망친다",
             "philosophers": [
-              "rousseau",
-              "laozi"
+              "rousseau"
             ]
           },
           {
@@ -842,8 +838,7 @@
             "name": "스스로 정한 법을 따르는 것",
             "philosophers": [
               "rousseau",
-              "socrates",
-              "kant"
+              "socrates"
             ]
           },
           {
@@ -857,8 +852,7 @@
             "id": "practice-of-freedom",
             "name": "자유는 날마다 연습하는 것",
             "philosophers": [
-              "michel-foucault",
-              "nietzsche"
+              "michel-foucault"
             ]
           }
         ]
