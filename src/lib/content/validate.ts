@@ -348,7 +348,7 @@ export function validateContent(c: Content): ValidationResult {
 
 /**
  * 한 철학자당 카드 상한(사용자 결정 2026-12-03: 특정 철학자 쏠림 방지, 원래 5장).
- * 2026-12-16 숨은 질문 되살리기로 9장(붓다 9장이 최대), 사용자 결정 대기 — 이 커밋만 되돌리면 5장.
+ * 2026-12-16 사용자 결정: 9장(숨은 질문 되살리기).
  */
 export const MAX_CARDS_PER_PHILOSOPHER = 9;
 
