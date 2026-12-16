@@ -6,22 +6,30 @@ import { expect, expectNoAxeViolations, mobileOnly, test, waitHydrated } from ".
  * 이지선다 결말 [공유](사용자 12/14, src/components/quick/QuickShareButton.tsx · src/app/test/quick/ending/[id]/page.tsx):
  * 결말 화면 맨 아래 [다시 하기] 옆에 버튼 하나. 휴대폰은 navigator.share, 그 밖은 클립보드 복사 + '복사됨'.
  * 공유 주소는 결말 공유 페이지(결말 id만, 답·닉네임 없음) → 받은 사람은 결말 제목·이야기·그림 + '나도 해 보기'.
+ * 파일 공유가 되는 휴대폰은 결말 인스타 스토리 이미지(/og/quick-story/<id>.jpg, 12/16)도 파일로 함께, 안 되면 주소만.
  */
 const TOTAL = quick.stages.reduce((n, s) => n + s.slots.length, 0);
 const ID = "lean-epicurean-community";
 const ending = quick.endings.find((e) => e.id === ID)!;
 
-/** 공유 창·클립보드를 가짜로: 받은 값을 window에 남긴다. */
-async function mockShare(page: Page) {
-  await page.addInitScript(() => {
+/**
+ * 공유 창·클립보드를 가짜로: 받은 값을 window에 남긴다(파일은 이름·종류·크기만).
+ * files: 이 휴대폰이 파일 공유를 지원하는지(navigator.canShare({files})의 답).
+ */
+async function mockShare(page: Page, { files = true } = {}) {
+  await page.addInitScript((canFiles) => {
     const w = window as unknown as { __shared: unknown[]; __copied: string[] };
     w.__shared = [];
     w.__copied = [];
     Object.defineProperty(navigator, "share", {
       configurable: true,
-      value: async (d: unknown) => {
-        w.__shared.push(d);
+      value: async (d: ShareData) => {
+        w.__shared.push({ ...d, files: d.files?.map((f) => ({ name: f.name, type: f.type, size: f.size })) });
       },
+    });
+    Object.defineProperty(navigator, "canShare", {
+      configurable: true,
+      value: (d?: ShareData) => (d?.files?.length ? canFiles : true),
     });
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -31,12 +39,15 @@ async function mockShare(page: Page) {
         },
       },
     });
-  });
+  }, files);
 }
 
 const sent = (page: Page) =>
   page.evaluate(() => {
-    const w = window as unknown as { __shared: { title?: string; text?: string; url?: string }[]; __copied: string[] };
+    const w = window as unknown as {
+      __shared: { title?: string; text?: string; url?: string; files?: { name: string; type: string; size: number }[] }[];
+      __copied: string[];
+    };
     return { shared: w.__shared, copied: w.__copied };
   });
 
@@ -63,6 +74,10 @@ test.describe("이지선다 결말 공유", () => {
       expect(d.url).toMatch(new RegExp(`^https?://[^/]+${url}$`));
       expect(d.text).toBe(`이지선다 테스트 결말: ${ending.title}`);
       expect(d.title).toBeTruthy();
+      // 파일 공유가 되는 휴대폰: 결말 인스타 스토리 이미지 1장(<결말 id>.jpg)을 함께
+      expect(d.files).toHaveLength(1);
+      expect(d.files![0]).toMatchObject({ name: `${ID}.jpg`, type: "image/jpeg" });
+      expect(d.files![0].size).toBeGreaterThan(10_000);
       expect((await sent(page)).copied).toEqual([]);
     } else {
       await expect.poll(async () => (await sent(page)).copied.length).toBe(1);
@@ -71,6 +86,19 @@ test.describe("이지선다 결말 공유", () => {
       await expect(result.locator("[data-quick-share]")).toHaveText("복사됨");
       expect((await sent(page)).shared).toEqual([]);
     }
+  });
+
+  test("파일 공유가 안 되는 휴대폰은 예전처럼 주소만 공유", mobileOnly, async ({ page }) => {
+    await mockShare(page, { files: false });
+    await page.goto(`/test/quick/#ending=${ID}`);
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "공유", exact: true }).click();
+    await expect.poll(async () => (await sent(page)).shared.length).toBe(1);
+    const [d] = (await sent(page)).shared;
+    expect(new URL(d.url!).pathname).toBe(`/test/quick/ending/${ID}/`);
+    expect(d.text).toBe(`이지선다 테스트 결말: ${ending.title}`);
+    expect(d.files).toBeUndefined();
+    expect((await sent(page)).copied).toEqual([]);
   });
 
   test("끝까지 넘긴 결말(닉네임 있음)을 공유해도 주소·문장에 닉네임·답이 없다", mobileOnly, async ({ page }) => {
@@ -94,6 +122,7 @@ test.describe("이지선다 결말 공유", () => {
     const [d] = (await sent(page)).shared;
     expect(new URL(d.url!).pathname).toBe(`/test/quick/ending/${id}/`);
     expect(new URL(d.url!).search + new URL(d.url!).hash).toBe("");
+    expect(d.files?.map((f) => f.name)).toEqual([`${id}.jpg`]);
     expect(JSON.stringify(d)).not.toContain("민지");
   });
 
@@ -118,11 +147,14 @@ test.describe("이지선다 결말 공유", () => {
       await expect(page).toHaveURL(/\/test\/quick\/$/);
     });
 
-  test("결말 62개 모두 공유 페이지가 있고 제목이 맞다", mobileOnly, async ({ request }) => {
+  test("결말 62개 모두 공유 페이지가 있고 제목이 맞다, 스토리 이미지도 있다", mobileOnly, async ({ request }) => {
     for (const e of quick.endings) {
       const r = await request.get(`/test/quick/ending/${e.id}/`);
       expect(r.status(), e.id).toBe(200);
       expect(await r.text(), e.id).toContain(e.title);
+      const img = await request.get(`/og/quick-story/${e.id}.jpg`);
+      expect(img.status(), e.id).toBe(200);
+      expect(img.headers()["content-type"], e.id).toContain("image/jpeg");
     }
   });
 });

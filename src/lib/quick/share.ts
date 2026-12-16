@@ -7,6 +7,12 @@ import type { QuickTest } from "./schema";
  */
 export const quickEndingPath = (id: string) => `/test/quick/ending/${id}/`;
 
+/**
+ * 결말 인스타 스토리 이미지(1080×1920, 사용자 12/16). `npm run og`가 결말마다 미리 그린다(scripts/og-sheet.tsx, 장부 public/og/manifest.json).
+ * 휴대폰 [공유]가 파일 공유를 지원하면 이 이미지를 파일로 함께 보낸다. 결말 id로만 그려 답·닉네임은 없다.
+ */
+export const quickStoryImagePath = (id: string) => `/og/quick-story/${id}.jpg`;
+
 /** 공유 문장(담백하게, 감탄·권유 없이). 클립보드에는 `문장 주소`로 붙인다. */
 export const quickShareText = (title: string) => `이지선다 테스트 결말: ${title}`;
 
