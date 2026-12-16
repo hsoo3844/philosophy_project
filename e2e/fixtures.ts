@@ -110,7 +110,8 @@ export async function waitCardSettled(page: Page) {
     .toBeLessThan(2);
 }
 
-export const listToggle = (page: Page) => page.getByRole("button", { name: "전체보기" });
+/** 카테고리 시트 안 전체 목록(depth 점검 B3 12/16: 예전 홈 '☰ 전체보기' 버튼을 시트로 합침). */
+export const sheetList = (page: Page) => page.getByRole("dialog").getByRole("region", { name: /전체 \d+/ });
 export const categoryButton = (page: Page) =>
   page.getByRole("button", { name: /^카테고리/ });
 /** 늘 보이는 탭 5개(사용자 12/7): 모바일은 아래 고정 바, 640px 이상은 머리글 아래 줄. */

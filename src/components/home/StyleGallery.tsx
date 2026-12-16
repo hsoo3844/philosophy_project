@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Avatar } from "@/components/avatar/Avatar";
+import { useDragScroll } from "@/lib/drag-scroll";
 
 export type StyleItem = {
   id: string;
@@ -26,6 +27,9 @@ export type StyleItem = {
 export function StyleGallery({ styles }: { styles: StyleItem[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<StyleItem | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  // 데스크톱 마우스로 누르고 끌어 넘기기(사용자 12/16). 터치는 브라우저 기본 스크롤
+  useDragScroll(list);
 
   const open = (s: StyleItem) => {
     // 내용을 먼저 그린 뒤 열어야 브라우저가 첫 버튼(닫기)에 포커스를 둔다
@@ -45,8 +49,9 @@ export function StyleGallery({ styles }: { styles: StyleItem[] }) {
       </p>
       {/* 모바일 폭: 두 장 + 세 번째가 약 24px 보이게(넘길 수 있다는 단서, 디자인 리뷰 12/3). 왼쪽 여백은 scroll-padding으로 지킨다 */}
       <ul
+        ref={list}
         aria-label="생각 스타일, 좌우로 넘기기"
-        className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden [&[data-dragging]]:cursor-grabbing [&[data-dragging]_*]:cursor-grabbing"
       >
         {styles.map((s) => (
           <li key={s.id} className="w-[calc((100vw-4rem)/2)] shrink-0 snap-start sm:w-[11.5rem]">

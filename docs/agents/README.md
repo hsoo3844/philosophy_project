@@ -39,11 +39,11 @@ content/                    콘텐츠(JSON, Git이 곧 DB)
   cards/<질문id>-<철학자id>.json   철학자 카드(hook·quoteType·excerpt·source·limits·status·reviewedAt)
   philosophers.json         철학자 24명(성향 profile 7계열 100점, intro, ideas 3개)
   thinkers/<id>.json        철학자 페이지 심화(주장·근거·반론·개념·생애)
-  schools.json              생각의 결 7개(화면 이름 = 성향 이름, roots = 학파 뿌리, persona·생각 방식·강점·조심할 점)
+  schools.json              생각의 결 7개(화면 라벨 = persona 별명(12/16), name = 성향 이름, roots = 학파 뿌리, persona·생각 방식·강점·조심할 점)
   test.json                 테스트 29문항 × 선택지 4개(점수·echo=이어진 카드·reason=검수용 메모, 2026-12-03 v3, 12/4 t29 추가)
   portraits.json            초상 출처      _excluded/  명단에서 뺀 철학자·카드(카뮈 등)
 src/app/                    화면(Next.js App Router, 정적 내보내기)
-  page.tsx                  홈(히어로 + 카드 넘기기/전체보기/철학자 보기)
+  page.tsx                  홈(히어로 + 카테고리 팝업(고르기·전체 목록) + 카드 넘기기 + 문장 추천)
   q/[question]/             쟁점 페이지      topics/[topic]/  대주제
   test/  result/[person]/   테스트·결과      philosophers/  철학자
   about/ privacy/ feedback/ 소개·방침·의견   admin/  어드민(page.admin.tsx, ADMIN_SITE=1 빌드만 라우트)

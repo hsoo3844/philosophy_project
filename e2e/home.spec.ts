@@ -5,7 +5,7 @@ import {
   counter,
   expect,
   gotoHome,
-  listToggle,
+  sheetList,
   mainTabs,
   test,
   track,
@@ -150,21 +150,48 @@ test.describe("홈 카테고리·보기 방식", () => {
     await expect(dialog(page)).toHaveCount(0);
   });
 
-  test("전체보기 켜고 끄기, 목록 항목을 누르면 팝업", async ({ page }) => {
+  test("버튼은 카테고리 하나(B3 12/16), 시트의 전체 목록 항목 → 질문 팝업(2탭), 닫으면 목록으로", async ({ page }) => {
     await gotoHome(page);
-    await listToggle(page).click();
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(track(page)).toHaveCount(0);
-    const region = page.getByRole("region", { name: "질문 카드" });
-    const items = region.locator("section :is(ul, ol) > li > a");
-    await expect(items.nth(3)).toBeVisible();
-    await items.first().click();
-    await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page).locator("article").first()).toBeVisible();
-    await dialog(page).getByRole("button", { name: /닫기/ }).click();
+    await expect(page.getByRole("button", { name: "전체보기" })).toHaveCount(0);
+    await categoryButton(page).click();
+    const rows = sheetList(page).locator("ol > li > a");
+    const n = await rows.count();
+    expect(n).toBe(await total(page));
+    // 맨 끝 질문도 카테고리 → 항목 2탭
+    await rows.last().scrollIntoViewIfNeeded();
+    const title = (await rows.last().locator("span.font-semibold").innerText()).trim();
+    await rows.last().click();
+    await expect(page).toHaveURL(/\/q\/[\w-]+\/$/);
+    const q = page.getByRole("dialog", { name: title });
+    await expect(q.locator("article").first()).toBeVisible();
+    await q.getByRole("button", { name: /닫기/ }).click();
+    await expect(page).toHaveURL("/");
+    await expect(q).toBeHidden();
+    await expect(sheetList(page)).toBeVisible();
+    await dialog(page).getByRole("button", { name: "닫기", exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
-    await listToggle(page).click();
     await expect(track(page)).toBeVisible();
+  });
+
+  test("시트 목록 → 질문 팝업 → 철학자 페이지 → 뒤로: 시트 위에 같은 질문 팝업, 한 번 더 닫으면 시트", async ({ page }) => {
+    await gotoHome(page);
+    await categoryButton(page).click();
+    const row = sheetList(page).locator("ol > li > a").nth(2);
+    const title = (await row.locator("span.font-semibold").innerText()).trim();
+    await row.click();
+    const q = page.getByRole("dialog", { name: title });
+    const person = q.locator('article a[href^="/philosophers/"]').first();
+    await expect(person).toBeVisible();
+    const url = page.url();
+    await person.click();
+    await expect(page).toHaveURL(/\/philosophers\/[\w-]+\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(url);
+    await expect(q).toBeVisible();
+    await expect(sheetList(page)).toBeAttached();
+    await q.getByRole("button", { name: /닫기/ }).click();
+    await expect(page).toHaveURL("/");
+    await expect(sheetList(page)).toBeVisible();
   });
 
   test("'카드 | 철학자' 토글 없음(사용자 12/9): 예전 철학자 보기 저장값·?view=philosophers로 와도 카드 보기", async ({ page }) => {
@@ -200,19 +227,16 @@ test.describe("홈 기억(이 탭 동안)", () => {
     await expect(activeCard(page)).toHaveAttribute("data-index", "2");
   });
 
-  test("전체보기·카테고리: 다른 페이지 → 뒤로, 새로고침해도 유지, 새 탭은 처음부터", async ({ page, context }) => {
+  test("카테고리: 다른 페이지 → 뒤로, 새로고침해도 유지, 새 탭은 처음부터", async ({ page, context }) => {
     await gotoHome(page);
-    await listToggle(page).click();
     await categoryButton(page).click();
     await dialog(page).getByRole("button", { name: /관계/ }).click();
     await page.getByRole("navigation", { name: "꼬리말" }).getByRole("link", { name: "소개·번역 원칙" }).click();
     await expect(page).toHaveURL("/about/");
     await page.goBack();
     await expect(page).toHaveURL("/");
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
     await expect(categoryButton(page)).toContainText("관계");
     await page.reload();
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
     await expect(categoryButton(page)).toContainText("관계");
 
     // sessionStorage는 탭마다 따로: 새 탭은 카드·전체부터
@@ -220,7 +244,6 @@ test.describe("홈 기억(이 탭 동안)", () => {
     const p2 = await fresh.newPage();
     await p2.goto(page.url());
     await expect(counter(p2)).toHaveText(/^1 \/ \d+$/);
-    await expect(listToggle(p2)).toHaveAttribute("aria-pressed", "false");
     await expect(categoryButton(p2)).toContainText("전체");
     await fresh.close();
   });
