@@ -40,7 +40,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": "work-rest-montaigne",
+          "echo": "work-rest-epicurus",
           "reason": "쉼 자체를 즐거움으로 온전히 누림 — 몽테뉴(춤출 때는 춤만 춘다)"
         }
       ]
@@ -207,7 +207,7 @@
             "community": 1,
             "existential": 1
           },
-          "echo": "work-meaning-marx",
+          "echo": "work-meaning-sigmund-freud",
           "reason": "일을 생계가 아니라 자기실현·사회적 활동으로 봄 — 마르크스(공동체) + 스스로 의미를 만듦(실존)"
         },
         {
@@ -260,7 +260,7 @@
           "scores": {
             "epicurean": 2
           },
-          "echo": "relation-friends-montaigne",
+          "echo": "relation-friends-buddha",
           "reason": "넓은 무리보다 깊은 친구 몇과 나누는 즐거움(몽테뉴·에피쿠로스). 12/7: t6c·t6d(혼자 지냄)와 갈리게 친한 친구와 즐기는 쪽으로"
         }
       ]
@@ -867,7 +867,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": null,
+          "echo": "relation-breakup-buddha",
           "reason": "모든 것은 변하니 붙잡을수록 괴롭다고 본다(불교: 무상과 집착)"
         },
         {
@@ -963,7 +963,7 @@
           "scores": {
             "existential": 2
           },
-          "echo": "relation-family-sartre",
+          "echo": "relation-family-kant",
           "reason": "선택과 책임은 나에게 있다(사르트르, 실존)"
         }
       ]
@@ -1050,7 +1050,7 @@
           "scores": {
             "taoist": 2
           },
-          "echo": "life-death-zhuangzi",
+          "echo": "life-death-schopenhauer",
           "reason": "삶과 죽음을 자연의 흐름 하나로 본다(도가: 장자)"
         }
       ]
