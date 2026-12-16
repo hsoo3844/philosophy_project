@@ -49,7 +49,7 @@ test.describe("이지선다 결말 그림", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 
-  test("같은 답 → 같은 그림: 끝까지 넘긴 결과 → 철학자 링크 → 뒤로 · 새로 고침에도 그대로, '초안' 안내 줄 없음", mobileOnly, async ({ page }) => {
+  test("같은 답 → 같은 그림: 끝까지 넘긴 결과 → 철학자 팝업 → 뒤로 · 새로 고침에도 그대로, '초안' 안내 줄 없음", mobileOnly, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/test/quick/");
@@ -63,8 +63,10 @@ test.describe("이지선다 결말 그림", () => {
     await expect(result).not.toContainText("서버로 보내지 않고");
     await expect(result).not.toContainText("초안");
     await result.locator('a[href^="/philosophers/"]').first().click();
+    await expect(page.locator("dialog[open]")).toBeVisible(); // 결말의 철학자 링크는 팝업(점검 문서 A3)
     await expect(page).toHaveURL(/\/philosophers\/[a-z-]+\/$/);
     await page.goBack();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
     await expect(portrait(page)).toHaveAttribute("data-portrait", key);
     expect(await portrait(page).innerHTML()).toBe(svg);
     await page.reload();

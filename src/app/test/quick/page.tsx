@@ -32,12 +32,12 @@ export default function QuickTestPage() {
     years: p.years,
     intro: p.intro,
     profile: p.profile,
-    // 공개 카드 앞 두 장(카드 id 순)을 질문 팝업 주소로
+    // 공개 카드 앞 두 장(카드 id 순). 결말에서 질문 팝업(/q/<질문>/#<카드>)으로 열림
     cards: cards
       .filter((c) => c.philosopher === p.id)
       .sort((a, b) => a.id.localeCompare(b.id))
       .slice(0, 2)
-      .map((c) => ({ id: c.id, hook: c.hook, href: `/q/${c.question}/#${c.id}`, question: questionTitle.get(c.question) ?? "" })),
+      .map((c) => ({ id: c.id, hook: c.hook, questionId: c.question, question: questionTitle.get(c.question) ?? "" })),
   }));
   const schools = content.schools.map((s) => ({ id: s.id, name: s.name }));
   const odds = endingOdds(quick, schools, people);

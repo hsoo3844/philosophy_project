@@ -9,6 +9,7 @@ import type { ResultGrowth } from "@/lib/content/data";
 import type { Cheer, Philosopher, School, Test } from "@/lib/content/schema";
 import { hasAnswerCode, parseResultHash, resultHash } from "@/lib/scoring/answers";
 import { isOwnResult, lastResultHash } from "@/lib/scoring/last-result";
+import { goRandomResult } from "@/lib/scoring/go-random-result";
 import { isRandomResult } from "@/lib/scoring/random-result";
 import { josa } from "@/lib/ko/josa";
 import {
@@ -47,18 +48,19 @@ function resultHashSnapshot() {
 }
 
 /** 랜덤 결과 표시. data-random-result가 있는 동안 이벤트·하루 합계를 보내지 않는다(lib/analytics/events). */
-function RandomNote() {
+function RandomNote({ onNext }: { onNext: () => void }) {
   return (
     <p data-random-result className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
       <span>랜덤 결과(기록 안 됨)</span>
-      <a href="/test/" className="btn-quiet -my-2.5">
+      {/* 점검 12/16 A2: /test/로 돌아가지 않고 그 자리에서 다음 랜덤 결과로(테스트 시작 화면과 같은 함수) */}
+      <button type="button" onClick={onNext} className="btn-quiet -my-2.5">
         <span className="btn-quiet-face">
           다른 랜덤 결과
           <span aria-hidden className="btn-quiet-mark">
             ›
           </span>
         </span>
-      </a>
+      </button>
     </p>
   );
 }
@@ -284,7 +286,7 @@ export function ResultView({ personId, test, schools, philosophers, cards, growt
           share={<ShareButtons part="result" {...shareProps} />}
           afterShare={
             random ? (
-              <RandomNote />
+              <RandomNote onNext={() => goRandomResult(test, schools, philosophers, personId)} />
             ) : own ? (
               <PastCompare prev={previousOf(history, resultId)} current={result.percents} schools={schools} philosophers={philosophers} />
             ) : (

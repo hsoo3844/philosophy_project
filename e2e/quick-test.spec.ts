@@ -169,7 +169,8 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
   });
 
   // 사용자 12/10 "결과 페이지에서 철학자 관련 버튼 누르고 뒤로 가면 테스트 처음 화면으로 돌아감 → 결과 화면 유지"
-  test("결과 → 철학자 링크 → 뒤로: 같은 결과(제목·철학자·캐릭터·스크롤), '처음부터 다시 걷기' 뒤엔 시작 화면", mobileOnly, async ({ page }) => {
+  // 12/16 점검 문서 A3: 결말의 철학자·카드 링크는 결과 화면과 같은 팝업(화면 이동 없음). 팝업 안 링크로 옮겨 갔다 와도 결말 그대로
+  test("결과 → 철학자 팝업 → 뒤로: 같은 결과(제목·철학자·캐릭터·스크롤), '처음부터 다시 걷기' 뒤엔 시작 화면", mobileOnly, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/test/quick/");
     await waitHydrated(page);
@@ -184,8 +185,18 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     const y = await page.evaluate(() => Math.round(window.scrollY));
     expect(y).toBeGreaterThan(0);
     await person.click();
+    const dlg = page.locator("dialog[open]");
+    await expect(dlg).toBeVisible();
+    await expect(page).toHaveURL(/\/philosophers\/[a-z-]+\/$/);
+    // 팝업 안 링크로 다른 페이지에 갔다가 뒤로 → 팝업이 다시 열리고, 또 뒤로 → 결말
+    await dlg.locator('a[href^="/q/"]').first().click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/q\//);
+    await page.goBack();
+    await expect(dlg).toBeVisible();
     await expect(page).toHaveURL(/\/philosophers\/[a-z-]+\/$/);
     await page.goBack();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
     await expect(page).toHaveURL(/\/test\/quick\/$/);
     await expect(title).toHaveText(before.title!);
     await expect(result).toHaveText(before.text!);
@@ -194,11 +205,20 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     // 떠날 때 눌렀던 철학자 링크가 다시 화면 안(맨 위로 돌아가지 않음). 정확한 px는 클릭 때 Playwright가 더 스크롤할 수 있어 보지 않는다
     await expect(person).toBeInViewport();
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    // 카드(질문) 링크로 갔다 와도 같음
+    // 카드(질문) 팝업: 팝업 안 링크로 갔다 와도 같음
     await result.locator('a[href^="/q/"]').first().click();
-    await expect(page).toHaveURL(/\/q\//);
+    await expect(dlg).toBeVisible();
+    await expect(page).toHaveURL(/\/q\/[a-z0-9-]+\/#/);
+    await dlg.locator('a[href^="/philosophers/"]').first().click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/philosophers\//);
     await page.goBack();
+    await expect(dlg).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/test\/quick\/$/);
     await expect(title).toHaveText(before.title!);
+    await expect(result).toHaveText(before.text!);
     // 처음부터 다시 걷기 → 시작 화면, 새로 고쳐도 시작 화면
     await page.getByRole("button", { name: "다시 하기" }).click();
     await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
