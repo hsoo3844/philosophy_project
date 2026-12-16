@@ -35,7 +35,7 @@ import { logTiming, newRun } from "@/lib/timing/client";
 
 type Props = {
   quick: QuickTest;
-  schools: { id: string; name: string }[];
+  schools: { id: string; persona: string }[];
   people: PersonInfo[];
   /** 결말마다 닿는 비율(무작위 기준, 빌드 때 모든 길을 셈). */
   odds: Record<string, number>;
