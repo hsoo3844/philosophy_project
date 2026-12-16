@@ -8,6 +8,7 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-12-16)
+- 화면 depth·배치 이유 점검(12/16 사용자 "depth는 최대한 적게, 배치는 그 이유가 명확해야함", 브랜치 `feat/depth-audit`, 문서만): 화면별 요소 수(전→후 기준값)·홈/결과/결말 출발 depth 지도·중복 경로·배치별 이유 표·개선 후보 A1~A7(바로 구현)·B1~B7(결정 필요) → `docs/product/depth-audit-2026-12-16.md`.
 - 꼬리말·소개 출처 줄이기(12/16 사용자 "depth는 최대한 적게", 점검 문서 A5·A7, 브랜치 `feat/depth-footer-about`): 꼬리말 '철학자' 링크 삭제(늘 보이는 탭과 같은 길, 꼬리말 링크 5 → 4). 소개 '이미지 출처'는 공개 철학자(`ACTIVE_PEOPLE`) 초상만(`activePortraits` in `lib/people/active.ts`, 24 → 10건, `content/portraits.json`은 그대로).
 - 이지선다 측정 붙이기(12/16 사용자 요청 '이지선다 측정 붙이기', 브랜치 `feat/quick-metrics`): 기존 시간 기록(`/api/timing` → D1 `timing_log`, 마이그레이션 없음)에 카드별 고민 시간(`question_time` t=카드 id·pos·ms·revisit, 카드가 보인 때부터 고를 때까지)·완주(`test_complete` t=`quick`)·결말 화면(`page_time` `quick_result`+스크롤)을 붙임, 그만둔 지점은 회차 run의 마지막 pos로 쿼리. 화면 변화 0, GA4·하루 합계 없음, 고른 쪽·닉네임 없음, 카드 id 19장·결말 id 62개 목록 검사(`timing/schema.ts`). **결말 id(`quick:<id>`)는 꺼 둠**(`QuickFlow.tsx` `QUICK_ENDING_TIMING`): 방침이 '결과는 저장 안 함'이라 문구 결정 뒤 켬. 확인 쿼리 3개 `docs/analytics.md`. e2e `timing.spec.ts`.
 - 이지선다 결말 인스타 스토리 이미지(12/16 사용자 요청 고도화 4번, 브랜치 `feat/quick-story-image`): 결말 62개마다 1080×1920 `public/og/quick-story/<id>.jpg`(`npm run og`, 위 250·아래 300px 안전 여백, 제목 + 결말 그림 + 이야기 + 로고·`gallimgil.com` 작게, 장당 약 60~110KB, 장부 `public/og/manifest.json` → 결말 바뀌면 '이미지 낡음'). 버튼은 그대로 [공유] 하나: 휴대폰에서 `navigator.canShare({files})`가 되면 이미지 파일 + 문장·주소, 안 되면 예전처럼 주소만(화면이 뜰 때 이미지 미리 받음), 데스크톱은 복사 그대로.
