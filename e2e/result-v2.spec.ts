@@ -47,7 +47,9 @@ test.describe("결과 화면 위계(#81)", () => {
     const main = schools.find((s) => s.id === style.main)!;
     await expect(card).toContainText("회귀님의 생각 스타일");
     await expect(card).toContainText(main.persona);
-    await expect(card).toContainText(`‘${main.name}’ 쪽이 가장 두드러져요`);
+    await expect(card).toContainText(main.summary);
+    // 12/16 사용자 결정: 결 라벨은 별명 한 벌. 이름(통제와 받아들임 등)은 결론 카드·막대에 나오지 않는다
+    for (const s of schools) await expect(card).not.toContainText(`‘${s.name}’`);
     const lines = card.getByRole("list", { name: "내 생각의 특징" }).getByRole("listitem");
     expect(await lines.count()).toBeGreaterThanOrEqual(4);
     expect(await lines.count()).toBeLessThanOrEqual(5);
