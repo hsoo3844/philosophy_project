@@ -112,7 +112,7 @@ export default function Home() {
       <div className="-mt-2 space-y-6 sm:mt-0 sm:space-y-12">
         {/* 히어로: 사이트 이름은 머리글 로고에 있으니 여기선 부제만(외부 감사 2026-12-03: 이름 중복).
             테스트 버튼은 두지 않는다(사용자 결정 2026-12-03: 홈은 테스트를 이미 한 사람이 결과 링크로 들어오는 곳이 기본, 테스트 진입은 아래쪽 섹션) */}
-        {/* 모바일: 히어로·오늘의 한 문장 아래 간격을 16px로(오늘의 한 문장에 라벨·출처 줄이 늘어도 첫 카드 위끝 396px 이하, 12/3) */}
+        {/* 모바일: 히어로 아래 간격 16px(12/3) */}
         <section className="max-sm:mb-4">
           <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight [text-wrap:balance] sm:text-4xl">
             {SITE_TAGLINE}
@@ -122,18 +122,12 @@ export default function Home() {
           </p>
         </section>
 
-        {/* 결과 화면 '홈으로'(#me=철학자)로 온 사람만: 그 철학자가 답한 질문 띠(디자인 리뷰 12/3).
-            오늘의 한 문장(사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게 */}
-        {/* 문장 추천 아래 모바일 덧간격(16px)은 뺐다: 12/9 사용자 "위아래 높이를 줄여 밑의 카드가 더 잘 보이게" */}
-        <div>
-          <MeBand
-            people={content.philosophers
-              .filter((p) => answeredCount.has(p.id))
-              .map((p) => ({ id: p.id, name: p.name, count: answeredCount.get(p.id)! }))}
-          />
-          {/* 빌드한 날(KST)의 문장을 HTML에 미리 그린다(LCP). 매일 00:05 KST 예약 배포(daily-order.yml) */}
-          <QuoteRecommend built={builtDaily(content, buildTime())} />
-        </div>
+        {/* 결과 화면 '홈으로'(#me=철학자)로 온 사람만: 그 철학자가 답한 질문 띠(디자인 리뷰 12/3). 띠가 없으면 자리도 없다(contents) */}
+        <MeBand
+          people={content.philosophers
+            .filter((p) => answeredCount.has(p.id))
+            .map((p) => ({ id: p.id, name: p.name, count: answeredCount.get(p.id)! }))}
+        />
 
         <HomeBrowser
           people={content.philosophers.map((p) => ({
@@ -167,6 +161,11 @@ export default function Home() {
             ? "질문을 연 횟수로 매일 새벽 다시 정합니다. 날짜별 합계만 세고 누가 열었는지는 남기지 않습니다. 공감 수나 관점의 옳고 그름과는 무관합니다."
             : "열람 수가 아직 적어 한 번 섞은 순서를 모두에게 같게 보여 줍니다. 열람이 쌓이면 최근 2주 많이 연 순서로 바뀝니다."}
         </ExplainPanel>
+
+        {/* 문장 추천(12/9 옛 '오늘의 한 문장', 사용자 결정 2026-12-03): 원문 발췌 하나, 한국 날짜로 모두에게 같게.
+            질문 카드 아래(사용자 결정 12/16 B7): 홈은 내 고민(질문 카드) 고르기가 먼저, 문장은 그다음 둘러보기.
+            빌드한 날(KST)의 문장을 HTML에 미리 그린다. 매일 00:05 KST 예약 배포(daily-order.yml) */}
+        <QuoteRecommend built={builtDaily(content, buildTime())} />
 
         {/* 생각 스타일 7가지(사용자 결정 2026-12-03): 생각의 결 페르소나 카드 → 팝업 */}
         <StyleGallery

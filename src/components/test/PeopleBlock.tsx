@@ -253,9 +253,8 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               id="top-person"
               className={`min-w-0 flex-1 font-bold leading-tight tracking-tight ${top.name.length > 8 ? "text-xl" : top.name.length > 5 ? "text-2xl" : "text-3xl"}`}
             >
-              <ModalLink to={{ kind: "philosopher", id: top.id, name: top.name }} className="hover:text-accent">
-                {top.name}
-              </ModalLink>{" "}
+              {/* 이름은 글자만: 같은 팝업은 오른쪽 '더 알아보기' 하나로(12/16 depth 점검 A9) */}
+              {top.name}{" "}
               <span className="mt-1 block text-base font-normal tabular-nums text-muted">
                 {closeness(ranking[0].similarity)} · {ranking[0].similarity}점
               </span>
