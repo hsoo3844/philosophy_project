@@ -84,7 +84,6 @@ export default function RootLayout({
             <nav aria-label="꼬리말" className="mt-2">
               <ul className="flex flex-wrap gap-x-4 gap-y-1">
                 {[
-                  ["/philosophers/", "철학자"],
                   ["/about/", "소개·번역 원칙"],
                   ["/corrections/", "정정 기록"],
                   ["/privacy/", "개인정보처리방침"],
