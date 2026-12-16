@@ -20,7 +20,7 @@ const COPYRIGHT: Record<string, string> = {
  * inModal: 팝업 안에서는 이름이 h2(팝업 제목), 절 제목은 h3. 페이지에서는 h1·h2.
  * 팝업 안의 질문 링크는 일반 페이지 이동(팝업 안에서 또 팝업을 열지 않는다).
  */
-export function PhilosopherBody({ data, schools, inModal = false }: { data: PhilosopherPayload; schools: School[]; inModal?: boolean }) {
+export function PhilosopherBody({ data, schools, inModal = false }: { data: PhilosopherPayload; schools: Pick<School, "id" | "persona">[]; inModal?: boolean }) {
   const { philosopher: p, school, thinker, crisis, practices, appearances } = data;
   const Name = inModal ? "h2" : "h1";
   const H = inModal ? "h3" : "h2";
@@ -73,7 +73,7 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
         {/* 생각의 결은 이 설명 줄에만(12/9 머리 라벨 삭제). 막대를 읽는 설명으로: 결 이름·요약·뿌리 */}
         {school && (
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            생각의 결 &lsquo;{school.name}&rsquo;: {school.summary}. 뿌리: {school.roots}. 학파 구분은 아닙니다.
+            생각의 결 &lsquo;{school.persona}&rsquo;: {school.summary}. 뿌리: {school.roots}. 학파 구분은 아닙니다.
           </p>
         )}
         <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>

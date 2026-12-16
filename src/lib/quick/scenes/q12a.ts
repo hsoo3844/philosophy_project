@@ -73,7 +73,7 @@ const OFFICE =
   " M-8 127 v-6 h4 v6 M-2 127 v-6 h4 v6 M-30 127 v-6 h4 v6" +
   " M24 102 Q30 112 20 118";
 
-/* ── 왼쪽: 집 · 매트 · 창 · 화분 · 미안함 구름 ── */
+/* ── 왼쪽: 집 · 매트 · 창 · 화분 ── */
 const HOME =
   box(-70, 14, 28, 36) +
   " M-56 14 V50 M-70 32 H-42" +
@@ -82,10 +82,6 @@ const HOME =
   hatch(48, 116, 12, 10, 1.6);
 const MAT2 =
   " M-34 127 h70 M-34 124.6 h70 M-34 124.6 v2.4 M36 124.6 v2.4 M-38 124 a2.6 2.6 0 1 0 0.1 0";
-const SORRY =
-  " M26 46 q-8 0 -7 -6 q0 -6 7 -5 q2 -6 9 -5 q7 -1 8 5 q6 0 6 6 q-1 5 -7 5 z" +
-  " M34 37 q-2 3 0 4.6 q2 -1.6 0 -4.6z" +
-  " M22 52 h1 M26 53 h1 M30 52 h1";
 /** 짧게 들러 돕기: 벽시계(면회 시간). */
 const CLOCK = " M-40 24 a6 6 0 1 0 0.1 0 M-39.95 30 v-4 M-39.95 30 l3 1.6";
 
@@ -129,7 +125,7 @@ const scenes: Record<string, Pose> = {
       },
     },
   },
-  /** q12a 왼쪽 → 할 수 있는 만큼만 돕고 내 일상도 지켰다. 미안함은 가만히 바라봤다 */
+  /** q12a 왼쪽 → 면회 시간엔 들르고, 저녁 운동은 거르지 않았다 */
   exercise: {
     frames: [
       // 1 잠깐 들러 과일 바구니만 건넴(서서, 벽시계)
@@ -141,19 +137,19 @@ const scenes: Record<string, Pose> = {
         head: "rotate(10 0 22)",
         fx: "pfill ward clock basket",
       },
-      // 3 매트에 앉아 미안함(작은 구름)을 가만히 바라봄(정지 컷)
+      // 3 집 매트에 앉아 운동(정지 컷)
       {
         ...GROUND,
         A: [16, 50],
         B: [13, 52],
         head: "rotate(-14 0 22)",
-        fx: "home mat2 sorry breath rest",
+        fx: "home mat2 breath rest",
       },
     ],
     props: {
       fill: { pfill: PATIENT_FILL },
       hand: { rest: REST },
-      line: { ward: WARD, clock: CLOCK, home: HOME, mat2: MAT2, sorry: SORRY },
+      line: { ward: WARD, clock: CLOCK, home: HOME, mat2: MAT2 },
     },
   },
 };

@@ -35,6 +35,9 @@ test.describe("결과 화면 배치(12/7)", () => {
       await expect(more).toHaveAttribute("href", `/philosophers/${id}/`);
       // 소개 문장 줄에는 없다(링크는 카드 안에 하나)
       await expect(card.getByRole("link", { name: /더 알아보기/ })).toHaveCount(1);
+      // 이름은 글자만(12/16 A9): 같은 팝업은 '더 알아보기' 하나
+      await expect(name.getByRole("link")).toHaveCount(0);
+      await expect(name).toContainText(nameOf(id));
 
       const pill = more.locator("span").first();
       const p = (await pill.boundingBox())!;
