@@ -26,7 +26,7 @@ export type PersonInfo = {
 
 type Props = {
   result: QuickResult;
-  schools: { id: string; name: string }[];
+  schools: { id: string; persona: string }[];
   people: PersonInfo[];
   /** 무작위로 넘겼을 때 이 결말에 닿는 비율(0~1, 모든 길을 센 값). */
   odds: number;
@@ -70,7 +70,7 @@ export function QuickEndingView({
 }: Props) {
   const { ending, tier, top } = result;
   const person = people.find((p) => p.id === top.id)!;
-  const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
+  const name = (id: string) => schools.find((s) => s.id === id)?.persona ?? id;
   const rare = tier === "hidden" || odds < 0.01;
   // 맨 위 '살아온 삶' 그림: 지닌 것 이름으로 여든 살 모습을 다시 만든다(같은 답 → 같은 그림)
   const look = lookFromNames(belongings.map((b) => b.name));

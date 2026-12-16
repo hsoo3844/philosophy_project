@@ -33,7 +33,7 @@ export function ScenePreview({
   scene,
 }: {
   quick: QuickTest;
-  schools: { id: string; name: string }[];
+  schools: { id: string; persona: string }[];
   scene: string;
 }) {
   const cardId = scene.split("-")[0];

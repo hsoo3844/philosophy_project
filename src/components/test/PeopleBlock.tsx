@@ -47,11 +47,12 @@ type Props = {
 /**
  * 특징 줄: 생각 방식 3줄 + 한 스푼 1줄 + 조심할 점 1줄(최대 5줄). 결론 카드와 공유 이미지가 같이 쓴다.
  * 조심할 점은 결론 카드에선 앞문장만(두 줄 안), 공유 이미지(full)는 다독이는 뒷문장까지.
+ * 한 스푼 결 라벨은 화면은 별명(persona, 12/16), 공유 이미지(full)는 다시 그리기 전까지 이름(name).
  */
 export function featureLines(main: School, extra: School | null, full = false): { key: string; lead?: string; text: string }[] {
   return [
     ...main.thinking.map((t) => ({ key: t, text: t })),
-    ...(extra ? [{ key: "extra", lead: `‘${extra.name}’ 한 스푼`, text: extra.thinking[0] }] : []),
+    ...(extra ? [{ key: "extra", lead: `‘${full ? extra.name : extra.persona}’ 한 스푼`, text: extra.thinking[0] }] : []),
     { key: "watch", lead: "조심할 점", text: full ? main.watchOut : watchShort(main.watchOut) },
   ];
 }
@@ -229,7 +230,7 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
     else if (explain.openId && document.getElementById("why-result")?.contains(document.getElementById(explain.openId))) explain.close();
     setOpen(!open);
   };
-  const schoolName = new Map(schools.map((s) => [s.id, s.name]));
+  const schoolName = new Map(schools.map((s) => [s.id, s.persona]));
   const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
   const contrast = contrastFor(far, test, answers);
@@ -272,14 +273,14 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
         {top.years} · {top.intro}.
       </p>
 
-      {/* 생각 스타일: 제목 없이 바로(사용자 요청 12/3 '이 스타일 자세히' 제목 제거). 수식어 → 이름 → 응원 → 특징 줄 */}
+      {/* 생각 스타일: 제목 없이 바로(사용자 요청 12/3 '이 스타일 자세히' 제목 제거). 별명 → 결 요약(12/16 라벨은 별명 한 벌) → 응원 → 특징 줄 */}
       <div className="mt-2.5 border-t border-line pt-2.5">
         <p className="text-sm text-muted">{me}의 생각 스타일</p>
         <p className="mt-0.5">
           <span className="school-chip text-2xl font-bold leading-tight tracking-tight text-sc">{main.persona}</span>
         </p>
         <p className="mt-0.5 text-sm">
-          <strong className="font-semibold">&lsquo;{main.name}&rsquo;</strong> 쪽이 가장 두드러져요
+          {main.summary}
           {/* '한 스푼'은 아래 특징 줄('‘△△’ 한 스푼: …')에 있다 */}
         </p>
         {/* 응원 한 문장: 그 철학자의 승인된 문장이 있으면 그것(인용 수준 라벨은 늘 보임), 없으면 생각의 결 공통 문장 */}
@@ -348,16 +349,16 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {cheer
               ? `응원 문장 출처: ${top.name}, 『${cheer.basis.work}』 ${cheer.basis.locus}(${QUOTE_LABEL[cheer.quoteType]}).`
-              : `응원 문장: ‘${main.name}’ 결의 공통 설명.`}
+              : `응원 문장: ‘${main.persona}’ 결의 공통 설명.`}
           </p>
         </div>
 
         <div>
           <h2 className="text-sm font-semibold">생각 스타일</h2>
           <p className="mt-1 text-sm leading-relaxed">
-            {`‘${main.name}’: 평균적인 답 ${style.baseline[main.id]}%, ${me} ${result.percents[main.id]}%(+${style.gap[main.id]}%p).`}{" "}
+            {`‘${main.persona}’: 평균적인 답 ${style.baseline[main.id]}%, ${me} ${result.percents[main.id]}%(+${style.gap[main.id]}%p).`}{" "}
             생각의 결 {schools.length}가지 중 평균보다 가장 높습니다.
-            {extra && ` ‘${extra.name}’도 +${style.gap[extra.id]}%p라 '한 스푼'으로 넣었습니다.`}
+            {extra && ` ‘${extra.persona}’도 +${style.gap[extra.id]}%p라 '한 스푼'으로 넣었습니다.`}
             {style.because.length > 0 && " 가장 크게 기여한 내 답:"}
           </p>
           {style.because.length > 0 && (
@@ -386,14 +387,14 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
               ))}
             </ul>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              ‘{main.name}’ 결의 조심할 점: {main.watchOut}
+              ‘{main.persona}’ 결의 조심할 점: {main.watchOut}
             </p>
           </div>
         )}
         {/* 흔들리는 지점이 없으면 결론 카드엔 조심할 점 앞문장만 보이므로, 다독이는 뒷문장까지 여기서 */}
         {!tension && watchShort(main.watchOut) !== main.watchOut && (
           <p className="text-sm leading-relaxed text-muted">
-            ‘{main.name}’ 결의 조심할 점: {main.watchOut}
+            ‘{main.persona}’ 결의 조심할 점: {main.watchOut}
           </p>
         )}
 
