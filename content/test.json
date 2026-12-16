@@ -83,7 +83,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": "relation-love-buddha",
+          "echo": "anxiety-anxiety-buddha",
           "reason": "사랑의 집착(갈애)이 괴로움을 낳으니 그 마음을 알아차린다(붓다, 불교). 12/7: t2c(기대 접기)와 갈리게 '물러선다' 대신 알아차림으로"
         }
       ]
@@ -242,7 +242,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": "relation-alone-buddha",
+          "echo": "anxiety-anxiety-buddha",
           "reason": "서운함을 알아차리되 관계에 매이지 않고 혼자서도 담담함 — 불교(붓다 '무소의 뿔처럼 혼자서 가라'). 12/7: '지켜본다'(알아차림)를 앞에"
         },
         {
@@ -867,7 +867,7 @@
           "scores": {
             "buddhist": 2
           },
-          "echo": "relation-love-buddha",
+          "echo": null,
           "reason": "모든 것은 변하니 붙잡을수록 괴롭다고 본다(불교: 무상과 집착)"
         },
         {

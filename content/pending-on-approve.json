@@ -39,26 +39,6 @@
       }
     ]
   },
-  "life-freedom-kant": {
-    "note": "2026-12-16 숨은 질문 되살리기(docs/content/revive-questions-2026-12-16.md): t8a(나만의 생활 규칙부터 정한다)가 스스로에게 법이 되는 자유와 맞음. 지금 echo 루소는 숨김",
-    "echo": [
-      {
-        "option": "t8a",
-        "from": "life-freedom-rousseau",
-        "to": "life-freedom-kant"
-      }
-    ]
-  },
-  "life-human-laozi": {
-    "note": "2026-12-16 숨은 질문 되살리기(docs/content/revive-questions-2026-12-16.md): t16a(원래 착한데 환경이 그렇게 만든다)가 본래 온전한데 인위가 망친다는 카드와 맞음. 지금 echo 루소는 숨김",
-    "echo": [
-      {
-        "option": "t16a",
-        "from": "life-human-rousseau",
-        "to": "life-human-laozi"
-      }
-    ]
-  },
   "life-death-schopenhauer": {
     "note": "2026-12-16 숨은 질문 되살리기(docs/content/revive-questions-2026-12-16.md): t24c(계절이 바뀌는 일처럼 받아들인다)가 지는 잎과 새잎 카드와 맞음. 지금 echo 장자는 숨김",
     "echo": [
@@ -66,6 +46,16 @@
         "option": "t24c",
         "from": "life-death-zhuangzi",
         "to": "life-death-schopenhauer"
+      }
+    ]
+  },
+  "relation-breakup-buddha": {
+    "note": "2026-12-16 숨은 질문 되살리기(docs/content/revive-questions-2026-12-16.md): t20d(좋은 인연도 언젠가 변하니 너무 붙잡지 않는다)가 붙잡아 둔 것은 헤어지게 되어 있다는 카드와 맞음. 이전 echo relation-love-buddha는 _excluded로 옮겨 지금은 비어 있음",
+    "echo": [
+      {
+        "option": "t20d",
+        "from": null,
+        "to": "relation-breakup-buddha"
       }
     ]
   }

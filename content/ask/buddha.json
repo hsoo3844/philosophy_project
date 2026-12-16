@@ -4,7 +4,6 @@
     {
       "id": "buddha-a1",
       "question": "요즘 가장 붙잡고 놓기 싫은 것은 무엇인가요?",
-      "cardId": "relation-love-buddha",
       "basis": {
         "work": "『법구경』",
         "locus": "16장 「사랑」 212게"
