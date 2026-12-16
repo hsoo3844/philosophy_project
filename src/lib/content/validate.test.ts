@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadContent, visibleCards } from "./load";
 import { cardSchema } from "./schema";
-import { charCount, isDirectQuote, validateContent } from "./validate";
+import { charCount, isDirectQuote, MAX_CARDS_PER_PHILOSOPHER, validateContent } from "./validate";
 
 const content = loadContent();
 // 카드가 늘어도 같은 카드로 시험하도록 id로 고른다(아래 '없는 관점 축' 검사가 에픽테토스 카드를 전제한다).
@@ -32,10 +32,11 @@ describe("카드 검사", () => {
     expect(errors.some((e) => e.includes("id는"))).toBe(true);
   });
 
-  it("한 철학자의 카드가 5장을 넘으면 오류", () => {
-    const six = Array.from({ length: 6 }, (_, i) => ({ ...sample, id: `${sample.id}-${i}` }));
-    const { errors } = validateContent({ ...content, cards: six });
-    expect(errors.some((e) => e.includes("카드 6장 (최대 5장)"))).toBe(true);
+  it("한 철학자의 카드가 상한을 넘으면 오류", () => {
+    const max = MAX_CARDS_PER_PHILOSOPHER;
+    const over = Array.from({ length: max + 1 }, (_, i) => ({ ...sample, id: `${sample.id}-${i}` }));
+    const { errors } = validateContent({ ...content, cards: over });
+    expect(errors.some((e) => e.includes(`카드 ${max + 1}장 (최대 ${max}장)`))).toBe(true);
   });
 
   it("한글 글자 수를 1자씩 센다", () => {
