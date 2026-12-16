@@ -94,6 +94,6 @@ describe("경로 → 페이지 종류", () => {
     expect(pageKind("/result/kant/")).toBeNull();
     expect(pageKind("/privacy/")).toBeNull();
     expect(pageKind("/verify/")).toBeNull();
-    expect(pageKind("/test/quick/")).toBeNull(); // 1단계 테스트는 합칠 때 따로(docs/analytics.md)
+    expect(pageKind("/test/quick/")).toBeNull(); // 이지선다는 QuickFlow가 카드·결말을 따로 잰다(docs/analytics.md)
   });
 });
