@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-sad-kant",
+  "question": "anxiety-sad",
+  "axis": "let-it-out",
+  "philosopher": "kant",
+  "axisReason": "흐느끼며 눈물을 쏟는 울음을 자연이 건강을 위해 마련한 아픔 덜기로 보고, 위로를 마다하고 우는 사람도 제 건강을 돌보는 것이라고 했기 때문에 이쪽에 선다.",
+  "hook": "울음은 아픔을 덜어 준다",
+  "quoteType": "paraphrase",
+  "tags": [
+    "울음",
+    "슬픔",
+    "건강"
+  ],
+  "background": "칸트는 대학에서 20년 넘게 인간학을 강의했다. 사람이 무엇을 느끼고 어떻게 행동하는지 관찰한 것을 모은 강의였다. 강의를 그만둔 뒤 이를 정리해 『실용적 관점에서 본 인간학』(1798)으로 펴냈다.",
+  "explanation": "칸트는 이 책에서 어떤 감정은 저절로 몸을 돕는다고 했다. 웃음과 울음이 그렇다. 흐느끼며 눈물을 쏟는 울음은 아픔을 덜어 주는 수단이고, 자연이 건강을 위해 마련해 둔 것이다. 그는 남편을 잃고 위로받기를 마다하는 사람을 예로 들었다. 눈물이 그치게 두지 않으려는 그 사람은 자기도 모르게 제 건강을 돌보고 있다. 그때 화가 끼어들면 눈물이 곧 멎는데, 그것은 오히려 해가 된다고도 했다. 슬픔을 서둘러 거두게 하는 것보다 울음이 제 몫을 하게 두는 쪽이다.",
+  "limits": "칸트가 울음을 좋게 본 까닭은 몸의 건강이었다. 슬픔을 마음속에서 어떻게 겪어 낼지는 말하지 않았다. 바로 다음 쪽에서는 남자는 울음까지 가서는 안 되고 눈에 눈물이 맺히는 데서 그쳐야 한다고 해, 그 시대의 성 편견을 드러낸다.",
+  "source": {
+    "book": "실용적 관점에서 본 인간학(1798)",
+    "location": "1부 §79 (학술원판 7권 262쪽)"
+  },
+  "excerpt": {
+    "ko": "흐느끼며 눈물을 쏟는 울음은 아픔을 덜어 주는 수단으로, 자연이 건강을 위해 마련해 둔 것이다.",
+    "original": "Das Weinen, ein mit Schluchzen geschehenes (convulsivisches) Einathmen, wenn es mit Thränenguß verbunden ist, ist als ein schmerzlinderndes Mittel gleichfalls eine Vorsorge der Natur für die Gesundheit",
+    "lang": "de"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}

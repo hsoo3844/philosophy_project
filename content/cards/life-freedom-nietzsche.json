@@ -1,0 +1,29 @@
+{
+  "id": "life-freedom-nietzsche",
+  "question": "life-freedom",
+  "axis": "practice-of-freedom",
+  "philosopher": "nietzsche",
+  "axisReason": "자유를 한 번 얻어 지니는 것이 아니라 가졌다가도 잃고 다시 쟁취하는 것, 이겨 낸 저항만큼 재는 것으로 보기 때문에 이쪽에 선다.",
+  "hook": "자유는 이겨 내야 할 저항으로 잰다",
+  "quoteType": "direct",
+  "tags": [
+    "자유",
+    "저항",
+    "책임"
+  ],
+  "background": "니체는 1888년, 정신이 무너지기 전 마지막 해에 책을 여러 권 몰아 썼다. 『우상의 황혼』도 그해에 쓴 책으로 '망치로 철학하는 법'이라는 부제를 달았다.",
+  "explanation": "니체는 자유주의 제도가 싸워서 얻어 내는 동안에는 자유를 크게 키우지만, 얻고 나면 오히려 자유를 해친다고 봤다. 사람을 작고 겁 많고 편한 쪽으로 만들기 때문이다. 그에게 자유는 손에 쥔 상태가 아니었다. 스스로 책임지려는 의지이고, 고생과 결핍에 덜 흔들리는 힘이다. 그래서 자유는 이겨 내야 할 저항과 위에 머무는 데 드는 수고로 잰다. 그는 로마와 베네치아의 귀족 공동체가 자유를 '가지기도 하고 못 가지기도 하는 것, 원하는 것, 쟁취하는 것'으로 이해했다며, 자기 뜻도 그렇다고 했다.",
+  "limits": "이 대목은 '자유로운 인간은 전사다' 같은 전쟁의 말, 여성과 민주주의자를 깎아내리는 말과 붙어 있다. 니체의 자유는 자기를 날마다 살피는 연습보다 강자의 극복에 가깝고, 다른 사람의 자유를 함께 지키는 일은 다루지 않는다.",
+  "source": {
+    "book": "우상의 황혼",
+    "location": "「어느 반시대적 인간의 편력」 38번 「나의 자유 개념」"
+  },
+  "excerpt": {
+    "ko": "개인이든 민족이든 자유는 무엇으로 재는가? 이겨 내야 할 저항으로, 위에 머무는 데 드는 수고로 잰다.",
+    "original": "Wonach mißt sich die Freiheit, bei einzelnen wie bei Völkern? Nach dem Widerstand, der überwunden werden muß, nach der Mühe, die es kostet, oben zu bleiben.",
+    "lang": "de"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}

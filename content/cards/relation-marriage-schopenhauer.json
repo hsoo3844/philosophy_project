@@ -1,0 +1,29 @@
+{
+  "id": "relation-marriage-schopenhauer",
+  "question": "relation-marriage",
+  "axis": "marriage-friendship",
+  "philosopher": "schopenhauer",
+  "axisReason": "사랑으로 맺은 결혼은 대개 불행하고, 부부 곁에 오래 남는 것은 뜻이 맞는 데서 오는 우정이라고 보기 때문에 이쪽에 선다.",
+  "hook": "사랑이 꺼진 뒤에 우정이 남는다",
+  "quoteType": "interpretation",
+  "tags": [
+    "결혼",
+    "우정",
+    "사랑"
+  ],
+  "background": "쇼펜하우어는 평생 결혼하지 않았다. 『의지와 표상으로서의 세계』 2판(1844)에 새로 붙인 2권의 「성애의 형이상학」에서 그는 사랑을 시인에게만 맡겨 둘 것이 아니라 철학이 다룰 문제로 삼았다.",
+  "explanation": "쇼펜하우어는 사람을 사로잡는 열정적인 사랑이 두 사람의 행복이 아니라 태어날 아이, 곧 종(種)을 위해 움직인다고 봤다. 그래서 사랑으로 맺은 결혼은 대개 불행하다. 사랑이 채워지면 착각이 걷히고, 서로 전혀 다른 두 사람이 남기 때문이다. 그는 '사랑으로 결혼하는 사람은 괴로움 속에 산다'는 스페인 속담을 끌어왔다. 그러면서 한 가지를 덧붙였다. 때로는 열정 곁에 전혀 다른 감정, 곧 뜻이 맞는 데서 오는 참된 우정이 함께한다. 이 우정은 대개 열정이 꺼진 뒤에야 드러나고, 서로 다른 기질과 장점이 맞물려 마음이 어울리게 한다.",
+  "limits": "쇼펜하우어는 이 우정을 '여린 마음을 위한 위로'로 덧붙였고, 그런 일이 '때로' 있다고만 했다. 사랑을 종이 개인을 부리는 힘으로 보는 그의 형이상학이 이 말의 바탕이다. 결혼을 권하거나 말리는 글도 아니다.",
+  "source": {
+    "book": "의지와 표상으로서의 세계",
+    "location": "2권 44장 「성애의 형이상학」 (취리히판 4권 653쪽)"
+  },
+  "excerpt": {
+    "ko": "뜻이 맞는 데 바탕을 둔 참된 우정은 대개 본래의 성애가 채워져 꺼진 뒤에야 나타난다.",
+    "original": "wirkliche, auf Uebereinstimmung der Gesinnung gegründete Freundschaft, welche jedoch meistens erst dann hervortritt, wann die eigentliche Geschlechtsliebe in der Befriedigung erloschen ist.",
+    "lang": "de"
+  },
+  "copyright": "expired",
+  "status": "draft",
+  "reviewedAt": null
+}
