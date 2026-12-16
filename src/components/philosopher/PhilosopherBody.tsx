@@ -20,7 +20,7 @@ const COPYRIGHT: Record<string, string> = {
  * inModal: 팝업 안에서는 이름이 h2(팝업 제목), 절 제목은 h3. 페이지에서는 h1·h2.
  * 팝업 안의 질문 링크는 일반 페이지 이동(팝업 안에서 또 팝업을 열지 않는다).
  */
-export function PhilosopherBody({ data, schools, inModal = false }: { data: PhilosopherPayload; schools: School[]; inModal?: boolean }) {
+export function PhilosopherBody({ data, schools, inModal = false }: { data: PhilosopherPayload; schools: Pick<School, "id" | "name">[]; inModal?: boolean }) {
   const { philosopher: p, school, thinker, crisis, practices, appearances } = data;
   const Name = inModal ? "h2" : "h1";
   const H = inModal ? "h3" : "h2";

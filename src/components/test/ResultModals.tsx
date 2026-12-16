@@ -11,7 +11,7 @@ import { philosopherPayloadUrl } from "@/lib/content/philosopher-url";
 import type { School } from "@/lib/content/schema";
 
 /**
- * 결과 화면의 카드·질문·철학자 링크는 페이지를 옮기지 않고 팝업으로 연다(12/7 사용자 결정 ①).
+ * 결과 화면의 카드·질문·철학자 링크는 페이지를 옮기지 않고 팝업으로 연다(12/7 사용자 결정 ①). 이지선다 결말도 같은 팝업(점검 문서 A3).
  * - 카드·질문 → 홈과 같은 질문 팝업(그 카드를 펼친 채로). 주소는 /q/<질문>/#<카드>.
  * - 철학자('더 알아보기'·비교 카드·실천 카드) → 철학자 팝업(철학자 페이지와 같은 본문). 주소는 /philosophers/<id>/.
  * - 새로 시작하는 버튼(질문 카드 둘러보기·테스트 다시·의견·나도 테스트)은 그대로 이동.
@@ -46,7 +46,7 @@ export function loadPhilosopher(id: string): Promise<PhilosopherPayload> {
 
 const prefetch = (t: ModalTarget) => void (t.kind === "question" ? loadQuestion(t.question) : loadPhilosopher(t.id)).catch(() => {});
 
-export function ResultModals({ schools, questionTitles, children }: { schools: School[]; questionTitles: Record<string, string>; children: React.ReactNode }) {
+export function ResultModals({ schools, questionTitles, children }: { schools: Pick<School, "id" | "name">[]; questionTitles: Record<string, string>; children: React.ReactNode }) {
   // 이름을 주면 팝업 안 링크로 옮겨 갔다가 뒤로 와도 팝업이 다시 열린다(RouteDialog).
   const q = useRouteDialog<Opened>("result:q");
   const p = useRouteDialog<Opened>("result:p");
@@ -90,7 +90,7 @@ export function ResultModals({ schools, questionTitles, children }: { schools: S
 type State = { id: string; data: PhilosopherPayload } | { id: string; error: true } | null;
 
 /** 철학자 팝업 내용: 열 때 /data/p/<id>.json을 받아 철학자 페이지와 같은 PhilosopherBody로. 받는 동안에도 이름(팝업 제목)은 보인다. */
-function LazyPhilosopher({ id, name, schools, href }: { id: string; name: string; schools: School[]; href: string }) {
+function LazyPhilosopher({ id, name, schools, href }: { id: string; name: string; schools: Pick<School, "id" | "name">[]; href: string }) {
   const [state, setState] = useState<State>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {

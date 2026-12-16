@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { Avatar } from "@/components/avatar/Avatar";
 import { closeness } from "@/lib/scoring/people";
 import type { QuickResult } from "@/lib/quick/flow";
 import { withName } from "@/lib/quick/name";
 import { lookFromNames } from "@/lib/quick/portrait";
+import { ExplainProvider } from "@/components/explain/ExplainContext";
+import { ModalLink, ResultModals } from "@/components/test/ResultModals";
 import { LifePortrait } from "./LifePortrait";
 import { QuickShareButton } from "./QuickShareButton";
 import { QuickSchoolBars } from "./QuickSchoolBars";
@@ -17,8 +20,8 @@ export type PersonInfo = {
   years: string;
   intro: string;
   profile: Record<string, number>;
-  /** 공개 카드 1~2장(질문 팝업으로 열림). */
-  cards: { id: string; hook: string; href: string; question: string }[];
+  /** 공개 카드 1~2장(질문 팝업으로 열림). questionId = 질문 id, question = 질문 제목. */
+  cards: { id: string; hook: string; questionId: string; question: string }[];
 };
 
 type Props = {
@@ -52,6 +55,7 @@ export function oddsText(p: number) {
 
 /**
  * 1단계 결말 화면: 맨 위 '살아온 삶' 그림(LifePortrait) → 결말 이름·이야기 → 닿는 비율(무작위 기준) → '왜 이 결말?'(접힘) → 닮은 철학자와 그 카드 1~2장 → 2단계 테스트·다시 하기·공유.
+ * 닮은 철학자 '더 알아보기'·카드는 자세한 테스트 결과 화면과 같은 팝업(ResultModals, 12/7 결정 ①, 점검 문서 A3). 새로 시작하는 버튼은 이동 그대로.
  * 기록·이벤트 없음(초안).
  */
 export function QuickEndingView({
@@ -70,7 +74,15 @@ export function QuickEndingView({
   const rare = tier === "hidden" || odds < 0.01;
   // 맨 위 '살아온 삶' 그림: 지닌 것 이름으로 여든 살 모습을 다시 만든다(같은 답 → 같은 그림)
   const look = lookFromNames(belongings.map((b) => b.name));
+  // 질문 팝업이 불러오는 동안 보일 제목
+  const questionTitles = useMemo(
+    () => Object.fromEntries(person.cards.map((c) => [c.questionId, c.question])),
+    [person],
+  );
+  // 팝업 안 철학자·질문 본문의 '왜?' 설명이 쓰는 ExplainProvider(결과 화면과 같음). 요소는 늘지 않는다
   return (
+    <ExplainProvider>
+    <ResultModals schools={schools} questionTitles={questionTitles}>
     <section
       aria-labelledby="quick-ending-title"
       data-quick-ending
@@ -187,8 +199,8 @@ export function QuickEndingView({
               {closeness(top.similarity)} · {top.similarity}점
             </p>
           </div>
-          <Link
-            href={`/philosophers/${person.id}/`}
+          <ModalLink
+            to={{ kind: "philosopher", id: person.id, name: person.name }}
             className="btn-quiet ml-auto shrink-0"
           >
             <span className="btn-quiet-face">
@@ -197,7 +209,7 @@ export function QuickEndingView({
                 ›
               </span>
             </span>
-          </Link>
+          </ModalLink>
         </div>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
           {person.years} · {person.intro}
@@ -213,8 +225,8 @@ export function QuickEndingView({
             >
               {person.cards.map((c) => (
                 <li key={c.id}>
-                  <Link
-                    href={c.href}
+                  <ModalLink
+                    to={{ kind: "question", question: c.questionId, card: c.id }}
                     className="block h-full rounded-xl border border-line bg-bg p-3 hover:border-accent"
                   >
                     <span className="block font-semibold leading-snug">
@@ -223,7 +235,7 @@ export function QuickEndingView({
                     <span className="mt-1 block text-xs text-muted">
                       {c.question}
                     </span>
-                  </Link>
+                  </ModalLink>
                 </li>
               ))}
             </ul>
@@ -242,5 +254,7 @@ export function QuickEndingView({
         <QuickShareButton endingId={ending.id} title={ending.title} className="btn-secondary" />
       </div>
     </section>
+    </ResultModals>
+    </ExplainProvider>
   );
 }
