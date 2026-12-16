@@ -178,7 +178,7 @@
 | B4 | 철학자 '핵심 개념'·카드 개념 시트·개념 사전이 서로 안 이어짐 | 데이터가 따로(`thinker.concepts`, `lib/concepts`) | 핵심 개념 용어 중 사전에 있는 것만 용어 자체를 사전 팝업 링크로 | 철학자 → 개념 항목 2탭(탭 경유) → 1탭, 상호작용 +1~3 | B(요소 증가) | `src/components/philosopher/PhilosopherBody.tsx`, `src/lib/concepts/entry.ts` |
 | B5 | 테스트 탭 → 이지선다 첫 카드까지 시작 화면 두 장 | `/test/` 고르기 화면 + `/test/quick/` 닉네임 화면 | 닉네임 입력을 `/test/` 시작 화면으로 합침 | 4 → 3탭, 화면 2 → 1 | B(12/7·12/10 시작 화면 결정) · 다른 팀 영역(측정 팀) | `src/components/test/TestIntro.tsx`, `src/components/quick/QuickFlow.tsx` |
 | B6 | 엔딩 바로가기(개발용)가 실사이트에 보임 | `SHOW_ENDING_SHORTCUTS = true`(12/8 결정, 공개 전 끄기) | 끄는 시점 결정(지인 검증 전 또는 2/13 배포 동결 전) | 이지선다 시작 3 → 2 | B(시점 결정) · 다른 팀 영역(측정 팀) | `src/lib/quick/dev.ts` |
-| B7 | 문장 추천이 질문 카드 위 | 오늘의 한 문장(12/3)·드래그(12/10) 결정 | 질문 카드 아래로 | 첫 질문 카드 y 345 → 약 160(375), 요소 0 | B(12/3 결정) | `src/app/page.tsx` |
+| B7 (반영됨, 사용자 결정 12/16) | 문장 추천이 질문 카드 위 | 오늘의 한 문장(12/3)·드래그(12/10) 결정 | 질문 카드 아래로 | 첫 질문 카드 y 345 → 약 160(375), 요소 0 | B(12/3 결정) | `src/app/page.tsx` |
 
 ## 6. 못 본 것
 - 자세한 테스트를 끝까지 풀지 않았다(완주하면 `/api/count`·`/api/timing`에 실데이터로 들어감). 탭 수 약 61은 코드(`TestFlow.tsx`의 고르기 + 다음)로 셈.
