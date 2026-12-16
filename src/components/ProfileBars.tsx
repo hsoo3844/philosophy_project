@@ -1,7 +1,8 @@
 import type { School } from "@/lib/content/schema";
 
 type Props = {
-  schools: School[];
+  /** 막대 이름에 결 id·이름만 쓴다(이지선다 결말은 둘만 가짐). */
+  schools: Pick<School, "id" | "name">[];
   /** 결별 %(철학자 막대는 Philosopher.bars: 테스트를 성향대로 답했을 때의 기대 비율). */
   profile: Record<string, number>;
   label: string;
