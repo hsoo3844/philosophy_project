@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../content/load";
-import { ACTIVE_PEOPLE, activeContent } from "./active";
+import portraits from "../../../content/portraits.json";
+import { ACTIVE_PEOPLE, activeContent, activePortraits } from "./active";
 
 const full = loadContent();
 
@@ -39,5 +40,17 @@ describe("activeContent(숨긴 철학자)", () => {
     expect((c.concepts ?? []).every((x) => x.cards.length > 0 && [...x.cards, ...x.related].every((id) => cards.has(id)))).toBe(true);
     for (const list of [c.thinkers.map((t) => t.id), c.practices.map((p) => p.thinker), c.asks.map((a) => a.thinker), c.crises.map((x) => x.thinker), (c.cheers ?? []).map((x) => x.thinker), (c.concepts ?? []).map((x) => x.philosopher)])
       expect(list.every((id) => on.has(id))).toBe(true);
+  });
+});
+
+describe("activePortraits(소개 '이미지 출처')", () => {
+  it("공개 철학자 초상 출처만, 공개 철학자 것은 하나도 빠지지 않음", () => {
+    const ids = activePortraits(portraits).map(([id]) => id);
+    if (ACTIVE_PEOPLE === null) return;
+    expect([...ids].sort()).toEqual(ACTIVE_PEOPLE.filter((id) => id in portraits).sort());
+  });
+
+  it("null이면 전부", () => {
+    expect(activePortraits(portraits, null)).toHaveLength(Object.keys(portraits).length);
   });
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import portraits from "../../../content/portraits.json";
 import { getContent } from "@/lib/content/data";
 import { INSTAGRAM } from "@/lib/site";
+import { activePortraits } from "@/lib/people/active";
 
 export const metadata: Metadata = pageMeta({
   title: "소개",
@@ -23,6 +24,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function AboutPage() {
   const names = new Map(getContent().philosophers.map((p) => [p.id, p.name]));
+  const sources = activePortraits(portraits as Record<string, { file: string; artist: string; license: string; basis: string; source: string }>);
   return (
     <div className="max-w-prose">
       <h1 className="text-3xl font-semibold">소개</h1>
@@ -74,7 +76,7 @@ export default function AboutPage() {
         <details className="group text-sm">
           <summary className="btn-quiet">
             <span className="btn-quiet-face">
-              이미지 출처 {Object.keys(portraits).length}건
+              이미지 출처 {sources.length}건
               <span aria-hidden className="btn-quiet-mark text-[0.625rem] group-open:hidden">
                 ▼
               </span>
@@ -84,7 +86,7 @@ export default function AboutPage() {
             </span>
           </summary>
           <ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted">
-            {Object.entries(portraits as Record<string, { file: string; artist: string; license: string; basis: string; source: string }>).map(
+            {sources.map(
               ([id, v]) => (
                 <li key={id} className="py-1.5">
                   {names.get(id)}: {v.artist || "작자 미상"}, <a href={v.source} className="underline underline-offset-2">{v.file}</a> ({v.license} · {v.basis})
