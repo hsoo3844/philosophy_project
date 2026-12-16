@@ -15,7 +15,7 @@ const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 �
 const answers = answersBy((i, n) => (i * 3 + 2) % n);
 const top = rank(answers)[0].id;
 const style = thinkingStyle(scoreTest(quiz, schools, answers), quiz, schools);
-const schoolName = (id: string) => schools.find((s) => s.id === id)!.name;
+const schoolName = (id: string) => schools.find((s) => s.id === id)!.persona;
 
 async function openResult(page: Page) {
   await markOwnResult(page);

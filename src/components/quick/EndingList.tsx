@@ -9,7 +9,7 @@ import { oddsText } from "./QuickEnding";
 
 type Props = {
   quick: QuickTest;
-  schools: { id: string; name: string }[];
+  schools: { id: string; persona: string }[];
   odds: Record<string, number>;
   /** 결말마다 닿는 길 하나(대표 캐릭터 썸네일용). */
   samples: Record<string, Swipe[]>;
@@ -31,7 +31,7 @@ export function EndingList({ quick, schools, odds, samples, onOpen }: Props) {
       }),
     );
   }, [quick, schools, samples]);
-  const name = (id: string) => schools.find((s) => s.id === id)?.name ?? id;
+  const name = (id: string) => schools.find((s) => s.id === id)?.persona ?? id;
   const cond = (id: string) => {
     const [tier, a, b] = id.split(/-(?=[a-z])/);
     if (tier === "mix") return `섞임 · ${name(a)} 조금`;

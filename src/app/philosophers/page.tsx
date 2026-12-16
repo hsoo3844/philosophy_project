@@ -36,7 +36,7 @@ export default function PhilosophersPage() {
           <h2 id={`school-${s.id}`} className="text-lg font-bold">
             <span className="inline-flex items-center gap-1.5 text-sc">
               <span aria-hidden className="size-2 rounded-full bg-sc" />
-              {s.name}
+              {s.persona}
             </span>{" "}
             <span className="text-sm font-normal text-muted">· {s.summary}</span>
           </h2>

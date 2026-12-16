@@ -23,7 +23,7 @@ test.describe("생각의 결", mobileOnly, () => {
     await expect(main.locator("section[data-school]")).toHaveCount(schools.filter((s) => s.philosophers.length > 0).length);
     for (const s of schools.filter((x) => x.philosophers.length > 0)) {
       const section = main.locator(`section[data-school="${s.id}"]`);
-      await expect(section.getByRole("heading", { level: 2 })).toContainText(s.name);
+      await expect(section.getByRole("heading", { level: 2 })).toContainText(s.persona);
       await expect(section).toContainText(`뿌리: ${s.roots}`);
       await expect(section.getByRole("link")).toHaveCount(s.philosophers.length);
     }
@@ -64,7 +64,7 @@ test.describe("철학자 페이지(모두): 이름·머리에 결 라벨 없음�
       await expect(main.locator("header").getByText(/생각의 결/)).toHaveCount(0);
       // 라벨 줄('생각의 결: …')에만 옛 '○○ 계열'이 없어야 한다(profileNote 같은 설명 문장은 학파명을 그대로 쓸 수 있음)
       const labelLine = main.locator("p").filter({ hasText: /^생각의 결 ‘/ });
-      await expect(labelLine).toContainText(school.name);
+      await expect(labelLine).toContainText(school.persona);
       await expect(labelLine).toContainText(`뿌리: ${school.roots}`);
       await expect(labelLine).not.toContainText(OLD_LABEL);
     });
