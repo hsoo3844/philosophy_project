@@ -7,8 +7,6 @@ import {
   gotoHome,
   sheetList,
   mainTabs,
-  menuButton,
-  siteMenu,
   test,
   track,
   waitCardSettled,
@@ -233,8 +231,7 @@ test.describe("홈 기억(이 탭 동안)", () => {
     await gotoHome(page);
     await categoryButton(page).click();
     await dialog(page).getByRole("button", { name: /관계/ }).click();
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "소개·번역 원칙" }).click();
+    await page.getByRole("navigation", { name: "꼬리말" }).getByRole("link", { name: "소개·번역 원칙" }).click();
     await expect(page).toHaveURL("/about/");
     await page.goBack();
     await expect(page).toHaveURL("/");
@@ -266,25 +263,19 @@ test.describe("홈 테스트 진입점", () => {
   });
 });
 
-test.describe("머리글 메뉴", () => {
-  test("열기 · Esc로 닫고 포커스는 메뉴 버튼으로", async ({ page }) => {
-    await gotoHome(page);
-    await menuButton(page).click();
-    await expect(siteMenu(page)).toBeVisible();
-    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(siteMenu(page)).toBeHidden();
-    await expect(menuButton(page)).toBeFocused();
-  });
-
-  test("바깥을 누르면 메뉴만 닫히고 아래 항목은 안 눌림", async ({ page }) => {
-    await gotoHome(page);
-    await menuButton(page).click();
-    const box = (await activeCard(page).boundingBox())!;
-    await page.mouse.click(box.x + 20, box.y + 15);
-    await expect(siteMenu(page)).toBeHidden();
-    await expect(dialog(page)).toHaveCount(0);
-    await expect(page).toHaveURL("/");
+test.describe("머리글 · 꼬리말", () => {
+  // ☰ 메뉴는 없앰(12/16 사용자 결정). 메뉴에만 있던 '의견 보내기'는 꼬리말에(지금 경로를 from으로)
+  test("머리글에 메뉴 버튼이 없고, 꼬리말 '의견 보내기' → 지금 경로를 담아 이동", async ({ page }) => {
+    await page.goto("/philosophers/");
+    await waitHydrated(page);
+    await expect(page.getByRole("button", { name: "메뉴" })).toHaveCount(0);
+    const footer = page.getByRole("navigation", { name: "꼬리말" });
+    await expect(footer.getByRole("link")).toHaveCount(5);
+    const link = footer.getByRole("link", { name: "의견 보내기" });
+    await expect(link).toHaveAttribute("href", "/feedback/?from=%2Fphilosophers%2F");
+    await link.click();
+    await expect(page).toHaveURL("/feedback/?from=%2Fphilosophers%2F");
+    await expect(page.getByRole("heading", { level: 1, name: "의견 보내기" })).toBeVisible();
   });
 
   test("홈에서 탭 '질문' → 처음 상태(카드·전체·첫 카드)", async ({ page }) => {
@@ -297,24 +288,6 @@ test.describe("머리글 메뉴", () => {
     await mainTabs(page).getByRole("link", { name: "질문", exact: true }).click();
     await expect(categoryButton(page)).toContainText("전체");
     await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
-  });
-
-  test("메뉴에는 탭에 있는 항목이 없고, '질문 전체보기' → 목록, 카테고리 링크 → 이동하며 닫힘", async ({ page }) => {
-    await gotoHome(page);
-    await menuButton(page).click();
-    for (const name of ["홈", "질문 카드", "철학자", "자세한 테스트", "명언 출처", "개념 사전"])
-      await expect(siteMenu(page).getByRole("link", { name, exact: true })).toHaveCount(0);
-    await expect(siteMenu(page).getByRole("link", { name: "정정 기록" })).toBeVisible();
-    // 메뉴 '질문 전체보기'는 카테고리 시트의 전체 목록을 연다(B3 12/16)
-    await siteMenu(page).getByRole("link", { name: "질문 전체보기" }).click();
-    await expect(sheetList(page)).toBeVisible();
-    await expect(siteMenu(page)).toBeHidden();
-    await dialog(page).getByRole("button", { name: "닫기", exact: true }).click();
-    await expect(track(page)).toBeVisible();
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "관계", exact: true }).click();
-    await expect(page).toHaveURL("/topics/relation/");
-    await expect(siteMenu(page)).toBeHidden();
   });
 });
 
