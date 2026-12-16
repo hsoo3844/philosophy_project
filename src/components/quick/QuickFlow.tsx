@@ -29,6 +29,9 @@ import {
   TURN_MS,
 } from "./RoadCharacter";
 import { buildLook } from "@/lib/quick/look";
+import { TrackPageTime } from "@/components/PageTime";
+import { ActiveTimer, watchVisibility } from "@/lib/analytics/timing";
+import { logTiming, newRun } from "@/lib/timing/client";
 
 type Props = {
   quick: QuickTest;
@@ -41,6 +44,12 @@ type Props = {
   /** 개발용 결말 바로가기를 보일지(SHOW_ENDING_SHORTCUTS). */
   shortcuts: boolean;
 };
+
+/**
+ * 완주 기록에 닿은 결말 id를 함께 남길지(test_complete t = "quick:<결말 id>", 끄면 "quick"만).
+ * 개인정보 처리방침 '머문 시간 기록'이 "고른 답·닉네임·결과…는 보내지도 저장하지도 않습니다"라서 방침 문구를 고치기 전까지 끈다(12/16, 사용자 결정 대기).
+ */
+const QUICK_ENDING_TIMING: boolean = false;
 
 /** 이만큼(px) 또는 카드 폭의 30% 넘게 끌면 넘어간다. */
 const THRESHOLD = 90;
@@ -55,7 +64,9 @@ const reducedMotion = () =>
 /**
  * 1단계 테스트(스와이프 카드, 12/8 초안): 시작 → 카드 한 장씩(양쪽에 행동 문장, 12/9 사용자 결정: 오른쪽 = 나서는 쪽 / 왼쪽 = 머무는 쪽) → 결말.
  * 넘기는 방법 셋: 끌기(포인터: 터치·마우스) · 아래 버튼 · 키보드 ←/→. 넘길 때마다 1인칭 장면(DepthScene)이 화면 안쪽으로 한 걸음 나아간다.
- * 답은 이 화면 상태와, 결과에 닿으면 이 탭의 sessionStorage에만 있다(기록·이벤트·서버 전송 없음, 초안).
+ * 답은 이 화면 상태와, 결과에 닿으면 이 탭의 sessionStorage에만 있다(서버로 보내지 않음, 초안).
+ * 시간 기록(12/16, D1 /api/timing, docs/analytics.md): 카드별 고민 시간(question_time, 카드 id·순번·ms)·완주(test_complete, "quick"·ms, 결말 id는 QUICK_ENDING_TIMING)·
+ * 결말 화면 시간(page_time quick_result). 고른 쪽(오른쪽/왼쪽)·닉네임은 담지 않는다. GA4 이벤트는 없음(하루 합계 '테스트 완주'에 섞지 않음).
  */
 export function QuickFlow({
   quick,
@@ -80,6 +91,11 @@ export function QuickFlow({
   const [skip, setSkip] = useState(0);
   const cutRef = useRef(false);
   const cutTimer = useRef(0);
+  // 시간 기록: run = 이번 회차 무작위 값('출발하기'에서, 결말에 닿거나 처음부터 다시 하면 새로), 회차 전체·지금 카드 타이머(탭이 보일 때만)
+  const run = useRef<string | null>(null);
+  const testTimer = useRef<ActiveTimer | null>(null);
+  const cardTimer = useRef<{ id: string; pos: number; timer: ActiveTimer; revisit: boolean; ms?: number } | null>(null);
+  const passed = useRef(new Set<string>());
   const total = totalSteps(quick);
   const { next } = useMemo(() => walk(quick, swipes), [quick, swipes]);
   const done = started && !next;
@@ -143,6 +159,29 @@ export function QuickFlow({
       const story = next.card[sw].story;
       const after = [...swipes, sw];
       const following = walk(quick, after).next;
+      // 카드 고민 시간(카드가 보인 때부터 고를 때까지). 모아 두었다가 결말·탭 숨김·떠날 때 묶어 보냄
+      const c = cardTimer.current;
+      cardTimer.current = null;
+      if (c && c.id === next.card.id && run.current) {
+        passed.current.add(c.id);
+        logTiming(
+          { e: "question_time", t: c.id, ms: c.ms ?? c.timer.elapsed(), pos: c.pos, changes: 0, revisit: c.revisit },
+          { run: run.current },
+        );
+      }
+      // 마지막 카드: 회차 전체 시간(+ 켜 두면 닿은 결말 id). 다음 '출발하기'는 새 회차
+      if (!following && run.current) {
+        const t = QUICK_ENDING_TIMING
+          ? `quick:${quickResult(quick, schools, people, after).ending.id}`
+          : "quick";
+        logTiming(
+          { e: "test_complete", t, ms: testTimer.current?.elapsed() ?? 0 },
+          { run: run.current, now: true },
+        );
+        run.current = null;
+        testTimer.current = null;
+        passed.current = new Set();
+      }
       // 장면 컷 동안 다음 카드(마지막이면 결말)를 숨긴다. 마지막 카드도 넘기는 화면 그대로(큰 칸)에서 보여 준 뒤 결말로
       // 12/10 사용자 "걸어가는 중엔 카드 팝업 시키지 말고 다 걸어간 다음에": 다음 카드는 컷 + 걷기가 끝난 뒤(CARD_AFTER_MS).
       // 그때까지 '컷 중'이라 누르면 걸음 끝 자리로 건너뛰고 카드. 마지막 카드도 걷기가 끝난 뒤 결말(12/11 사용자 "마지막 선택지 뒤 걷는 중에 밑에 결과가 나와 몰입이 끊김"):
@@ -164,7 +203,7 @@ export function QuickFlow({
       );
       busy.current = false;
     },
-    [next, swipes, quick, total, endCut],
+    [next, swipes, quick, schools, people, total, endCut],
   );
 
   /** 카드를 그 방향으로 날려 보낸 뒤 다음 카드로. 동작 줄이기면 바로. */
@@ -174,6 +213,8 @@ export function QuickFlow({
       if (cutRef.current) return skipCut();
       if (busy.current || !next) return;
       busy.current = true;
+      // 고민 시간은 고른 순간까지(날아가는 0.24초는 빼고)
+      if (cardTimer.current) cardTimer.current.ms ??= cardTimer.current.timer.elapsed();
       setRest(false);
       if (reducedMotion() || !cardRef.current) {
         commit(sw);
@@ -214,6 +255,15 @@ export function QuickFlow({
   }, [started, next, cut, storyKey, mid]);
 
   useEffect(() => () => window.clearTimeout(cutTimer.current), []);
+
+  // 카드가 보이기 시작하면(컷·걷기가 끝나 카드가 들어올 때) 그 카드 타이머를 새로 건다. '이전 카드'로 돌아온 카드는 revisit
+  const cardId = started && next && !cut ? next.card.id : null;
+  const cardPos = swipes.length + 1;
+  useEffect(() => {
+    if (!cardId || !run.current) return;
+    cardTimer.current = { id: cardId, pos: cardPos, timer: new ActiveTimer(), revisit: passed.current.has(cardId) };
+  }, [cardId, cardPos]);
+  useEffect(() => watchVisibility(() => [testTimer.current, cardTimer.current?.timer]), []);
 
   /** 이전 카드로: 마지막 답을 빼면 점수·플래그·이야기·장면(뒤로 한 걸음)·캐릭터가 모두 그 앞 상태로 돌아간다. */
   const back = useCallback(() => {
@@ -453,6 +503,10 @@ export function QuickFlow({
 
   function reset(toList: boolean) {
     forgetResult();
+    run.current = null;
+    testTimer.current = null;
+    cardTimer.current = null;
+    passed.current = new Set();
     setStarted(false);
     setSwipes([]);
     setLastStory(null);
@@ -474,6 +528,9 @@ export function QuickFlow({
 
   function start() {
     forgetResult();
+    // 1번 카드에서 준비 화면으로 돌아갔다 다시 출발하면 같은 회차(자세한 테스트와 같음)
+    run.current ??= newRun();
+    testTimer.current ??= new ActiveTimer();
     setFromList(false);
     setStarted(true);
     setSwipes([]);
@@ -786,6 +843,8 @@ export function QuickFlow({
         // 결말은 헤더 바로 아래 '살아온 삶' 그림부터(12/11 사용자 "빈 줄 없애고 정리"): 모바일은 본문 위 여백(main py-6)을 상쇄,
         // 그림 위 테두리가 헤더 아래 선과 맞닿는다. 넓은 화면은 그림이 둥근 상자라 여백 그대로
         <div className="quick-fade-in -mt-6 sm:mt-0">
+          {/* 결말 화면 시간·스크롤 구간(보이지 않음). 개발용 결말 바로가기로 연 것은 재지 않음 */}
+          <TrackPageTime page="quick_result" scroll disabled={fromList} />
           <QuickEndingView
             result={result}
             schools={schools}
