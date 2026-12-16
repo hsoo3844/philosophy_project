@@ -2,14 +2,14 @@ import { answersBy, nameOf, rank, resultUrl } from "./content";
 import { expect, markOwnResult, test, track, waitHydrated } from "./fixtures";
 
 /**
- * 결과 → 홈 띠 → 그 철학자 질문 → 다시 결과(계획서 G3, 2026-12-04).
+ * 결과 → 홈(처음부터 그 철학자 카드만, 점검 12/16 A1) → 그 철학자 질문 → 다시 결과(계획서 G3, 2026-12-04).
  * 결과에서 시작한 탐색이 끊기지 않고, 뒤로 가기로 돌아오면 같은 결과(주소의 답 #r=·공유 버튼)가 그대로여야 한다.
  */
 const answers = answersBy((i, n) => (i * 3 + 1) % n);
 const top = rank(answers)[0].id;
 const name = nameOf(top);
 
-test("결과 → '질문 카드 둘러보기' → 띠 → 그 철학자 질문 팝업 → 뒤로 가기 두 번에 같은 결과", async ({ page }) => {
+test("결과 → '질문 카드 →' 한 번에 그 철학자 카드만 → 질문 팝업 → 뒤로 가기 두 번에 같은 결과", async ({ page }) => {
   await markOwnResult(page);
   const url = resultUrl(top, answers, "길찾기");
   await page.goto(url);
@@ -22,10 +22,9 @@ test("결과 → '질문 카드 둘러보기' → 띠 → 그 철학자 질문 �
   await expect(page).toHaveURL(new RegExp(`/#me=${top}$`));
   await waitHydrated(page);
 
-  // ② 띠 → 그 철학자 카드만
-  const band = page.getByRole("button", { name: new RegExp(`답한 질문 \\d+개`) });
+  // ② 띠를 누르지 않아도 그 철학자 카드만
+  const band = page.locator(`#me-band [data-p=${top}]`);
   await expect(band).toContainText(name);
-  await band.click();
   const active = track(page).locator('li[data-active="true"]');
   await expect(active).toContainText(name);
 

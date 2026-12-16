@@ -315,24 +315,26 @@ test.describe("테스트 마친 사람의 홈(#me)", () => {
 
   test("해시 없으면 띠 없음", async ({ page }) => {
     await gotoHome(page);
-    await expect(page.getByRole("button", { name: /답한 질문/ })).toBeHidden();
+    await expect(page.locator("#me-band [data-p]:visible")).toHaveCount(0);
+    await expect(categoryButton(page)).toContainText("전체");
   });
 
-  test("띠 → 그 철학자 카드만, 닫기 × → 원래대로", async ({ page }) => {
+  test("#me로 오면 처음부터 그 철학자 카드만(점검 12/16 A1), 띠는 문장과 ×만, × → 전체", async ({ page }) => {
     await page.goto("/#me=kant");
-    await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
     await waitHydrated(page);
-    const all = await total(page);
-    const band = page.getByRole("button", { name: new RegExp(`${kant.name}가 답한 질문 \\d+개`) });
+    const band = page.locator("#me-band [data-p=kant]");
     await expect(band).toBeVisible();
+    await expect(band).toContainText(new RegExp(`${kant.name}가 답한 질문 \\d+개`));
+    // 띠의 상호작용 요소는 × 하나
+    await expect(band.locator("a, button")).toHaveCount(1);
     const n = Number((await band.innerText()).match(/(\d+)개/)![1]);
-    await band.click();
     await expect(counter(page)).toHaveText(`1 / ${n}`);
     await expect(categoryButton(page)).toContainText(kant.name);
     await expect(activeCard(page)).toContainText(kant.name);
     await page.getByRole("button", { name: /^닫기: 닮은 철학자/ }).click();
     await expect(band).toBeHidden();
-    await expect(counter(page)).toHaveText(`1 / ${all}`);
+    await expect(counter(page)).not.toHaveText(`1 / ${n}`);
+    expect(await total(page)).toBeGreaterThan(n);
     expect(new URL(page.url()).hash).toBe("");
   });
 });

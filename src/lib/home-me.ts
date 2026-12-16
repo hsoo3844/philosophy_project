@@ -7,7 +7,8 @@ import { josaOnly } from "@/lib/ko/josa";
  * 테스트를 마친 사람의 홈(디자인 리뷰 12/3): 결과 화면의 '홈으로'가 `/#me=<철학자id>`로 온다.
  * 해시라 서버·통계로 가지 않고, 저장(localStorage)도 하지 않는다. 해시가 없으면 홈은 그대로.
  * - me: 해시의 철학자 id(서버 렌더·하이드레이션 중에는 null)
- * - 필터: 띠를 누르면 카드 넘기기가 그 철학자 카드만 보인다(이 페이지에 있는 동안만)
+ * - 필터: `#me`로 오면 처음부터 카드 넘기기가 그 철학자 카드만 보인다(점검 12/16 A1, 예전엔 띠를 한 번 더 눌러야 했음).
+ *   카테고리 팝업에서 다른 카테고리를 고르면 그 철학자에 한해 꺼지고, 띠의 ×는 해시를 지워 전체로 돌아간다.
  */
 
 const ME_RE = /(?:^#|&)me=([a-z0-9-]+)/;
@@ -17,7 +18,8 @@ export function meFromHash(hash: string): string | null {
   return ME_RE.exec(hash)?.[1] ?? null;
 }
 
-let filter = false;
+/** 필터를 끈 철학자 id(카테고리 팝업에서 다른 카테고리를 고름). 다른 철학자 결과로 새로 오면 다시 켜진 채로 시작한다. */
+let offFor: string | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
@@ -44,20 +46,21 @@ export function useMe(): string | null {
 export function useMeFilter(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => filter,
+    () => offFor === null || offFor !== meFromHash(window.location.hash),
     () => false,
   );
 }
 
 export function setMeFilter(on: boolean) {
-  if (filter === on) return;
-  filter = on;
+  const next = on ? null : meFromHash(window.location.hash);
+  if (offFor === next) return;
+  offFor = next;
   emit();
 }
 
-/** 띠의 닫기: 해시를 지우고(뒤로 가기 기록은 남기지 않음) 필터도 끈다. */
+/** 띠의 닫기: 해시를 지우고(뒤로 가기 기록은 남기지 않음) 전체 카드로 돌아간다. */
 export function clearMe() {
-  filter = false;
+  offFor = null;
   history.replaceState(history.state, "", window.location.pathname + window.location.search);
   emit();
 }
