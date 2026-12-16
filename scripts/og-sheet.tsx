@@ -6,6 +6,7 @@ import { visibleTopics } from "../src/lib/content/data";
 import type { Content, Question } from "../src/lib/content/schema";
 import { logoInline } from "../src/lib/logo";
 import { loadQuickTest } from "../src/lib/quick/load";
+import type { QuickTest } from "../src/lib/quick/schema";
 import { lookFromNames } from "../src/lib/quick/portrait";
 import { endingShape } from "../src/lib/quick/share";
 import { questionPeopleIds } from "../src/lib/seo/meta";
@@ -20,8 +21,15 @@ import { T } from "./card-sheet";
  * - key "default", "<철학자>" → public/og/<key>.jpg (사이트·철학자·결과 페이지)
  * - key "q/<질문>" → public/og/q/<질문>.jpg (배포 기준 공개 질문만. 얼굴은 카드가 있는 철학자, 초안 포함)
  * - key "quick/<결말>" → public/og/quick/<결말>.jpg (이지선다 결말 공유 페이지, 결말 62개. 결말 그림 + 제목 + 이야기)
+ * - key "quick-story/<결말>" → public/og/quick-story/<결말>.jpg (이지선다 결말 인스타 스토리 1080×1920, 결말 62개. 휴대폰 [공유]가 파일로 함께 보냄)
  */
-export type OgSection = { key: string; selector: string; quality: number; html: string };
+export type OgSection = { key: string; selector: string; quality: number; html: string; size?: { width: number; height: number } };
+
+/** 인스타 스토리 세로 이미지 크기(9:16). 위 250px·아래 300px은 스토리 화면의 이름·답장 칸에 가려지므로 비워 둔다. */
+/** 스토리 이미지에 작게 넣는 사이트 주소(사용자 12/16 요청). 이미지는 미리 그려 커밋하므로 빌드 환경(staging 주소)과 상관없이 정식 주소로 고정. */
+const STORY_HOST = "gallimgil.com";
+
+export const STORY = { width: 1080, height: 1920, top: 250, bottom: 300 } as const;
 
 /** 초상은 파일을 data URL로 넣고(캡처할 때 경로를 못 찾으므로), 없으면 실루엣. */
 const face = (id: string, size: number) =>
@@ -80,8 +88,32 @@ function quickEndingCard(id: string, shape: ReturnType<typeof endingShape>) {
   </section>`;
 }
 
-export function ogSections(c: Content): OgSection[] {
-  const quick = loadQuickTest();
+/**
+ * 이지선다 결말 인스타 스토리(사용자 12/16): 1080×1920 세로. 위 250px·아래 300px 안전 여백(스토리 UI에 가리지 않게) 안에
+ * 위에서부터 '이지선다 테스트 결말' · 제목 · 결말 그림(OG와 같은 LifePortrait, 연필 소묘) · 이야기 · 로고 + 사이트 주소(작게, 사용자 요청).
+ * 결말 id로만 그리므로 답·닉네임은 담기지 않는다.
+ */
+function quickStoryCard(id: string, shape: ReturnType<typeof endingShape>) {
+  const svg = renderToStaticMarkup(<LifePortrait result={shape} look={lookFromNames([])} nickname={null} />);
+  const e = shape.ending;
+  const titleSize = e.title.length > 12 ? 70 : 80;
+  return `<section id="og-quick-story-${id}" style="width:${STORY.width}px;height:${STORY.height}px;position:relative;background:${T.bg};padding:${STORY.top}px 80px ${STORY.bottom}px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;--bg:${T.bg};--ink:${T.ink};--muted:${T.muted};--line:${T.line}">
+    <style>.ogs figure{margin:0}.ogs svg{display:block;width:920px;height:676px}.ogs .text-ink{color:${T.ink}}.ogs .text-muted{color:${T.muted}}</style>
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center">
+    <div style="font-size:36px;color:${T.muted}">이지선다 테스트 결말</div>
+    <div style="font-size:${titleSize}px;font-weight:700;color:${T.ink};line-height:1.2;margin-top:14px">${esc(e.title)}</div>
+    <div class="ogs" style="flex:none;width:920px;margin-top:36px">${svg}</div>
+    <div style="font-size:36px;color:${T.ink};margin-top:28px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden">${esc(e.story)}</div>
+    </div>
+    <div style="flex:none;display:flex;align-items:center;justify-content:space-between;font-size:30px;color:${T.muted}">
+      <div style="display:flex;align-items:center;gap:14px">${logoInline(48)}<b style="color:${T.accent}">${SITE_NAME}</b></div>
+      <span>${STORY_HOST}</span>
+    </div>
+  </section>`;
+}
+
+/** quick: 이지선다 결말(기본은 content/quick-test.json). 테스트가 결말 문구를 바꿔 낡음 검사를 확인할 때 넘긴다. */
+export function ogSections(c: Content, quick: QuickTest = loadQuickTest()): OgSection[] {
   const school = new Map(c.schools.map((s) => [s.id, s.name]));
   // 질문 이미지는 배포 기준 공개 질문(공개 카드가 있는 질문)만 그린다. 초안뿐인 질문의 이미지가 public/에 있으면 배포 빌드 out/에 복사되기 때문.
   const questions = visibleTopics(c, false).flatMap((t) => t.questions.map((q) => ({ topic: t, q })));
@@ -130,6 +162,13 @@ export function ogSections(c: Content): OgSection[] {
       selector: `#og-quick-${e.id}`,
       quality: 72,
       html: quickEndingCard(e.id, endingShape(quick, e.id)),
+    })),
+    ...quick.endings.map((e) => ({
+      key: `quick-story/${e.id}`,
+      selector: `#og-quick-story-${e.id}`,
+      quality: 70,
+      size: { width: STORY.width, height: STORY.height },
+      html: quickStoryCard(e.id, endingShape(quick, e.id)),
     })),
   ];
 }
