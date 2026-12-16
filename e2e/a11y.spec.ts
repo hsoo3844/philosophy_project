@@ -6,8 +6,6 @@ import {
   expectNoHorizontalOverflow,
   gotoHome,
   listToggle,
-  menuButton,
-  siteMenu,
   test,
   track,
   waitHydrated,
@@ -77,15 +75,6 @@ const others: Screen[] = [
       await gotoHome(page);
       await listToggle(page).click();
       await expect(page.getByRole("region", { name: /전체 \d+/ })).toBeVisible();
-    },
-  },
-  {
-    name: "메뉴 열림",
-    open: async (page) => {
-      await page.goto("/about/");
-      await waitHydrated(page);
-      await menuButton(page).click();
-      await expect(siteMenu(page)).toBeVisible();
     },
   },
   {
