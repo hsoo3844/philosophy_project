@@ -82,6 +82,41 @@ describe("시간 기록 API(/api/timing, 12/9)", () => {
     expect(d.rows("SELECT COUNT(*) AS n FROM timing_log")).toEqual([{ n: TIMING_PER_NETWORK_DAY + 1 }]);
   });
 
+  it("이지선다(12/16): 카드 시간·완주(결말 id)·결말 화면 시간을 같은 표에, 고른 쪽·닉네임은 없음", async () => {
+    const d = sqliteD1();
+    const body = {
+      run: RUN,
+      items: [
+        { e: "question_time", t: "q1", ms: 3100, pos: 1, changes: 0, revisit: false },
+        { e: "question_time", t: "q4a", ms: 5200, pos: 4, changes: 0, revisit: true },
+        { e: "test_complete", t: "quick:lean-stoic-epicurean", ms: 98000 },
+        { e: "page_time", t: "quick_result", ms: 40000, scroll: 50 },
+      ],
+    };
+    expect((await handleTiming(post(body), d.db, { now: NOW })).status).toBe(204);
+    expect(d.rows("SELECT event, target, ms, run, pos, changes, revisit, scroll FROM timing_log ORDER BY event, target")).toEqual([
+      { event: "page_time", target: "quick_result", ms: 40000, run: null, pos: null, changes: null, revisit: null, scroll: 50 },
+      { event: "question_time", target: "q1", ms: 3100, run: RUN, pos: 1, changes: 0, revisit: 0, scroll: null },
+      { event: "question_time", target: "q4a", ms: 5200, run: RUN, pos: 4, changes: 0, revisit: 1, scroll: null },
+      { event: "test_complete", target: "quick:lean-stoic-epicurean", ms: 98000, run: RUN, pos: null, changes: null, revisit: null, scroll: null },
+    ]);
+  });
+
+  it("이지선다 값 검사: 없는 카드·없는 결말·고른 쪽 칸은 400", async () => {
+    const d = sqliteD1();
+    const card = { e: "question_time", t: "q1", ms: 1, pos: 1, changes: 0, revisit: false };
+    const bad: unknown[] = [
+      { items: [{ ...card, t: "q99" }] },
+      { items: [{ ...card, side: "yes" }] },
+      { items: [{ e: "test_complete", t: "quick:", ms: 1 }] },
+      { items: [{ e: "test_complete", t: "quick:no-such-ending", ms: 1 }] },
+      { items: [{ e: "test_complete", t: "quick:lean-stoic-epicurean", ms: 1, nickname: "나" }] },
+      { items: [{ e: "page_time", t: "quick", ms: 1 }] },
+    ];
+    for (const b of bad) expect((await handleTiming(post(b), d.db, { now: NOW })).status, JSON.stringify(b).slice(0, 80)).toBe(400);
+    expect(d.rows("SELECT * FROM timing_log")).toEqual([]);
+  });
+
   it(`${TIMING_RETENTION_DAYS}일 지난 행은 그날 첫 쓰기 요청의 정리에서 지운다`, async () => {
     const d = sqliteD1();
     const old = (day: string) => d.db.prepare("INSERT INTO timing_log (day, event, target, ms) VALUES (?, 'page_time', 'home', 1)").bind(day).run();
