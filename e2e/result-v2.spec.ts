@@ -1,3 +1,4 @@
+import { schoolVerdict } from "../src/lib/verdict/verdict";
 import type { Page } from "@playwright/test";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
@@ -15,7 +16,7 @@ const GRADE = /(아주 가까움|가까움|조금 가까움|조금 먼 편|먼 �
 const answers = answersBy((i, n) => (i * 3 + 2) % n);
 const top = rank(answers)[0].id;
 const style = thinkingStyle(scoreTest(quiz, schools, answers), quiz, schools);
-const schoolName = (id: string) => schools.find((s) => s.id === id)!.name;
+const schoolName = (id: string) => schools.find((s) => s.id === id)!.persona;
 
 async function openResult(page: Page) {
   await markOwnResult(page);
@@ -45,18 +46,24 @@ test.describe("결과 화면 위계(#81)", () => {
     await openResult(page);
     const card = page.locator("section").filter({ has: page.locator("#top-person") }).first();
     const main = schools.find((s) => s.id === style.main)!;
-    await expect(card).toContainText("회귀님의 생각 스타일");
-    await expect(card).toContainText(main.persona);
-    await expect(card).toContainText(`‘${main.name}’ 쪽이 가장 두드러져요`);
+    // 12/16 단정형: '회귀님은 ○○형이다' + 한 문장 정의(옛 결 요약 줄 자리) + 장면 3줄 + 마지막 줄 + 자주 듣는 말
+    const v = schoolVerdict(main.id)!;
+    await expect(card).toContainText(`회귀님은 ${main.persona}이다`);
+    await expect(card).toContainText(v.verdict);
+    await expect(card).toContainText(v.heard[0]);
+    await expect(card).not.toContainText(main.summary);
+    for (const t of main.thinking) await expect(card).not.toContainText(t);
+    // 12/16 사용자 결정: 결 라벨은 별명 한 벌. 이름(통제와 받아들임 등)은 결론 카드·막대에 나오지 않는다
+    for (const s of schools) await expect(card).not.toContainText(`‘${s.name}’`);
     const lines = card.getByRole("list", { name: "내 생각의 특징" }).getByRole("listitem");
-    expect(await lines.count()).toBeGreaterThanOrEqual(4);
-    expect(await lines.count()).toBeLessThanOrEqual(5);
+    await expect(lines).toHaveCount(4);
+    for (const [i, t] of v.scenes.entries()) await expect(lines.nth(i)).toHaveText(t);
     await expect(lines.first()).toBeVisible();
     await expect(page.getByRole("button", { name: /이 스타일 자세히|왜 이 스타일/ })).toHaveCount(0);
     await expect(page.locator("#style-detail")).toHaveCount(0);
   });
 
-  test("펼침은 '왜 이 결과?' 하나: 스타일 근거(%p)·고른 방법·가장 먼 사람 이유가 그 안에, 막대는 밖 별도 섹션에 처음부터(12/7)", async ({ page }) => {
+  test("펼침은 '왜 이 결과?' 하나: 스타일 근거(%p)·고른 방법이 그 안에(가장 먼 사람 설명은 타일 아래, 12/16 B8), 막대는 밖 별도 섹션에 처음부터(12/7)", async ({ page }) => {
     await openResult(page);
     // 막대 섹션(줄마다 근거 펼침)은 사용자 12/7 결정으로 펼침 밖에 늘 보인다. 그 밖의 펼침은 '왜 이 결과?' 하나
     await expect(page.locator("main button[aria-expanded]:visible:not(#result-bars *)")).toHaveCount(1);
@@ -75,7 +82,7 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(panel).toBeVisible();
     await expect(panel).toContainText("%p");
     await expect(panel).toContainText("계산");
-    await expect(panel).toContainText("가장 먼 사람");
+    await expect(panel).not.toContainText("비율과 방향이 가장 다른 사람");
     await expect(panel.getByRole("list", { name: /생각의 결 비율/ })).toHaveCount(0);
     // 다른 묶음(이 사람이 당신에게·비교)은 펼침 없는 링크 카드
     await expect(page.getByRole("button", { name: /^펼치기|더 보기/ })).toHaveCount(0);
@@ -137,6 +144,14 @@ test.describe("결과 화면 위계(#81)", () => {
     await expect(compare.getByRole("list", { name: "가장 먼 사람" }).getByRole("link")).toHaveCount(1);
     for (const t of await tiles.all()) await expect(t).not.toContainText(/다음으로 닮은 사람|가장 먼 사람/);
     await expect(compare).toContainText(GRADE);
+    // 가장 먼 사람 설명(문장 그대로)은 그 타일 바로 아래, 같은 왼쪽 끝(12/16 사용자 결정, depth 점검 B8)
+    const farBox = (await compare.getByRole("list", { name: "가장 먼 사람" }).getByRole("link").boundingBox())!;
+    const note = compare.locator("#far-note");
+    await expect(note).toContainText(/명 중 내 비율과 방향이 가장 다른 사람입니다/);
+    const noteBox = (await note.boundingBox())!;
+    expect(noteBox.y - (farBox.y + farBox.height)).toBeGreaterThanOrEqual(0);
+    expect(noteBox.y - (farBox.y + farBox.height)).toBeLessThan(24);
+    expect(Math.abs(noteBox.x - farBox.x)).toBeLessThan(2);
     // 모바일에서도 2열: 첫 두 카드가 같은 줄
     const [a, b] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
     expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);

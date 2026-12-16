@@ -114,7 +114,7 @@ function quickStoryCard(id: string, shape: ReturnType<typeof endingShape>) {
 
 /** quick: 이지선다 결말(기본은 content/quick-test.json). 테스트가 결말 문구를 바꿔 낡음 검사를 확인할 때 넘긴다. */
 export function ogSections(c: Content, quick: QuickTest = loadQuickTest()): OgSection[] {
-  const school = new Map(c.schools.map((s) => [s.id, s.name]));
+  const school = new Map(c.schools.map((s) => [s.id, s.persona])); // 결 라벨은 별명(12/16 B1)
   // 질문 이미지는 배포 기준 공개 질문(공개 카드가 있는 질문)만 그린다. 초안뿐인 질문의 이미지가 public/에 있으면 배포 빌드 out/에 복사되기 때문.
   const questions = visibleTopics(c, false).flatMap((t) => t.questions.map((q) => ({ topic: t, q })));
   return [

@@ -1,7 +1,7 @@
 import { orderQuestions } from "../src/lib/content/question-order";
 import seedOrder from "../src/lib/content/seed-order.json";
 import { content } from "./content";
-import { categoryButton, expect, gotoHome, listToggle, test, track, waitHydrated } from "./fixtures";
+import { categoryButton, expect, gotoHome, sheetList, test, track, waitHydrated } from "./fixtures";
 
 /**
  * 홈 질문 순서(사용자 결정 2026-12-04): 최근 14일 열람 수 순, 열람이 적은 동안은 고정 무작위 순서(seed-order.json).
@@ -35,17 +35,17 @@ test("대주제를 고르면 그 안에서도 같은 순서", async ({ page }) =
   for (const [i, q] of inTopic.entries()) await expect(cards.nth(i)).toContainText(q.title);
 });
 
-test("전체보기 '전체'는 같은 순서의 한 목록, 질문마다 붙던 '왜 이 순서?'는 없음(12/4)", async ({ page }) => {
+test("카테고리 시트의 '전체' 목록은 같은 순서의 한 목록, 질문마다 붙던 '왜 이 순서?'는 없음(12/4)", async ({ page }) => {
   await gotoHome(page);
-  await listToggle(page).click();
-  const list = page.getByRole("region", { name: /전체 \d+/ });
+  await categoryButton(page).click();
+  const list = sheetList(page);
   const rows = list.locator("ol > li");
   await expect(rows).toHaveCount(ordered.length);
   await expect(rows.first()).toContainText(ordered[0].title);
   await expect(rows.last()).toContainText(ordered[ordered.length - 1].title);
   await expect(list).toContainText("무작위 순");
   await expect(list.getByRole("button", { name: "기준" })).toHaveCount(0);
-  // 이 화면의 접근성(axe) 검사는 a11y.spec.ts '홈 전체보기'(같은 상태)
+  // 이 화면의 접근성(axe) 검사는 a11y.spec.ts '홈 카테고리 시트(전체 목록)'(같은 상태)
 });
 
 test("질문 열람 수: 질문 페이지를 열면 /api/count {name: q:<id>} 하나, 같은 탭에서 다시 열면 보내지 않음", async ({ page }) => {

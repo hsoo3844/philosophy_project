@@ -3,7 +3,7 @@ import { selfAnswers, tiedWithTop } from "../src/lib/scoring/people";
 import { scoreTest } from "../src/lib/scoring/score";
 import { thinkingStyle } from "../src/lib/scoring/style";
 import { findTension, tensionSentence } from "../src/lib/scoring/tension";
-import { watchShort } from "../src/lib/scoring/watch";
+import { schoolVerdict } from "../src/lib/verdict/verdict";
 import { answersBy, candidates, content, philosophers, quiz, rank, resultUrl, schools } from "./content";
 import type { Page } from "@playwright/test";
 import { expect, expectShareRightBelowCard, mainTabs, markOwnResult, test, waitHydrated, mobileOnly } from "./fixtures";
@@ -26,13 +26,13 @@ function longest() {
     const result = scoreTest(quiz, schools, answers);
     const style = thinkingStyle(result, quiz, schools);
     const main = schools.find((s) => s.id === style.main)!;
-    const extra = style.extra ? schools.find((s) => s.id === style.extra)! : null;
     const cheer = cheerLine(content, top.id, false)?.text ?? main.strength;
-    // 흔들리는 지점(C1)이 있으면 '이럴 땐 조심' 줄 자리에 그 문장
+    // 단정 블록(12/16): 정의·장면 3줄·마지막 줄(흔들리는 지점 또는 겉과 속)·자주 듣는 말
+    const v = schoolVerdict(main.id)!;
     const tension = findTension(result, style, schools);
-    const last = tension ? tensionSentence(tension) : watchShort(main.watchOut);
-    const text = [top.name.repeat(3), top.intro, main.persona, main.name, cheer, ...main.thinking, last, extra?.thinking[0] ?? ""];
-    const score = text.join("").length + (tiedWithTop(ranking).length ? 40 : 0) + (extra ? 30 : 0);
+    const last = tension ? `흔들리는 지점: ${tensionSentence(tension)}` : v.twoSides;
+    const text = [top.name.repeat(3), top.intro, main.persona, v.verdict, cheer, ...v.scenes, last, v.heard[0]];
+    const score = text.join("").length + (tiedWithTop(ranking).length ? 40 : 0);
     if (score > best.score) best = { score, answers, top: top.id };
   }
   return best;
@@ -62,10 +62,8 @@ test.describe("결론 카드는 휴대폰 한 화면", mobileOnly, () => {
     const box = (await why.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(await visibleBottom(page));
     await expectShareRightBelowCard(page);
-    // 표시만 줄였고 내용은 남아 있다: 특징 줄 개수 그대로
-    await expect(page.getByRole("list", { name: "내 생각의 특징" }).getByRole("listitem")).toHaveCount(
-      3 + (thinkingStyle(scoreTest(quiz, schools, answers), quiz, schools).extra ? 1 : 0) + 1,
-    );
+    // 표시만 줄였고 내용은 남아 있다: 특징 줄 = 장면 3 + 마지막 1
+    await expect(page.getByRole("list", { name: "내 생각의 특징" }).getByRole("listitem")).toHaveCount(4);
   });
 
   // 24명 모두(결과 후보마다 그 사람이 1위가 되는 답을 찾아) '왜 이 결과?'까지 첫 화면 안.

@@ -95,6 +95,9 @@ test.describe("이지선다 결말: 생각의 결 막대·결말 종류 줄", ()
       await page.goto(`/test/quick/#ending=${id}`);
       await waitHydrated(page);
       const list = page.locator("[data-quick-bars]");
+      // 12/16 단정형 개편: 막대는 '이유' 펼침 안(위 '○○형'의 근거)
+      await expect(list).toBeHidden();
+      await page.locator("section[aria-labelledby=quick-ending-title] summary").first().click();
       await expect(list).toBeVisible();
       const bars = list.locator("li");
       await expect(bars).toHaveCount(7);
@@ -108,7 +111,7 @@ test.describe("이지선다 결말: 생각의 결 막대·결말 종류 줄", ()
       );
       expect(fills[0]).toBe("1");
       expect(fills.slice(1).every((o) => o === "0.5")).toBe(true);
-      // 막대는 '왜 이 결말?' 아래, 닮은 철학자 위
+      // 막대는 '이유' 펼침 안, 닮은 철학자 위
       const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
       expect(await y("[data-quick-bars]")).toBeLessThan(await y("h3:text-is('닮은 철학자')"));
       const kind = page.locator("[data-ending-kind]");
@@ -126,10 +129,13 @@ test.describe("이지선다 결말: 생각의 결 막대·결말 종류 줄", ()
     await page.getByRole("button", { name: "출발하기" }).click();
     await answerAll(page);
     const list = page.locator("[data-quick-bars]");
+    const why = page.locator("section[aria-labelledby=quick-ending-title] summary").first();
+    await why.click();
     await expect(list).toBeVisible();
     const before = await list.innerHTML();
     await page.reload();
     await waitHydrated(page);
+    await why.click();
     await expect(list).toBeVisible();
     expect(await list.innerHTML()).toBe(before);
   });
@@ -142,6 +148,7 @@ test("결말 소제목은 한 규칙(16px·굵게·본문색), 결말 제목보�
   const section = page.locator("section[aria-labelledby=quick-ending-title]");
   await expect(section).toBeVisible();
   await expect(section).not.toContainText("더 기운 만큼, 긴 순서");
+  await section.locator("summary").first().click();
   const style = (loc: ReturnType<Page["locator"]>) =>
     loc.evaluate((e) => {
       const s = getComputedStyle(e);

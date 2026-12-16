@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { quoteTypeText } from "@/components/explain/QuoteTypeLabel";
 import type { QuestionOrderMode } from "@/lib/content/question-order";
 import { QuestionModal } from "@/components/question/QuestionModal";
+import { savedDialogKey } from "@/components/modal/RouteDialog";
 import { DeckArrow } from "./DeckArrow";
 import { QuestionCardFace, type CardFaceData } from "./QuestionCardFace";
 import { useSessionState } from "@/lib/home-view";
@@ -28,12 +29,16 @@ const ALL = "all";
 /** 카테고리 팝업의 '그 철학자가 답한 질문'(#me가 있을 때만 보인다). */
 const ME = "me";
 const CARD_KEY = "home-card";
+/** 카테고리 시트 안 전체 목록에서 연 질문 팝업의 restoreKey 머리(뒤로 오면 시트부터 다시 연다). */
+const SHEET_Q = "sheet:q:";
 
 /**
  * 홈의 카테고리 + 카드 넘기기(사용자 요청 2026-12-02: 카테고리별로 나열하지 말고, 카테고리를 팝업에서 골라 그 카드를 한 장씩 옆으로).
  * - 처음엔 '전체'라 고르지 않아도 바로 카드가 보인다(단계 늘리지 않기).
  * - 넘기기: 손가락 밀기(scroll-snap), 좌우 버튼, 키보드 ←→. 가운데 카드만 크고 또렷하게.
  * - 카드를 누르면 상세 팝업(QuestionModal).
+ * - 카테고리 시트 하나가 카테고리 고르기와 전체 목록을 함께 맡는다(depth 점검 B3, 사용자 결정 12/16): 예전 '☰ 전체보기' 버튼 삭제.
+ *   어느 질문이든 카테고리 → 목록 항목 2탭(예전 전체보기 → 항목과 같음), 카테고리 고르기도 2탭 그대로.
  */
 export type BrowserPerson = { id: string; name: string; school: string };
 
@@ -50,18 +55,22 @@ export function HomeBrowser({
   /** 철학자 이름·결(테스트 마친 사람의 '그 철학자가 답한 질문' 띠, 카드의 결 표시). 홈 철학자 보기는 12/9에 뺐다. */
   people: BrowserPerson[];
 }) {
-  // 보기 방식·카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
+  // 카테고리는 이 탭 동안 기억(철학자 페이지에서 뒤로 와도 그대로)
   const [topic, setTopic] = useSessionState("home-topic", ALL, [
     ALL,
     ...topics.map((t) => t.id),
   ]);
   // 지금 카드: 덱(카테고리·철학자 필터)이 바뀌면 0부터(덱 이름과 함께 기억)
   const [pos, setPos] = useState({ deck: "", i: 0 });
-  // 전체보기(사용자 요청 2026-12-02): 카드 넘기기 대신 질문/관점 목록.
-  // 홈 '카드 | 철학자' 토글은 뺐다(사용자 12/9, 철학자는 아래 탭 '철학자'). 예전에 저장된 "people"은 허용 목록 밖이라 카드로 보인다
-  const [view, setView] = useSessionState("home-view", "cards", ["cards", "list"] as const);
   const track = useRef<HTMLUListElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
+  // 시트가 열린 동안만 전체 목록을 그린다(홈 DOM 줄이기, 12/4)
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const openSheet = useCallback(() => {
+    const box = sheet.current;
+    if (box && !box.open) box.showModal();
+    setSheetOpen(true);
+  }, []);
   // 테스트를 마친 사람(#me=<철학자>): 처음부터 그 철학자가 답한 질문만(점검 12/16 A1). 카테고리 팝업에서 다른 카테고리로 바꿀 수 있다
   const me = useMe();
   const mePerson = me ? people.find((p) => p.id === me) : undefined;
@@ -80,7 +89,7 @@ export function HomeBrowser({
   // 보던 카드 기억(사용자 제보 2026-12-02: 다른 페이지에 갔다 오면 첫 카드로 돌아감).
   // 카드 목록이 그려질 때 저장된 카드로 바로 스크롤만 한다 → 스크롤 처리(onScroll)가 '지금 카드'를 맞춘다.
   useEffect(() => {
-    if (view !== "cards" || meOnly || resetting.current) return; // 철학자 필터 덱은 첫 카드부터
+    if (meOnly || resetting.current) return; // 철학자 필터 덱은 첫 카드부터
     let saved: string | null = null;
     try {
       saved = sessionStorage.getItem(CARD_KEY);
@@ -92,9 +101,22 @@ export function HomeBrowser({
     const li = el?.children[i] as HTMLElement | undefined;
     if (!el || !li || i <= 0) return;
     el.scrollTo({ left: li.offsetLeft - (el.clientWidth - li.offsetWidth) / 2, behavior: "instant" });
-    // 목록이 새로 그려질 때(보기·카테고리가 바뀔 때)만 되돌린다
+    // 목록이 새로 그려질 때(카테고리가 바뀔 때)만 되돌린다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, deckKey]);
+  }, [deckKey]);
+
+  // 시트 안 목록에서 연 질문 팝업으로 뒤로·앞으로 돌아오면 시트부터 연다(질문 팝업은 시트 위에 다시 열린다, RouteDialog restoreKey).
+  // 레이아웃 효과: 시트가 먼저 열려야 질문 팝업이 그 위에 쌓인다
+  useLayoutEffect(() => {
+    const sync = () => savedDialogKey()?.startsWith(SHEET_Q) && openSheet();
+    sync();
+    window.addEventListener("popstate", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, [openSheet]);
 
   // 메뉴의 '홈': 이미 홈이면 첫 카드로 되돌린다.
   // 경쟁 상태(QA 12/4, 671번 중 1번 '3 / 26'): '홈'은 카테고리를 '전체'로 바꾸고(다시 그리기 예약) 곧바로 이 이벤트를 보낸다.
@@ -128,24 +150,24 @@ export function HomeBrowser({
   }, [active]);
   // 지금 카드를 저장(처음 그려질 때 0번이 저장돼도, 위 되돌리기가 먼저 읽는다)
   useEffect(() => {
-    if (view !== "cards" || meOnly || !shown[active] || resetting.current) return; // 철학자 필터 덱은 기억하지 않음(닫으면 전체 첫 카드부터)
+    if (meOnly || !shown[active] || resetting.current) return; // 철학자 필터 덱은 기억하지 않음(닫으면 전체 첫 카드부터)
     try {
       sessionStorage.setItem(CARD_KEY, shown[active].id);
     } catch {
       // 저장이 막혀도 무시
     }
-  }, [view, active, shown, meOnly]);
+  }, [active, shown, meOnly]);
   // 홈 DOM 줄이기(메인 담당 12/4: 1,864개 → 권장 1,500): 지금 카드 ±2장만 겉면 전체, 나머지는 제목 링크만.
   // 줄 높이는 '덱에서 가장 긴 카드'라(넘겨도 출렁이지 않게) 먼저 전체를 그린 채 높이를 재고(그리기 전, 레이아웃 효과),
   // 그 높이를 줄의 최소 높이로 고정한 뒤 가볍게 바꾼다 → 화면 높이가 그대로라 CLS 0. 덱·폭이 바뀌면 다시 잰다.
   // 처음 그림(서버 HTML·하이드레이션)은 전부 전체라 하이드레이션이 어긋나지 않는다.
   const [measured, setMeasured] = useState<{ deck: string; w: number; h: number } | null>(null);
-  const lite = view === "cards" && measured?.deck === deckKey;
+  const lite = measured?.deck === deckKey;
   useLayoutEffect(() => {
     const el = track.current;
-    if (view !== "cards" || lite || !el) return;
+    if (lite || !el) return;
     setMeasured({ deck: deckKey, w: el.clientWidth, h: el.offsetHeight });
-  }, [view, deckKey, lite]);
+  }, [deckKey, lite]);
   useEffect(() => {
     const el = track.current;
     if (!lite || !el) return;
@@ -274,11 +296,11 @@ export function HomeBrowser({
 
   return (
     <section id="home-cards" aria-label="질문 카드" className="scroll-mt-20">
-      {/* 카테고리: 누르면 팝업에서 고른다 */}
+      {/* 카테고리: 누르면 팝업에서 고르거나 전체 목록에서 바로 질문을 연다(B3 12/16, 예전 '☰ 전체보기' 버튼은 이 팝업으로 합침) */}
       <div className="flex items-center justify-center gap-2">
         <button
           type="button"
-          onClick={() => sheet.current?.showModal()}
+          onClick={openSheet}
           aria-haspopup="dialog"
           className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-semibold shadow-sm transition hover:border-accent"
         >
@@ -294,159 +316,104 @@ export function HomeBrowser({
             ▾
           </span>
         </button>
-        {/* 전체보기: 카테고리 옆에서 켜고 끈다(사용자 요청 2026-12-02) */}
-        <button
-          type="button"
-          onClick={() => setView(view === "list" ? "cards" : "list")}
-          aria-pressed={view === "list"}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
-        >
-          <span aria-hidden>☰</span>
-          전체보기
-        </button>
       </div>
 
-      {view === "list" ? (
-        <div className="animate-rise mt-5 space-y-7">
-          {/* '전체'는 대주제로 나누지 않고 홈 순서(열람 수 순 또는 고정 무작위) 그대로 한 목록. 이유는 카드 아래 '왜?' 한 곳에만(12/4) */}
-          {!meOnly && topic === ALL ? (
-            <section aria-labelledby="list-all">
-              <h2 id="list-all" className="text-sm font-semibold tracking-wide text-muted">
-                전체 <span className="tabular-nums">{shown.length}</span>
-                <span className="font-normal"> · {orderMode === "views" ? "최근 2주 많이 연 순" : "무작위 순"}</span>
-              </h2>
-              <ol className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-                {shown.map((item) => (
-                  <li key={item.id}>
-                    <ListRow item={item} label={item.topicName} />
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ) : (meOnly || topic === ALL ? topics : topics.filter((t) => t.id === topic)).map(
-            (t) => {
-              const list = shown.filter((i) => i.topic === t.id);
-              if (list.length === 0) return null;
-              return (
-                <section key={t.id} aria-labelledby={`list-${t.id}`}>
-                  <h2
-                    id={`list-${t.id}`}
-                    className="text-sm font-semibold tracking-wide text-muted"
-                  >
-                    {t.name} <span className="tabular-nums">{list.length}</span>
-                  </h2>
-                  <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-                    {list.map((item) => (
-                      <li key={item.id}>
-                        <ListRow item={item} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            },
-          )}
-        </div>
-      ) : (
-        <>
-          {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
-          {/* 카드 폭·여백은 이 틀 너비 기준(cqw): 여백 = (100 - 카드 폭) / 2 라 첫 카드부터 가운데, 양옆이 대칭(디자인 리뷰 12/3) */}
-          <div className="@container relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
-            <DeckArrow
-              dir={-1}
-              label="이전 카드"
-              onClick={() => step(-1)}
-              disabled={active === 0}
-              className="left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
-            />
-            <DeckArrow
-              dir={1}
-              label="다음 카드"
-              onClick={() => step(1)}
-              disabled={active >= shown.length - 1}
-              className="right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
-            />
-            <ul
-              key={deckKey}
-              ref={track}
-              onScroll={onScroll}
-              tabIndex={0}
-              aria-label={`${current.name} 질문 ${shown.length}개, 좌우로 넘기기`}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowRight") {
-                  e.preventDefault();
-                  step(1);
-                } else if (e.key === "ArrowLeft") {
-                  e.preventDefault();
-                  step(-1);
-                } else if (e.key === "Home" || e.key === "End") {
-                  // 첫·마지막 카드로 바로(키보드 이동 줄이기, QA 12/4)
-                  e.preventDefault();
-                  moveTo(e.key === "Home" ? 0 : shown.length - 1);
-                }
-              }}
-              {...dragHandlers}
-              onPointerCancel={onPointerCancel}
-              onClickCapture={(e) => {
-                // 끌고 난 뒤의 클릭은 무시, 옆 카드를 누르면 팝업 대신 그 카드로 넘긴다
-                if (drag.current.moved) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  drag.current.moved = false;
-                  return;
-                }
-                const li = (e.target as HTMLElement).closest(
-                  "li[data-index]",
-                ) as HTMLElement | null;
-                if (li && li.dataset.active === "false") {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  go(Number(li.dataset.index));
-                }
-              }}
-              style={lite ? { minHeight: measured!.h } : undefined}
-              className={`animate-rise flex items-stretch snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+      {/* 카드 넘기기: 화살표는 카드 양옆(사용자 요청 2026-12-02) */}
+      {/* 카드 폭·여백은 이 틀 너비 기준(cqw): 여백 = (100 - 카드 폭) / 2 라 첫 카드부터 가운데, 양옆이 대칭(디자인 리뷰 12/3) */}
+      <div className="@container relative -mx-4 mt-2 sm:mx-0 sm:mt-4">
+        <DeckArrow
+          dir={-1}
+          label="이전 카드"
+          onClick={() => step(-1)}
+          disabled={active === 0}
+          className="left-1 sm:left-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
+        />
+        <DeckArrow
+          dir={1}
+          label="다음 카드"
+          onClick={() => step(1)}
+          disabled={active >= shown.length - 1}
+          className="right-1 sm:right-[calc(25cqw-3.25rem)] [@media(pointer:coarse)]:hidden"
+        />
+        <ul
+          key={deckKey}
+          ref={track}
+          onScroll={onScroll}
+          tabIndex={0}
+          aria-label={`${current.name} 질문 ${shown.length}개, 좌우로 넘기기`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              step(1);
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              step(-1);
+            } else if (e.key === "Home" || e.key === "End") {
+              // 첫·마지막 카드로 바로(키보드 이동 줄이기, QA 12/4)
+              e.preventDefault();
+              moveTo(e.key === "Home" ? 0 : shown.length - 1);
+            }
+          }}
+          {...dragHandlers}
+          onPointerCancel={onPointerCancel}
+          onClickCapture={(e) => {
+            // 끌고 난 뒤의 클릭은 무시, 옆 카드를 누르면 팝업 대신 그 카드로 넘긴다
+            if (drag.current.moved) {
+              e.preventDefault();
+              e.stopPropagation();
+              drag.current.moved = false;
+              return;
+            }
+            const li = (e.target as HTMLElement).closest(
+              "li[data-index]",
+            ) as HTMLElement | null;
+            if (li && li.dataset.active === "false") {
+              e.preventDefault();
+              e.stopPropagation();
+              go(Number(li.dataset.index));
+            }
+          }}
+          style={lite ? { minHeight: measured!.h } : undefined}
+          className={`animate-rise flex items-stretch snap-x gap-3 overflow-x-auto px-[9cqw] pb-2 pt-1 [scrollbar-width:none] sm:px-[25cqw] [&::-webkit-scrollbar]:hidden ${dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-mandatory scroll-smooth"}`}
+        >
+          {/* 높이: 고정 최소 높이 없이 줄 높이 = 덱에서 가장 긴 카드(넘겨도 아래가 출렁이지 않음, 디자인 리뷰 12/3).
+              카드는 모두 줄 높이로 늘리고(items-stretch + h-full) 남는 높이는 카드 안, 하단 줄 위로 들어간다.
+              예전(items-start)에는 짧은 카드 아래에 최대 약 150px 빈칸이 생겼다(메인 담당 12/3) */}
+          {shown.map((item, i) => (
+            <li
+              key={item.id}
+              data-index={i}
+              data-active={i === active}
+              aria-current={i === active ? "true" : undefined}
+              className="flex w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
             >
-              {/* 높이: 고정 최소 높이 없이 줄 높이 = 덱에서 가장 긴 카드(넘겨도 아래가 출렁이지 않음, 디자인 리뷰 12/3).
-                  카드는 모두 줄 높이로 늘리고(items-stretch + h-full) 남는 높이는 카드 안, 하단 줄 위로 들어간다.
-                  예전(items-start)에는 짧은 카드 아래에 최대 약 150px 빈칸이 생겼다(메인 담당 12/3) */}
-              {shown.map((item, i) => (
-                <li
-                  key={item.id}
-                  data-index={i}
-                  data-active={i === active}
-                  aria-current={i === active ? "true" : undefined}
-                  className="flex w-[82cqw] shrink-0 snap-center transition duration-300 ease-out data-[active=false]:scale-[0.93] sm:w-[50cqw]"
-                >
-                  {!lite || Math.abs(i - active) <= 2 ? (
-                    <QuestionModal
-                      questionId={item.id}
-                      href={item.href}
-                      triggerClassName="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
-                      trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
-                      tabIndex={i === active ? 0 : -1}
-                      title={item.title}
-                    />
-                  ) : (
-                    // 화면 밖 카드: 제목 링크만(높이는 줄 높이로 늘어남). 누르면 위 onClickCapture가 그 카드로 넘긴다
-                    <a href={item.href} tabIndex={-1} className="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]">
-                      <span className="px-5 pt-4 text-xl font-bold leading-snug tracking-tight">{item.title}</span>
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+              {!lite || Math.abs(i - active) <= 2 ? (
+                <QuestionModal
+                  questionId={item.id}
+                  href={item.href}
+                  triggerClassName="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]"
+                  trigger={<QuestionCardFace {...item} me={mePerson?.id} schoolOf={schoolOf} />}
+                  tabIndex={i === active ? 0 : -1}
+                  title={item.title}
+                />
+              ) : (
+                // 화면 밖 카드: 제목 링크만(높이는 줄 높이로 늘어남). 누르면 위 onClickCapture가 그 카드로 넘긴다
+                <a href={item.href} tabIndex={-1} className="flex w-full flex-col overflow-hidden rounded-3xl border border-line bg-surface text-left shadow-sm transition hover:border-accent hover:shadow-lg in-data-[active=true]:shadow-lg [-webkit-user-drag:none]">
+                  <span className="px-5 pt-4 text-xl font-bold leading-snug tracking-tight">{item.title}</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
 
-          {/* 위치: 점 없이 숫자만(디자인 리뷰 12/3: 점 19개는 너무 작고 숫자와 겹침. 카드 수가 적어도 같은 규칙) */}
-          <p
-            className="mt-2 text-center text-xs tabular-nums text-muted"
-            aria-live="polite"
-          >
-            {active + 1} / {shown.length}
-          </p>
-        </>
-      )}
+      {/* 위치: 점 없이 숫자만(디자인 리뷰 12/3: 점 19개는 너무 작고 숫자와 겹침. 카드 수가 적어도 같은 규칙) */}
+      <p
+        className="mt-2 text-center text-xs tabular-nums text-muted"
+        aria-live="polite"
+      >
+        {active + 1} / {shown.length}
+      </p>
 
       {/* 카테고리 팝업: 모바일은 아래에서 올라오는 시트 */}
       <dialog
@@ -455,7 +422,8 @@ export function HomeBrowser({
         onClick={(e) => {
           if (e.target === sheet.current) sheet.current?.close();
         }}
-        className="animate-sheet m-0 mt-auto w-full max-w-none rounded-t-3xl border border-line bg-bg p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:max-w-md sm:rounded-3xl"
+        onClose={(e) => e.target === sheet.current && setSheetOpen(false)}
+        className="animate-sheet m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl border border-line bg-bg p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:max-w-md sm:rounded-3xl"
       >
         <div className="p-5">
           <div
@@ -505,6 +473,23 @@ export function HomeBrowser({
               </li>
             ))}
           </ul>
+          {/* 전체 목록(예전 홈 '전체보기'): 대주제로 나누지 않고 홈 순서 그대로 한 목록. 이유는 카드 아래 '기준' 한 곳에만(12/4).
+              항목을 누르면 질문 팝업이 시트 위에 열리고, 닫으면 이 목록으로 돌아온다 */}
+          {sheetOpen && (
+            <section aria-labelledby="list-all" className="mt-6">
+              <h3 id="list-all" className="text-sm font-semibold tracking-wide text-muted">
+                전체 <span className="tabular-nums">{items.length}</span>
+                <span className="font-normal"> · {orderMode === "views" ? "최근 2주 많이 연 순" : "무작위 순"}</span>
+              </h3>
+              <ol className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <ListRow item={item} label={item.topicName} />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           <button
             type="button"
             onClick={() => sheet.current?.close()}
@@ -518,12 +503,13 @@ export function HomeBrowser({
   );
 }
 
-/** 전체보기 목록의 한 줄(질문 + 갈래·대표 카드 한 줄). label이 있으면 대주제 이름을 작게. */
+/** 카테고리 시트 전체 목록의 한 줄(질문 + 갈래·대표 카드 한 줄). label이 있으면 대주제 이름을 작게. */
 function ListRow({ item, label }: { item: BrowserItem; label?: string }) {
   return (
     <QuestionModal
       questionId={item.id}
       href={item.href}
+      restoreKey={`${SHEET_Q}${item.id}`}
       triggerClassName="block px-4 py-3.5 transition hover:bg-accent-soft/50"
       trigger={
         <>
