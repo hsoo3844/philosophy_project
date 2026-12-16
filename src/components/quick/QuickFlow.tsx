@@ -56,6 +56,18 @@ const THRESHOLD = 90;
 /** 결과 되살리기(이 탭에만, 아래 설명): 답·마지막 이야기, 링크로 떠날 때의 스크롤 자리. */
 const QUICK_RESULT_KEY = "quick-result:v1";
 const QUICK_SCROLL_KEY = "quick-result-scroll:v1";
+/** 결말을 본 그 history 항목에만 남기는 표시. 뒤로·앞으로 돌아온 항목에만 있고, 새로 들어온 항목(홈·탭·버튼·주소 입력)엔 없다. */
+const QUICK_BACK_MARK = "quickResult";
+
+/** 지금 history 항목에 결말 표시를 붙이거나 뗀다(Next의 내부 상태는 그대로 둔다). */
+function markEntry(on: boolean) {
+  try {
+    const state = { ...(history.state ?? {}) } as Record<string, unknown>;
+    if (on) state[QUICK_BACK_MARK] = 1;
+    else delete state[QUICK_BACK_MARK];
+    history.replaceState(state, "");
+  } catch {}
+}
 
 const reducedMotion = () =>
   typeof window !== "undefined" &&
@@ -437,7 +449,8 @@ export function QuickFlow({
    * 결과 되살리기(사용자 12/10 "결과 페이지에서 철학자 버튼 누르고 뒤로 가면 테스트 처음 화면으로 돌아감 → 결과 화면 유지"):
    * 결과에 닿으면 답(오른쪽·왼쪽 15개)·마지막 이야기를 이 탭의 sessionStorage에만 두고, 결과 안 링크를 누를 때 스크롤 자리도 둔다.
    * 뒤로 와서 이 화면이 다시 열리면 같은 결과·캐릭터·스크롤로. 주소(#)에 넣지 않는 이유: 공유할 결과가 아니고(초안) 답이 주소에 드러나지 않게.
-   * 탭을 닫거나 새 탭이면 시작 화면, '처음부터 다시 걷기'·'출발하기'는 지운다. 서버로 보내지 않는다.
+   * 되살리는 건 결말을 봤던 history 항목(뒤로·앞으로·새로고침)일 때만: 그 항목 history.state에 표시를 붙여 둔다(12/16 사용자 "테스트 완료 후 홈 -> 다시 테스트 누르면 이전 결과가 유지됨").
+   * 홈·탭·버튼·주소 입력으로 새로 들어오면 새 항목이라 표시가 없어 준비 화면부터. 탭을 닫거나 새 탭도 시작 화면, '처음부터 다시 걷기'·'출발하기'는 지운다. 서버로 보내지 않는다.
    */
   useEffect(() => {
     if (!done || cut) return;
@@ -447,6 +460,7 @@ export function QuickFlow({
         JSON.stringify({ swipes, story: lastStory, fromList }),
       );
     } catch {}
+    markEntry(true);
     const onClick = (e: MouseEvent) => {
       if (!(e.target as Element | null)?.closest?.("a[href]")) return;
       try {
@@ -462,6 +476,8 @@ export function QuickFlow({
   useEffect(() => {
     if (/^#ending=/.test(location.hash) || new URLSearchParams(location.search).has("scene"))
       return;
+    // 새 진입(홈·탭·버튼·주소 입력)은 늘 준비 화면부터(사용자 12/16). 결말을 봤던 항목으로 뒤로·앞으로·새로고침해 온 때만 되살린다.
+    if ((history.state as Record<string, unknown> | null)?.[QUICK_BACK_MARK] !== 1) return;
     let saved: {
       swipes?: unknown;
       story?: unknown;
@@ -495,6 +511,7 @@ export function QuickFlow({
   }, [quick]);
   const forgetResult = () => {
     restored.current = false;
+    markEntry(false);
     try {
       sessionStorage.removeItem(QUICK_RESULT_KEY);
       sessionStorage.removeItem(QUICK_SCROLL_KEY);
