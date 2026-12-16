@@ -15,7 +15,7 @@ const COPYRIGHT: Record<string, string> = {
 };
 
 /**
- * 철학자 페이지 본문(머리·소개·흔들림·주장·실천·핵심 개념·생애·성향·답한 질문).
+ * 철학자 페이지 본문(머리·소개·흔들림·주장·성향·실천·핵심 개념·생애·답한 질문).
  * 철학자 페이지(/philosophers/<id>/)와 결과 화면의 철학자 팝업(12/7 사용자 결정)이 같이 쓴다.
  * inModal: 팝업 안에서는 이름이 h2(팝업 제목), 절 제목은 h3. 페이지에서는 h1·h2.
  * 팝업 안의 질문 링크는 일반 페이지 이동(팝업 안에서 또 팝업을 열지 않는다).
@@ -65,7 +65,28 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
       </section>
       <p className="mt-2 text-xs text-muted">{COPYRIGHT[p.copyright]}</p>
 
-      {/* 오늘 해 볼 것(사용자 승인 2026-12-03): 주장을 읽은 다음 바로 실천으로 */}
+      {/* 생각의 성향(③ 내 성향과의 맞음)은 주장 바로 다음(12/16 depth 점검 A4: 생애 뒤 375 y 약 2539 → 주장 다음). 생애는 아래쪽 */}
+      <section aria-labelledby="profile-title" className="mt-10">
+        <H id="profile-title" className="text-lg font-bold">
+          생각의 성향
+        </H>
+        {/* 생각의 결은 이 설명 줄에만(12/9 머리 라벨 삭제). 막대를 읽는 설명으로: 결 이름·요약·뿌리 */}
+        {school && (
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            생각의 결 &lsquo;{school.name}&rsquo;: {school.summary}. 뿌리: {school.roots}. 학파 구분은 아닙니다.
+          </p>
+        )}
+        <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>
+        <div className="mt-4">
+          <ProfileBars schools={schools} profile={p.bars} label={p.name} />
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          막대는 {josa(p.name, "이")} 성향 테스트 {data.questions}문항을 성향대로 답했을 때의 평균 비율입니다(대표 성향은 더 뾰족함).
+          결과 화면의 내 막대와 같은 기준이고, 사상을 숫자로 줄인 거친 값입니다.
+        </p>
+      </section>
+
+      {/* 오늘 해 볼 것(사용자 승인 2026-12-03): 주장(과 성향)을 읽은 다음 실천으로 */}
       {practices.length > 0 && (
         <section aria-labelledby="practice-title" className="mt-10">
           <H id="practice-title" className="text-lg font-bold">
@@ -109,26 +130,6 @@ export function PhilosopherBody({ data, schools, inModal = false }: { data: Phil
           </section>
         </>
       )}
-
-      <section aria-labelledby="profile-title" className="mt-10">
-        <H id="profile-title" className="text-lg font-bold">
-          생각의 성향
-        </H>
-        {/* 생각의 결은 이 설명 줄에만(12/9 머리 라벨 삭제). 막대를 읽는 설명으로: 결 이름·요약·뿌리 */}
-        {school && (
-          <p className="mt-1 text-sm leading-relaxed text-muted">
-            생각의 결 &lsquo;{school.name}&rsquo;: {school.summary}. 뿌리: {school.roots}. 학파 구분은 아닙니다.
-          </p>
-        )}
-        <p className="mt-1 text-sm leading-relaxed text-muted">{p.profileNote}</p>
-        <div className="mt-4">
-          <ProfileBars schools={schools} profile={p.bars} label={p.name} />
-        </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted">
-          막대는 {josa(p.name, "이")} 성향 테스트 {data.questions}문항을 성향대로 답했을 때의 평균 비율입니다(대표 성향은 더 뾰족함).
-          결과 화면의 내 막대와 같은 기준이고, 사상을 숫자로 줄인 거친 값입니다.
-        </p>
-      </section>
 
       <H className="mt-10 text-lg font-bold">답한 질문</H>
       {appearances.length === 0 && <p className="mt-3 text-sm text-muted">카드 준비 중</p>}
