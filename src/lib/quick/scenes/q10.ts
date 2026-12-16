@@ -124,7 +124,7 @@ const scenes: Record<string, Pose> = {
       hand: { wrap: WRAP },
     },
   },
-  /** q10 오른쪽 → 다른 친구에게 연락해 기어이 만났다 */
+  /** q10 오른쪽 → 한 명은 안 됐고, 다음 친구와 기어이 만났다 */
   meet: {
     frames: [
       // 1 같은 달력 앞, 다른 친구에게 전화(연락처 × → ✓)
