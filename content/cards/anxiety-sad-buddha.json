@@ -1,0 +1,29 @@
+{
+  "id": "anxiety-sad-buddha",
+  "question": "anxiety-sad",
+  "axis": "bear-well",
+  "philosopher": "buddha",
+  "axisReason": "괴로움이 닥치는 것은 누구나 같아도, 그 위에 슬퍼하고 울부짖는 두 번째 화살을 맞느냐는 받는 쪽에 달렸다고 했기 때문에 이쪽에 선다.",
+  "hook": "슬픔은 두 번째 화살이다",
+  "quoteType": "interpretation",
+  "tags": [
+    "슬픔",
+    "화살",
+    "알아차림"
+  ],
+  "background": "『상윳따 니카야』는 붓다의 짧은 가르침을 주제별로 묶은 경전 모음이다. 36장에는 즐겁고 괴롭고 덤덤한 느낌을 다룬 경들이 모여 있고, 「화살 경」은 그 가운데 하나다.",
+  "explanation": "붓다는 배우지 못한 사람이나 잘 배운 제자나 괴로운 느낌을 겪는 것은 같다고 했다. 다른 것은 그다음이다. 배우지 못한 사람은 괴로움이 닥치면 슬퍼하고 지치고 울부짖고 가슴을 치며 넋을 놓는다. 화살을 맞은 사람이 두 번째 화살을 또 맞는 것과 같아서, 몸의 아픔에 마음의 아픔이 더해진다. 잘 배운 제자는 같은 괴로움을 겪으면서도 슬퍼하거나 울부짖지 않는다. 그래서 몸의 아픔 하나만 겪는다. 첫 화살은 일어난 일이고, 두 번째 화살은 그 일을 받는 내 쪽에서 생긴다고 본 것이다.",
+  "limits": "경에서 말하는 괴로움은 주로 몸의 아픈 느낌이다. 소중한 사람을 잃은 슬픔에 그대로 옮기려면 해석이 한 번 더 필요하다. 또 이것은 오래 닦아서 닿는 경지를 말한 것이라, 슬퍼하는 사람을 탓하는 말로 쓰면 어긋난다.",
+  "source": {
+    "book": "상윳따 니카야",
+    "location": "36장 6경 「화살 경(살라 숫따)」"
+  },
+  "excerpt": {
+    "ko": "비구들이여, 사람이 화살을 맞고 이어 두 번째 화살을 또 맞는 것과 같다. 그는 두 화살의 아픔을 겪는다.",
+    "original": "Seyyathāpi, bhikkhave, purisaṁ sallena vijjheyya. Tamenaṁ dutiyena sallena anuvedhaṁ vijjheyya. Evañhi so, bhikkhave, puriso dvisallena vedanaṁ vedayati.",
+    "lang": "pi"
+  },
+  "copyright": "expired",
+  "status": "approved",
+  "reviewedAt": "2026-12-16"
+}

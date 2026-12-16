@@ -49,10 +49,10 @@ const POSTS: Post[] = [
   // 5~6주 차(docs/marketing/weeks-5-6.md).
   { id: "p13", question: "life-freedom", cards: ["life-freedom-rousseau", "life-freedom-sartre"], cta: "compare" },
   { id: "p14", question: "work-success", cards: ["work-success-nietzsche", "work-success-socrates", "work-success-jeong-yakyong"], cta: "test" },
-  { id: "p15", question: "relation-love", cards: ["relation-love-aristotle", "relation-love-buddha", "relation-love-plato"], cta: "compare" },
+  { id: "p15", question: "relation-love", cards: ["relation-love-aristotle", "relation-love-plato"], cta: "compare" },
   { id: "p16", question: "anxiety-control", cards: ["anxiety-control-marcus-aurelius", "anxiety-control-nietzsche", "anxiety-control-laozi"], cta: "test" },
   { id: "p17", question: "work-meaning", cards: ["work-meaning-zhuangzi"], cta: "compare" },
-  { id: "p18", question: "relation-alone", cards: ["relation-alone-epicurus", "relation-alone-buddha", "relation-alone-schopenhauer"], cta: "compare" },
+  { id: "p18", question: "relation-alone", cards: ["relation-alone-epicurus", "relation-alone-schopenhauer"], cta: "compare" },
   // 7~8주 차(docs/marketing/weeks-7-8.md). 이전 게시물과 카드가 겹치지 않게. p20·p22는 '반대편 답'(p9·p12의 짝).
   { id: "p19", question: "anxiety-meaning", cards: ["anxiety-meaning-nietzsche", "anxiety-meaning-sartre", "anxiety-meaning-schopenhauer"], cta: "compare" },
   { id: "p20", question: "anxiety-anger", cards: ["anxiety-anger-aristotle"], cta: "compare" },
