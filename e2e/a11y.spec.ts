@@ -1,11 +1,12 @@
 import type { Page } from "@playwright/test";
 import { answersBy, content, quiz, rank, resultUrl } from "./content";
 import {
+  categoryButton,
   expect,
   expectNoAxeViolations,
   expectNoHorizontalOverflow,
   gotoHome,
-  listToggle,
+  sheetList,
   menuButton,
   siteMenu,
   test,
@@ -72,11 +73,11 @@ const core: Screen[] = [
 
 const others: Screen[] = [
   {
-    name: "홈 전체보기",
+    name: "홈 카테고리 시트(전체 목록)",
     open: async (page) => {
       await gotoHome(page);
-      await listToggle(page).click();
-      await expect(page.getByRole("region", { name: /전체 \d+/ })).toBeVisible();
+      await categoryButton(page).click();
+      await expect(sheetList(page)).toBeVisible();
     },
   },
   {

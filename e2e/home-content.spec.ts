@@ -238,6 +238,41 @@ test.describe("생각 스타일", () => {
     await expect(first).toBeFocused();
   });
 
+  // 데스크톱 마우스 드래그로 넘기기(사용자 12/16). 터치는 브라우저 기본 스크롤이라 데스크톱만
+  test("마우스로 끌면 넘어가고 팝업은 안 열림, 그냥 클릭은 팝업", async ({ page, isMobile }) => {
+    test.skip(isMobile, "마우스 드래그는 데스크톱만");
+    await gotoHome(page);
+    const list = gallery(page);
+    const first = list.getByRole("button").first();
+    await first.scrollIntoViewIfNeeded();
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth), "가로로 넘칠 것").toBe(true);
+    expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
+
+    const box = (await first.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width - 10, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 120, y, { steps: 8 });
+    await expect(list).toHaveAttribute("data-dragging", "");
+    await expect(list).toHaveCSS("cursor", "grabbing");
+    await page.mouse.move(box.x + box.width - 260, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(list).not.toHaveAttribute("data-dragging");
+    await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(styleDialog(page)).toHaveCount(0);
+    // 끈 뒤 스냅은 되돌아옴
+    await expect.poll(() => list.evaluate((el) => el.style.scrollSnapType)).toBe("");
+
+    // 조금(임계값 이하) 움직인 클릭은 그대로 팝업
+    const card = list.getByRole("button").nth(2);
+    const cb = (await card.boundingBox())!;
+    await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + cb.width / 2 + 3, cb.y + cb.height / 2);
+    await page.mouse.up();
+    await expect(styleDialog(page)).toBeVisible();
+  });
+
   test("바깥 누르기·닫기 버튼으로 닫힘, 철학자 링크는 그 페이지로", async ({ page }) => {
     await gotoHome(page);
     // 철학자 링크를 보려면 사람이 있는 결이어야 한다(12/9 명단 10명으로 빈 결이 생김)
