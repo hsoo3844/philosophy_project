@@ -80,7 +80,7 @@ function Emph({ text }: { text: string }) {
  * ① 결론 카드(전체 폭): 가장 닮은 철학자(h1, 등급 먼저) + 생각 스타일(제목 없이 바로: 별명·한 줄·응원 한 문장·특징 줄).
  *    접힘은 '왜 이 결과?' 하나뿐(설명 가능성: 근거는 지우지 않고 접는다). 그 안에서 줄별 근거는 "왜?"로 한 번에 하나.
  * ② '{이름}이 당신에게': 오늘 이렇게·지금 묻는 질문을 2열 링크 카드로(펼침 없음). 묶음마다 제목(h3) 하나, 카드엔 라벨 없음(12/7).
- * ③ '다른 철학자와 비교': 그다음 2명 + 가장 먼 1명, 링크 카드. 역시 묶음 제목 h3 두 개.
+ * ③ '다른 철학자와 비교': 그다음 2명 + 가장 먼 1명, 링크 카드. 역시 묶음 제목 h3 두 개. 가장 먼 사람 설명은 그 타일 바로 아래(12/16 B8).
  * ④ 다음 행동(ResultView): 질문 카드 둘러보기 + 공유.
  * 결 색(디자이너 팀의 `--school-<id>` 토큰) 자리는 `school-card`·`school-chip` 클래스와 `data-school`로 표시만 해 둔다.
  */
@@ -96,13 +96,14 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
   const farMatch = farthestPerson(ranking, philosophers);
   const far = byId.get(farMatch.id)!;
   const word = growth[far.id]?.opposite ?? null;
+  const contrast = contrastFor(far, test, answers);
 
   return (
     <ResultModals schools={schools} questionTitles={questionTitles}>
     <div className="space-y-8">
       <div>
         <Conclusion
-          {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, afterShare }}
+          {...{ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, cheer, afterShare }}
         />
         {/* 공유 줄은 결론 카드(섹션) 바로 아래, 카드 바깥(사용자 12/7 "저장 및 공유는 해당 섹션 바로 밑에 별도의 버튼으로") */}
         {share && <div className="mt-3">{share}</div>}
@@ -180,6 +181,20 @@ export function PeopleBlock({ result, ranking, nickname, schools, philosophers, 
               </li>
             </ul>
           </div>
+          {/* 설명은 그 사람 타일 바로 아래(12/16 사용자 결정, depth 점검 B8: 결론 '이유' 펼침에서 옮김, 문장 그대로).
+              그리드 칸으로 두어 sm 이상에서도 셋째 칸 타일 아래에 놓이고 옆 타일 높이는 그대로 */}
+          <p id="far-note" className="text-sm leading-relaxed sm:col-start-3">
+            {philosophers.length}명 중 내 비율과 방향이 가장 다른 사람입니다({closeness(farMatch.similarity)} · {farMatch.similarity}점).
+            {farMatch.tied > 1 && ` 같은 점수가 ${farMatch.tied}명이라 명단 순서가 앞선 ${josa(far.name, "을")} 골랐습니다.`}
+            {contrast && (
+              <>
+                {" "}
+                &lsquo;{contrast.prompt}&rsquo;에서 {josa(me, "은")} &lsquo;{contrast.chosenText}&rsquo;
+                {josaOnly(contrast.chosenText, "을")} 골랐지만, {far.name}에 가까운 답은 &lsquo;{contrast.altText}&rsquo;
+                {josaOnly(contrast.altText, "이었")}습니다.
+              </>
+            )}
+          </p>
         </div>
       </section>
     </div>
@@ -201,14 +216,12 @@ type ConclusionProps = {
   main: School;
   extra: School | null;
   tied: string[];
-  far: Philosopher;
-  farMatch: PersonMatch & { tied: number };
   cheer: Cheer | null;
   afterShare?: React.ReactNode;
 };
 
 /** ① 결론 카드. 휴대폰 한 화면(캡처 한 장)에 들어오게 짧게: 수식어(별명) + 이름 → 응원 한 문장 → 특징 줄 → '왜 이 결과?'. */
-function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, far, farMatch, cheer, afterShare }: ConclusionProps) {
+function Conclusion({ result, ranking, me, schools, philosophers, cards, test, answers, style, top, main, extra, tied, cheer, afterShare }: ConclusionProps) {
   // '왜 이 결과?'는 안의 줄별 "왜?"(한 번에 하나)와 따로 여닫는다: 줄 근거를 열어도 이 묶음은 닫히지 않게.
   const [open, setOpen] = useState(false);
   const whyButton = useRef<HTMLButtonElement>(null);
@@ -233,7 +246,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
   const schoolName = new Map(schools.map((s) => [s.id, s.persona]));
   const shared = sharedHigh(result, top, test, schools).map((id) => `‘${schoolName.get(id)!}’`);
   const echoes = echoesFor(top.id, test, cards, answers);
-  const contrast = contrastFor(far, test, answers);
   // 흔들리는 지점(C1): 있으면 '이럴 땐 조심' 줄 자리를 대신한다(같은 높이라 첫 화면 그대로). 조심할 점은 '왜 이 결과?' 안으로.
   const tension = findTension(result, style, schools);
   const lines = featureLines(main, extra).map((l) =>
@@ -397,22 +409,6 @@ function Conclusion({ result, ranking, me, schools, philosophers, cards, test, a
             ‘{main.persona}’ 결의 조심할 점: {main.watchOut}
           </p>
         )}
-
-        <div>
-          <h2 className="text-sm font-semibold">가장 먼 사람</h2>
-          <p className="mt-1 text-sm leading-relaxed">
-            {philosophers.length}명 중 내 비율과 방향이 가장 다른 사람입니다({closeness(farMatch.similarity)} · {farMatch.similarity}점).
-            {farMatch.tied > 1 && ` 같은 점수가 ${farMatch.tied}명이라 명단 순서가 앞선 ${josa(far.name, "을")} 골랐습니다.`}
-            {contrast && (
-              <>
-                {" "}
-                &lsquo;{contrast.prompt}&rsquo;에서 {josa(me, "은")} &lsquo;{contrast.chosenText}&rsquo;
-                {josaOnly(contrast.chosenText, "을")} 골랐지만, {far.name}에 가까운 답은 &lsquo;{contrast.altText}&rsquo;
-                {josaOnly(contrast.altText, "이었")}습니다.
-              </>
-            )}
-          </p>
-        </div>
 
         <div>
           <h2 className="text-sm font-semibold">계산</h2>
