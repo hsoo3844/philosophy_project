@@ -82,3 +82,8 @@ export function activeContent(c: Content, list: readonly string[] | null = ACTIV
       .filter((x) => x.cards.length > 0),
   };
 }
+
+/** 공개 철학자 것만 남긴 초상 출처(소개 페이지 '이미지 출처'). `content/portraits.json`은 그대로 두고 화면에서만 거른다. */
+export function activePortraits<T>(portraits: Record<string, T>, list: readonly string[] | null = ACTIVE_PEOPLE): [string, T][] {
+  return Object.entries(portraits).filter(([id]) => isActivePerson(id, list));
+}
