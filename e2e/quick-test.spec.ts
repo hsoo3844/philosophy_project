@@ -228,6 +228,47 @@ test.describe("이지선다 테스트(초안, /test/quick/)", () => {
     await expect(title).toHaveCount(0);
   });
 
+  // 사용자 12/16 "테스트 완료 후 홈 -> 다시 테스트 누르면 이전 결과가 유지됨": 새 진입은 늘 준비 화면, 뒤로 돌아온 결말 항목만 되살림
+  test("완주 → 홈 → 테스트 진입(홈 버튼·탭 '시작하기'·주소 입력)은 준비 화면, 뒤로 돌아가면 같은 결말", mobileOnly, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto("/test/quick/");
+    await waitHydrated(page);
+    await page.getByRole("button", { name: "출발하기" }).click();
+    for (let i = 1; i <= TOTAL; i++) await answer(page, i % 3 ? "yes" : "no");
+    const title = page.locator("#quick-ending-title");
+    await expect(title).toBeVisible();
+    const ended = await title.textContent();
+    const fresh = async () => {
+      await expect(page).toHaveURL(/\/test\/quick\/$/);
+      await waitHydrated(page);
+      await expect(page.getByRole("button", { name: "출발하기" })).toBeVisible();
+      await expect(title).toHaveCount(0);
+    };
+    const tabs = page.getByRole("navigation", { name: "주요 메뉴" });
+    // ① 아래 탭 '질문'(홈) → 홈 아래쪽 '테스트 시작'
+    await tabs.getByRole("link", { name: "질문" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator('#main a[href="/test/quick/"], main a[href="/test/quick/"]').getByText("테스트 시작").last().click();
+    await fresh();
+    // ② 뒤로 두 번 → 결말을 봤던 항목: 같은 결말
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/test\/quick\/$/);
+    await expect(title).toHaveText(ended!);
+    await expect(page.getByRole("button", { name: "출발하기" })).toHaveCount(0);
+    // ③ 아래 탭 '테스트' → '시작하기'
+    await tabs.getByRole("link", { name: "테스트" }).click();
+    await expect(page).toHaveURL(/\/test\/$/);
+    await page.getByRole("link", { name: "시작하기" }).click();
+    await fresh();
+    // ④ 주소 직접 입력
+    await page.goto("/");
+    await waitHydrated(page);
+    await page.goto("/test/quick/");
+    await fresh();
+  });
+
   test("넘기면 그 답의 장면 컷을 보여 준 뒤 걷고, 화면을 누르면 건너뛴다(모션 켬)", mobileOnly, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 375, height: 667 });
