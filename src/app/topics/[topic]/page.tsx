@@ -36,13 +36,8 @@ export default async function TopicPage({ params }: Props) {
   return (
     <div>
       <JsonLd data={topicLd(getContent(), topic, topicDescription(getContent(), topic))} />
-      <p className="text-sm text-muted">
-        <Link href="/" className="hover:text-ink">
-          홈
-        </Link>{" "}
-        ›
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold">{topic.name}</h1>
+      {/* 머리의 '홈 ›' 경로 링크는 뺐다(12/16 depth 점검 A6): 늘 보이는 탭 '질문'이 aria-current로 위치를 알리고 같은 길을 준다 */}
+      <h1 className="mt-4 text-2xl font-semibold">{topic.name}</h1>
       <ul className="mt-8 space-y-4">
         {(visibleTopics(getContent()).find((t) => t.id === topic.id)?.questions ?? []).map((q) => (
           <li key={q.id}>

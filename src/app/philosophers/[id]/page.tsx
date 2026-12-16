@@ -1,6 +1,5 @@
 import { ExplainProvider } from "@/components/explain/ExplainContext";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { PhilosopherBody } from "@/components/philosopher/PhilosopherBody";
@@ -44,15 +43,7 @@ export default async function PhilosopherPage({ params }: Props) {
     <ExplainProvider>
       <JsonLd data={philosopherLd(content, p, philosopherDescription(content, p))} />
       <div>
-        <p className="text-sm text-muted">
-          <Link href="/" className="hover:text-ink">
-            홈
-          </Link>{" "}
-          ›{" "}
-          <Link href="/philosophers/" className="hover:text-ink">
-            철학자
-          </Link>
-        </p>
+        {/* 머리의 '홈 › 철학자' 경로 링크는 뺐다(12/16 depth 점검 A6): 늘 보이는 탭 '철학자'가 aria-current로 위치를 알리고 같은 길을 준다 */}
         <PhilosopherBody data={data} schools={content.schools} />
       </div>
     </ExplainProvider>
