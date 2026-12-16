@@ -141,5 +141,16 @@ test.describe("랜덤 결과(12/7 사용자 결정: 테스트 시작 화면에 �
     await expect(page.getByRole("link", { name: "나도 테스트하기" })).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), HISTORY_KEY)).toBeNull();
     expect(counts).toEqual([]);
+
+    // 점검 12/16 A2: '다른 랜덤 결과'는 /test/로 돌아가지 않고 그 자리에서 다른 철학자 결과로(1탭·1화면)
+    const first = new URL(page.url()).pathname;
+    const next = page.getByRole("button", { name: /다른 랜덤 결과/ });
+    await waitHydrated(page, next);
+    await next.click();
+    await expect(page).toHaveURL((u) => /^\/result\/[\w-]+\/$/.test(u.pathname) && u.pathname !== first && u.hash.startsWith("#r="));
+    await expect(page.locator("#top-person")).toBeVisible();
+    await expect(page.getByText("랜덤 결과(기록 안 됨)")).toBeVisible();
+    expect(await page.evaluate((k) => localStorage.getItem(k), HISTORY_KEY)).toBeNull();
+    expect(counts).toEqual([]);
   });
 });

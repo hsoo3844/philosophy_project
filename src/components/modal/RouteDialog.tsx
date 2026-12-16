@@ -34,6 +34,12 @@ function savedFor(restoreKey: string): Saved | null {
   return saved;
 }
 
+/** 지금 기록 항목에 열려 있었다고 적힌 팝업 이름(restoreKey). 없거나 다른 페이지면 null. 팝업을 품은 시트를 먼저 열 때(홈 카테고리 시트 12/16). */
+export function savedDialogKey(): string | null {
+  const saved = (window.history.state as Record<string, unknown> | null)?.[STATE_KEY] as Saved | undefined;
+  return saved && saved.path === window.location.pathname ? saved.key : null;
+}
+
 /**
  * restoreKey(이 팝업을 가리키는 이름, 예: "q:work-late")를 주면 뒤로·앞으로 가기로 이 기록 항목에 돌아왔을 때 팝업을 다시 연다(12/7 신고):
  * 팝업 안 링크로 다른 페이지에 갔다가 뒤로 오면 Next.js가 팝업 주소(/q/<id>/)에 홈 화면을 되살려, 주소는 팝업인데 팝업이 없었다.

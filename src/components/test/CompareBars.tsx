@@ -89,7 +89,7 @@ export function CompareBars({ result, schools, test, style, me, person }: Props)
                 className="-mx-2 block min-h-11 w-[calc(100%+1rem)] rounded-lg px-2 py-1.5 text-left transition hover:bg-accent-soft aria-expanded:bg-accent-soft"
               >
                 <span className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className={isMain ? "font-semibold" : undefined}>{s.name}</span>
+                  <span className={isMain ? "font-semibold" : undefined}>{s.persona}</span>
                   <span className="shrink-0 tabular-nums">
                     {pct}% <span className="text-xs text-muted">{gapText(style.gap[id])}</span>
                     <span className="text-muted"> · {theirs}%</span>{" "}
@@ -111,7 +111,7 @@ export function CompareBars({ result, schools, test, style, me, person }: Props)
               </button>
               <ExplainPanel id={panelId}>
                 {list.length === 0 ? (
-                  <p>&lsquo;{s.name}&rsquo;에 점수를 준 답 없음. 평균적인 답은 {base}%.</p>
+                  <p>&lsquo;{s.persona}&rsquo;에 점수를 준 답 없음. 평균적인 답은 {base}%.</p>
                 ) : (
                   <>
                     <p>

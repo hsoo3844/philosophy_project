@@ -110,11 +110,10 @@ export async function waitCardSettled(page: Page) {
     .toBeLessThan(2);
 }
 
-export const listToggle = (page: Page) => page.getByRole("button", { name: "전체보기" });
+/** 카테고리 시트 안 전체 목록(depth 점검 B3 12/16: 예전 홈 '☰ 전체보기' 버튼을 시트로 합침). */
+export const sheetList = (page: Page) => page.getByRole("dialog").getByRole("region", { name: /전체 \d+/ });
 export const categoryButton = (page: Page) =>
   page.getByRole("button", { name: /^카테고리/ });
-export const menuButton = (page: Page) => page.getByRole("button", { name: "메뉴" });
-export const siteMenu = (page: Page) => page.getByRole("navigation", { name: "사이트 메뉴" });
 /** 늘 보이는 탭 5개(사용자 12/7): 모바일은 아래 고정 바, 640px 이상은 머리글 아래 줄. */
 export const mainTabs = (page: Page) => page.getByRole("navigation", { name: "주요 메뉴" });
 
@@ -127,7 +126,7 @@ export async function gotoHome(page: Page) {
 
 /**
  * React 하이드레이션이 끝났는지(정적 HTML만 있을 때 누르면 반응이 없다).
- * target을 주면 그 요소 자체가 React에 연결됐는지 본다: 머리글 메뉴가 먼저 연결돼도 본문은 늦을 수 있다
+ * target을 주면 그 요소 자체가 React에 연결됐는지 본다: 머리글 테마 버튼이 먼저 연결돼도 본문은 늦을 수 있다
  * (바쁜 컴퓨터에서 닉네임을 하이드레이션 전에 넣어 값이 지워지고 '시작하기'가 꺼진 채 시간 초과, 2026-12-04).
  */
 export async function waitHydrated(page: Page, target?: Locator) {
@@ -140,7 +139,7 @@ export async function waitHydrated(page: Page, target?: Locator) {
     return;
   }
   await page.waitForFunction(() => {
-    const el = document.querySelector("button[aria-label='메뉴']");
+    const el = document.querySelector("body > header button[aria-label^='화면 테마']");
     return !!el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
   });
 }

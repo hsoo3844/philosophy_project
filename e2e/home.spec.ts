@@ -5,10 +5,8 @@ import {
   counter,
   expect,
   gotoHome,
-  listToggle,
+  sheetList,
   mainTabs,
-  menuButton,
-  siteMenu,
   test,
   track,
   waitCardSettled,
@@ -152,21 +150,48 @@ test.describe("홈 카테고리·보기 방식", () => {
     await expect(dialog(page)).toHaveCount(0);
   });
 
-  test("전체보기 켜고 끄기, 목록 항목을 누르면 팝업", async ({ page }) => {
+  test("버튼은 카테고리 하나(B3 12/16), 시트의 전체 목록 항목 → 질문 팝업(2탭), 닫으면 목록으로", async ({ page }) => {
     await gotoHome(page);
-    await listToggle(page).click();
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(track(page)).toHaveCount(0);
-    const region = page.getByRole("region", { name: "질문 카드" });
-    const items = region.locator("section :is(ul, ol) > li > a");
-    await expect(items.nth(3)).toBeVisible();
-    await items.first().click();
-    await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page).locator("article").first()).toBeVisible();
-    await dialog(page).getByRole("button", { name: /닫기/ }).click();
+    await expect(page.getByRole("button", { name: "전체보기" })).toHaveCount(0);
+    await categoryButton(page).click();
+    const rows = sheetList(page).locator("ol > li > a");
+    const n = await rows.count();
+    expect(n).toBe(await total(page));
+    // 맨 끝 질문도 카테고리 → 항목 2탭
+    await rows.last().scrollIntoViewIfNeeded();
+    const title = (await rows.last().locator("span.font-semibold").innerText()).trim();
+    await rows.last().click();
+    await expect(page).toHaveURL(/\/q\/[\w-]+\/$/);
+    const q = page.getByRole("dialog", { name: title });
+    await expect(q.locator("article").first()).toBeVisible();
+    await q.getByRole("button", { name: /닫기/ }).click();
+    await expect(page).toHaveURL("/");
+    await expect(q).toBeHidden();
+    await expect(sheetList(page)).toBeVisible();
+    await dialog(page).getByRole("button", { name: "닫기", exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
-    await listToggle(page).click();
     await expect(track(page)).toBeVisible();
+  });
+
+  test("시트 목록 → 질문 팝업 → 철학자 페이지 → 뒤로: 시트 위에 같은 질문 팝업, 한 번 더 닫으면 시트", async ({ page }) => {
+    await gotoHome(page);
+    await categoryButton(page).click();
+    const row = sheetList(page).locator("ol > li > a").nth(2);
+    const title = (await row.locator("span.font-semibold").innerText()).trim();
+    await row.click();
+    const q = page.getByRole("dialog", { name: title });
+    const person = q.locator('article a[href^="/philosophers/"]').first();
+    await expect(person).toBeVisible();
+    const url = page.url();
+    await person.click();
+    await expect(page).toHaveURL(/\/philosophers\/[\w-]+\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(url);
+    await expect(q).toBeVisible();
+    await expect(sheetList(page)).toBeAttached();
+    await q.getByRole("button", { name: /닫기/ }).click();
+    await expect(page).toHaveURL("/");
+    await expect(sheetList(page)).toBeVisible();
   });
 
   test("'카드 | 철학자' 토글 없음(사용자 12/9): 예전 철학자 보기 저장값·?view=philosophers로 와도 카드 보기", async ({ page }) => {
@@ -202,20 +227,16 @@ test.describe("홈 기억(이 탭 동안)", () => {
     await expect(activeCard(page)).toHaveAttribute("data-index", "2");
   });
 
-  test("전체보기·카테고리: 다른 페이지 → 뒤로, 새로고침해도 유지, 새 탭은 처음부터", async ({ page, context }) => {
+  test("카테고리: 다른 페이지 → 뒤로, 새로고침해도 유지, 새 탭은 처음부터", async ({ page, context }) => {
     await gotoHome(page);
-    await listToggle(page).click();
     await categoryButton(page).click();
     await dialog(page).getByRole("button", { name: /관계/ }).click();
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "소개·번역 원칙" }).click();
+    await page.getByRole("navigation", { name: "꼬리말" }).getByRole("link", { name: "소개·번역 원칙" }).click();
     await expect(page).toHaveURL("/about/");
     await page.goBack();
     await expect(page).toHaveURL("/");
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
     await expect(categoryButton(page)).toContainText("관계");
     await page.reload();
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
     await expect(categoryButton(page)).toContainText("관계");
 
     // sessionStorage는 탭마다 따로: 새 탭은 카드·전체부터
@@ -223,7 +244,6 @@ test.describe("홈 기억(이 탭 동안)", () => {
     const p2 = await fresh.newPage();
     await p2.goto(page.url());
     await expect(counter(p2)).toHaveText(/^1 \/ \d+$/);
-    await expect(listToggle(p2)).toHaveAttribute("aria-pressed", "false");
     await expect(categoryButton(p2)).toContainText("전체");
     await fresh.close();
   });
@@ -243,27 +263,19 @@ test.describe("홈 테스트 진입점", () => {
   });
 });
 
-test.describe("머리글 메뉴", () => {
-  test("열기 · Esc로 닫고 포커스는 메뉴 버튼으로", async ({ page }) => {
-    await gotoHome(page);
-    await menuButton(page).click();
-    await expect(siteMenu(page)).toBeVisible();
-    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(siteMenu(page)).toBeHidden();
-    await expect(menuButton(page)).toBeFocused();
-  });
-
-  test("바깥을 누르면 메뉴만 닫히고 아래 항목은 안 눌림", async ({ page }) => {
-    await gotoHome(page);
-    await listToggle(page).click();
-    await menuButton(page).click();
-    const item = page.getByRole("region", { name: "질문 카드" }).locator("section :is(ul, ol) > li > a").first();
-    const box = (await item.boundingBox())!;
-    await page.mouse.click(box.x + 20, box.y + 15);
-    await expect(siteMenu(page)).toBeHidden();
-    await expect(dialog(page)).toHaveCount(0);
-    await expect(page).toHaveURL("/");
+test.describe("머리글 · 꼬리말", () => {
+  // ☰ 메뉴는 없앰(12/16 사용자 결정). 메뉴에만 있던 '의견 보내기'는 꼬리말에(지금 경로를 from으로)
+  test("머리글에 메뉴 버튼이 없고, 꼬리말 '의견 보내기' → 지금 경로를 담아 이동", async ({ page }) => {
+    await page.goto("/philosophers/");
+    await waitHydrated(page);
+    await expect(page.getByRole("button", { name: "메뉴" })).toHaveCount(0);
+    const footer = page.getByRole("navigation", { name: "꼬리말" });
+    await expect(footer.getByRole("link")).toHaveCount(5);
+    const link = footer.getByRole("link", { name: "의견 보내기" });
+    await expect(link).toHaveAttribute("href", "/feedback/?from=%2Fphilosophers%2F");
+    await link.click();
+    await expect(page).toHaveURL("/feedback/?from=%2Fphilosophers%2F");
+    await expect(page.getByRole("heading", { level: 1, name: "의견 보내기" })).toBeVisible();
   });
 
   test("홈에서 탭 '질문' → 처음 상태(카드·전체·첫 카드)", async ({ page }) => {
@@ -276,21 +288,6 @@ test.describe("머리글 메뉴", () => {
     await mainTabs(page).getByRole("link", { name: "질문", exact: true }).click();
     await expect(categoryButton(page)).toContainText("전체");
     await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
-  });
-
-  test("메뉴에는 탭에 있는 항목이 없고, '질문 전체보기' → 목록, 카테고리 링크 → 이동하며 닫힘", async ({ page }) => {
-    await gotoHome(page);
-    await menuButton(page).click();
-    for (const name of ["홈", "질문 카드", "철학자", "자세한 테스트", "명언 출처", "개념 사전"])
-      await expect(siteMenu(page).getByRole("link", { name, exact: true })).toHaveCount(0);
-    await expect(siteMenu(page).getByRole("link", { name: "정정 기록" })).toBeVisible();
-    await siteMenu(page).getByRole("link", { name: "질문 전체보기" }).click();
-    await expect(listToggle(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(siteMenu(page)).toBeHidden();
-    await menuButton(page).click();
-    await siteMenu(page).getByRole("link", { name: "관계", exact: true }).click();
-    await expect(page).toHaveURL("/topics/relation/");
-    await expect(siteMenu(page)).toBeHidden();
   });
 });
 
@@ -315,24 +312,26 @@ test.describe("테스트 마친 사람의 홈(#me)", () => {
 
   test("해시 없으면 띠 없음", async ({ page }) => {
     await gotoHome(page);
-    await expect(page.getByRole("button", { name: /답한 질문/ })).toBeHidden();
+    await expect(page.locator("#me-band [data-p]:visible")).toHaveCount(0);
+    await expect(categoryButton(page)).toContainText("전체");
   });
 
-  test("띠 → 그 철학자 카드만, 닫기 × → 원래대로", async ({ page }) => {
+  test("#me로 오면 처음부터 그 철학자 카드만(점검 12/16 A1), 띠는 문장과 ×만, × → 전체", async ({ page }) => {
     await page.goto("/#me=kant");
-    await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
     await waitHydrated(page);
-    const all = await total(page);
-    const band = page.getByRole("button", { name: new RegExp(`${kant.name}가 답한 질문 \\d+개`) });
+    const band = page.locator("#me-band [data-p=kant]");
     await expect(band).toBeVisible();
+    await expect(band).toContainText(new RegExp(`${kant.name}가 답한 질문 \\d+개`));
+    // 띠의 상호작용 요소는 × 하나
+    await expect(band.locator("a, button")).toHaveCount(1);
     const n = Number((await band.innerText()).match(/(\d+)개/)![1]);
-    await band.click();
     await expect(counter(page)).toHaveText(`1 / ${n}`);
     await expect(categoryButton(page)).toContainText(kant.name);
     await expect(activeCard(page)).toContainText(kant.name);
     await page.getByRole("button", { name: /^닫기: 닮은 철학자/ }).click();
     await expect(band).toBeHidden();
-    await expect(counter(page)).toHaveText(`1 / ${all}`);
+    await expect(counter(page)).not.toHaveText(`1 / ${n}`);
+    expect(await total(page)).toBeGreaterThan(n);
     expect(new URL(page.url()).hash).toBe("");
   });
 });

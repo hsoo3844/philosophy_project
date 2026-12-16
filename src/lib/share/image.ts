@@ -4,7 +4,7 @@ import { schoolColors } from "./school-colors";
 
 /**
  * 공유 이미지(9:16, 1080×1920) = 결과 화면의 결론 카드와 같은 구성(2026-12-03, 결과 4묶음 후속):
- * 닮은 철학자(초상·이름·등급·점수) → 생각 스타일(별명·'○○ 쪽이 가장 두드러져요 · △△ 한 스푼') → 응원 한 문장 → 특징 줄 3~4개 → 서비스 이름·주소.
+ * 닮은 철학자(초상·이름·등급·점수) → '당신은 ○○형이다'·한 문장 정의 → 응원 한 문장 → 특징 줄(장면 3 + 흔들리는 지점 또는 겉과 속) → 자주 듣는 말 → 서비스 이름·주소(12/16 단정형).
  * 결 색은 은은하게만: 카드 테두리(내 스타일 결의 중간 색), 별명 글자(진한 색), 초상 고리(그 철학자 결의 중간 색).
  * 화면에 이미 있는 초상을 넣어 SVG 한 장을 만들고 기기에서 PNG로 바꾼다(서버 없음, 닉네임은 기기 밖으로 나가지 않는다).
  */
@@ -14,8 +14,12 @@ export type ShareImageData = {
   /** '아주 가까움 · 82점'(등급 먼저). */
   grade: string;
   persona: string;
-  /** 생각 스타일 한두 줄: '‘○○’ 쪽이 가장 두드러져요', '+ ‘△△’ 한 스푼'. */
-  styleLines: string[];
+  /** 단정 주어('당신'·'OO님'·'이 사람'). */
+  you: string;
+  /** 한 문장 정의(content/school-verdict.json verdict). */
+  verdict: string;
+  /** 주변에서 자주 듣는 말(따옴표 없이). */
+  heard: string;
   /** 응원 한 문장(생각의 결 '이럴 때 빛나요'). */
   cheer: string;
   /** 특징 줄(결론 카드와 같은 줄, lead는 굵게). `**구절**`은 굵게. */
@@ -96,26 +100,23 @@ export function buildShareSvg(d: ShareImageData): string {
   text(420, 505, 36, esc(d.grade), `fill="${MUTED}"`);
   out.push(`<line x1="120" y1="590" x2="960" y2="590" stroke="${LINE}" stroke-width="3"/>`);
 
-  // 생각 스타일
+  // 단정: '당신은' + 'ㅇㅇ형이다'(별명만 결 색) → 한 문장 정의
   let y = 670;
-  text(120, y, 32, esc(wrap(`${d.me}의 생각 스타일`, 26, 1)[0]), `fill="${MUTED}"`);
+  text(120, y, 36, esc(wrap(josa(d.you, "은"), 26, 1)[0]), `fill="${MUTED}"`);
   y += 100;
-  for (const l of wrap(d.persona, 13, 2)) {
-    text(120, y, 80, esc(l), `font-weight="700" fill="${main.sc}"`);
-    y += 92;
+  text(120, y, 80, `<tspan fill="${main.sc}">${esc(d.persona)}</tspan>이다`, `font-weight="700" fill="${INK}"`);
+  y += 80;
+  for (const l of wrap(d.verdict, 24, 2)) {
+    text(120, y, 40, esc(l), `font-weight="700" fill="${INK}"`);
+    y += 56;
   }
-  y -= 20;
-  for (const l of d.styleLines.slice(0, 2)) {
-    text(120, y, 36, esc(l), `fill="${INK}"`);
-    y += 52;
-  }
-  y += 40;
+  y += 30;
   for (const l of wrap(d.cheer.replace(/\*\*/g, ""), 25, 2)) {
     text(120, y, 42, esc(l), `fill="${INK}"`);
     y += 60;
   }
 
-  // 특징 줄: 결론 카드처럼 위아래 얇은 선, lead는 굵게. 넘치면 거기서 멈춘다.
+  // 특징 줄: 결론 카드처럼 위아래 얇은 선, lead는 굵게. 넘치면 거기서 멈춘다. 그 아래 자주 듣는 말 한 줄.
   y += 10;
   out.push(`<line x1="120" y1="${y}" x2="960" y2="${y}" stroke="${LINE}" stroke-width="2"/>`);
   for (const f of d.features.slice(0, 4)) {
@@ -127,6 +128,8 @@ export function buildShareSvg(d: ShareImageData): string {
     y += h + 14;
     out.push(`<line x1="120" y1="${y}" x2="960" y2="${y}" stroke="${LINE}" stroke-width="2"/>`);
   }
+  const heard = wrap(`자주 듣는 말 “${d.heard}”`, 29, 1)[0];
+  if (y + 80 <= SHARE_BODY_LIMIT) text(120, y + 70, 36, esc(heard), `fill="${MUTED}"`);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
 ${d.defsSvg.replace(/<svg[^>]*>|<\/svg>/g, "")}

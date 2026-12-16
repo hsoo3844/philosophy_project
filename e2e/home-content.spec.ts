@@ -37,6 +37,14 @@ async function openHomeAt(page: Page, when: Date) {
 }
 
 test.describe("문장 추천(옛 오늘의 한 문장)", () => {
+  test("자리: 질문 카드 아래, 순서 기준 다음(사용자 결정 12/16 B7: 내 고민 고르기가 먼저)", async ({ page }) => {
+    await gotoHome(page);
+    const top = (l: ReturnType<Page["locator"]>) => l.evaluate((e) => e.getBoundingClientRect().top);
+    const cards = await top(page.getByRole("region", { name: "질문 카드" }));
+    expect(await top(daily(page))).toBeGreaterThan(cards);
+    expect(await top(daily(page))).toBeGreaterThan(await top(counter(page)));
+  });
+
   test("첫 문장은 한국 날짜로 고른 문장, 자정(KST)이 지나면 바뀜, 말한 사람은 이름만", async ({ page }) => {
     const today = expectedDaily(NIGHT);
     await openHomeAt(page, NIGHT);
@@ -132,7 +140,9 @@ test.describe("문장 추천: HTML에 미리 그리기", () => {
       await waitHydrated(page);
       await expect(daily(page).locator("blockquote")).toContainText(old.excerpt.ko);
       await expect(counter(page)).toHaveText(/^1 \/ \d+$/);
-      const below = () => counter(page).evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+      // 문장 추천은 질문 카드 아래(12/16 B7) → 그 아래 '닮은 철학자 찾기' 제목 위치로 잰다
+      const below = () =>
+        page.getByRole("heading", { name: "닮은 철학자 찾기" }).evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
       const y0 = await below();
       release();
       await expect(daily(page).locator("blockquote")).toContainText(today.excerpt.ko);
@@ -226,6 +236,41 @@ test.describe("생각 스타일", () => {
     await page.keyboard.press("Escape");
     await expect(styleDialog(page)).toHaveCount(0);
     await expect(first).toBeFocused();
+  });
+
+  // 데스크톱 마우스 드래그로 넘기기(사용자 12/16). 터치는 브라우저 기본 스크롤이라 데스크톱만
+  test("마우스로 끌면 넘어가고 팝업은 안 열림, 그냥 클릭은 팝업", async ({ page, isMobile }) => {
+    test.skip(isMobile, "마우스 드래그는 데스크톱만");
+    await gotoHome(page);
+    const list = gallery(page);
+    const first = list.getByRole("button").first();
+    await first.scrollIntoViewIfNeeded();
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth), "가로로 넘칠 것").toBe(true);
+    expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
+
+    const box = (await first.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width - 10, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 120, y, { steps: 8 });
+    await expect(list).toHaveAttribute("data-dragging", "");
+    await expect(list).toHaveCSS("cursor", "grabbing");
+    await page.mouse.move(box.x + box.width - 260, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(list).not.toHaveAttribute("data-dragging");
+    await expect.poll(() => list.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(styleDialog(page)).toHaveCount(0);
+    // 끈 뒤 스냅은 되돌아옴
+    await expect.poll(() => list.evaluate((el) => el.style.scrollSnapType)).toBe("");
+
+    // 조금(임계값 이하) 움직인 클릭은 그대로 팝업
+    const card = list.getByRole("button").nth(2);
+    const cb = (await card.boundingBox())!;
+    await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(cb.x + cb.width / 2 + 3, cb.y + cb.height / 2);
+    await page.mouse.up();
+    await expect(styleDialog(page)).toBeVisible();
   });
 
   test("바깥 누르기·닫기 버튼으로 닫힘, 철학자 링크는 그 페이지로", async ({ page }) => {

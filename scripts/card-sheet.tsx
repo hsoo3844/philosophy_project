@@ -34,7 +34,7 @@ export const ringFace = (id: string, school: string, size: number, ring = Math.m
   `<div style="flex:none;border-radius:50%;box-shadow:0 0 0 ${gap}px ${T.surface},0 0 0 ${gap + ring}px ${schoolColor(school).line}">${face(id, size)}</div>`;
 /** '생각의 결 · 이름' + 이름 앞 점(결 색 글자, 사이트의 '생각의 결' + SchoolChip과 같은 표기). */
 export const schoolMark = (c: Content, school: string, size: number) => {
-  const name = c.schools.find((s) => s.id === school)?.name ?? "";
+  const name = c.schools.find((s) => s.id === school)?.persona ?? ""; // 결 라벨은 별명(12/16 B1)
   const col = schoolColor(school);
   return `<span style="display:inline-flex;align-items:center;gap:${Math.round(size * 0.4)}px">생각의 결 ·<span style="display:inline-flex;align-items:center;gap:${Math.round(size * 0.35)}px;color:${col.fg};font-weight:700"><span style="width:${Math.round(size * 0.45)}px;height:${Math.round(size * 0.45)}px;border-radius:50%;background:${col.fg}"></span>${esc(name)}</span></span>`;
 };
