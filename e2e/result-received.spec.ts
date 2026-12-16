@@ -19,7 +19,7 @@ test.describe("공유받은 결과 → 나도 해 보기", mobileOnly, () => {
     const card = page.locator("section", { has: page.locator("#top-person") });
     await expect(page.locator("#top-person")).toContainText(nameOf(top));
     await expect(card.getByText("이 사람과 가장 닮은 철학자")).toBeVisible();
-    await expect(card.getByText("이 사람의 생각 스타일")).toBeVisible();
+    await expect(card.getByText(/^이 사람은 .+형이다$/)).toBeVisible();
     await expectShareRightBelowCard(page);
     const go = card.getByRole("link", { name: "나도 테스트하기" });
     await expect(go).toBeVisible();

@@ -13,6 +13,8 @@ import { LifePortrait } from "./LifePortrait";
 import { QuickShareButton } from "./QuickShareButton";
 import { QuickSchoolBars } from "./QuickSchoolBars";
 import { SUBHEAD } from "./subhead";
+import { josa } from "@/lib/ko/josa";
+import { endingVerdict } from "@/lib/verdict/verdict";
 
 export type PersonInfo = {
   id: string;
@@ -72,6 +74,9 @@ export function QuickEndingView({
   const person = people.find((p) => p.id === top.id)!;
   const name = (id: string) => schools.find((s) => s.id === id)?.persona ?? id;
   const rare = tier === "hidden" || odds < 0.01;
+  // 단정 블록(12/16): 1위 결(ranked[0])의 별명으로 '당신은 ○○형이다', 결 하나로 부를 수 없는 결말(h-rainbow)만 결말 문장
+  const lead = result.ranked[0];
+  const verdict = endingVerdict(ending.id, lead);
   // 맨 위 '살아온 삶' 그림: 지닌 것 이름으로 여든 살 모습을 다시 만든다(같은 답 → 같은 그림)
   const look = lookFromNames(belongings.map((b) => b.name));
   // 질문 팝업이 불러오는 동안 보일 제목
@@ -116,6 +121,24 @@ export function QuickEndingView({
         </span>
         {ending.title}
       </h2>
+      {/* 단정 블록: 결말 제목 바로 아래 첫 화면 안(375×667). 근거(1위 결 계산·고른 카드·막대)는 '이유' 안 */}
+      {verdict && (
+        <div className="mt-3 border-y border-line py-2.5" data-verdict data-school={verdict.headline ? undefined : lead}>
+          <p className="text-xl font-bold leading-snug tracking-tight">
+            {josa(nickname ?? "당신", "은")}{" "}
+            {verdict.headline ?? <span className="text-sc">{name(lead)}</span>}이다
+          </p>
+          <p className="mt-1 font-semibold leading-snug [word-break:keep-all]">{verdict.verdict}</p>
+          <ul className="mt-1.5 space-y-0.5 text-sm leading-snug [word-break:keep-all]" aria-label="장면">
+            {verdict.scenes.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <p className="mt-1.5 truncate text-sm text-muted">
+            자주 듣는 말 <span className="text-ink">&ldquo;{verdict.heard[0]}&rdquo;</span>
+          </p>
+        </div>
+      )}
       <p className="mt-3 leading-relaxed [word-break:keep-all]">
         {withName(ending.story, nickname)}
       </p>
@@ -180,14 +203,16 @@ export function QuickEndingView({
               </ul>
             </>
           )}
+          {/* 생각의 결 막대(12/16 단정형 개편으로 펼침 안으로): 위 '○○형'의 근거 = 일곱 결 중 1위 */}
+          <QuickSchoolBars result={result} schools={schools} className="mt-3" />
           <p className="mt-2 text-muted">
+            {verdict?.headline
+              ? `‘${verdict.headline}’은 일곱 결이 거의 같은 크기일 때 붙이는 이름입니다.`
+              : `‘${name(lead)}’은 일곱 결 가운데 가장 높아진 결의 이름이고, 위 문장들은 그 결을 설명한 것입니다.`}{" "}
             닮은 철학자는 자세한 테스트와 같은 방식으로 고릅니다.
           </p>
         </div>
       </details>
-
-      {/* 생각의 결 막대: '왜 이 결말?'의 1위·2위 결을 일곱 결 전체 모양으로 보이고, 같은 모양을 견준 닮은 철학자로 이어짐 */}
-      <QuickSchoolBars result={result} schools={schools} />
 
       <div className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-sm">
         <h3 className={SUBHEAD}>닮은 철학자</h3>
