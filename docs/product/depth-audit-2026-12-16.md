@@ -174,7 +174,7 @@
 | A7 (반영됨 #291) | 소개 이미지 출처에 숨긴 14명 | `content/portraits.json` 전체를 그림 | 공개(`ACTIVE_PEOPLE`) 철학자 초상만 | 펼침 안 24 → 10, 요소 −14 | A | `src/app/about/page.tsx`, `src/lib/people/active.ts` |
 | B1 | 생각의 결 이름이 두 벌(평정형 / 통제와 받아들임) | 홈 생각 스타일은 별명(`persona`), 철학자 목록·결과·결말 막대는 이름(`name`) | 화면 라벨을 한 벌로(어느 쪽을 공개 이름으로 할지 결정). 문장은 그대로 | 요소 0, ③ 연결 | B(이름 규칙·12/14 별명 결정) | `content/schools.json`, `src/components/home/StyleGallery.tsx`, `src/app/philosophers/page.tsx`, `src/components/test/CompareBars.tsx`, `src/components/quick/QuickSchoolBars.tsx` |
 | B2 | ☰ 메뉴 9개 중 8개가 다른 곳에 있음 | 탭 도입(12/7) 뒤에도 메뉴 항목 유지 | 메뉴의 '질문 찾기' 5개 삭제, 또는 메뉴를 없애고 '의견 보내기'를 꼬리말로 | 메뉴 9 → 4(또는 머리글 −1·메뉴 0, 의견 보내기 2 → 1탭) | B(12/2·12/7 메뉴 결정) | `src/components/SiteMenu.tsx`, `src/app/layout.tsx` |
-| B3 | 홈 카테고리 · ☰ 전체보기 두 버튼이 같은 12개 | 넘기기와 목록 두 모양 | 하나로(카테고리 팝업의 '전체'가 목록 보기도 맡게) | 홈 29 → 28 | B(홈 구성 결정) | `src/components/home/HomeBrowser.tsx` |
+| B3 (반영됨, 사용자 결정 12/16) | 홈 카테고리 · ☰ 전체보기 두 버튼이 같은 12개 | 넘기기와 목록 두 모양 | 하나로(카테고리 팝업의 '전체'가 목록 보기도 맡게) | 홈 29 → 28 | B(홈 구성 결정) | `src/components/home/HomeBrowser.tsx` |
 | B4 | 철학자 '핵심 개념'·카드 개념 시트·개념 사전이 서로 안 이어짐 | 데이터가 따로(`thinker.concepts`, `lib/concepts`) | 핵심 개념 용어 중 사전에 있는 것만 용어 자체를 사전 팝업 링크로 | 철학자 → 개념 항목 2탭(탭 경유) → 1탭, 상호작용 +1~3 | B(요소 증가) | `src/components/philosopher/PhilosopherBody.tsx`, `src/lib/concepts/entry.ts` |
 | B5 | 테스트 탭 → 이지선다 첫 카드까지 시작 화면 두 장 | `/test/` 고르기 화면 + `/test/quick/` 닉네임 화면 | 닉네임 입력을 `/test/` 시작 화면으로 합침 | 4 → 3탭, 화면 2 → 1 | B(12/7·12/10 시작 화면 결정) · 다른 팀 영역(측정 팀) | `src/components/test/TestIntro.tsx`, `src/components/quick/QuickFlow.tsx` |
 | B6 | 엔딩 바로가기(개발용)가 실사이트에 보임 | `SHOW_ENDING_SHORTCUTS = true`(12/8 결정, 공개 전 끄기) | 끄는 시점 결정(지인 검증 전 또는 2/13 배포 동결 전) | 이지선다 시작 3 → 2 | B(시점 결정) · 다른 팀 영역(측정 팀) | `src/lib/quick/dev.ts` |
@@ -231,3 +231,5 @@
 | B8 | '가장 먼 사람'의 설명(내 답과 그 사람 쪽 답 대비)이 맨 위 '이유' 안, 그 사람 타일은 화면 3장 아래 | 결론 '이유' 하나에 설명을 모음(12/7 '펼침은 왜 이 결과? 하나') | 그 설명 블록을 '가장 먼 사람' 타일 아래로 옮김(문장 그대로) | 요소 0, 결론 '이유' 높이 감소, 설명과 대상이 한자리. 펼침 하나 규칙과 부딪힘 | B(12/7 결과 결정) | `src/components/test/PeopleBlock.tsx`(`Conclusion` 안 '가장 먼 사람' 블록, `far-title` 섹션) |
 
 B1~B7은 그대로 결정 대기다.
+
+- 12/16 B3 반영 때 남긴 모양: 카테고리 팝업 하나(고르기 + 그 아래 전체 목록). 이유: 목록 보기를 팝업의 '전체' 항목에 걸면 질문까지 3탭(카테고리 → 전체 → 항목)이 돼서, 목록을 팝업 안에 바로 두어 어느 질문이든 2탭(예전 전체보기 → 항목과 같음)을 지키고 #me '그 철학자가 답한 질문' 항목도 같은 팝업에 그대로 둠. 홈 요소 29 → 28.
