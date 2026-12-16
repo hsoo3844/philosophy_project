@@ -81,7 +81,7 @@ const NEWROAD =
   " M24 26 a8 8 0 0 1 16 0 M20 26 H44 M32 14 v-4 M24 18 l-3 -3 M40 18 l3 -3";
 
 const scenes: Record<string, Pose> = {
-  /** q12b 왼쪽 → 계획 없는 계절을 보냈다. 그사이 길이 저절로 보였다 */
+  /** q12b 왼쪽 → 몇 달 쉬는 사이, 해 보고 싶은 일이 떠올랐다 */
   relax: {
     frames: [
       // 2 뒷짐 지고 느릿느릿: 잎 지고 눈 오고 꽃 핌(계절이 감)
@@ -107,7 +107,7 @@ const scenes: Record<string, Pose> = {
       line: { meadow: MEADOW, tree: TREE, seasons: SEASONS, road: ROAD },
     },
   },
-  /** q12b 오른쪽 → 다음 날부터 이력서를 고쳤다. 길은 내가 다시 내면 된다 */
+  /** q12b 오른쪽 → 다음 날부터 이력서를 고쳐 여기저기 보냈다 */
   resume: {
     frames: [
       // 1 다음 날 아침: 책상에서 이력서를 고쳐 씀(구겨진 초안이 휴지통에)
