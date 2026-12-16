@@ -54,7 +54,7 @@ test.describe("감사 4차", () => {
   test("결과 화면 '의견 보내기' 링크 높이 24px 이상", async ({ page }) => {
     await page.goto(resultUrl(top, answers));
     await waitHydrated(page);
-    const link = page.getByRole("link", { name: "의견 보내기" }).last();
+    const link = page.locator("main").getByRole("link", { name: "의견 보내기" });
     await link.scrollIntoViewIfNeeded();
     const box = await link.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(24);

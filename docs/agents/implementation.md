@@ -27,7 +27,7 @@
 | 테스트 흐름·결과 | `src/components/test/TestFlow.tsx`, `ResultView.tsx`, `PeopleBlock.tsx`, `ShareButtons.tsx` |
 | 점수 계산 | `src/lib/scoring/score.ts`(순수 함수), `people.ts`(코사인 유사도), `answers.ts`(짧은 링크 `#a=`) |
 | 콘텐츠 규칙 검사 | `src/lib/content/validate.ts`(글자 수·`isDirectQuote`·`testBalance`) |
-| 머리글·꼬리말·메뉴 | `src/app/layout.tsx`, `src/components/SiteMenu.tsx`, `ThemeToggle.tsx` |
+| 머리글·꼬리말 | `src/app/layout.tsx`, `ThemeToggle.tsx`, `feedback/FeedbackLink.tsx`(꼬리말 의견 보내기, ☰ 메뉴는 12/16 없앰) |
 | 보안 헤더 | `public/_headers`(본 사이트), `scripts/deploy-admin.sh`(어드민) |
 | 분석 이벤트 | `src/lib/analytics/events.ts`(GA4는 보류, 코드만) |
 

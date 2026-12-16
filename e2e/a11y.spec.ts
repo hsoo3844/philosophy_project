@@ -7,8 +7,6 @@ import {
   expectNoHorizontalOverflow,
   gotoHome,
   sheetList,
-  menuButton,
-  siteMenu,
   test,
   track,
   waitHydrated,
@@ -78,15 +76,6 @@ const others: Screen[] = [
       await gotoHome(page);
       await categoryButton(page).click();
       await expect(sheetList(page)).toBeVisible();
-    },
-  },
-  {
-    name: "메뉴 열림",
-    open: async (page) => {
-      await page.goto("/about/");
-      await waitHydrated(page);
-      await menuButton(page).click();
-      await expect(siteMenu(page)).toBeVisible();
     },
   },
   {
