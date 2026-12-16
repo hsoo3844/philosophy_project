@@ -144,3 +144,33 @@ test.describe("개념 사전", () => {
     await expect(mainTabs(page).locator('[aria-current="page"]')).toHaveText("개념 사전");
   });
 });
+
+test.describe("머리글 테마 버튼", () => {
+  test("모든 너비에서 버튼 하나: 기기 설정 → 밝게 → 어둡게 → 기기 설정, 새로고침해도 유지, 머리글 상호작용 요소 3개", async ({ page }) => {
+    await page.goto("/about/");
+    await waitHydrated(page);
+    const header = page.locator("body > header > div").first();
+    // 로고·테마·메뉴(탭 줄은 따로)
+    await expect(header.locator("a:visible, button:visible")).toHaveCount(3);
+    const theme = header.getByRole("button", { name: /^화면 테마:/ });
+    await expect(theme).toHaveAccessibleName("화면 테마: 기기 설정. 누르면 밝게");
+    const box = (await theme.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    const html = page.locator("html");
+    await expect(html).not.toHaveAttribute("data-theme", /.*/);
+
+    await theme.click();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect(theme).toHaveAccessibleName("화면 테마: 밝게. 누르면 어둡게");
+    await theme.click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await page.reload();
+    await waitHydrated(page);
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await expect(theme).toHaveAccessibleName("화면 테마: 어둡게. 누르면 기기 설정");
+    await expectNoAxeViolations(page);
+    await theme.click();
+    await expect(html).not.toHaveAttribute("data-theme", /.*/);
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
+  });
+});
