@@ -29,10 +29,17 @@ async function builtDay(request: APIRequestContext) {
   return /data-day="(\d{4}-\d{2}-\d{2})"/.exec(html)![1];
 }
 
-/** 빌드한 날 정오(KST)로 시계를 맞추고(가짜 시계) 홈을 연다. 목록을 받아 화살표가 보일 때까지. */
+/** 포커스·마우스를 문장 추천 밖으로: 바로 위 순서 안내 줄의 글자 부분을 누른다(제목 h1을 누르면 맨 위로 굴러 문장 추천이 화면 밖이 됨, 12/16 B7). */
+async function away(page: Page) {
+  await page.getByText(/^(무작위 순서|최근 2주 많이 연 순서)\./).click({ position: { x: 4, y: 4 } });
+}
+
+/** 빌드한 날 정오(KST)로 시계를 맞추고(가짜 시계) 홈을 열어 문장 추천을 화면 안으로. 목록을 받아 화살표가 보일 때까지. */
 async function open(page: Page, day: string) {
   await page.clock.install({ time: new Date(`${day}T12:00:00+09:00`) });
   await gotoHome(page);
+  // 문장 추천은 질문 카드 아래(12/16 B7)라 1280×800 첫 화면 밖이다. 화면 밖이면 자동 넘김이 멈추므로 화면 안으로 굴려 둔다
+  await box(page).scrollIntoViewIfNeeded();
   await expect(box(page).getByRole("button", { name: "다음 문장" })).toBeVisible();
   await expect(sentence(page)).toContainText(nth(day, 0).excerpt.ko);
 }
@@ -46,7 +53,7 @@ test.describe("문장 추천: 자동 넘김", () => {
     // 시계는 실제 시간으로도 흐르므로, 포커스로 멈췄다가 풀어 타이머를 지금부터 다시 세게 한다
     await box(page).locator("blockquote a").focus();
     await expect(box(page)).toHaveAttribute("data-run", "false");
-    await page.locator("h1").click();
+    await away(page);
     await expect(box(page)).toHaveAttribute("data-run", "true");
     const first = nth(day, 0).excerpt.ko;
     await page.clock.runFor(wait(first) - 500);
@@ -72,7 +79,7 @@ test.describe("문장 추천: 자동 넘김", () => {
     await expect(box(page)).toHaveAttribute("data-run", "false");
     await page.clock.runFor(20_000);
     await expect(sentence(page)).toContainText(first);
-    await page.locator("h1").click();
+    await away(page);
     await expect(box(page)).toHaveAttribute("data-run", "true");
 
     await page.evaluate(() => {
@@ -171,7 +178,7 @@ test.describe("문장 추천: 넘김 방향(12/9 사용자 \"좌우로 전환\")
     const day = await builtDay(request);
     await open(page, day);
     await box(page).locator("blockquote a").focus();
-    await page.locator("h1").click();
+    await away(page);
     await expect(box(page)).toHaveAttribute("data-run", "true");
     await page.clock.runFor(wait(nth(day, 0).excerpt.ko) + 500);
     await expect(sentence(page)).toContainText(nth(day, 1).excerpt.ko);
