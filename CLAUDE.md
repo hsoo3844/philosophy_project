@@ -8,6 +8,7 @@
 3. 아래 "현재 상태"의 다음 작업부터 진행하고, 끝나면 이 파일의 "현재 상태"를 갱신해 같은 PR에 넣는다.
 
 ## 현재 상태 (2026-12-16)
+- 머리글 테마·결론 이름 정리(12/16 depth 점검 7장 A8·A9, 브랜치 `feat/depth-header-result-name`): ① 640px 이상 머리글의 테마 3칸을 모바일과 같은 ◐ 버튼 하나로(누를 때마다 기기 설정 → 밝게 → 어둡게, 저장 그대로) → 데스크톱 머리글 상호작용 요소 5 → 3 ② 결론 카드 철학자 이름(h1)은 글자만, 팝업은 '더 알아보기' 하나 → 결과 요소 24 → 23. e2e `tabs.spec.ts`(테마 버튼)·`result-layout.spec.ts`(이름 링크 0).
 - 이지선다 선택지 양 끝·답→이야기 줄 연결(12/16 사용자 "선택지는 확실하게 양 극단으로 분리해줘"·"할만큼 돕고 내 일상은 지킨다 -> 미안함을 바라봤다. 이런게 논리적으로 매끄럽지 않음"·"끝은 얘기한다(관계인지 죽음인지 명확하지 않음)", 브랜치 `feat/quick-options-polar`, Draft·사용자 검수 대기): 카드 11장 행동을 같은 축 양 끝으로(같이↔혼자·지금 조금 씀↔하나도 안 씀·일어남↔주저앉아 욺 등), 이야기 줄 7개를 행동이 낳는 컷 장면 한 문장으로(은유·없던 감정 삭제), 모호한 상황 3개(q6b 퇴근·q9 연인·q15b '끝' → 언젠가 올 죽음)·행동 1개. scores·pose·look·장면 파일 그대로, simulate:quick diff 0, 375×667 버튼 높이 그대로. 판정 표·결말 이야기 같은 유형 15개 목록 `docs/content/quick-options-polar.md`.
 - 이지선다 결말 링크 팝업(12/16 사용자 "depth는 최대한 적게", 점검 문서 A3, 브랜치 `feat/depth-quick-ending-modal`): 결말의 닮은 철학자 '더 알아보기'·카드 2장을 결과 화면과 같은 팝업으로(`QuickEnding`이 `ResultModals`·`ModalLink` + `ExplainProvider`를 씀, 주소 `/philosophers/<id>/`·`/q/<질문>/#<카드>`, 닫기·뒤로 → 결말·스크롤 그대로). 화면 요소 7 → 7, [자세한 테스트]·[다시 하기]·[공유]는 그대로. 철학자 팝업 막대는 결 id·이름만 써서 `ProfileBars`·`PhilosopherBody`의 `schools` 타입을 `Pick<School,"id"|"name">`로. 결말 되살리기(`QuickFlow`)는 주소에 `#ending=`이 있을 때만 건너뜀(질문 팝업 주소 `#<카드>`로 뒤로 와도 결말 되살림). e2e `quick-ending-modal.spec.ts`.
 - 결과 화면 경로 줄이기(12/16 사용자 "사이트 depth, explainability를 위주로 고도화", 점검 `docs/product/depth-audit-2026-12-16.md` A1·A2, 브랜치 `feat/depth-result-paths`): ① 결과 '질문 카드 →'(`/#me=<철학자>`)로 오면 처음부터 그 철학자 카드만(`home-me.ts`, 카테고리 팝업에서 다른 카테고리를 고르면 그 철학자에 한해 꺼짐), 띠는 '{이름}가 답한 질문 n개'와 ×만(×=해시 지우고 전체) → 결과→그 철학자 질문 2탭→1탭, 홈 #me 상호작용 요소 31→30 ② 랜덤 결과의 '다른 랜덤 결과'가 `/test/`로 돌아가지 않고 그 자리에서 다른 철학자 랜덤 결과로(시작 화면과 같은 `lib/scoring/go-random-result.ts`, 같은 사람 연달아 안 나옴, 기록·이벤트·하루 합계 안 남음) → 2탭·2화면→1탭·1화면, 요소 수 그대로. e2e `home.spec.ts`(#me)·`result-home-path.spec.ts`·`result-modal.spec.ts`(랜덤).
@@ -143,7 +144,7 @@
 - 카드 id = `<쟁점id>-<철학자id>`. 글자 수: 후킹 25 · 배경 200 · 해설 400 · 발췌(한국어) 60.
 - 테스트 선택지 점수 합은 2점(+2 하나 또는 +1·+1). 계열별 최대 점수가 평균의 ±15% 안(문항 24~32개일 때 검사, `validate.ts`의 `testBalance`). 문항마다 선택지 정확히 4개, `reason`은 검수용(화면에 안 씀).
 - `scoreTest`는 순수 함수다. 결과 화면과 공유 링크(`#a=`, 해시라 GA로 안 나감)가 같은 기여 답변(contributions)으로 "왜?"를 보여준다.
-- 색은 `globals.css`의 토큰(bg, surface, ink, muted, line, accent, draft, 결 색 `--school-<id>`)만 쓴다. 결 색은 `data-school="<결 id>"` 안에서 `text-sc`·`bg-sc-soft`·`border-sc-line`(정체성 표시 전용, 파랑과 섞지 않기, `docs/design.md` 2장). 테마는 기본이 기기 설정, 머리글에서 시스템/밝게/어둡게 선택(사용자 결정 2026-11-30, `src/lib/theme.ts`). 밝은·어두운 두 벌 모두 대비 확인.
+- 색은 `globals.css`의 토큰(bg, surface, ink, muted, line, accent, draft, 결 색 `--school-<id>`)만 쓴다. 결 색은 `data-school="<결 id>"` 안에서 `text-sc`·`bg-sc-soft`·`border-sc-line`(정체성 표시 전용, 파랑과 섞지 않기, `docs/design.md` 2장). 테마는 기본이 기기 설정, 머리글에서 시스템/밝게/어둡게 선택(사용자 결정 2026-11-30, `src/lib/theme.ts`, 12/16부터 모든 너비에서 ◐ 버튼 하나로 차례로). 밝은·어두운 두 벌 모두 대비 확인.
 
 ## 원칙
 - **서비스 최종 목적**: 혼란스러운 청년이 내 상태·와닿는 철학자·내 성향과의 맞음을 깨닫고, 삶을 이끌어 갈 기반과 힘을 얻는 것(사용자 2026-12-03). 새 기능은 이 목적에 비춰 판단한다.

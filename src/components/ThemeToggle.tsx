@@ -40,35 +40,23 @@ function setTheme(theme: Theme) {
   listeners.forEach((l) => l());
 }
 
-/** 머리글의 테마 선택기: 기기 설정 / 밝게 / 어둡게. 기본은 기기 설정. */
+/**
+ * 머리글의 테마 버튼: 누를 때마다 기기 설정 → 밝게 → 어둡게(기본은 기기 설정, 11/30 결정).
+ * 모든 화면 너비에서 44×44 버튼 하나(12/16 depth 점검 A8: 넓은 화면 3칸 → 하나, 머리글 요소 5 → 3).
+ * 지금 상태는 아이콘·접근성 이름·title로 알린다.
+ */
 export function ThemeToggle() {
   const current = useSyncExternalStore(subscribe, readTheme, () => "system" as Theme);
   const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
   return (
-    <>
-      {/* 모바일: 44×44 아이콘 버튼 하나로 기기 설정 → 밝게 → 어둡게(지금 상태는 접근성 이름과 title로) */}
-      <button
-        type="button"
-        onClick={() => setTheme(next)}
-        aria-label={`화면 테마: ${THEME_LABELS[current]}. 누르면 ${THEME_LABELS[next]}`}
-        title={`화면 테마: ${THEME_LABELS[current]}`}
-        className="grid size-11 place-items-center rounded-full border border-line text-lg text-ink sm:hidden"
-      >
-        <span aria-hidden>{current === "light" ? "☀" : current === "dark" ? "☾" : "◐"}</span>
-      </button>
-    <div role="group" aria-label="화면 테마" className="hidden rounded-full border border-line p-0.5 text-xs sm:flex">
-      {THEMES.map((t) => (
-        <button
-          key={t}
-          type="button"
-          aria-pressed={current === t}
-          onClick={() => setTheme(t)}
-          className="rounded-full px-2.5 py-1 text-muted hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
-        >
-          {THEME_LABELS[t]}
-        </button>
-      ))}
-    </div>
-    </>
+    <button
+      type="button"
+      onClick={() => setTheme(next)}
+      aria-label={`화면 테마: ${THEME_LABELS[current]}. 누르면 ${THEME_LABELS[next]}`}
+      title={`화면 테마: ${THEME_LABELS[current]}`}
+      className="grid size-11 place-items-center rounded-full border border-line text-lg text-ink"
+    >
+      <span aria-hidden>{current === "light" ? "☀" : current === "dark" ? "☾" : "◐"}</span>
+    </button>
   );
 }
