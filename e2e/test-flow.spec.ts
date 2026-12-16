@@ -56,7 +56,7 @@ test.describe("성향 테스트", () => {
     const top = page.locator("#top-person");
     await expect(top).toContainText(nameOf(expected));
     await expect(top).toHaveText(GRADE);
-    await expect(page.getByText("검사님의 생각 스타일")).toBeVisible();
+    await expect(page.getByText(/^검사님은 .+형이다$/)).toBeVisible();
 
     // 근거는 '왜 이 결과?' 하나에 접혀 있다(12/3 4묶음)
     const why = page.getByRole("button", { name: "이유", exact: true });
@@ -71,7 +71,7 @@ test.describe("성향 테스트", () => {
     const p2 = await other.newPage();
     await p2.goto(url);
     await expect(p2.locator("#top-person")).toHaveText(topText);
-    await expect(p2.getByText("검사님의 생각 스타일")).toBeVisible();
+    await expect(p2.getByText(/^검사님은 .+형이다$/)).toBeVisible();
     await other.close();
 
     // 같은 탭에서 해시 없이 내 결과 주소로 오면 내 결과를 되살림(result-hash.spec.ts의 회귀 방지, 완주를 한 번만 하려고 여기서)
@@ -109,7 +109,7 @@ test.describe("성향 테스트", () => {
     const expected = rank(answers)[0].id;
     await page.goto(`/result/stoic/#a=${encodeAnswers(quiz, answers)}&n=${encodeURIComponent("민지")}`);
     await expect(page).toHaveURL(new RegExp(`/result/${expected}/#r=5`)); // 새 링크는 5판(12/4 29번째 문항 추가)
-    await expect(page.getByText("민지님의 생각 스타일")).toBeVisible();
+    await expect(page.getByText(/^민지님은 .+형이다$/)).toBeVisible();
 
     await page.goto(`/result/stoic/#a=t1a.t2a.t3d&n=${encodeURIComponent("민지")}`);
     await expect(page.getByRole("heading", { level: 1, name: "다시 계산할 수 없는 결과 링크" })).toBeVisible();

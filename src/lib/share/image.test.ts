@@ -6,9 +6,11 @@ const base: ShareImageData = {
   personName: "세네카",
   grade: "아주 가까움 · 82점",
   persona: "평정형",
-  styleLines: ["‘통제와 받아들임’ 쪽이 가장 두드러져요"],
+  you: "민지님",
+  verdict: "평정형은 흔들리는 일 앞에서 바꿀 수 있는 것부터 가른다.",
+  heard: "너는 어떻게 그렇게 덤덤해?",
   cheer: "위기에서 가장 침착한 사람",
-  features: [{ text: "바꿀 수 있는 일과 없는 일부터 나눈다" }, { lead: "조심할 점", text: "감정을 너무 눌러 두면 지칠 수 있다" }],
+  features: [{ text: "일이 꼬이면 화내기 전에 할 수 있는 일부터 적는다." }, { lead: "흔들리는 지점", text: "계획대로 해내려 하면서도 지금을 즐기고 싶어 한다" }],
   mainSchool: "stoic",
   personSchool: "stoic",
   siteHost: "example.dev",
@@ -17,10 +19,11 @@ const base: ShareImageData = {
 };
 
 describe("공유 이미지(결론 카드 구성)", () => {
-  it("이름·등급·별명·스타일·응원·특징 줄·주소가 들어가고, 결 색은 테두리·별명에", () => {
+  it("이름·등급·'○○님은 평정형이다'·정의·응원·특징 줄·자주 듣는 말·주소가 들어가고, 결 색은 테두리·별명에", () => {
     const svg = buildShareSvg(base);
-    for (const t of ["세네카", "아주 가까움 · 82점", "평정형", "쪽이 가장 두드러져요", "위기에서 가장 침착한 사람", "바꿀 수 있는", "example.dev"]) expect(svg).toContain(t);
-    expect(svg).toContain('<tspan font-weight="700">조심할 점:</tspan>');
+    for (const t of ["세네카", "아주 가까움 · 82점", ">민지님은<", "평정형</tspan>이다", "흔들리는 일 앞에서", "위기에서 가장 침착한 사람", "화내기 전에", "자주 듣는 말 “너는 어떻게 그렇게 덤덤해?”", "example.dev"]) expect(svg).toContain(t);
+    expect(svg).toContain('<tspan font-weight="700">흔들리는 지점:</tspan>');
+    expect(svg).not.toContain("통제와 받아들임");
     expect(svg).toContain('fill="#5b6767"'); // 별명 = 결 진한 색
     expect(svg).toContain('stroke="#b8c0c0"'); // 카드 테두리 = 결 중간 색
   });
