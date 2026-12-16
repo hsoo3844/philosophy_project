@@ -460,7 +460,7 @@ export function QuickFlow({
     return () => document.removeEventListener("click", onClick, true);
   }, [done, cut, swipes, lastStory, fromList]);
   useEffect(() => {
-    if (location.hash || new URLSearchParams(location.search).has("scene"))
+    if (/^#ending=/.test(location.hash) || new URLSearchParams(location.search).has("scene"))
       return;
     let saved: {
       swipes?: unknown;
